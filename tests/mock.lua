@@ -72,7 +72,7 @@ local foe = { [20] = { 95, -160 }, [21] = { 20, -140 }, [22] = { 110, -230 } }
 vana.game = { recasts = function() return RECAST end, spells = function() return bits(128, { 1, 4, 144, 145, 220, 230, 245, 247, 252, 260, 275 }) end, abilities = function() return bits(224, { 96, 97, 98, 512 + 49, 512 + 51, 512 + 77, 512 + 35, 512 + 97, 1536 + 3 }) end,
     container = function(b) return b == 0 and { capacity = 81, [0] = { id = 65535, count = 9 }, [1] = { id = 4112, count = 3 }, [2] = { id = 500, count = 1 }, [3] = { id = 4112, count = 2 }, [4] = { id = 14672, count = 1 } } or {} end, equipment = function() return { [13] = { container = 0, index = 4 } } end,
     party = function() return party end, zoning = function() return false end, player_zone = function(z) return z end,
-    target = function() return { active = true, index = 20, locked = true } end, world = function() return { server_time = now } end,
+    target = function() return { active = true, index = 20, locked = true } end, world = function() return { server_time = now, weather = WX or 0 } end,
     player = function()
         local ids, ends = { 40, 41, 33, 43, 80, 94, 251, 3, 149, 253, 999 }, { 1520, 1490, 176, 142, 65, 170, 1700, 8, 54, 9000, 30 }
         local a, b = {}, {}
@@ -172,6 +172,7 @@ local function map_table(rows)
     ashita.memory = { find = function(_, _, pat, off) return pat:sub(1, 6) == '8A0D??' and 0x4000 or 0 end, read_uint32 = function(a) return a == 0x401C and 0x5000 or was.read_uint32(a) end,
         read_uint8 = function(a) return get(a, 1) end, read_uint16 = function(a) return get(a, 2) end, read_int16 = function(a) local v = get(a, 2); return v >= 32768 and v - 65536 or v end }
 end
+WX = tonumber(os.getenv('WX') or 0); now = now + tonumber(os.getenv('LATER') or 0)
 if arg[2] == 'minimap' then          -- minimap <zone> <x> <y> [game]: from the real files, a map pack's first
     local G, K = require('mist.gamemap'), os.getenv('XIFOREVER')
     G.list = arg[6] and {} or { K .. '/Ashita/polplugins/DATs/Remapster/' }; vana.paths.game = K .. '/Game/SquareEnix/FINAL FANTASY XI'
@@ -554,6 +555,20 @@ do
     skipped = skipped + 1; assert(not hit('key_data', { key = 0xC8, down = true }), 'zoning: the keys go back'); hit('key_data', { key = 0xC8, down = false })
     WIN = {}; look(); assert(not T.mode and T.scroll == 0); D.chat.on = false; WIN = { logwindo = { name = 'logwindo', focused = true } }; look(); assert(not T.mode, 'chat turned off: the game\'s own'); D.chat.on = true
     WIN = { buff = { name = 'buff', focused = true, cursor = 2 } }; look(); assert(seen.Shell and not seen.Protect, 'the second icon'); WIN.buff.cursor = 1; look(); assert(seen.Protect); WIN.buff.cursor = 32; look(); assert(not seen.Protect); WIN.buff.focused = false; WIN.buff.cursor = 1; look(); assert(not seen.Protect); WIN = {}; look()
+end
+-- under the minimap: Vana'diel's time, the weather, the square
+do
+    local K, G = require('mist.sky'), require('mist.gamemap')
+    local d, h, m = K.time(1009810800); assert(d[1] == 'Firesday' and h == 0 and m == 0)
+    d, h, m = K.time(1009810800 + 3456 * 9 + 144 * 13 + 2.4 * 7 + 0.1); assert(d[1] == 'Earthsday' and h == 13 and m == 7, 'a day is 57:36, an hour 2:24')
+    for i = 0, 19 do assert(K.weather(i)) end; assert(K.weather(5)[1] == 'Heat wave' and K.weather(18)[2] == 'dark' and not K.weather(20))
+    local z, e = G.zone, G.entry
+    G.zone, G.entry = 107, { scale = 2, x = -256, y = -256 }                       -- 0,0 is the middle of the picture
+    assert(G.square(107, 0, 0) == '(H-8)' and G.square(107, -600, 600) == '(A-1)' and G.square(107, 599, -599) == '(O-15)' and not G.square(107, 601, 0) and not G.square(108, 0, 0))
+    G.zone, G.entry = z, e
+    local seen = {}; local function look() seen = {}; skipped = skipped + 1; frame(); out = function(k, a, b, c, d2, f, t) if k == 'TXT' then seen[#seen + 1] = tostring(t) end end; frame(); out = function() end; return table.concat(seen, '|') end
+    WX = 15; assert(look():find('Thunderstorm', 1, true) and look():find('day  %d+:%d%d')); WX = 99; assert(look():find('day  %d+:%d%d') and not look():find('Thunderstorm', 1, true), 'a weather we don\'t know: no line')
+    WX = 0; D.map.clock, D.map.weather = false, false; assert(not look():find('day  %d+:%d%d') and not look():find('Clear', 1, true)); D.map.clock, D.map.weather = true, true
 end
 -- the minimap on the game's own maps, and which macro the bar is on
 do

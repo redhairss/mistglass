@@ -98,17 +98,26 @@ function G.number(zone, e)
     for _, i in ipairs(list) do if i == id then return i end end
     return list[1]
 end
+-- your square on that map, as the game's <pos> writes it: 15 a side, 32 of its 512 pixels each, from the 16th
+function G.square(zone, x, y)
+    local e = zone == G.zone and G.entry
+    if not e then return nil end
+    local k = e.scale / 5
+    local c, r = math.floor((x * k - e.x - 16) / 32), math.floor((-y * k - e.y - 16) / 32) + 1
+    return c >= 0 and c <= 14 and r >= 1 and r <= 15 and ('(%s-%d)'):format(string.char(65 + c), r) or nil
+end
 function G.get(zone, x, y, z)
     if zone == G.zone and os.clock() - G.at < 0.5 then return G.now end
     G.at = os.clock()
-    if zone ~= G.zone then G.zone, G.now, G.key, G.all = zone, nil, nil, G.entries(zone) end
+    if zone ~= G.zone then G.zone, G.now, G.key, G.entry, G.all = zone, nil, nil, nil, G.entries(zone) end
     if #G.all == 0 then return nil end
     local floor = G.floor(x, y, z)
     if not floor then return G.now end
     local e
     for _, m in ipairs(G.all) do if m.floor == floor then e = m; break end end
     e = e or G.all[1]
-    if e.scale == 0 then return nil end
+    if e.scale == 0 then G.entry = nil; return nil end
+    G.entry = e
     if G.key == e.floor then return G.now end
     G.key, G.now = e.floor, nil
     local id = G.number(zone, e)

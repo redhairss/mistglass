@@ -1,9 +1,7 @@
 {
-"version": "0.8.1",
+"version": "0.8.2",
 "notes": [
-"The chat log in glass when you open it: a gold edge shows it's selected, with what the keys do, and confirm opens it in full. Up and Down scroll, Left and Right change tab.",
-"Picking a status icon shows which one you're on, with its name.",
-"The chat keeps the last 1,000 lines, up from 500."
+"Under the minimap: your map square, like (G-8), Vana'diel's day and time, and the weather, each with its element's icon. Each can be turned off in the Minimap settings, and your own computer's time can be added."
 ],
 "files": {
 "CREDITS.md": [
@@ -16,7 +14,7 @@
 ],
 "README.md": [
 4108,
-"5d68c05e9a3fcbf5d69306ecbc648411bc367103615cfc22fb8855e3d438e2c4"
+"077c5bd8923d73069f4a9b211abecf75160f612fa42363ce09d92f445fd5aa6e"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2183,16 +2181,16 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-9392,
-"ac9c0a8c2e35a5172da05c29b13b9a10e77d1bfd6667f93f325f092a14b613e6"
+9693,
+"1e11652b68e10af4b0ba7e4cd22a925e5da7f47a7f9fd8980a7725c6935a2d95"
 ],
 "mist/equip.lua": [
 22811,
 "e20adce9b677833cf464a17a2ad121025d7d4c65dae46c11f032ca48323f85ca"
 ],
 "mist/gamemap.lua": [
-6565,
-"a1626c4ef19a1b606064b9dd8df212adae787c1a6de218bac3c76535575af6e1"
+7057,
+"c4d2b93f892a20cfa0f74a2f382d15bc7617eb842366caf8a0c172bdc41c39d9"
 ],
 "mist/hud.lua": [
 11066,
@@ -2203,8 +2201,8 @@
 "d965201c7c559132d5e9e8dd2ab365b91df6731fc8f8980fefbafa52381de22a"
 ],
 "mist/layout.lua": [
-7565,
-"c96f62637a9a474041e447e2d3bd5f364c901958cf653325b3a51ed7e19f2ad4"
+7626,
+"a043fe948c8cfc4a4691b7dd04d9416754f3b57cdd3b47ef9ec133cdca8c4d78"
 ],
 "mist/lib.lua": [
 10570,
@@ -2227,8 +2225,8 @@
 "cd0ef314ec36971b1a21cad8d8987037f9b09eda9324b960087f909d18f52b73"
 ],
 "mist/minimap.lua": [
-5524,
-"427b949c1c49bc778c0fe76039612593628a9f5ea4810b95cdbe4e1a2c752a43"
+5563,
+"40be81306d4ebe67087246b5e973f00d0956a27ef8ef71e5126cd165fc786730"
 ],
 "mist/panes.lua": [
 24549,
@@ -2241,6 +2239,10 @@
 "mist/record.lua": [
 5413,
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
+],
+"mist/sky.lua": [
+4318,
+"9384e9911e047549f5bcda8b27a9629f862527f559ba8688e16c84908f7e5a18"
 ],
 "mist/slots.lua": [
 13945,
@@ -2256,7 +2258,7 @@
 ],
 "mistglass.lua": [
 536,
-"bf13c7956ee32cec56e0aa38c0b00f3365c5bf121d12abdd37fb67dc60bf8cd4"
+"7f1c9b1ada53e31d690bac6bb7698c6c6e41bd16e40768ff673162eb72d69c17"
 ]
 }
 }

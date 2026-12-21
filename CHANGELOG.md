@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2 (21 December 2026)
+
+- Under the minimap: your map square, like (G-8), Vana'diel's day and time, and the weather, each with its element's icon. Each can be turned off in the Minimap settings, and your own computer's time can be added.
+
 ## 0.8.1 (21 December 2026)
 
 - The chat log in glass when you open it: a gold edge shows it's selected, with what the keys do, and confirm opens it in full. Up and Down scroll, Left and Right change tab.

@@ -50,7 +50,11 @@ function tab.map(o)
     c = toggle(o, 'cone', 'Show the way you face') or c
     c = toggle(o, 'real', "The game's own maps", 'Map packs included. Off: our engraved ones.') or c
     c = toggle(o, 'round', 'Round, in a metal ring', 'Off: the map fades out at its edges, like FF12.') or c
-    return toggle(o, 'zone', 'Show the zone name') or c
+    c = toggle(o, 'zone', 'Show the zone name') or c
+    c = toggle(o, 'place', 'Show your map square', 'Like (G-8), the same as <pos> gives.') or c
+    c = toggle(o, 'clock', "Show Vana'diel's day and time") or c
+    c = toggle(o, 'weather', 'Show the weather') or c
+    return toggle(o, 'pc_time', 'Show your own time too', "Your computer's clock.") or c
 end
 function tab.menu(o)
     local c = slide(o, 'glass', 'Glass strength', 0, 1, false, true)

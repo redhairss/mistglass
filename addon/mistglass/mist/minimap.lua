@@ -37,10 +37,10 @@ function M.draw(dl, bx, by, k, st, opt)
     if not me or not st.zone then return end
     load_zone(st.zone)
     local tex, info, real = M.tex, M.info, nil
-    if opt.real and not G.broken then
+    if (opt.real or opt.place) and not G.broken then
         local ok, got = pcall(G.get, st.zone, me.x, me.y, me.z or 0)
         if not ok then G.broken = true; vana.log('mistglass minimap: the game\'s maps can\'t be read: ' .. tostring(got)) end
-        if ok and got then tex, info, real = got.tex, got.info, true end
+        if ok and got and opt.real then tex, info, real = got.tex, got.info, true end
     end
     local range = opt.range
     local half = 150 * k
@@ -102,6 +102,6 @@ function M.draw(dl, bx, by, k, st, opt)
     L.image(dl, 'ui/map_player', cx - 13 * k, cy - 13 * k, 26 * k, 26 * k)
     if opt.round then local r = half * 1.10; L.image(dl, 'glass/ring', cx - r, cy - r, r * 2, r * 2) end
     L.image(dl, 'ui/compass_n', cx - 13 * k, cy - (opt.round and half * 1.03 or half) - (opt.round and 13 or 24) * k, 26 * k, 26 * k)
-    if opt.zone and st.zone_name then L.text(dl, st.zone_name, cx, by + 330 * k, 25 * k, L.WHITE, 0.5) end
+    require('mist.sky').draw(dl, cx, by + 330 * k, k, st, opt, not G.broken and G.square(st.zone, me.x, me.y) or nil)
 end
 return M
