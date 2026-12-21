@@ -1,0 +1,98 @@
+-- The minimap: the zone's walkable land as blue glass with a glowing coast, north up, you in the middle.
+local L = require('mist.lib')
+local index = dofile(L.root .. 'maps\\index.lua')
+local M = { zone = nil, tex = nil, foes = {}, at = -9 }
+
+local function load_zone(zone)
+    if M.zone == zone then return end
+    M.zone, M.tex, M.foes = zone, nil, {}
+    M.info = index[zone]
+    if M.info then
+        local ok, t = pcall(L.load, 'maps\\' .. zone .. '.png')
+        M.tex = ok and t or nil
+    end
+end
+-- monsters nearby, looked at a few times a second
+local function foes(range)
+    local now = os.clock()
+    if now - M.at < 0.3 then return M.foes end
+    M.at = now
+    local ent, out = AshitaCore:GetMemoryManager():GetEntity(), {}
+    for i = 1, 0x3FF do
+        local f = ent:GetSpawnFlags(i)
+        if f and bit.band(f, 0x10) ~= 0 and (ent:GetHPPercent(i) or 0) > 0 and (ent:GetRenderFlags0(i) or 0) ~= 0
+            and (ent:GetDistance(i) or 1e9) < range * range * 2 then
+            out[#out + 1] = { ent:GetLocalPositionX(i), ent:GetLocalPositionY(i), i }
+        end
+    end
+    M.foes = out
+    return out
+end
+
+function M.draw(dl, bx, by, k, st, opt)
+    local me = st.me
+    if not me or not st.zone then return end
+    load_zone(st.zone)
+    local range = opt.range
+    local half = 150 * k
+    local cx, cy = bx + half, by + 26 * k + half
+    if opt.round then half = half * 0.83; dl:AddCircleFilled({ cx, cy }, half * 1.04, L.rgba(0.02, 0.07, 0.15, 0.72), 64) end
+    local ppy = half / range                       -- screen pixels per yalm
+    if M.tex then
+        local i = M.info
+        local u0, v0 = (me.x - i[1]) * i[3] / i[4], (i[2] - me.y) * i[3] / i[5]
+        local du, dv = i[3] / i[4] / ppy, i[3] / i[5] / ppy
+        local function part(x0, y0, x1, y1, a)     -- a piece of the map, kept inside the picture
+            local lx, ly = cx - u0 / du, cy - v0 / dv
+            local rx, ry = cx + (1 - u0) / du, cy + (1 - v0) / dv
+            x0, y0, x1, y1 = math.max(x0, lx), math.max(y0, ly), math.min(x1, rx), math.min(y1, ry)
+            if x1 <= x0 or y1 <= y0 then return end
+            dl:AddImage(M.tex.ptr, { x0, y0 }, { x1, y1 }, { u0 + (x0 - cx) * du, v0 + (y0 - cy) * dv },
+                { u0 + (x1 - cx) * du, v0 + (y1 - cy) * dv }, L.rgba(1, 1, 1, a))
+        end
+        if opt.round then                          -- a circle, cut from thin strips
+            local n = 72
+            for r = 0, n - 1 do
+                local y0, y1 = -half + half * 2 * r / n, -half + half * 2 * (r + 1) / n
+                local c = math.sqrt(math.max(0, half * half - math.max(math.abs(y0), math.abs(y1)) ^ 2)) * 0.985
+                part(cx - c, cy + y0, cx + c, cy + y1, 1)
+            end
+        else
+        local rings, band = 10, half * 0.026       -- soft edges: thin frames, fainter outwards
+        local inner = half - rings * band
+        part(cx - inner, cy - inner, cx + inner, cy + inner, 1)
+        for r = 1, rings do
+            local a, p, q = 1 - r / (rings + 1), inner + (r - 1) * band, inner + r * band
+            part(cx - q, cy - q, cx + q, cy - p, a); part(cx - q, cy + p, cx + q, cy + q, a)
+            part(cx - q, cy - p, cx - p, cy + p, a); part(cx + p, cy - p, cx + q, cy + p, a)
+        end
+        end
+    end
+    local function dot(name, x, y, z, clamp)
+        local px, py = (x - me.x) * ppy, (me.y - y) * ppy
+        local far, lim = math.max(math.abs(px), math.abs(py)), half * 0.94
+        if opt.round then far = math.sqrt(px * px + py * py) end
+        if far > lim then
+            if not clamp then return end
+            px, py = px * lim / far, py * lim / far
+        end
+        L.image(dl, name, cx + px - z / 2, cy + py - z / 2, z, z, far > lim and 0.6 or 1)
+    end
+    for _, f in ipairs(opt.enemies and foes(range) or {}) do dot('markers/enemy', f[1], f[2], ((st.target and st.target.active and st.target.index == f[3]) and 17 or 11) * k) end
+    for _, m in ipairs(opt.allies and st.mates or {}) do dot('ui/map_ally', m.x, m.y, 15 * k, true) end
+    -- the way you face: 0 is east, turning clockwise
+    local h, n, reach = me.heading or 0, 12, 62 * k
+    for i = 0, opt.cone and n - 1 or -1 do
+        local a0, a1 = h - 0.52 + 1.04 * i / n, h - 0.52 + 1.04 * (i + 1) / n
+        for s = 1, 3 do
+            local r = reach * s / 3
+            dl:AddTriangleFilled({ cx, cy }, { cx + math.cos(a0) * r, cy + math.sin(a0) * r }, { cx + math.cos(a1) * r, cy + math.sin(a1) * r },
+                L.rgba(0.62, 1, 0.76, 0.17))
+        end
+    end
+    L.image(dl, 'ui/map_player', cx - 13 * k, cy - 13 * k, 26 * k, 26 * k)
+    if opt.round then local r = half * 1.165; L.image(dl, 'glass/ring', cx - r, cy - r * 1.02, r * 2, r * 2.04) end
+    L.image(dl, 'ui/compass_n', cx - 13 * k, cy - (opt.round and half * 1.17 or half) - (opt.round and 13 or 24) * k, 26 * k, 26 * k)
+    if opt.zone and st.zone_name then L.text(dl, st.zone_name, cx, by + 330 * k, 25 * k, L.WHITE, 0.5) end
+end
+return M

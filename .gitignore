@@ -1,0 +1,12 @@
+# working files that stay at home: art sources, full-size maps, notes, other people's add-ons
+/parts/
+/concepts/
+/maps/
+/font/
+/companions/
+/chronicle-original-backup/
+/tools/
+/PLAN.md
+.venv/
+__pycache__/
+/dist/

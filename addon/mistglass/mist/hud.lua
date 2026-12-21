@@ -1,0 +1,173 @@
+-- Party list, target bar and your status icons.
+local L, S = require('mist.lib'), require('mist.statuses')
+local bit = require('bit')
+local H = { buffs = {} }
+
+-- the other members' effects: the server sends them in packet 0x076
+function H.packet(e)
+    if e.id ~= 0x076 or #e.data < 0xF4 then return end
+    local out, d = {}, e.data
+    for m = 0, 4 do
+        local o = 5 + m * 0x30
+        local a, b, c, f = d:byte(o, o + 3)
+        local id = a + b * 256 + c * 65536 + f * 16777216
+        if id > 0 then
+            local list = {}
+            for j = 0, 31 do
+                local high = bit.band(bit.rshift(d:byte(o + 8 + math.floor(j / 4)), (j % 4) * 2), 3)
+                local s = d:byte(o + 16 + j) + high * 256
+                if s == 255 then break end
+                list[#list + 1] = s
+            end
+            out[id] = list
+        end
+    end
+    H.buffs = out
+end
+
+function H.icon(dl, id, x, y, z, a)
+    local s = S[id]
+    L.image(dl, 'status/' .. (s and s[1] or 'generic'), x, y, z, z, a)
+    local m = s and s[2]
+    if m == 'up' or m == 'down' then
+        local r, cx, cy = z * 0.17, x + z * 0.78, y + z * 0.76
+        local k = (m == 'up') and -1 or 1
+        local col = (m == 'up') and { 0.45, 1, 0.5 } or { 1, 0.36, 0.3 }
+        for i, g in ipairs({ r * 1.45, r }) do
+            dl:AddTriangleFilled({ cx - g, cy - k * g * 0.8 }, { cx + g, cy - k * g * 0.8 }, { cx, cy + k * g },
+                i == 1 and L.rgba(0.02, 0.05, 0.12, 0.9 * (a or 1)) or L.rgba(col[1], col[2], col[3], a))
+        end
+    elseif m then
+        L.text(dl, m, x + z * 0.94, y + z * 0.5, z * 0.5, L.WHITE, 1, true, a)
+    end
+end
+
+local function hp_color(p) return p <= 25 and L.RED or p <= 50 and L.YELLOW or L.WHITE end
+
+local hit = {}
+function H.party(dl, bx, by, k, st, opt)
+    local p = st.party
+    if not p then return end
+    local boss = p.party_leaders and p.party_leaders[1] or 0
+    if boss == 0 then boss = p.leader end
+    local rows = {}
+    for i = 1, 6 do if p.members[i] and p.members[i].active then rows[#rows + 1] = p.members[i] end end
+    local w, rh, now = 792 * k, 48 * k, os.clock()
+    local pad = 24 * k
+    local x, y = bx + 14 * k, by + pad + (opt.grow_up and (6 - #rows) * rh or 0)
+    if opt.frame then
+        L.shadow(dl, bx, y - pad, w + 28 * k, #rows * rh + pad * 2, k)
+        L.frame(dl, 'glass/frame_dark', bx, y - pad, w + 28 * k, #rows * rh + pad * 2, 0.126, 0.183, 42 * k, nil, opt.plain)
+    end
+    local me = rows[1]
+    for i, m in ipairs(rows) do
+        local ry = y + (i - 1) * rh
+        local here = me and m.zone == me.zone
+        local a = here and 1 or 0.55
+        local picked = st.target and st.target.active and m.target_index ~= 0 and st.target.index == m.target_index
+        if i == 1 and opt.frame then L.three(dl, 'glass/select', x - 42 * k, ry - 5 * k, w + 84 * k, rh + 7 * k, 0.11, 1.38)
+        elseif i == 1 then L.image(dl, 'glass/row_me', x, ry - 3 * k, w, rh + 2 * k)
+        elseif not opt.frame then L.image(dl, 'glass/row_dark', x, ry - 2 * k, w, rh, opt.plain)
+        elseif i > 2 then dl:AddRectFilled({ x + 34 * k, ry - 2 * k }, { x + w - 34 * k, ry - 1 * k }, L.rgba(0.55, 0.82, 0.95, 0.16), 0) end
+        if picked and i > 1 then L.image(dl, 'glass/row_pick', x, ry - 3 * k, w, rh + 2 * k) end
+        -- hurt: the row flashes red
+        local h = hit[m.id] or { hp = m.hp, at = -9 }; hit[m.id] = h
+        if m.hp < h.hp and here then h.at = now end
+        h.hp = m.hp
+        local red = math.max(0, 1 - (now - h.at) / 0.6)
+        if red > 0 then L.image(dl, 'glass/row_pick', x, ry - 3 * k, w, rh + 2 * k, red * 0.9, 1, 0.25, 0.2) end
+        if i > 1 and opt.gambit then L.image(dl, 'ui/gambit_g', x + 44 * k, ry + 6 * k, 37 * k, 29 * k, a) end
+        L.text(dl, m.name, x + 90 * k, ry + 2 * k, 33 * k, m.hpp == 0 and here and L.RED or L.WHITE, 0, false, a)
+        if boss == m.id then L.image(dl, 'markers/leader', x + (i == 1 and 60 or 24) * k, ry + 11 * k, 23 * k, 19 * k, a) end
+        if here then
+            local list, n = (i == 1) and st.mine or H.buffs[m.id] or {}, 0
+            local z = 27 * k
+            local step = math.min(z + 2 * k, 170 * k / math.max(1, opt.icons))
+            for _, id in ipairs(list) do
+                if n >= opt.icons then break end
+                H.icon(dl, id, x + 292 * k + n * step, ry + 6 * k, z, a); n = n + 1
+            end
+            local hp = math.floor(L.ease('hp' .. m.id, m.hp, 9) + 0.5)
+            L.text(dl, hp, x + 552 * k, ry - 1 * k, 39 * k, hp_color(m.hpp), 1)
+            L.text(dl, (i == 1 and st.hp_max) or m.hp_max or (m.hpp .. '%'), x + 560 * k, ry + 8 * k, 28 * k, L.SOFT)
+            L.text(dl, 'MP', x + 648 * k, ry + 11 * k, 24 * k, L.SOFT)
+            L.text(dl, math.floor(L.ease('mp' .. m.id, m.mp, 9) + 0.5), x + w - 48 * k, ry - 1 * k, 39 * k, (m.mpp <= 25 and m.mp > 0) and L.YELLOW or L.WHITE, 1)
+            -- lines under the row: TP in three gold steps of 1000, then HP, then MP
+            local ly = ry + rh - 15 * k
+            if opt.tp then
+                local gx, gw, tp = x + 86 * k, 118 * k, L.ease('tp' .. m.id, m.tp, 7)
+                for s = 0, 2 do
+                    local part, lx = (tp - s * 1000) / 1000, gx + s * gw
+                    if part >= 0.999 then L.image(dl, 'glass/line_glow', lx, ly, gw, 13 * k, 0.88 + 0.12 * math.sin(now * 3 - s * 0.9))
+                    else L.image(dl, 'glass/line_empty', lx, ly, gw, 13 * k, 0.85); L.part(dl, 'glass/line_gold', lx, ly, gw, 13 * k, part) end
+                end
+            end
+            if opt.gauges then
+                local c = m.hpp <= 25 and { 1, 0.40, 0.34 } or m.hpp <= 50 and { 1, 0.86, 0.40 } or { 0.62, 1, 0.72 }
+                L.image(dl, 'glass/line_empty', x + 452 * k, ly, 176 * k, 13 * k, 0.85)
+                L.part(dl, 'glass/line_fill', x + 452 * k, ly, 176 * k, 13 * k, L.ease('hpp' .. m.id, m.hpp / 100, 7), 1, c[1], c[2], c[3])
+                if m.mp > 0 or m.mpp > 0 then
+                    L.image(dl, 'glass/line_empty', x + 642 * k, ly, 106 * k, 13 * k, 0.85)
+                    L.part(dl, 'glass/line_fill', x + 642 * k, ly, 106 * k, 13 * k, L.ease('mpp' .. m.id, m.mpp / 100, 7), 1, 0.78, 0.86, 1)
+                end
+            end
+        else
+            L.text(dl, 'Away', x + w - 48 * k, ry + 6 * k, 27 * k, L.SOFT, 1, false, a)
+        end
+    end
+end
+
+local ghost = {}
+function H.target(dl, bx, by, k, st, opt)
+    local t, e = st.target, st.entity
+    if not (t and t.active and e) then return end
+    local w, cx = 472 * k, bx + 236 * k
+    local foe, p = e.is_monster, e.hpp or 0
+    L.image(dl, 'glass/shade', bx - 30 * k, by - 14 * k, w + 60 * k, 104 * k, 0.8)
+    local nw = L.width(e.name, 34 * k)
+    local gem = foe and 'glass/gem_enemy' or 'glass/gem_ally'
+    L.image(dl, gem, cx - nw / 2 - 38 * k, by + 3 * k, 28 * k, 33 * k)
+    L.text(dl, e.name, cx, by, 34 * k, (foe and e.claimed) and { 1, 0.78, 0.68 } or L.WHITE, 0.5)
+    if t.locked then L.image(dl, 'markers/lock', cx + nw / 2 + 10 * k, by + 7 * k, 17 * k, 22 * k) end
+    local show = foe or e.is_pc or p < 100
+    if show then
+        local key = st.target.index
+        if ghost.key ~= key then ghost.key, ghost.v, ghost.slow = key, p / 100, p / 100 end
+        ghost.v = L.ease('foe' .. key, p / 100, 12)
+        ghost.slow = math.max(ghost.v, L.ease('foeslow' .. key, p / 100, 2.2))
+        local c = { 0.42, 0.93, 0.95 }
+        if foe and p <= 25 then c = { 1, 0.36, 0.28 } elseif foe and p <= 50 then c = { 1, 0.80, 0.36 } elseif not foe then c = { 0.62, 0.95, 0.50 } end
+        -- the frame's hollow runs from 9.4% to 90.6% of its width and 14% to 86% of its height
+        local fx, fw, fy, fh = bx + 6 * k, 460 * k, by + 38 * k, 31 * k
+        local ix, iw, iy, ih = fx + fw * 0.082, fw * 0.836, fy + fh * 0.17, fh * 0.66
+        dl:AddRectFilled({ ix, iy }, { ix + iw, iy + ih }, L.rgba(0.02, 0.06, 0.13, 0.88), 0)
+        L.part(dl, 'glass/gauge_fill', ix, iy, iw, ih, ghost.slow, 0.8, 1, 0.92, 0.8)
+        L.part(dl, 'glass/gauge_fill', ix, iy, iw, ih, ghost.v, 1, c[1], c[2], c[3])
+        L.image(dl, 'glass/gauge_frame', fx, fy, fw, fh)
+    end
+    local ly = by + (show and 66 or 36) * k
+    if opt.percent and show then L.text(dl, p .. '%', opt.distance and not e.is_self and cx - 14 * k or cx, ly, 24 * k, L.WHITE, opt.distance and not e.is_self and 1 or 0.5) end
+    if opt.distance and not e.is_self then L.text(dl, ('%.1f'):format(e.distance_yalms or 0), opt.percent and show and cx + 14 * k or cx, ly, 24 * k, L.SOFT, opt.percent and show and 0 or 0.5) end
+end
+
+local function clock(s)
+    if s >= 3600 then return ('%dh'):format(math.floor(s / 3600 + 0.5)) end
+    return ('%d:%02d'):format(math.floor(s / 60), math.floor(s % 60))
+end
+function H.status(dl, bx, by, k, st, opt)
+    local z, gap = 42 * k, 13 * k
+    if #st.mine > 0 and not opt.right then
+        local c = math.min(#st.mine, opt.per_row)
+        L.image(dl, 'glass/shade', bx - 34 * k, by - 16 * k, c * (z + gap) + 56 * k, math.ceil(#st.mine / opt.per_row) * (z + 32 * k) + 24 * k, 0.8)
+    end
+    for i, id in ipairs(st.mine) do
+        local c, r = (i - 1) % opt.per_row, math.floor((i - 1) / opt.per_row)
+        local x, y = bx + c * (z + gap), by + r * (z + 32 * k)
+        if opt.right then x = bx + 660 * k - z - c * (z + gap) end
+        local left = st.left[i]
+        local a = (left and left < 10) and (0.6 + 0.4 * math.sin(os.clock() * 6)) or 1
+        H.icon(dl, id, x, y, z, a)
+        if left and opt.timers then L.text(dl, clock(left), x + z / 2, y + z, 21 * k, left < 10 and L.RED or L.WHITE, 0.5) end
+    end
+end
+return H

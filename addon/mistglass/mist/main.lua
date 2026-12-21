@@ -1,0 +1,168 @@
+local imgui = require('imgui')
+local W, B = require('mist.menu'), require('mist.bars')
+local L, H, M, Y, C, T = require('mist.lib'), require('mist.hud'), require('mist.minimap'), require('mist.layout'), require('mist.config'), require('mist.chat')
+local S, Q = require('mist.list'), require('mist.equip')
+local P, X = require('mist.panes'), require('mist.macros')
+local store = vana.settings.register({ defaults = Y.defaults() })
+Y.fill(store.data)
+local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' } }
+
+local function claim()       -- the game's own windows: hidden while ours is on, back when it's off or unloaded
+    for piece, windows in pairs(PIECES) do
+        for _, w in ipairs(windows) do 
+            local ok, why = pcall(vana.gameui[store.data[piece].on and 'hide' or 'show'], w)
+            if not ok then vana.log('mistglass: ' .. w .. ': ' .. tostring(why)) end
+        end
+    end
+end
+
+local function say(t) print('Mistglass: ' .. t); T.add(255, 'Mistglass: ' .. t) end   -- (our own prints don't come back to our chat)
+local st, next_read = { mine = {}, left = {}, mates = {} }, 0
+local EPOCH, WRAP = 0x3C307D70, 4294967296 / 60
+local function read()
+    local g = vana.game
+    st.party, st.target = g.party(), g.target()
+    local first = st.party and st.party.members[1]
+    st.on = first and first.active and not g.zoning()
+    if not st.on then B.settle = os.clock() + 8; return end
+    st.entity = st.target and st.target.active and g.entity(st.target.index) or nil
+    st.zone = g.player_zone(first.zone)
+    if st.zone ~= st.named then
+        st.named = st.zone
+        local z = vana.gamedata.zones[st.zone]
+        st.zone_name = z and z.name or nil
+    end
+    for i = 2, 6 do
+        local m = st.party.members[i]
+        if m.active and m.target_index ~= 0 then
+            local e = g.entity(m.target_index)
+            m.auto = e ~= nil and not e.is_pc            -- a trust or squad mate: it acts on its own (gambits)
+        end
+    end
+    local p = g.player()
+    st.player, st.name = p, first.name
+    if p and (p.main_job_level or 0) > 0 then B.track(p) end
+    st.mine, st.left, st.hp_max = {}, {}, p and p.hp_max
+    if p then
+        local now = (g.world() or {}).server_time or 0
+        if now == 0 then now = os.time() end
+        for i = 1, 32 do
+            local id = p.status_icons and p.status_icons[i]
+            if id and id >= 0 and id ~= 255 then
+                local raw, left = p.status_timers and p.status_timers[i] or 0, nil
+                if raw < 0 then raw = raw + 4294967296 end
+                if raw ~= 0 and raw ~= 0x7FFFFFFF then
+                    left = (raw / 60 - (now - EPOCH)) % WRAP
+                    if left > WRAP / 2 then left = 0 end
+                end
+                st.mine[#st.mine + 1] = id
+                st.left[#st.mine] = left or false
+            end
+        end
+    end
+end
+
+local failed = {}
+local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes the others down
+    local o = store.data[name]
+    if not o.on or failed[name] then return end
+    local x, y, w, h, k = Y.box(store.data, name, sw, sh)
+    L.a = o.alpha
+    local ok, why = pcall(fn, dl, x, y, k, st, o, w, h, Y.edit)
+    L.a = 1
+    if not ok then
+        failed[name] = true
+        say('the ' .. name .. ' stopped: ' .. tostring(why))
+        vana.log('mistglass ' .. name .. ': ' .. tostring(why))
+    end
+end
+local function save() store:save() end
+W.learned = function (name, title) store.data.learned = store.data.learned or {}; store.data.learned[name] = title; save() end
+P.learned = function (name) store.data.panes = store.data.panes or {}; store.data.panes[name] = true; save() end
+P.keep = function (name) store.data.kept = store.data.kept or {}; store.data.kept[name] = true; if store.data.panes then store.data.panes[name] = nil end; save() end
+local function recall() for n in pairs(store.data.kept or {}) do P.off[n] = true end for n in pairs(store.data.panes or {}) do if not W.CHILDREN[n] then P.extra[n] = true end end for n, t in pairs(store.data.learned or {}) do if not W.CHILDREN[n] then W.CHILDREN[n] = t end end end
+local function reclaim() failed = {}; claim(); Q.close('settings'); W.release(); P.release(); X.close('settings') end
+
+vana.on('load', function ()
+    L.fonts(); claim(); recall()
+    if store.data.menu.on then pcall(W.names) end          -- (hidden before the first one opens)
+    for _, w in ipairs({ 'menuwind', 'socialme', 'playermo', 'helpwind', 'titlewin' }) do pcall(vana.gameui.watch, w, function () end) end   -- (watched: their words are kept)
+    pcall(vana.gameui.add, 'config_menu', 'Mistglass', function () C.open[1] = true end)
+    local ok, d = pcall(vana.packets.last, true, 0x076)
+    if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
+end)
+require('mist.list').events(); Q.events()
+vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release() end)
+vana.on('packet_in', H.packet)
+vana.on('text_in', function (e) T.text_in(e); B.text_in(e, st.name) end)
+vana.on('present', function ()
+    Y.fill(store.data)                        -- (another character's settings may just have been read)
+    L.outline = store.data.outline
+    L.pressing()
+    if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); return end
+    local now = os.clock()
+    if now >= next_read then next_read = now + 0.1; read() end
+    if not st.on then Q.close('not in the world'); return end
+    local g, sw, sh = vana.game, vana.ui.screen()
+    if not sw or sw <= 0 then return end
+    st.me, st.mates = nil, {}
+    if store.data.map.on then                    -- places every frame, so the map moves smoothly
+        for i = 1, 6 do
+            local m = st.party.members[i]
+            local e = m.active and m.target_index ~= 0 and g.entity(m.target_index)
+            if e then if i == 1 then st.me = e else st.mates[#st.mates + 1] = e end end
+        end
+    end
+    local dl = imgui.GetBackgroundDrawList()
+    S.equip_on = store.data.menu.equip and store.data.menu.on and not Y.edit
+    if Q.open and not S.equip_on then Q.close('turned off') end
+    local fine, why = pcall(Q.draw, dl, st, sw, sh, store.data.scale)       -- (your gear: the screen is its own while it's open)
+    if not fine then L.a = 1; Q.close('error'); store.data.menu.equip = false; say('the equipment screen stopped: ' .. tostring(why)); vana.log('mistglass equip: ' .. tostring(why)) end
+    if Q.open then
+        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('chronicle', 'quiet', 1) end) end     -- (Chronicle's cards make room)
+        return
+    end
+    piece('map', M.draw, dl, sw, sh)
+    piece('party', H.party, dl, sw, sh)
+    piece('target', H.target, dl, sw, sh)
+    piece('status', H.status, dl, sw, sh)
+    piece('chat', T.draw, dl, sw, sh)
+    piece('xp', B.draw_xp, dl, sw, sh)
+    piece('cast', B.draw_cast, dl, sw, sh)
+    require('mist.list').tick(st); W.study()
+    piece('help', W.draw_help, dl, sw, sh)
+    piece('macros', X.draw_bar, dl, sw, sh)
+    local mo = store.data.menu
+    local fine2, why2 = pcall(function ()                -- the game's other windows, and the macro editor: beside the menu
+        local want = mo.on and mo.panes and not P.broken
+        P.set_npc(mo.npc)
+        if want and not P.on then P.claim() elseif P.on and not want then P.release() end
+        X.listen(mo.on and mo.editor and not X.broken)
+        P.read()
+    end)
+    if not fine2 then P.broken = true; vana.log('mistglass panes: ' .. tostring(why2)); pcall(P.release) end
+    piece('menu', W.draw, dl, sw, sh)
+    if mo.on then
+        local x, y, _, h, k = Y.box(store.data, 'menu', sw, sh)
+        L.a = mo.alpha
+        fine2, why2 = pcall(P.draw, dl, W.edge or x, y + h, k, st, mo, W.picked)
+        if not fine2 then P.broken = true; pcall(P.release); say('the glass windows stopped: ' .. tostring(why2)); vana.log('mistglass panes: ' .. tostring(why2)) end
+        L.a = mo.alpha
+        fine2, why2 = pcall(X.draw, dl, W.edge or x, y + h, k, st, mo)
+        if not fine2 then X.broken = true; X.close('error'); say('the macro editor stopped: ' .. tostring(why2)); vana.log('mistglass macros: ' .. tostring(why2)) end
+        L.a = 1
+    end
+    if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
+    C.draw(store.data, sw, sh, save, reclaim)
+end)
+
+vana.on('command', function (e)
+    local a = e.command:lower():match('^/mist%s*$') and '' or e.command:lower():match('^/mist%s+(%S+)')
+    if not a then return end
+    if a == '' or a == 'config' then C.open[1] = not C.open[1]; if not C.open[1] then Y.edit = false end
+    elseif a == 'edit' or a == 'move' then Y.edit = not Y.edit; C.open[1] = Y.edit or C.open[1]
+    elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
+    elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | help (on or off), /mist reset') end
+    return true
+end)

@@ -1,0 +1,174 @@
+-- The chatbox: tabs, a colour for each kind of line, scrollback and the line you type in.
+local L = require('mist.lib')
+local bit = require('bit')
+local C = { lines = {}, tab = 1, scroll = 0, new = {}, seen = 0, wake = 0 }
+C.TABS = { { 'all', 'All' }, { 'party', 'Party' }, { 'ls', 'Linkshell' }, { 'tell', 'Tells' }, { 'battle', 'Battle' } }
+C.KINDS = { { 'say', 'Say, shout, yell, emotes' }, { 'party', 'Party' }, { 'ls', 'Linkshells' }, { 'tell', 'Tells' }, { 'npc', 'NPCs' },
+    { 'system', 'System and loot' }, { 'exp', 'Experience and gil' }, { 'battle', 'Battle' }, { 'other', 'Everything else' } }
+local FIRST = { all = 'say party ls tell npc system exp battle other', party = 'party tell', ls = 'ls', tell = 'tell', battle = 'battle exp' }
+function C.defaults(d)
+    for _, t in ipairs(C.TABS) do for _, k in ipairs(C.KINDS) do d[t[1] .. '_' .. k[1]] = (' ' .. FIRST[t[1]] .. ' '):find(' ' .. k[1] .. ' ', 1, true) ~= nil end end
+    return d
+end
+local function kind_of(m)            -- the line's kind and colour, from the game's chat mode
+    if m == 1 or m == 9 then return 'say', { 0.96, 0.97, 1 } elseif m == 2 or m == 10 then return 'say', { 1, 0.62, 0.52 }
+    elseif m == 3 or m == 11 then return 'say', { 1, 0.74, 0.52 } elseif m == 4 or m == 12 then return 'tell', { 0.93, 0.66, 1 }
+    elseif m == 5 or m == 13 then return 'party', { 0.56, 0.90, 1 } elseif m == 6 or m == 14 then return 'ls', { 0.66, 1, 0.70 }
+    elseif m == 213 or m == 214 then return 'ls', { 0.86, 1, 0.56 } elseif m == 7 or m == 15 then return 'say', { 0.84, 0.78, 1 }
+    elseif m == 211 or m == 212 then return 'say', { 1, 0.92, 0.62 } elseif m == 150 or m == 151 or m == 142 or m == 144 then return 'npc', { 0.80, 0.98, 0.90 }
+    elseif m == 123 or m == 157 then return 'system', { 1, 0.52, 0.56 } elseif m == 131 then return 'exp', { 1, 0.86, 0.45 }
+    elseif (m >= 20 and m <= 120) or m == 122 or m == 129 then return 'battle', { 0.80, 0.87, 0.95 }
+    elseif m == 121 or (m >= 127 and m <= 148) then return 'system', { 1, 0.95, 0.80 } end
+    return 'other', { 0.86, 0.91, 0.96 }
+end
+local HEAD = { '^%S+ : ', '^%(%S+%) ', '^%[?%d?%]?<%S+> ', '^%S+ ?>> ?' }     -- who's talking
+function C.add(mode, text)           -- text: UTF-8, no codes
+    text = text:gsub('%s+$', '')
+    if text == '' then return end
+    local kind, color = kind_of(mode)
+    local head
+    if kind == 'say' or kind == 'party' or kind == 'ls' or kind == 'tell' then
+        for _, p in ipairs(HEAD) do head = head or text:match(p) end
+    end
+    C.seen = C.seen + 1
+    local line = { kind = kind, color = color, text = text, head = head and #head or 0, time = os.date('%H:%M'), at = os.clock(), id = C.seen }
+    table.insert(C.lines, line)
+    if #C.lines > 500 then table.remove(C.lines, 1) end
+    C.last = line
+    return line
+end
+function C.clean(raw)                -- the game's codes taken out, line breaks kept
+    local ok, s = pcall(vana.ashita.parse_auto_translate, raw, true)
+    s = (ok and type(s) == 'string') and s or raw
+    s = s:gsub('\239[\31-\40]', ''):gsub('[\30\31].', ''):gsub('\127.', ''):gsub('[\7\13]', '\n'):gsub('[%z\1-\9\11-\31]', '')
+    local good, u = pcall(vana.encoding.from_shift_jis, s)
+    return (good and type(u) == 'string') and u or s
+end
+function C.text_in(e)
+    if e.blocked or not e.message or #e.message > 2048 then return end
+    local mode = bit.band(e.mode or 0, 0xFF)
+    if mode == 152 then return end
+    for part in (C.clean(e.message_modified or e.message) .. '\n'):gmatch('(.-)\n') do C.add(mode, part) end
+end
+
+-- a line cut to the box's width; kept until the width or the size changes
+local function wrap(line, width, size, stamp)
+    local key = width .. ':' .. size .. (stamp and 't' or '')
+    if line.key == key then return line.rows end
+    local rows, now, used = {}, '', 0
+    local full = (stamp and (line.time .. '  ') or '') .. line.text
+    local gap = L.width(' ', size)
+    for word, sp in full:gmatch('(%S+)(%s*)') do
+        local w = L.width(word, size)
+        if used > 0 and used + w > width then rows[#rows + 1] = now; now, used = '', 0 end
+        while w > width and #word > 8 do                       -- one very long word (or a line without spaces)
+            local n = math.max(4, math.floor(#word * width / w) - 1)
+            while n > 4 and (word:byte(n + 1) or 0) >= 0x80 and (word:byte(n + 1) or 0) < 0xC0 do n = n - 1 end
+            rows[#rows + 1] = word:sub(1, n); word = word:sub(n + 1); w = L.width(word, size)
+        end
+        now, used = now .. word .. sp, used + w + gap * #sp
+    end
+    if now ~= '' then rows[#rows + 1] = now end
+    line.key, line.rows = key, rows
+    return rows
+end
+
+function C.draw(dl, x, y, k, st, o, w, h, editing)
+    local now = os.clock()
+    local typed, typing = vana.chat.input()
+    local tab = C.TABS[C.tab][1]
+    local th, pad = o.tabs and 34 * k or 0, 24 * k
+    local hover, click, wheel, mx, my = false, false, 0, 0, 0
+    if o.mouse and not editing then hover, click, wheel, mx, my = L.mouse('chat', x, y, w, h) end
+    -- fading out when nobody talks
+    if hover or typing or editing or C.scroll > 0 then C.wake = now end
+    for i = #C.lines, math.max(1, #C.lines - 20), -1 do
+        if o[tab .. '_' .. C.lines[i].kind] then C.wake = math.max(C.wake, C.lines[i].at); break end
+    end
+    local want = (o.fade == 0 or now - C.wake < o.fade) and 1 or o.idle
+    C.shown = L.ease('chat', want, want == 1 and 10 or 1.6)
+    local a, base = C.shown, L.a
+    -- glass
+    local py = y + th * 0.86
+    local ph = y + h - py
+    if a > 0.5 then L.a = base * a * o.glass; L.shadow(dl, x, py, w, ph, k) end
+    L.a = base * a
+    if o.trim then L.frame(dl, 'glass/frame', x - 4 * k, py - 4 * k, w + 8 * k, ph + 8 * k, 0.155, 0.16, 46 * k, 0.078, o.glass)
+    else L.panel(dl, 'glass/panel', x, py, w, ph, 0.032, 0.08, 20 * k, o.glass) end
+    -- tabs
+    if o.tabs then
+        local tw = math.min(112 * k, (w - 88 * k) / #C.TABS)
+        for i, t in ipairs(C.TABS) do
+            local tx = x + 44 * k + (i - 1) * tw
+            if click and my < py and mx >= tx and mx < tx + tw then C.tab, C.scroll = i, 0; tab = C.TABS[i][1] end
+            local on = C.tab == i
+            L.image(dl, on and 'glass/tab_on' or 'glass/tab_off', tx, y + (on and 0 or 3 * k), tw - 4 * k, th)
+            local fresh = false
+            if on then C.new[i] = C.seen else
+                for j = #C.lines, 1, -1 do
+                    if C.lines[j].id <= (C.new[i] or 0) then break end
+                    if i > 1 and C.lines[j].kind ~= 'battle' and C.lines[j].kind ~= 'exp' and o[t[1] .. '_' .. C.lines[j].kind] then fresh = true; break end
+                end
+            end
+            L.text(dl, t[2], tx + (tw - 4 * k) / 2, y + (on and 4 or 7) * k, 21 * k, fresh and L.GOLD or on and L.WHITE or L.SOFT, 0.5)
+        end
+    end
+    -- lines, newest at the bottom
+    local size = o.size * k
+    local lh, bottom, top = size * 1.12, y + h - 24 * k, py + 22 * k
+    if typing then bottom = bottom - 38 * k end
+    local fit = math.max(1, math.floor((bottom - top) / lh))
+    local width, skip, drawn = w - pad * 2 - 14 * k, C.scroll, 0
+    local rows, first = {}, nil
+    for i = #C.lines, 1, -1 do
+        local line = C.lines[i]
+        if o[tab .. '_' .. line.kind] then
+            local r = wrap(line, math.floor(width), math.floor(size * 10) / 10, o.stamps)
+            for j = #r, 1, -1 do
+                if skip > 0 then skip = skip - 1 elseif #rows <= fit then rows[#rows + 1] = { line, j, r[j] } end
+            end
+            if #rows > fit then break end
+        end
+    end
+    if skip > 0 then C.scroll = math.max(0, C.scroll - skip) end
+    local more = #rows > fit
+    for n = 1, math.min(fit, #rows) do
+        local line, j, s = rows[n][1], rows[n][2], rows[n][3]
+        local ly = bottom - n * lh
+        local born = math.min(1, (now - line.at) / 0.25)         -- a new line slides in
+        local lx = x + pad + (1 - born) * 14 * k
+        if j == 1 and line.head > 0 then                         -- the speaker in full colour, the words softer
+            local cut = line.head + (o.stamps and #line.time + 2 or 0)
+            local who = s:sub(1, cut)
+            lx = lx + L.text(dl, who, lx, ly, size, line.color, 0, false, born, true)
+            s = s:sub(cut + 1)
+        end
+        local c = line.color
+        if line.head > 0 then c = { c[1] * 0.45 + 0.53, c[2] * 0.45 + 0.53, c[3] * 0.45 + 0.54 } end
+        L.text(dl, s, lx, ly, size, c, 0, false, born, true)
+    end
+    if wheel ~= 0 then C.scroll = math.max(0, C.scroll + (wheel > 0 and 3 or -3)); if wheel > 0 and not more then C.scroll = math.max(0, C.scroll - 3) end end
+    local ax = x + w - 34 * k
+    if more and (hover or C.scroll > 0) then L.image(dl, 'glass/scroll_up', ax, top, 16 * k, 10 * k) end
+    if C.scroll > 0 then
+        L.image(dl, 'glass/scroll_down', ax, bottom - 12 * k, 16 * k, 10 * k, 0.7 + 0.3 * math.sin(now * 5))
+        if click and my > bottom - 34 * k and mx > ax - 14 * k then C.scroll = 0 end
+    end
+    -- what you're typing
+    if typing then
+        local iy = y + h - 58 * k
+        L.panel(dl, 'glass/input', x + 16 * k, iy, w - 32 * k, 36 * k, 0.03, 0.4, 12 * k)
+        local ok, s = pcall(vana.encoding.from_shift_jis, typed or '')
+        s = (ok and s or typed or ''):gsub('[%z\1-\31]', '')
+        local room = w - 62 * k
+        while #s > 1 and L.width(s, size) > room do              -- the end of a long line stays in view
+            local n = 2
+            while (s:byte(n) or 0) >= 0x80 and (s:byte(n) or 0) < 0xC0 do n = n + 1 end
+            s = s:sub(n)
+        end
+        local tw = L.text(dl, s, x + 24 * k, iy + 18 * k - size * 0.58, size, L.WHITE)
+        if now % 1 < 0.55 then dl:AddRectFilled({ x + 26 * k + tw, iy + 8 * k }, { x + 28 * k + tw, iy + 28 * k }, L.rgba(1, 0.9, 0.55, 1), 0) end
+    end
+    L.a = base
+end
+return C

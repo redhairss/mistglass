@@ -1,0 +1,368 @@
+WIDTHS = { [32]=0.16, [33]=0.26, [34]=0.31, [35]=0.53, [36]=0.44, [37]=0.84, [38]=0.70, [39]=0.18, [40]=0.29, [41]=0.30, [42]=0.38, [43]=0.48, [44]=0.23, [45]=0.31, [46]=0.23, [47]=0.29, [48]=0.47, [49]=0.47, [50]=0.47, [51]=0.47, [52]=0.47, [53]=0.47, [54]=0.47, [55]=0.47, [56]=0.47, [57]=0.47, [58]=0.23, [59]=0.23, [60]=0.48, [61]=0.48, [62]=0.48, [63]=0.34, [64]=0.83, [65]=0.59, [66]=0.55, [67]=0.52, [68]=0.65, [69]=0.49, [70]=0.44, [71]=0.60, [72]=0.69, [73]=0.28, [74]=0.32, [75]=0.56, [76]=0.42, [77]=0.79, [78]=0.69, [79]=0.64, [80]=0.53, [81]=0.64, [82]=0.57, [83]=0.48, [84]=0.49, [85]=0.63, [86]=0.57, [87]=0.90, [88]=0.61, [89]=0.54, [90]=0.54, [91]=0.29, [92]=0.29, [93]=0.29, [94]=0.43, [95]=0.45, [96]=0.39, [97]=0.47, [98]=0.52, [99]=0.39, [100]=0.52, [101]=0.47, [102]=0.31, [103]=0.49, [104]=0.53, [105]=0.25, [106]=0.28, [107]=0.47, [108]=0.25, [109]=0.80, [110]=0.52, [111]=0.49, [112]=0.51, [113]=0.51, [114]=0.33, [115]=0.38, [116]=0.33, [117]=0.52, [118]=0.43, [119]=0.69, [120]=0.45, [121]=0.43, [122]=0.42, [123]=0.29, [124]=0.31, [125]=0.29, [126]=0.48 }
+-- Runs the real add-on against a pretend game and prints every draw call. usage: luajit tests/mock.lua addon/mistglass
+local dir = arg[1]
+local raw_open, raw_dofile = io.open, dofile
+local function fix(p) return (p:gsub('\\', '/')) end
+io.open = function(p, m) return raw_open(fix(p), m) end
+dofile = function(p) return raw_dofile(fix(p)) end
+package.path = dir .. '/?.lua;' .. package.path
+addon = { path = dir .. '\\' }
+bit = require('bit')
+local h, size = {}, 20
+local function out(...) local t = { ... }; for i = 1, #t do t[i] = tostring(t[i]) end; io.stdout:write(table.concat(t, '\t'), '\n') end
+print = function(...) io.stderr:write(table.concat({ ... }, ' '), '\n') end
+local dl = {}
+function dl:AddImage(t, a, b, u, v, c) out('IMG', t, a[1], a[2], b[1], b[2], u[1], u[2], v[1], v[2], c) end
+function dl:AddText(p, c, s) out('TXT', FONT or 'none', size, p[1], p[2], c, s) end
+function dl:AddRectFilled(a, b, c, r) out('RECT', a[1], a[2], b[1], b[2], c, r or 0) end
+function dl:AddRectFilledMultiColor(a, b, c, _, d) out('GRAD', a[1], a[2], b[1], b[2], c, d) end
+function dl:AddRect(a, b, c) for _, l in ipairs({ { a[1], a[2], b[1], a[2] + 2 }, { a[1], b[2] - 2, b[1], b[2] }, { a[1], a[2], a[1] + 2, b[2] }, { b[1] - 2, a[2], b[1], b[2] } }) do out('RECT', l[1], l[2], l[3], l[4], c, 0) end end
+function dl:AddCircleFilled(c, r, col) out('RECT', c[1] - r, c[2] - r, c[1] + r, c[2] + r, col, r) end
+function dl:AddTriangleFilled(a, b, c, col) out('TRI', a[1], a[2], b[1], b[2], c[1], c[2], col) end
+UI = { press = {}, set = {}, drag = nil, wheel = 0, depth = 0, colors = 0, vars = 0 }
+local now_win
+local imgui = { GetForegroundDrawList = function() return dl end,
+    Begin = function(n) UI.depth = UI.depth + 1; now_win = n; return true end, End = function() UI.depth = UI.depth - 1 end,
+    BeginTabBar = function() return true end, EndTabBar = function() end, BeginTabItem = function() return true end, EndTabItem = function() end,
+    InvisibleButton = function() return UI.click ~= nil and now_win == UI.over end, GetMousePos = function() local c = UI.click or { 0, 0 }; return c[1], c[2] end,
+    CollapsingHeader = function() return true end, IsItemActive = function() return now_win == 'Mistglass macro line' or UI.drag ~= nil and now_win == 'Mistglass move ' .. UI.drag[1] end,
+    IsItemHovered = function() return now_win == UI.over end, IsMouseClicked = function() return UI.click ~= nil end, GetMouseDragDelta = function() if UI.drag then return UI.drag[2], UI.drag[3] end return 0, 0 end,
+    GetIO = function() return { MouseWheel = UI.wheel } end, Button = function(l) return UI.press[l] end, BeginPopup = function() return UI.popup end,
+    PushStyleColor = function() UI.colors = UI.colors + 1 end, PopStyleColor = function(n) UI.colors = UI.colors - n end,
+    PushStyleVar = function(i) assert(i, 'unknown style name'); UI.vars = UI.vars + 1 end, PopStyleVar = function(n) UI.vars = UI.vars - n end,
+    Checkbox = function(l, t) if UI.set[l] ~= nil then t[1] = UI.set[l]; return true end return false end,
+    SliderInt = function(l, t) if UI.set[l] ~= nil then t[1] = UI.set[l]; return true end return false end, SetTooltip = function() end,
+    GetBackgroundDrawList = function() return dl end, AddFontFromFileTTF = function(f) return fix(f) end,
+    PushFont = function(f, s) FONT, size = f, s end, PopFont = function() end, CalcTextSize = function(s) local w = 0; for i = 1, #s do w = w + (WIDTHS[s:byte(i)] or 0.47) end return w * size * 0.84, size end }
+for _, n in ipairs({ 'SetKeyboardFocusHere', 'PushItemWidth', 'PopItemWidth' }) do imgui[n] = function() end end
+imgui.InputText = function(_, b) if UI.typed then b[1] = UI.typed; UI.typed = nil; return true end return false end
+package.loaded.imgui, package.loaded.d3d8, package.loaded.common = imgui, {}, true
+for _, n in ipairs({ 'SetNextWindowPos', 'SetNextWindowSize', 'SameLine', 'TextUnformatted', 'Separator', 'PushID', 'PopID', 'OpenPopup', 'EndPopup', 'CloseCurrentPopup' }) do imgui[n] = function() end end
+ImGuiStyleVar_WindowPadding, ImGuiStyleVar_WindowRounding, ImGuiStyleVar_FrameRounding = 2, 3, 12
+local V, store, saves = {}, nil, 0
+TYPED, WATCH, PCT, WIN = nil, {}, 0, {}
+local XP = 2140
+vana = { chat = { input = function() return TYPED or '', TYPED ~= nil end }, encoding = { from_shift_jis = function(s) return s end },
+    ashita = { parse_auto_translate = function(s) return s end }, on = function(n, f) h[n] = h[n] or {}; table.insert(h[n], f) end, log = print, packets = { last = function() end },
+    settings = { register = function(o) store = { data = o.defaults, save = function() saves = saves + 1 end }; return store end },
+    gameui = { window = function(n) return WIN[n] end, add = function() end, press = function(w, r) PRESSED = w .. r; return true end, watch = function(w, f) for _, n in ipairs(type(w) == 'table' and w or { w }) do WATCH[n] = f end return 1 end, hide = function(w) V[w] = true end, show = function(w) V[w] = nil end },
+    ui = { screen = function() return 1920, 1080 end, interface_hidden = function() return false end },
+    gamedata = { jobs = { [8] = { name = 'Dark Knight', short = 'DRK' }, [5] = { name = 'Red Mage', short = 'RDM' } }, zones = { [107] = { name = 'South Gustaberg' } } } }
+-- a level 34 Dark Knight / Warrior and the real tables, where the game is installed
+local GD = (os.getenv('XIFOREVER') or '.') .. '/VanaCore/addons/vanacore/libs/gamedata/'      -- (the game's tables, from an XI: Forever Offline folder)
+for _, n in ipairs({ 'spells', 'abilities', 'weapon_skills', 'traits' }) do local ok, t = pcall(raw_dofile, GD .. n .. '.lua'); vana.gamedata[n] = ok and t or {} end
+vana.gamedata.items = { [4112] = { name = 'Potion', category = 'usable', use_targets = 1, description = 'Restores 50 HP.' }, [500] = { name = 'Rock', category = 'general' }, [14672] = { name = 'Warp Ring', category = 'armor', max_charges = 1, use_targets = 1 } }
+local function bits(n, on) local t = {}; for _, i in ipairs(on) do local b = math.floor(i / 8) + 1; t[b] = bit.bor(t[b] or 0, bit.lshift(1, i % 8)) end; local o = {}; for i = 1, n do o[i] = string.char(t[i] or 0) end; return table.concat(o) end
+CATCH, RAN, RECAST = {}, {}, { abilities = { [87] = 60 * 95 }, spells = {} }
+vana.gameui.catch = function(w, e, i, f) if not f then f, i = i, nil end; CATCH[#CATCH + 1] = { w = w, e = e, i = i, f = f }; return #CATCH end
+vana.gameui.on = vana.gameui.catch; vana.gameui.off = function(id) CATCH[id] = false end; vana.gameui.windows = function() local t = {}; for n in pairs(WIN) do t[#t + 1] = n end; return t end
+function FIRE(w, e, i) for n = 1, #CATCH do local c = CATCH[n]; if c and (c.w == w or (c.w == 'main_menu' and w == 'menuwind')) and c.e == e and (c.i == nil or c.i == i) then c.f({ menu = w, event = e, item = i }) end end end
+vana.chat.run = function(l) RAN[#RAN + 1] = l end; vana.gamepad = { bindings = function() return { xinput = false, confirm = 1, cancel = 2 } end }
+local now, E0 = 1797828000, 0x3C307D70
+local function member(i, name, hp, max, mp, tp, extra)
+    local m = { active = true, name = name, id = 100 + i, target_index = 0x400 + i, hp = hp, hp_max = max, hpp = math.floor(hp / max * 100), mp = mp, mpp = 80, tp = tp, zone = 107 }
+    for k, v in pairs(extra or {}) do m[k] = v end; return m
+end
+local none = { active = false, target_index = 0 }
+local party = { leader = 101, members = { member(1, 'Adventurer', 1263, 1290, 688, 1740), member(2, 'Aldric', 1842, 1842, 60, 3000),
+    member(3, 'Mirelle', 517, 1117, 659, 420), member(4, 'Tovan', 210, 1190, 74, 1000), member(5, 'Sable', 978, 978, 493, 0), member(6, 'Wren', 1, 1, 0, 0, { zone = 230 }) } }
+local at = { [0x401] = { 60, -190 }, [0x402] = { 72, -180 }, [0x403] = { 40, -200 }, [0x404] = { 66, -214 }, [0x405] = { 400, -190 } }
+local foe = { [20] = { 95, -160 }, [21] = { 20, -140 }, [22] = { 110, -230 } }
+vana.game = { recasts = function() return RECAST end, spells = function() return bits(128, { 1, 4, 144, 145, 220, 230, 245, 247, 252, 260, 275 }) end, abilities = function() return bits(224, { 96, 97, 98, 512 + 49, 512 + 51, 512 + 77, 512 + 35, 512 + 97, 1536 + 3 }) end,
+    container = function(b) return b == 0 and { capacity = 81, [0] = { id = 65535, count = 9 }, [1] = { id = 4112, count = 3 }, [2] = { id = 500, count = 1 }, [3] = { id = 4112, count = 2 }, [4] = { id = 14672, count = 1 } } or {} end, equipment = function() return { [13] = { container = 0, index = 4 } } end,
+    party = function() return party end, zoning = function() return false end, player_zone = function(z) return z end,
+    target = function() return { active = true, index = 20, locked = true } end, world = function() return { server_time = now } end,
+    player = function()
+        local ids, ends = { 40, 41, 33, 43, 80, 94, 251, 3, 149, 253, 999 }, { 1520, 1490, 176, 142, 65, 170, 1700, 8, 54, 9000, 30 }
+        local a, b = {}, {}
+        for i = 1, 32 do a[i] = ids[i] or 255; b[i] = ids[i] and (now - E0 + ends[i]) * 60 % 4294967296 or 0 end
+        return { main_job = JOB or 5, main_job_level = JOB and 34 or 42, sub_job = JOB and 1 or 3, sub_job_level = JOB and 17 or 21, exp = XP, exp_needed = 5600, limit_points = 0, merit_points = 0, hp_max = 1290, mp_max = 160, attack = 142, defense = 118, stats = { str = 39, dex = 29, vit = 34, agi = 24, int = 27, mnd = 26, chr = 22 }, stat_modifiers = { str = 3, dex = 16, vit = 1, agi = -2, int = 7, mnd = 0, chr = 5 }, status_icons = a, status_timers = b }
+    end,
+    entity = function(i)
+        if i == 20 then return { name = 'Goblin Smithy', is_monster = true, claimed = true, hpp = 62, distance_yalms = 4.8 } end
+        local p = at[i]; return p and { x = p[1], y = p[2], heading = -0.9, is_pc = i == 0x401 } end }
+local ent = { GetSpawnFlags = function(_, i) return foe[i] and 0x10 or 0 end, GetHPPercent = function() return 100 end, GetRenderFlags0 = function() return 1 end,
+    GetDistance = function() return 900 end, GetLocalPositionX = function(_, i) return foe[i][1] end, GetLocalPositionY = function(_, i) return foe[i][2] end }
+AshitaCore = { GetMemoryManager = function() return { GetEntity = function() return ent end, GetCastBar = function() return { GetPercent = function() return PCT end } end } end }
+local L = require('mist.lib')
+L.load = function(f) local x = raw_open(dir .. '/' .. fix(f)); if not x then return nil end; x:close(); return { ptr = fix(f) } end
+require('mist.main')
+for _, f in ipairs(h.load) do f() end
+-- a party effects packet, as the server lays it out
+local pk = { string.rep('\0', 4) }
+for i = 2, 6 do
+    local ids = ({ [2] = { 40, 41, 58 }, [3] = { 43, 42, 257 }, [4] = { 3, 13 } })[i] or {}
+    local mask, low = 0, ''
+    for j = 0, 31 do local v = ids[j + 1] or 255; if v > 255 then mask = mask + math.floor(v / 256) * 4 ^ j end; low = low .. string.char(v % 256) end
+    pk[#pk + 1] = string.char(100 + i, 0, 0, 0) .. '\0\0\0\0' .. string.char(mask % 256) .. string.rep('\0', 7) .. low
+end
+for _, f in ipairs(h.packet_in) do f({ id = 0x076, data = table.concat(pk) }) end
+assert(require('mist.hud').buffs[103][3] == 257, 'party effects over 255 are read wrong')
+local function frame() for _, f in ipairs(h.present) do f() end; assert(UI.depth == 0 and UI.colors == 0 and UI.vars == 0, 'a window or style left open') end
+local function hear(mode, s) for _, f in ipairs(h.text_in) do f({ mode = mode, message = s }) end end
+hear(9, 'Wren : Anyone up for the Gusgen Mines run tonight?'); hear(14, '<Halden> Selling two stacks of fire crystals in Bastok, cheap.')
+hear(121, 'Obtained: \30\2Mythril Ore\30\1.'); hear(13, '(Mirelle) Refresh is up. Pulling the next one when Tovan is healed.')
+hear(28, 'Adventurer hits the Goblin Smithy for 238 points of damage.'); hear(29, 'The Goblin Smithy readies Bomb Toss.')
+hear(28, 'Aldric uses Provoke. The Goblin Smithy is provoked.'); hear(12, 'Sable>> I can bring my white mage if you still need one, just give me a few minutes to get to the zone line.')
+hear(131, 'Adventurer gains 212 experience points.'); hear(13, '(Aldric) nice, chain 4!'); hear(152, 'never shown')
+local T = require('mist.chat')
+local real, skipped = os.clock, 0
+os.clock = function() return real() + skipped end
+local function win(name, texts, cur, over)
+    local rows, lines = {}, {}
+    for i, t in ipairs(texts) do rows[i] = { id = i, text = over and '' or t, x = 10, y = i * 20, w = 100, h = 18, drawn = true, disabled = i == 5 }; lines[i] = { text = t, x = 14, y = i * 20 + 2, w = 50, h = 14 } end
+    WIN[name] = { name = name, rows = rows, lines = lines, cursor = cur, focused = true, drawn = true }
+end
+local W, B = require('mist.menu'), require('mist.bars')
+-- gear, and a camera
+local I = vana.gamedata.items
+local function gear(id, name, slots, level, mods, dmg, delay, jobs) I[id] = { name = name, category = 'armor', slots = slots, level = level, jobs = jobs or 256, races = 510, mods = mods, damage = dmg, delay = delay, description = name .. ', for the test.' } end
+gear(100, 'Federation Scythe', 1, 34, { MP = 12 }, 53, 498); gear(101, 'Brass Zaghnal', 1, 25, { STR = 1 }, 40, 480); gear(102, 'Death Scythe', 1, 50, {}, 70, 500); gear(103, 'Magna Jerkin', 32, 30, { DEF = 28, VIT = 2 }); gear(104, 'Eisenplatte', 32, 29, { DEF = 34, STR = 2, VIT = 4, AGI = -3, HP = 10 })
+gear(105, 'White Robe', 32, 10, {}, nil, nil, 8); gear(106, 'Empress Hairpin', 16, 24, { DEX = 3, AGI = 3 }); gear(107, 'Winged Boots +1', 256, 30, { DEF = 8, AGI = 3 }); gear(108, 'Zamburak +1', 4, 34, {}, 30, 280); gear(109, 'Courage Ring', 24576, 14, { STR = 2 }); gear(110, 'Magna Gauntlets', 64, 30, { DEF = 9 })
+local function kit()
+    local t = { capacity = 81 }; for i, id in ipairs({ 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110 }) do t[i] = { id = id, count = 1 } end
+    vana.game.container = function(b) return b == 0 and t or nil end
+    WORN = { [0] = 1, [2] = 9, [4] = 7, [5] = 4, [6] = 11, [8] = 8, [13] = 10 }
+    vana.game.equipment = function() local e = {}; for s2 = 0, 15 do e[s2] = { container = 0, index = WORN[s2] or 0 } end; return e end
+    vana.packets.inject = function(incoming, id, d) assert(not incoming and id == 0x050 and #d == 8); WORN[d:byte(6)] = d:byte(5) ~= 0 and d:byte(5) or nil; SENT = (SENT or 0) + 1 end
+    CAM = { on = false, have = false, hold = false }
+    vana.camera = { state = function() return CAM end, free = function(on) CAM = { on = on, have = on, hold = false }; return on end, hold = function(on) CAM.hold = on end, set_pose = function(x, y, z, yaw, tilt) CAM.pose = { x, y, z, yaw, tilt }; return true end }
+    vana.world = { to_screen = function(x, y, z) local p = CAM.pose; local d = math.sqrt((x - p[1]) ^ 2 + (y - p[3]) ^ 2); return 960, 540 + (z - p[2]) / d * 900, d end, visible = function() return true end }
+    local ent = vana.game.entity; vana.game.entity = function(i) local e = ent(i); if e and i == 0x401 then e.z, e.race = -20, 3 end; return e end
+end
+local cmd, Y = h.command[1], require('mist.layout')
+-- the game's macros, as its library gives them
+FILES, PAGE = {}, { book = 0, page = 9 }
+local MACROS = { [0] = { 'Souleat', { '/ja "Souleater" <me>', '/wait 1', '/ws "Spinning Scythe" <t>' } }, [1] = { 'Drain', { '/ma "Drain" <t>' } }, [2] = { 'Stun', { '/ma "Stun" <t>', '/p Stunning <t>!' } }, [10] = { 'Lastres', { '/ja "Last Resort" <me>' } }, [11] = { 'Potion', { '/item "Potion" <me>' } } }
+PAGES = {}
+local function pg() local n = PAGE.book * 10 + PAGE.page; PAGES[n] = PAGES[n] or {}; return PAGES[n] end
+for i, m in pairs(MACROS) do pg()[i] = { name = m[1], lines = { m[2][1] or '', m[2][2] or '', m[2][3] or '', '', '', '' } } end
+_G.T = function(t) return t end
+package.loaded['ffxi.macros'] = { get_fsmacro = function() return 0x1000 end, get_name = function(i) return pg()[i] and pg()[i].name or '' end, get_line = function(i, j) return pg()[i] and pg()[i].lines[j + 1] or '' end,
+    clear = function(i) pg()[i] = nil end, set = function(i, n, l) assert(#n <= 8 and #l == 6); for j = 1, 6 do assert(#l[j] <= 60) end; if NOTAKE then return end; pg()[i] = { name = n, lines = { unpack(l) } } end,
+    set_book = function(b) PAGE.book = b end, set_page = function(p) PAGE.page = p end }
+ashita = { memory = { read_uint32 = function(a) return a == 0x1000 + 0x1DBC and PAGE.page * 2 or a == 0x1000 + 0x1DC0 and PAGE.book or 0 end } }
+vana.paths = { game = 'GAME', install = 'INST' }
+vana.fs = { exists = function(p) return FILES[p] ~= nil end, create_dir = function() return true end, write = function(p, d) FILES[p] = d; return true end,
+    list = function(d) local t = {}; for p in pairs(FILES) do local n = p:match('^GAME\\USER\\65\\([^\\]+)$'); if n and d == 'GAME\\USER\\65' then t[#t + 1] = n end end; return t end }
+do local was = io.open; io.open = function(p, m) if FILES[p] then return { read = function() return FILES[p] end, close = function() end } end return was(p, m) end end
+local GAME = raw_dofile('tests/windows.lua')
+local function place_small() local d = store.data; d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63 end
+local MAIN = { 'Status', 'Equipment', 'Magic', 'Items', 'Synthesis', 'Abilities', 'Party', 'Trade', 'Search', 'Linkshell', 'RegionInfo', 'Map' }
+if arg[2] == 'pane' then             -- pane <main row> <window> [window...]: those windows of the game, up together
+    JOB = 8; place_small(); local bag = {}
+    for i, n in ipairs({ 'Shall Shell', 'Blind', 'Harvester', 'Rikonodo', 'Holy Bolt', 'Brass Grip +1', 'Empress Hairpin', "Deimos's Cuirass", 'Magna Gauntlets', 'Magna M Chausses' }) do vana.gamedata.items[900 + i] = { name = n }; bag[i] = { id = 900 + i, count = 1 } end
+    vana.game.container = function(b) return b == 0 and bag or nil end; L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
+    win('menuwind', MAIN, tonumber(arg[3])); skipped = 1; frame(); WIN = {}; for i = 4, #arg do WIN[arg[i]] = assert(GAME[arg[i]], arg[i]) end
+    for i = 1, 40 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'macros' then
+    JOB = 8; place_small(); win('menuwind', MAIN, 6); skipped = 1; frame(); WIN = { mcrmenu = GAME.mcrmenu }; frame(); skipped = 1.5; frame(); FIRE('mcrmenu', 'select', 1); skipped = 1.8; frame()
+    if arg[3] then for _, e in ipairs({ 'select', 'down', 'down', 'select', 'down', 'select', 'down', 'select' }) do FIRE('mcrmenu', e, 1); skipped = skipped + 0.1; frame() end end
+    skipped = skipped + 1; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'bar' then place_small(); WIN = { mcr1long = { name = 'mcr1long', drawn = true } }; skipped = 1; frame(); out('CUT'); frame(); return end
+if arg[2] == 'child' then
+    JOB = 8; local d = store.data
+    d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63
+    win('menuwind', { 'Status', 'Equipment', 'Magic', 'Items', 'Synthesis', 'Abilities', 'Party', 'Trade', 'Search', 'Linkshell', 'RegionInfo', 'Map' }, 1); skipped = 1; frame(); WIN = {}
+    win('statcom2', { 'Profile', 'JobLevels', 'MasterLevels', 'CombatSkl.', 'MagicSkl.', 'CraftSkl.', 'Currencies', 'Currencies2', 'Unity', 'Play Time' }, 2); frame(); skipped = 2; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'equip' then
+    kit(); JOB = 8; store.data.scale = 0.72; win('menuwind', { 'Status', 'Equipment', 'Magic' }, 2); skipped = 1; frame(); FIRE('menuwind', 'select', 2); skipped = 1.2; frame(); if arg[3] == 'pick' then FIRE('menuwind', 'right', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'select', 2); FIRE('menuwind', 'down', 2) end
+    for i = 1, 80 do skipped = skipped + 0.02; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'lists' then
+    JOB = 8; local d = store.data
+    d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63
+    win('playermo', { 'Attack', 'Magic', 'Abilities', 'Items', 'Trade', 'Check' }, arg[3] == 'magic' and 2 or 3); skipped = 1; frame()
+    local id = arg[3] == 'magic' and 2 or 3; FIRE('playermo', 'select', id); frame()
+    if arg[3] ~= 'magic' then FIRE('playermo', 'select', id); FIRE('playermo', 'down', id) end
+    frame(); skipped = 2; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'small' then
+    local d = store.data
+    d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30
+    win('playermo', { 'Attack', 'Magic', 'Abilities', 'Items', 'Trade', 'Check' }, 2); WIN.helpwind = { lines = { { text = 'Cast magic spells.', x = 1, y = 1 } } }
+    skipped = 1; frame(); hear(50, 'Adventurer starts casting Cure IV on Tovan.'); frame(); PCT = 0.3; frame(); PCT = 0.62; for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'edit' then TYPED = '/p Careful, there are two more around the corner'; store.data.map.round = true; assert(cmd({ command = '/mist edit' })); skipped = 1; frame(); skipped = 1.7; frame(); return end
+skipped = 1; frame()
+assert(V.party_list and V.target_window and V.status_icons, 'the game windows are not hidden')
+if arg[2] ~= 'test' then return end
+out = function() end
+assert(cmd({ command = '/mist' }) and not cmd({ command = '/mistake' }) and not cmd({ command = '/echo /mist' }), 'commands')
+frame()
+cmd({ command = '/mist target' }); assert(not store.data.target.on and not V.target_window, 'turning a piece off gives the game its own back')
+cmd({ command = '/mist target' }); assert(V.target_window)
+-- moving: from bottom right to near the top left, then a bigger screen keeps the corner
+local D = store.data
+cmd({ command = '/mist edit' }); frame()
+local x, y = Y.box(D, 'party', 1920, 1080)
+UI.drag = { 'party', -x + 43, -y + 57 }; frame(); frame(); UI.drag = nil; frame()
+local x2, y2 = Y.box(D, 'party', 1920, 1080)
+assert(math.abs(x2 - 40) < 1 and math.abs(y2 - 60) < 1 and D.party.ax == 0 and D.party.ay == 0 and saves > 0, 'dragging: ' .. x2 .. ',' .. y2)
+local x3, y3 = Y.box(D, 'party', 3840, 2160); assert(math.abs(x3 - 80) < 2 and math.abs(y3 - 120) < 2, 'another resolution')
+UI.drag = { 'map', 5000, 5000 }; frame(); UI.drag = nil; frame()
+local mx, my, mw, mh = Y.box(D, 'map', 1920, 1080); assert(mx + mw <= 1920.5 and my + mh <= 1080.5, 'kept on the screen')
+assert(T.lines[3].text == 'Obtained: Mythril Ore.' and T.lines[4].kind == 'party' and #T.lines == 11 - 1, 'chat lines ' .. #T.lines)
+assert(V.chat_log and V.chat_input); cmd({ command = '/mist chat' }); assert(not V.chat_log); cmd({ command = '/mist chat' })
+cmd({ command = '/mist edit' }); for i = 1, 60 do hear(28, 'Battle line ' .. i .. ' ' .. ('word '):rep(i % 30)) end
+hear(9, ('x'):rep(700)); hear(9, ('\227\129\130'):rep(300)); frame()
+UI.over, UI.wheel = 'Mistglass chat', 1; for i = 1, 200 do frame() end; assert(T.scroll > 20 and T.scroll < 400, 'scrolling stops at the oldest line: ' .. T.scroll)
+UI.wheel = -1; for i = 1, 200 do frame() end; assert(T.scroll == 0); UI.wheel = 0
+local cx, cy = Y.box(D, 'chat', 1920, 1080); UI.click = { cx + 44 + 110 * 4 + 20, cy + 10 }; frame(); assert(T.tab == 5, 'clicking a tab'); UI.click, UI.over = nil, nil
+T.tab = 1; TYPED = ('long '):rep(60); frame(); TYPED = nil; cmd({ command = '/mist edit' }); frame()
+D.version, D.outline, D.party.icons = nil, 0.62, 9; frame(); assert(D.outline == 1 and D.party.icons == 6, 'old settings moved to the new look')
+UI.over, UI.wheel = 'Mistglass move map', 1; frame(); UI.over, UI.wheel = nil, 0; assert(math.abs(D.map.scale - 1.05) < 0.001, 'wheel')
+UI.set = { ['Opacity##alpha'] = 50 }; frame(); UI.set = {}; assert(D.party.alpha == 0.5 and D.map.alpha == 0.5, 'sliders')
+UI.popup, UI.press = true, { ['Yes, reset'] = true }; frame(); UI.popup, UI.press = false, {}
+assert(D.party.alpha == 1 and D.party.ax == 1 and D.map.scale == 1, 'reset')
+D.party.icons, D.map.zone = nil, nil; frame(); assert(D.party.icons == 6 and D.map.zone == true, 'old settings filled in')
+for _, n in ipairs({ 'tp', 'grow_up' }) do D.party[n] = false end; D.party.icons = 0; D.status.right = true; D.map.cone = false; D.target.percent = false; frame()
+-- menus: words from the buttons or from what was written; the mouse; a window that can't be read goes back to the game
+win('playermo', { 'Attack', 'Magic' }, 2, true); assert(not V.playermo); frame(); assert(V.playermo, 'hidden once it can be read'); assert(W.up.playermo.rows[2].text == 'Magic' and W.up.playermo.rows[2].cursor); frame()
+Y.edit = false; Y.reset(D); local mx, my, mw, mh, mk = Y.box(D, 'menu', 1920, 1080); UI.over, UI.click = 'Mistglass menu', { mx + 50, my + mh - 22 - 60 }; frame(); assert(PRESSED == 'playermo1', tostring(PRESSED)); UI.over, UI.click = nil, nil
+local many = {}; for i = 1, 30 do many[i] = 'Row ' .. i end; win('menuwind', many, 29); WIN.playermo = nil; frame()
+assert(W.up.menuwind.rows[29].cursor)
+-- buttons in another order than their numbers: ours stand as the game's do
+WIN.menuwind = { name = 'menuwind', cursor = 3, focused = true, drawn = true, rows = { { id = 1, text = 'C', x = 10, y = 60, w = 90, h = 18, drawn = true }, { id = 2, text = 'A', x = 10, y = 20, w = 90, h = 18, drawn = true }, { id = 3, text = 'B', x = 10, y = 40, w = 90, h = 18, drawn = true }, { id = 4, text = 'Hidden', x = 10, y = 80, w = 90, h = 18 } } }
+frame(); local r = W.up.menuwind.rows; assert(#r == 3 and r[1].text == 'A' and r[2].cursor and r[3].text == 'C', 'screen order')
+-- words only; then nothing at all: the game's own window comes back, and ours returns when it can be read again
+WIN.playermo = { name = 'playermo', cursor = 2, drawn = true, focused = true, rows = {}, lines = { { text = 'Magic', x = 5, y = 40, h = 14 }, { text = 'Attack', x = 5, y = 20, h = 14 } } }
+frame(); assert(W.up.playermo.rows[1].text == 'Attack' and W.up.playermo.rows[2].cursor)
+WIN.playermo.lines = {}; frame(); skipped = skipped + 0.6; frame(); assert(not V.playermo and not W.up.playermo, 'given back')
+win('playermo', { 'Attack' }, 1); frame(); assert(V.playermo and W.up.playermo); WIN.playermo.closing = true; frame(); assert(not W.up.playermo); WIN = {}; frame(); assert(not W.up.menuwind)
+-- the Action Menu's buttons keep fixed names: what's written on them counts
+Y.reset(D); JOB = 8
+WIN = { playermo = { name = 'playermo', cursor = 3, count = 3, focused = true, drawn = true, rows = { { id = 1, text = 'Chat', x = 37, y = 949, w = 88, h = 16 }, { id = 2, text = 'Abilities', x = 37, y = 965, w = 88, h = 16 }, { id = 3, text = 'Magic', x = 37, y = 981, w = 88, h = 16 }, { id = 4, text = 'Items', x = 37, y = 997, w = 88, h = 16 } },
+    lines = { { text = 'Attack', x = 41, y = 949, h = 14 }, { text = 'Magic', x = 42, y = 966, h = 14 }, { text = 'Abilities', x = 42, y = 982, h = 14 } } } }
+frame(); r = W.up.playermo.rows; assert(#r == 3 and r[1].text == 'Attack' and r[2].text == 'Magic' and r[3].text == 'Abilities' and r[3].cursor, 'written words win')
+-- its lists: abilities (three kinds), one on its timer, back, and out
+local S = require('mist.list')
+local function names() local t = {}; for _, x in ipairs(S.open.cat and S.open.cats[S.open.cat].rows or S.open.cats) do t[#t + 1] = x.name end; return table.concat(t, ',') end
+FIRE('playermo', 'select', 1); assert(not S.open); FIRE('playermo', 'select', 3); assert(S.open and names() == 'Job Abilities,Weapon Skills,Job Traits', names()); frame()
+FIRE('playermo', 'select', 3); assert(names() == 'Berserk,Last Resort,Weapon Bash,Souleater' or names():find('Last Resort'), names()); assert(not names():find('Phantom')); frame()
+local function to(n) for i = 1, 40 do local l = S.open.cat and S.open.cats[S.open.cat].rows or S.open.cats; if l[S.open.at].name == n then return end; FIRE('playermo', 'down', 3) end; error('no ' .. n .. ' in ' .. names()) end
+to('Last Resort'); FIRE('playermo', 'select', 3); assert(S.open and not S.pending, 'on its timer: not used')
+local function key(down) local took; for _, f in ipairs(h.key) do took = f(0x1B, down and 1 or 0x80000001 - 4294967296) or took end return took end
+skipped = skipped + 0.3; frame(); assert(key(true) and S.open and not S.open.cat, 'cancel steps back'); assert(key(true), 'held: still ours'); key(false); skipped = skipped + 0.2
+to('Weapon Skills'); FIRE('playermo', 'select', 3); to('Slice'); party.members[1].tp = 1740; FIRE('playermo', 'select', 3); assert(not S.open and PRESSED == 'playermonil' or S.pending, 'used'); 
+WIN.playermo.closing = true; skipped = skipped + 0.2; frame(); assert(RAN[1] == '/ws "Slice" <t>', tostring(RAN[1])); frame(); assert(#RAN == 1)
+assert(not key(true), 'nothing open: the game has its cancel key'); key(false)
+-- magic: only what this job can cast at this level, straight to the list when there's one kind
+WIN.playermo.closing = nil; skipped = skipped + 0.3; frame(); FIRE('playermo', 'select', 2); assert(S.open and S.open.cat == 1, 'one kind'); assert(not names():find('Cure') and names():find('Drain') and not names():find('Fire II'), names()); print('DRK 34 magic: ' .. names())
+skipped = skipped + 0.3; frame(); do local took; for _, f in ipairs(h.dinput_button) do took = f({ button = 50, state = 128 }) or took; f({ button = 50, state = 0 }) end; assert(took) end; skipped = skipped + 0.2; assert(not S.open, 'pad cancel closes')
+FIRE('playermo', 'select', 2); to('Drain')
+-- the press reaches the list and the row under it: used once, not opened again; the menu refuses to close twice, and nothing is cast until it has
+local refuse, real_press = 2, vana.gameui.press
+vana.gameui.press = function(w, r, e) if e == 'cancel' then if refuse > 0 then refuse = refuse - 1; return false, "isn't taking keys now" end; WIN[w].closing = true end; return real_press(w, r, e) end
+do local hit = {}; for n = #CATCH, 1, -1 do local c = CATCH[n]; if c and c.w == 'playermo' and c.e == 'select' and (c.i == nil or c.i == 2) then hit[#hit + 1] = c.f end end; assert(#hit >= 2); for _, f in ipairs(hit) do f({ item = 2 }) end end
+assert(not S.open and S.pending, 'used, and stays closed'); for i = 1, 2 do skipped = skipped + 0.02; frame(); assert(S.pending and not WIN.playermo.closing and #RAN == 1, 'refused: asked again') end
+skipped = skipped + 0.02; frame(); assert(WIN.playermo.closing, 'told to close'); frame(); vana.gameui.press = real_press; assert(not S.pending); WIN.playermo.closing = nil; skipped = skipped + 0.3; frame(); assert(RAN[2] == '/ma "Drain" <t>', tostring(RAN[2]))
+-- items; the menu moved to any corner keeps its list on the screen; the menu gone takes the list with it
+WIN.playermo.lines[1].text = 'Items'; frame(); FIRE('playermo', 'select', 1); assert(names() == 'Potion,Warp Ring' and S.open.cats[1].rows[1].count == 5, names())
+for _, c in ipairs({ { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } }) do D.menu.ax, D.menu.ay, D.menu.x, D.menu.y = c[1], c[2], 0, 0; local seen; out = function(k, t, a, b, e, f) if k == 'IMG' and tostring(t):find('glass/frame') then seen = { a, b, e, f } end end; skipped = skipped + 1; frame(); assert(S.open and seen, 'drawn'); assert(seen[1] >= -45 and seen[2] >= 0 and seen[3] <= 1965 and seen[4] <= 1081, table.concat(seen, ' ')) end
+out = function() end; WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; assert(not S.open, 'closed with the menu'); local live = 0; for i = 1, #CATCH do if CATCH[i] and CATCH[i].w ~= 'mcrmenu' then live = live + 1 end end; assert(live == 0, 'no key kept from the game: ' .. live)
+-- as the real game does it: the lit row's letters come back wrong, a press arrives a frame late, and the words go for a moment
+local function press_late(w, id, meanwhile)
+    local hit = {}; for n = 1, #CATCH do local c = CATCH[n]; if c and c.w == w and c.e == 'select' and (c.i == nil or c.i == id) then hit[#hit + 1] = n end end
+    assert(#hit > 0, 'the press is ours'); meanwhile(); frame(); for _, n in ipairs(hit) do if CATCH[n] then CATCH[n].f({ item = id }) end end
+end
+local function act(a, b, c) WIN.playermo = { name = 'playermo', cursor = 2, count = 3, focused = true, drawn = true, rows = { { id = 1, text = 'Chat', x = 37, y = 965, w = 88, h = 16 }, { id = 2, text = 'Abilities', x = 37, y = 981, w = 88, h = 16 }, { id = 3, text = 'Magic', x = 37, y = 997, w = 88, h = 16 } },
+    lines = { { text = a, x = 41, y = 965, h = 14 }, { text = b, x = 42, y = 982, h = 14 }, { text = c, x = 42, y = 998, h = 14 } } } end
+act('Attack', 'Magc', 'Abilities'); skipped = skipped + 1; frame(); assert(W.up.playermo.rows[2].text == 'Magic', W.up.playermo.rows[2].text)
+press_late('playermo', 2, function () act('Attack', 'Maglc', 'Abilities') end); assert(S.open and S.open.kind == 'magic', 'garbled letters'); for i = 1, 5 do skipped = skipped + 0.1; frame() end; assert(S.open, 'stays open')
+WIN.playermo.lines = {}; frame(); assert(S.open, 'words gone for a frame'); act('Attack', 'Magic', 'Abilities'); frame(); S.close(); skipped = skipped + 1; frame()
+press_late('playermo', 3, function () WIN.playermo.lines = {} end); assert(S.open and S.open.kind == 'abilities', 'words gone as it is pressed'); S.close(); WIN = {}; for i = 1, 4 do skipped = skipped + 0.3; frame() end
+-- the main menu: its own names, and what it opens stands against its right side while it waits on the left
+local function main_menu(garble) local n = { 'Status', 'Equipment', 'Magic', 'Items', 'Abilities', 'RegionInfo' }; local t = { name = 'menuwind', cursor = 5, count = 6, focused = true, drawn = true, rows = {}, lines = {} }
+    for i, x in ipairs(n) do t.rows[i] = { id = i, text = x, x = 1808, y = 38 + i * 16, w = 88, h = 16, drawn = true }; t.lines[i] = { text = garble and 'M?gicc' or x, x = 1812, y = 39 + i * 16, h = 14 } end; WIN.menuwind = t end
+main_menu(true); frame(); assert(W.up.menuwind.rows[3].text == 'Magic' and W.up.menuwind.rows[6].text == 'Region Info', 'its own names')
+press_late('menuwind', 5, function () main_menu(false) end); assert(S.open and S.open.kind == 'abilities', 'from the main menu'); S.close(); frame()
+local function sub(name, texts) WIN = { [name] = { name = name, cursor = 1, count = #texts, focused = true, drawn = true, rows = {}, lines = {} } }; for i, x in ipairs(texts) do WIN[name].rows[i] = { id = i, text = x, x = 1808, y = 38 + i * 16, w = 88, h = 16, drawn = true }; WIN[name].lines[i] = { text = x, x = 1812, y = 39 + i * 16, h = 14 } end end
+local function frames() local t = {}; out = function(k, p, a, b, c) if k == 'IMG' and tostring(p):find('glass/plaque') then t[#t + 1] = { a, c } end end; frame(); out = function() end; return t end
+sub('statcom2', { 'Profile', 'JobLevels', 'CombatSkl.', 'Mouse?Cam.' }); frame(); assert(V.statcom2 and W.up.statcom2.rows[3].text == 'Combat Skills' and W.up.statcom2.rows[4].text == 'Mouse / Camera'); assert(#frames() == 6, 'both drawn: ' .. #frames())
+sub('prty1', { 'Seek Party', 'Find Member', 'Request' }); for i = 1, 4 do skipped = skipped + 0.25; frame() end; assert(W.CHILDREN.prty1 and V.prty1 and W.up.prty1, 'a new plain list is taken in')
+do assert(D.learned and D.learned.prty1, 'remembered'); assert(V.searchma and V.region and V.menuwind and V.playermo, 'hidden before they open')
+    local n0 = W.root and W.root.name; assert(n0 == 'menuwind'); WIN = {}; frame(); assert(W.root, 'it waits between two menus'); main_menu(); frame(); assert(W.up.menuwind.born == 0, 'back without sliding in'); sub('prty1', { 'Seek Party', 'Find Member', 'Request' }); frame() end
+main_menu(); frame(); sub('query', { 'Yes', 'No' }); WIN.query.lines[3] = { text = 'Sell it all?', x = 1, y = 1, h = 14 }; for i = 1, 4 do skipped = skipped + 0.25; frame() end; assert(not W.CHILDREN.query and not V.query, 'a question stays the game\'s'); WIN = {}; for i = 1, 4 do skipped = skipped + 0.3; frame() end
+assert(W.command('Trust') == 'Trust' and W.command('Trade') == 'Trade' and W.command('Attcak') == 'Attack' and W.command('Items') == 'Items' and W.command('CheckK') == 'Check')
+WIN.inventor = { name = 'inventor', drawn = true, rows = {}, lines = { { text = 'Potion', x = 1, y = 2 } } }; for i = 1, 4 do skipped = skipped + 0.3; frame() end; assert(W.told['inventorlayout'], 'studied'); WIN = {}; JOB = nil
+-- the equipment screen
+do
+    kit(); JOB = 8; local E = require('mist.equip'); skipped = skipped + 1; WIN = {}; win('menuwind', { 'Status', 'Equipment', 'Magic', 'Items', 'Trade' }, 2); frame(); FIRE('menuwind', 'select', 2); assert(E.open and not S.open and CAM.on, 'opens, the camera comes round')
+    skipped = skipped + 0.3; for i = 1, 60 do skipped = skipped + 0.02; frame() end
+    local p, e = CAM.pose, vana.game.entity(0x401); assert(CAM.hold and p[2] < e.z, 'held, above the ground')
+    do local m = { x = 0, y = 0, heading = 0 }; local list = { { 1.5, 0 } }; assert(E.blocked(list, m, 0, 4) > 0 and E.blocked(list, m, 1.8, 4) == 0 and E.blocked({ { -1.5, 0 } }, m, 0, 4) == 0, 'who stands in the way') end
+    local fx, fy = math.cos(p[4]), math.sin(p[4]); local dx, dy = e.x - p[1], e.y - p[3]; local d = math.sqrt(dx * dx + dy * dy); assert(math.abs(fx - dx / d) < 0.01 and math.abs(fy - dy / d) < 0.01, 'looks at the character')
+    local hx, hy = math.cos(e.heading), -math.sin(e.heading); assert(-(hx * dx + hy * dy) / d > 0.9, 'from the front')
+    assert(math.abs(2.1 / d * 900 - 1080 * 0.62) < 60, 'fills the middle: ' .. 2.1 / d * 900)
+    FIRE('menuwind', 'select', 2); local function has(n) for i, x in ipairs(E.open.list or {}) do if x.name == n then return i end end end
+    assert(has('Brass Zaghnal') and has('Take off') and not has('Death Scythe') and E.open.list[E.open.at].name == 'Federation Scythe', 'only what fits: job, level')
+    local c = {}; for _, v in ipairs(E.compare({ id = 103 }, { id = 104 })) do c[v.name] = v end; assert(c.Defense.by == 6 and c.Defense.good and c.AGI.by == -3 and not c.AGI.good and c.VIT.by == 2)
+    c = E.compare({ id = 100 }, { id = 101 }); assert(c[1].name == 'Damage' and c[1].by == -13 and c[2].name == 'Delay' and c[2].good, 'a shorter delay is good')
+    FIRE('menuwind', 'down', 2); assert(E.open.list[E.open.at].name == 'Brass Zaghnal'); frame(); FIRE('menuwind', 'select', 2); assert(WORN[0] == 2 and SENT == 1 and not E.open.list, 'worn'); frame()
+    FIRE('menuwind', 'right', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'select', 2); assert(has('Eisenplatte') and not has('White Robe'), 'another job\'s robe stays out'); E.open.at = has('Take off'); FIRE('menuwind', 'select', 2); assert(WORN[5] == nil, 'taken off')
+    -- a key the menu never got is still taken, one it got counts once
+    skipped = skipped + 0.3; frame(); E.open.row = 1; for _, f in ipairs(h.key) do f(0x28, 1) end; for i = 1, 3 do skipped = skipped + 0.1; frame() end; assert(E.open.row == 2, 'the key itself: ' .. E.open.row); skipped = skipped + 0.3; frame()
+    for _, f in ipairs(h.key) do f(0x28, 1) end; FIRE('menuwind', 'down', 2); for i = 1, 3 do skipped = skipped + 0.1; frame() end; assert(E.open.row == 3, 'counted once: ' .. E.open.row)
+    FIRE('menuwind', 'select', 2); skipped = skipped + 0.2; if E.open.list then assert(key(true) and E.open and not E.open.list); key(false) end; skipped = skipped + 0.3; assert(key(true) and not E.open and not CAM.on, 'cancel: the camera goes back'); key(false)
+    skipped = skipped + 0.5; frame(); FIRE('menuwind', 'select', 2); assert(E.open); WIN = {}; for i = 1, 4 do skipped = skipped + 0.2; frame() end; assert(not E.open and not CAM.on, 'the menu gone: closed')
+    win('menuwind', { 'Status', 'Equipment' }, 2); skipped = skipped + 0.5; frame(); FIRE('menuwind', 'select', 2); vana.world.to_screen = function() error('no camera yet') end; vana.camera.set_pose = function() error('lost') end; frame(); frame(); assert(E.open and not CAM.on, 'no camera: the screen still works'); D.menu.equip = false; frame(); assert(not E.open); D.menu.equip = true
+    WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; for i = 1, #CATCH do assert(not CATCH[i] or CATCH[i].w == 'mcrmenu', 'nothing left caught') end; JOB = nil
+end
+-- the macro editor
+do
+    local X = require('mist.macros'); local hex = function(t) return (t:gsub('.', function(c) return ('%02x'):format(c:byte()) end)) end
+    assert(hex(X.md5('')) == 'd41d8cd98f00b204e9800998ecf8427e' and hex(X.md5(('a'):rep(130))) ~= '' and hex(X.md5('abc')) == '900150983cd24fb0d6963f7d28e17f72', 'md5')
+    local blank = {}; for i = 0, 19 do blank[i] = { name = '', lines = { '', '', '', '', '', '' } } end
+    local head = '\1\0\0\0abcd'; local page9 = {}; for i = 0, 19 do page9[i] = blank[i] end
+    FILES['GAME\\USER\\65\\mcr9.dat'] = X.pack(head, page9); FILES['GAME\\USER\\65\\mcr.dat'] = X.pack(head, blank)
+    assert(#FILES['GAME\\USER\\65\\mcr9.dat'] == 7624 and X.parse(FILES['GAME\\USER\\65\\mcr9.dat']) and not X.parse(('x'):rep(7624)))
+    JOB = 8; WIN = {}; skipped = skipped + 1; frame(); WIN = { mcrmenu = GAME.mcrmenu }; local function go(...) for _, e in ipairs({ ... }) do FIRE('mcrmenu', e, 1); skipped = skipped + 0.2; frame() end end
+    frame(); go('select'); local q = X.open; assert(q and q.book == 0 and q.page == 9 and q.macros[0].name == 'Souleat', 'opens on the page in use')
+    go('right', 'right', 'right', 'select'); assert(q.zone == 'edit' and q.at == 3); go('down', 'select'); assert(q.pick); go('down', 'select'); local top = q.pick[#q.pick]; if not top.rows[1].cmd then for i, c in ipairs(top.rows) do if c.key == 'black' then top.at = i end end; go('select') end
+    top = q.pick[#q.pick]; for i, c in ipairs(top.rows) do if c.name == 'Drain' then top.at = i end end; go('select'); assert(q.pick[#q.pick].final); go('select')
+    assert(q.draft.lines[1] == '/ma "Drain" <t>' and q.draft.name == 'Drain' and not PAGES[9][3], 'the line is written, not saved yet')
+    q.row = 3; go('select', 'select'); assert(q.type, 'typing'); go('down'); assert(q.row == 3, 'the keys are the text box\'s'); UI.typed = '/p Draining <t>, ' .. ('long '):rep(20); frame(); assert(not q.type and #q.draft.lines[2] == 60 and q.row == 4)
+    assert(key(true)); key(false); assert(q.zone == 'grid' and PAGES[9][3].name == 'Drain' and PAGES[9][3].lines[1] == '/ma "Drain" <t>', 'saved on the way back')
+    local kept = 0; for p in pairs(FILES) do if p:find('macro%-backup') then kept = kept + 1 end end; assert(kept == 3, 'copied away first: ' .. kept)
+    -- clear, undo; a macro the game won't take
+    q.at = 0; go('select'); q.row, q.button = 8, 3; go('select'); assert(PAGES[9][0] == nil); q.button = 4; go('select'); assert(PAGES[9][0].name == 'Souleat' and PAGES[9][0].lines[3]:find('Spinning'), 'undo')
+    skipped = skipped + 0.3; assert(key(true)); key(false); q.at = 5; go('select'); q.draft.name = 'Nope'; NOTAKE = true; skipped = skipped + 0.3; assert(key(true)); key(false); assert(X.open and q.zone == 'edit' and q.said_bad, 'not taken: said so, still open'); NOTAKE = nil; q.draft = nil; q.zone = 'grid'
+    -- another page: what was changed is in the file of the one left, put there if the game didn't
+    q.zone = 'page'; go('right'); assert(PAGE.page == 0 and q.page == 0 and q.macros[0].name == ''); skipped = skipped + 2; frame(); local f = X.parse(FILES['GAME\\USER\\65\\mcr9.dat']); assert(f[3].name == 'Drain' and f[0].name == 'Souleat' and f[7].name == '', 'in its file')
+    assert(FILES['GAME\\USER\\65\\mcr9.dat']:sub(1, 8) == head)
+    q.zone = 'book'; go('left'); assert(PAGE.book == 39); go('right'); assert(PAGE.book == 0)
+    for z = 1, 3 do for _, e in ipairs({ 'up', 'down', 'left', 'right', 'up', 'up' }) do go(e) end end
+    skipped = skipped + 0.3; q.zone = 'grid'; q.pick = nil; assert(key(true) and not X.open); key(false)
+    skipped = skipped + 0.5; go('select'); assert(X.open); D.menu.editor = false; frame(); assert(not X.open); D.menu.editor = true; WIN = {}; for i = 1, 4 do skipped = skipped + 0.2; frame() end; JOB = nil
+    WIN = { mcr1long = { name = 'mcr1long', drawn = true }, mcr2pall = { name = 'mcr2pall', drawn = true } }; frame(); assert(V.macro_bar); WIN = {}
+end
+-- the game's other windows, as they were recorded, all of them and in every company
+do
+    local P = require('mist.panes'); frame(); assert(P.on and V.inventor and V.persona and V.comyn, 'hidden before they open')
+    main_menu(); frame(); WIN = {}; for n, w2 in pairs(GAME) do WIN[n] = w2 end; WIN.menuwind = nil; for i = 1, 3 do skipped = skipped + 0.1; frame() end; assert(next(P.off) == nil, next(P.off)); assert(P.up.quest00 and P.up.bank)
+    local words = {}; for _, t in ipairs(P.words(GAME.money)) do words[t.t] = true end; assert(words['Current Gil'], 'gil')
+    local seen; for _, t in ipairs(P.words(GAME.inventor)) do if t.t:match('^%d+/%d+$') then seen = t.t end end; assert(seen, 'how full the bag is')
+    UI.over = 'Mistglass pane inventor'; WIN = { inventor = GAME.inventor }; for x9 = 100, 1000, 150 do for y9 = 100, 1000, 25 do UI.click = { x9, y9 }; frame() end end; UI.over, UI.click = nil, nil; assert(PRESSED:find('^inventor'), tostring(PRESSED))
+    -- one that can't be drawn goes back to the game alone; a new one is taken in, the map isn't
+    WIN = { bank = { name = 'bank', x = 1, y = 1, w = 100, h = 100, drawn = true, focused = true, rows = { { id = 1 } }, lines = {}, cursor = 1 }, money = GAME.money }; frame(); assert(P.off.bank and not V.bank and V.money, 'handed back'); P.off = {}
+    WIN = {}; main_menu(); frame(); WIN = { magskill = { name = 'magskill', x = 130, y = 48, w = 252, h = 92, scale = 1, drawn = true, focused = false, rows = {}, pictures = {}, cursor = -1, lines = { { text = 'Magic Skills', x = 138, y = 51, w = 80, h = 14 } } }, statcom2 = GAME.statcom2, mapframe = { name = 'mapframe', x = 0, y = 0, w = 400, h = 300, drawn = true, rows = {}, lines = { { text = 'x', x = 1, y = 1 } } } }
+    for i = 1, 8 do skipped = skipped + 0.1; frame() end; assert(P.extra.magskill and D.panes.magskill and V.magskill and not V.mapframe, 'taken in')
+    -- a trade: its items have no names, so it's never ours; the same for any other window like it
+    assert(not V.gift and not V.trade and not V.query); D.menu.npc = true; frame(); assert(V.query and V.shopbuy)
+    local slots = {}; for i = 1, 8 do slots[i] = { name = 'menu    itemslot', x = 23 + i * 34, y = 70, w = 32, h = 32 } end
+    WIN = { shop = { name = 'shop', x = 16, y = 48, w = 300, h = 94, drawn = true, focused = true, cursor = 1, rows = {}, lines = { { text = 'G', x = 177, y = 56 } }, pictures = slots } }; frame(); assert(P.off.shop and not V.shop and D.kept.shop, 'items it cannot name: handed back for good')
+    WIN = { query = { name = 'query', x = 16, y = 800, w = 366, h = 80, drawn = true, focused = true, cursor = 2, count = 2, rows = { { id = 1, text = '', x = 20, y = 820, w = 340, h = 16, drawn = true }, { id = 2, text = '', x = 20, y = 836, w = 340, h = 16, drawn = true } }, lines = { { text = 'Where to?', x = 20, y = 803, w = 60 }, { text = 'The Mog House.', x = 30, y = 820, w = 90 }, { text = 'Nowhere.', x = 30, y = 836, w = 60 } }, pictures = {} } }
+    frame(); assert(P.up.query and not P.off.query); D.menu.npc = false; frame(); assert(not V.query and not P.up.query); WIN = {}
+    D.menu.panes = false; frame(); assert(not V.inventor and not V.persona); D.menu.panes = true; frame(); assert(V.inventor); WIN = {}; for i = 1, 5 do skipped = skipped + 0.2; frame() end
+end
+-- casting: done, then broken off
+hear(50, 'Adventurer starts casting Cure IV on Tovan.'); PCT = 0.5; frame(); assert(B.cast.active and B.cast.name == 'Cure IV'); PCT = 1; frame(); assert(not B.cast.active and not B.cast.broke)
+PCT = 0; frame(); PCT = 0.4; frame(); PCT = 0; frame(); assert(B.cast.broke)
+-- experience: gains, the hourly rate, a level
+skipped = skipped + 10; B.gains = {}; frame(); XP = 2352; skipped = skipped + 1; frame(); assert(B.pop.n == 212); XP = 2600; skipped = skipped + 60; frame(); assert(B.rate() > 5000 and B.rate() < 30000, B.rate())
+assert(B.commas(1234567) == '1,234,567')
+io.stderr:write('ALL TESTS PASSED\n')
