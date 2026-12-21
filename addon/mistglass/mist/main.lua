@@ -7,7 +7,7 @@ local U, A, R = require('mist.update'), require('mist.atlas'), require('mist.rec
 local H2 = require('mist.auction')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
-local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' } }
+local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input', 'logwindo', 'fulllog' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' } }
 
 local function claim()       -- the game's own windows: hidden while ours is on, back when it's off or unloaded
     for piece, windows in pairs(PIECES) do
@@ -44,7 +44,7 @@ local function read()
     local p = g.player()
     st.player, st.name = p, first.name
     if p and (p.main_job_level or 0) > 0 then B.track(p) end
-    st.mine, st.left, st.hp_max = {}, {}, p and p.hp_max
+    st.mine, st.left, st.slot, st.hp_max = {}, {}, {}, p and p.hp_max
     if p then
         local now = (g.world() or {}).server_time or 0
         if now == 0 then now = os.time() end
@@ -58,7 +58,7 @@ local function read()
                     if left > WRAP / 2 then left = 0 end
                 end
                 st.mine[#st.mine + 1] = id
-                st.left[#st.mine] = left or false
+                st.left[#st.mine], st.slot[#st.mine] = left or false, i
             end
         end
     end
@@ -94,7 +94,7 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-require('mist.list').events(); Q.events(); require('mist.slots').events(); H2.events()
+require('mist.list').events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
 vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release() end)
 vana.on('packet_in', H.packet)
 vana.on('text_in', function (e) T.text_in(e); B.text_in(e, st.name) end)
@@ -135,6 +135,7 @@ vana.on('present', function ()
         return
     end
     R.tick()
+    T.look(store.data.chat.on and not Y.edit)
     H2.on = store.data.menu.auction and store.data.menu.on and not Y.edit
     if H2.open and not H2.on then H2.close('turned off') end
     local fine5, why5 = pcall(H2.draw, dl, st, sw, sh, store.data.scale)
@@ -204,6 +205,10 @@ vana.on('present', function ()
     if not Y.edit then
         local fine3, why3 = pcall(U.draw, dl, sw, sh, store.data.scale, store.data, say, save)
         if not fine3 then U.shown = false; vana.log('mistglass update: ' .. tostring(why3)) end
+    end
+    if T.mode == 'full' then
+        local ok, bad = pcall(T.draw_full, dl, st, store.data.chat, sw, sh, store.data.scale)
+        if not ok then L.a = 1; T.mode = nil; vana.log('mistglass chat log: ' .. tostring(bad)) end
     end
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
     R.draw(dl, sw, sh)

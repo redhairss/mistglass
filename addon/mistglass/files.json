@@ -1,11 +1,9 @@
 {
-"version": "0.8.0",
+"version": "0.8.1",
 "notes": [
-"A message in the game when a new version is out, with a button that installs it.",
-"Updates fetch only the files that changed and keep your settings.",
-"Shops, trades with people and NPCs, the delivery box, the Moogle's menus and NPC choices in glass, with item pictures and a clear amount picker.",
-"The minimap shows the game's own maps, map packs included, in a slim ring.",
-"The macro bar shows which macro you're on."
+"The chat log in glass when you open it: a gold edge shows it's selected, with what the keys do, and confirm opens it in full. Up and Down scroll, Left and Right change tab.",
+"Picking a status icon shows which one you're on, with its name.",
+"The chat keeps the last 1,000 lines, up from 500."
 ],
 "files": {
 "CREDITS.md": [
@@ -18,7 +16,7 @@
 ],
 "README.md": [
 4108,
-"7b58a4d10c84471f8a95ba9430ed4a0037a3e268625d202a356c103c0ddd1f01"
+"5d68c05e9a3fcbf5d69306ecbc648411bc367103615cfc22fb8855e3d438e2c4"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2173,16 +2171,16 @@
 "ef98e0f2436f5aca991aa007ea2105fb0b7bca60463ad7d5a5624d01af6a4e52"
 ],
 "mist/auction.lua": [
-42480,
-"598a57d34c714b2089c9b94d08c1570eacdae97ffbae832dd3f1f5ccca9a4227"
+39892,
+"0bf5ea03527116d52c41e5ca46f9f4a810ae11a18223e5757c1d71c3e798fd41"
 ],
 "mist/bars.lua": [
 6540,
 "1c99d8fe20ed174448a2431d29099c6d1dbae4570398cb87c4de18cfaa43faac"
 ],
 "mist/chat.lua": [
-9889,
-"e199c2a33eecc8c849cc07247d025e4c73da7bd98d636add483b8e4ea6e2a26d"
+13045,
+"938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
 9392,
@@ -2197,8 +2195,12 @@
 "a1626c4ef19a1b606064b9dd8df212adae787c1a6de218bac3c76535575af6e1"
 ],
 "mist/hud.lua": [
-9616,
-"9270d10100b62cce70ec97609f9704d161c41e5a1a33b5ac36323cadaa5dffb0"
+11066,
+"b0e499e4d4e7c6098bcc0e8d96682d47f271f29e17c7d99f3304e38ed64e5665"
+],
+"mist/keys.lua": [
+3639,
+"d965201c7c559132d5e9e8dd2ab365b91df6731fc8f8980fefbafa52381de22a"
 ],
 "mist/layout.lua": [
 7565,
@@ -2217,8 +2219,8 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-13316,
-"730d450f094b0dc697db0985e9773fa496031a893d696cdb2d96904fb3e8b44b"
+13663,
+"7a06f687e9967252a75a872b6c3df1409dac3be36f117ce8a439770df83a570d"
 ],
 "mist/menu.lua": [
 20650,
@@ -2229,8 +2231,8 @@
 "427b949c1c49bc778c0fe76039612593628a9f5ea4810b95cdbe4e1a2c752a43"
 ],
 "mist/panes.lua": [
-24527,
-"40e6e92bdc9f2178b67293fe19a2d3efa447680b72ad04454dbe9828b9fcccc4"
+24549,
+"7649911615cd36bb9ba7c29c4eeb553541618b1787e347564076d4241b9d4021"
 ],
 "mist/pi.lua": [
 8542,
@@ -2254,7 +2256,7 @@
 ],
 "mistglass.lua": [
 536,
-"f479d14f6e084cb31263ae7c47e7be0fb695a9a061633624ed7487630c244cba"
+"bf13c7956ee32cec56e0aa38c0b00f3365c5bf121d12abdd37fb67dc60bf8cd4"
 ]
 }
 }

@@ -160,14 +160,33 @@ function H.status(dl, bx, by, k, st, opt)
         local c = math.min(#st.mine, opt.per_row)
         L.image(dl, 'glass/shade', bx - 34 * k, by - 16 * k, c * (z + gap) + 56 * k, math.ceil(#st.mine / opt.per_row) * (z + 32 * k) + 24 * k, 0.8)
     end
+    local on                                                         -- the one the game's cursor is on, when you're picking one
+    local ok, w = pcall(vana.gameui.window, 'buff')
+    if ok and w and w.focused and not w.closing then for i = 1, #st.mine do if (st.slot and st.slot[i] or i) == w.cursor then on = i end end end
+    local mark
     for i, id in ipairs(st.mine) do
         local c, r = (i - 1) % opt.per_row, math.floor((i - 1) / opt.per_row)
         local x, y = bx + c * (z + gap), by + r * (z + 32 * k)
         if opt.right then x = bx + 660 * k - z - c * (z + gap) end
         local left = st.left[i]
         local a = (left and left < 10) and (0.6 + 0.4 * math.sin(os.clock() * 6)) or 1
-        H.icon(dl, id, x, y, z, a)
+        if i == on then mark = { x, y, id } end
+        H.icon(dl, id, x, y, z, on and i ~= on and a * 0.6 or i == on and 1 or a)
         if left and opt.timers then L.text(dl, clock(left), x + z / 2, y + z, 21 * k, left < 10 and L.RED or L.WHITE, 0.5) end
+    end
+    if mark then                                                     -- a gold frame and its name
+        local x, y, now = mark[1], mark[2], os.clock()
+        local g = 0.82 + 0.18 * math.sin(now * 5)
+        for i = 1, 4 do dl:AddRect({ x - i * k, y - i * k }, { x + z + i * k, y + z + i * k }, L.rgba(1, 0.86, 0.45, i == 4 and g * 0.4 or g), 5 * k) end
+        local e = vana.gamedata.status_effects and vana.gamedata.status_effects[mark[3]]
+        local name = e and e.name or 'Status ' .. mark[3]
+        name = name:sub(1, 1):upper() .. name:sub(2)
+        local s = 25 * k
+        local nw = L.width(name, s) + 28 * k
+        local nx, ny = math.max(4 * k, math.min(x + z / 2 - nw / 2, (vana.ui.screen()) - nw - 4 * k)), y + z + 24 * k
+        dl:AddRectFilled({ nx, ny }, { nx + nw, ny + 34 * k }, L.rgba(0.02, 0.10, 0.20, 0.94), 6 * k)
+        dl:AddRect({ nx, ny }, { nx + nw, ny + 34 * k }, L.rgba(1, 0.86, 0.45, 0.8), 6 * k)
+        L.text(dl, name, nx + nw / 2, ny + 4 * k, s, L.WHITE, 0.5)
     end
 end
 return H

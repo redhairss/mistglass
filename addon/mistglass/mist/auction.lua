@@ -6,7 +6,7 @@ local imgui, bit = require('imgui'), require('bit')
 local L, S, N = require('mist.lib'), require('mist.list'), require('mist.ahnet')
 local A = { open = nil, stock = {}, asked = {}, sales = {}, mine = {}, known = {}, cats = {}, scan = 1 }
 local MOST = 999999999
-local held                                                       -- the arrow being held down
+local keys                                                       -- arrows, Enter and pad (mist/keys.lua)
 local GROUPS = {
     { 'Weapons', { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 62 } }, { 'Armor', { 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26 } }, { 'Scrolls', { 28, 29, 30, 31, 32, 45, 60 } },
     { 'Medicines', { 33 } }, { 'Food', { 52, 53, 54, 55, 56, 57, 58, 59, 51 } }, { 'Materials', { 38, 39, 40, 41, 42, 43, 44, 63, 50 } }, { 'Crystals', { 35 } }, { 'Furnishings', { 34 } },
@@ -330,7 +330,8 @@ function A.show(t)
 end
 function A.close(why)
     if not A.open then return end
-    A.open, S.modal, A.sweep, held = nil, nil, nil, nil
+    A.open, S.modal, A.sweep = nil, nil, nil
+    if keys then keys.clear() end
     N.stop(); A.asked = {}
     for k, s in pairs(A.sales) do if s.waiting then A.sales[k] = nil end end
     vana.log('mistglass auction: closed, ' .. (why or 'cancel'))
@@ -367,55 +368,8 @@ function A.act(what)
     elseif row(q) == 'kind' then press(q, 'kind')
     elseif what == 'left' then A.back() end
 end
--- keys and pad: no menu of the game's is open behind this window, so they're read here and kept from the game
--- One press can come several ways (keyboard twice over, a pad as itself and as an XInput one): it counts once.
-local down, last = {}, {}
-local function hear(what, on, from)
-    local now, k = os.clock(), from .. what
-    if not on then
-        down[k] = nil
-        if held and held.what == what and held.from == from then held = nil end
-        return
-    end
-    if down[k] then return end
-    down[k] = true
-    if last[what] and now - last[what] < 0.09 then return end
-    last[what] = now
-    if what ~= 'select' then held = { what = what, from = from, next = now + 0.35 } end
-    A.act(what)
-end
-local function let_go(from) for _, w in ipairs({ 'up', 'down', 'left', 'right' }) do if down[from .. w] then hear(w, false, from) end end end
 function A.events()
-    local ffi = require('ffi')
-    local KEYS = { [0xC8] = 'up', [0xD0] = 'down', [0xCB] = 'left', [0xCD] = 'right', [0x1C] = 'select' }
-    local POV = { [0] = 'up', [9000] = 'right', [18000] = 'down', [27000] = 'left' }
-    local XPAD = { [0] = 'up', 'down', 'left', 'right' }
-    local function chatting() return vana.chat.input and select(2, vana.chat.input()) end
-    vana.on('key_data', function (e) 
-        local what = KEYS[e.key]
-        if not what then return end
-        if not e.down then hear(what, false, 'key') return A.open and not chatting() or nil end
-        if A.open and not chatting() then hear(what, true, 'key'); return true end
-     end)
-    vana.on('key_state', function (e)
-        if A.open and not chatting() then pcall(function () local keys = ffi.cast('uint8_t*', e.data_raw); for at in pairs(KEYS) do keys[at] = 0 end end) end
-    end)
-    local function confirm(x) local ok, b = pcall(vana.gamepad.bindings); local n = ok and b and tonumber(b.confirm) or -1; if x then return (n >= 12 and n <= 15) and n or 12 end return 48 + ((n >= 0 and n < 32) and n or 1) end
-    vana.on('dinput_button', function (e)
-        if not A.open then let_go('pad'); down.padselect = nil return end
-        if e.button == 32 then
-            local what = POV[e.state]
-            if not (what and down['pad' .. what]) then let_go('pad') end
-            if what then hear(what, true, 'pad') end
-            return true
-        end
-        if e.button == confirm(false) then hear('select', (e.state or 0) >= 128, 'pad'); return true end
-    end)
-    vana.on('xinput_button', function (e)
-        if not A.open then let_go('xpad'); down.xpadselect = nil return end
-        if XPAD[e.button] then hear(XPAD[e.button], (e.state or 0) ~= 0, 'xpad'); return true end
-        if e.button == confirm(true) then hear('select', (e.state or 0) ~= 0, 'xpad'); return true end
-    end)
+    keys = require('mist.keys').new(function () return A.open ~= nil end, function (what) A.act(what) end, { up = true, down = true, left = true, right = true, select = true })
     vana.on('packet_in', A.packet)
     vana.on('unload', function () A.close('unloaded') end)
 end
@@ -582,7 +536,7 @@ function A.draw(dl, st, sw, sh, scale)
     if q.zone and st.zone ~= q.zone then A.close('another zone'); return end
     q.zone = st.zone
     learn(); N.tick(); sweep()
-    if held then if now >= held.next then held.next = now + 0.06; A.act(held.what) end if A.open ~= q then return end end
+    if keys then keys.tick(); if A.open ~= q then return end end
     if q.wait and now - q.wait.at > (q.wait.long and 75 or 8) then q.wait = nil; note(q, 'No answer. Bids and sales only work where the auction house does.', true) end
     if not q.bag_at or now - q.bag_at > 1 then q.bag_at = now; q.bag, q.gil = bag(); if q.tab == 'sell' then q.stale = true end end
     if q.cat and q.tab == 'buy' and not q.find[1]:find('%S') then ask(q.cat) end

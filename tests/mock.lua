@@ -47,7 +47,7 @@ vana = { chat = { input = function() return TYPED or '', TYPED ~= nil end }, enc
     settings = { register = function(o) store = { data = o.defaults, save = function() saves = saves + 1 end }; return store end },
     gameui = { window = function(n) return WIN[n] end, add = function() end, press = function(w, r) PRESSED = w .. r; return true end, watch = function(w, f) for _, n in ipairs(type(w) == 'table' and w or { w }) do WATCH[n] = f end return 1 end, hide = function(w) V[w] = true end, show = function(w) V[w] = nil end },
     ui = { screen = function() return 1920, 1080 end, interface_hidden = function() return false end },
-    gamedata = { jobs = { [8] = { name = 'Dark Knight', short = 'DRK' }, [5] = { name = 'Red Mage', short = 'RDM' } }, zones = { [107] = { name = 'South Gustaberg' } } } }
+    gamedata = { jobs = { [8] = { name = 'Dark Knight', short = 'DRK' }, [5] = { name = 'Red Mage', short = 'RDM' } }, zones = { [107] = { name = 'South Gustaberg' } }, status_effects = { [40] = { name = 'Protect' }, [41] = { name = 'Shell' }, [80] = { name = 'STR Boost' } } } }
 -- a level 34 Dark Knight / Warrior and the real tables, where the game is installed
 local GD = (os.getenv('XIFOREVER') or '.') .. '/VanaCore/addons/vanacore/libs/gamedata/'      -- (the game's tables, from an XI: Forever Offline folder)
 for _, n in ipairs({ 'spells', 'abilities', 'weapon_skills', 'traits' }) do local ok, t = pcall(raw_dofile, GD .. n .. '.lua'); vana.gamedata[n] = ok and t or {} end
@@ -182,6 +182,11 @@ if arg[2] == 'minimap' then          -- minimap <zone> <x> <y> [game]: from the 
     place_small(); skipped = 1; frame(); out('CUT'); frame(); return
 end
 if arg[2] == 'bar' then place_small(); WIN = { mcr1long = { name = 'mcr1long', drawn = true, focused = true, cursor = 4 } }; skipped = 1; frame(); out('CUT'); frame(); return end
+if arg[2] == 'log' then              -- log [picked|full|buff]
+    place_small(); skipped = 1; frame(); for i = 1, 60 do T.add(({ 5, 6, 1, 20, 121, 4 })[i % 6 + 1], ({ '(Mirelle) ready when you are ', '<Tovan> anyone up for a run later? ', 'Sable : selling Fire Crystals ', 'Aldric hits the Goblin Smithy for 91 points of damage. ', 'You find a Beehive Chip on the Goblin Smithy. ', 'Wren>> on my way, two minutes ' })[i % 6 + 1] .. i) end
+    local n = ({ picked = 'logwindo', full = 'fulllog', buff = 'buff' })[arg[3]]; WIN = { [n] = { name = n, focused = true, cursor = 5 } }
+    for _ = 1, 8 do skipped = skipped + 0.1; frame() end; out('CUT'); frame(); return
+end
 if arg[2] == 'child' then
     JOB = 8; local d = store.data
     d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63
@@ -528,6 +533,27 @@ do
     for _, w in ipairs({ 'left', 'top', 'list', 'card' }) do UI.over = 'Mistglass auction ' .. w; for my = 100, 1000, 45 do for mx = 100, 1850, 90 do UI.click = { mx, my }; frame(); skipped = skipped + 0.01; if q.sure then H.back() end; q.wait = nil end end end; UI.click, UI.over = nil, nil
     assert(H.open == q and D.menu.auction, 'nothing broke it'); for _ = 1, 5 do H.back() end; assert(not H.open and not S.modal); H.close(); go()
     vana.gamedata.items, vana.game.container = items, box
+end
+-- the game's chat key: the log picked, then in full; and the icon you are on
+do
+    local seen = {}; local function look() seen = {}; skipped = skipped + 0.1; frame(); out = function(k, a, b, c, d, e, t) if k == 'TXT' then seen[tostring(t)] = tonumber(b) end end; frame(); out = function() end end
+    local function hit(kind, e) local ours; for _, f in ipairs(h[kind]) do if f(e) then ours = true end end return ours end
+    local function tap(k) skipped = skipped + 0.2; frame(); local a = hit('key_data', { key = k, down = true }); hit('key_data', { key = k, down = true }); local b = hit('key_data', { key = k, down = false }); return a, b end
+    WIN = {}; T.tab, T.scroll = 1, 0; for i = 1, 80 do T.add(1, 'Sable : line ' .. i) end; look()
+    local hint = 'Confirm: open in full    Up / Down: scroll    Left / Right: tab'
+    assert(not T.mode and not seen[hint] and not tap(0xC8) and T.scroll == 0, 'closed: the keys are the game\'s')
+    WIN = { logwindo = { name = 'logwindo', focused = false } }; look(); assert(not T.mode)
+    WIN.logwindo.focused = true; look(); assert(T.mode == 'picked' and seen[hint], 'picked, and it says what confirm does')
+    local a, b = tap(0xC8); assert(a and b and T.scroll == 1, 'one line a press: ' .. T.scroll); tap(0xC8); tap(0xD0); assert(T.scroll == 1); tap(0xD0); tap(0xD0); assert(T.scroll == 0)
+    tap(0xCD); assert(T.tab == 2); tap(0xCB); tap(0xCB); assert(T.tab == 5); tap(0xCD); assert(T.tab == 1)
+    assert(not tap(0x1C) and not hit('dinput_button', { button = 49, state = 128 }) and not hit('dinput_button', { button = 49, state = 0 }), 'confirm goes to the game')
+    assert(hit('dinput_button', { button = 32, state = 0 }) and T.scroll == 1); look(); assert(hit('dinput_button', { button = 32, state = 0xFFFFFFFF })); skipped = skipped + 1; look(); assert(T.scroll == 1, 'let go')
+    assert(not hit('dinput_button', { button = 32, state = 0xFFFFFFFF }), 'a direction the game saw pressed is let go for it too')
+    WIN = { fulllog = { name = 'fulllog', focused = true } }; look(); assert(T.mode == 'full' and seen['Chat Log'] and not seen[hint]); tap(0xC9); assert(T.scroll > 20, 'a page')
+    for _ = 1, 40 do tap(0xC9); look() end; local top = T.scroll; look(); assert(T.scroll == top and top < #T.lines * 3, 'the oldest line is the end')
+    skipped = skipped + 1; assert(not hit('key_data', { key = 0xC8, down = true }), 'zoning: the keys go back'); hit('key_data', { key = 0xC8, down = false })
+    WIN = {}; look(); assert(not T.mode and T.scroll == 0); D.chat.on = false; WIN = { logwindo = { name = 'logwindo', focused = true } }; look(); assert(not T.mode, 'chat turned off: the game\'s own'); D.chat.on = true
+    WIN = { buff = { name = 'buff', focused = true, cursor = 2 } }; look(); assert(seen.Shell and not seen.Protect, 'the second icon'); WIN.buff.cursor = 1; look(); assert(seen.Protect); WIN.buff.cursor = 32; look(); assert(not seen.Protect); WIN.buff.focused = false; WIN.buff.cursor = 1; look(); assert(not seen.Protect); WIN = {}; look()
 end
 -- the minimap on the game's own maps, and which macro the bar is on
 do

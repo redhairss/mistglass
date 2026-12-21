@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 (21 December 2026)
+
+- The chat log in glass when you open it: a gold edge shows it's selected, with what the keys do, and confirm opens it in full. Up and Down scroll, Left and Right change tab.
+- Picking a status icon shows which one you're on, with its name.
+- The chat keeps the last 1,000 lines, up from 500.
+
 ## 0.8.0 (21 December 2026)
 
 - A message in the game when a new version is out, with a button that installs it.

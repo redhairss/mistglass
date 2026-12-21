@@ -12,7 +12,7 @@ P.KNOWN = {
 -- windows other people and shops open: only with 'npc' on
 P.NPC = { query = { 4, 1 }, gmtell = { 4, 1 }, shop = { 1, 1, 'Shop' }, auclist = { 1, 1, 'Auction House' }, itemctrl = { 2, 5 }, moneyctr = { 2, 5 }, handover = { 1, 0 }, trade = { 1, -1 }, gift = { 1, 0 }, post1 = { 1, 1 }, post2 = { 1, 2 }, delivery = { 1, 1 }, comment = { 1, 2 }, jobcselu = { 1, 2 }, merit1 = { 1, 1 }, merit2 = { 1, 2 }, merit3 = { 2, 2 }, raid1 = { 1, 1 }, raid2 = { 1, 2 } }
 -- never drawn by us: things that aren't menus, the maps, and what another part of Mistglass draws
-local NOT = { '^netstat', '^targetwi', '^gaugewin', '^casttime', '^subwindo', '^map', '^cnq', '^conq', '^scan', '^mcr', '^prty', '^party', '^log', '^chat', '^input', '^inline', '^helpwind', '^titlewin', '^menuwind',
+local NOT = { '^netstat', '^targetwi', '^gaugewin', '^casttime', '^subwindo', '^map', '^cnq', '^conq', '^scan', '^mcr', '^prty', '^party', '^log', '^fulllog', '^buff$', '^chat', '^input', '^inline', '^helpwind', '^titlewin', '^menuwind',
     '^socialme', '^playermo', '^equip', '^magic', '^mgc', '^magsel', '^abi', '^query', '^status', '^compass', '^string', '^delivery', '^post', '^shop', '^trade', '^loot', '^auc', '^gift', '^inspect', '^ut_', '^vc' }
 local function hide(name, on)
     if (P.hid[name] or false) == on then return end

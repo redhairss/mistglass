@@ -33,7 +33,7 @@ function C.add(mode, text)           -- text: UTF-8, no codes
     C.seen = C.seen + 1
     local line = { kind = kind, color = color, text = text, head = head and #head or 0, time = os.date('%H:%M'), at = os.clock(), id = C.seen }
     table.insert(C.lines, line)
-    if #C.lines > 500 then table.remove(C.lines, 1) end
+    if #C.lines > 1000 then table.remove(C.lines, 1) end
     C.last = line
     return line
 end
@@ -73,7 +73,42 @@ local function wrap(line, width, size, stamp)
     return rows
 end
 
-function C.draw(dl, x, y, k, st, o, w, h, editing)
+-- the game's chat key: once, the log is picked (its window has the keys); confirm opens it in full; again, your status icons
+local function focused(name) local ok, w = pcall(vana.gameui.window, name); return ok and w and w.focused and not w.closing and w or nil end
+function C.look(on)
+    local was = C.mode
+    C.looked = os.clock()
+    C.mode = on and (focused('fulllog') and 'full' or focused('logwindo') and 'picked') or nil
+    if C.mode ~= was then C.since = os.clock(); if not C.mode then C.scroll = 0 end end
+    if C.keys then C.keys.tick() end
+end
+function C.act(what)
+    local page = math.max(1, (C.fits or 8) - 1)
+    local step = ({ up = 1, down = -1, pageup = page, pagedown = -page })[what]
+    if step then
+        if C.mode == 'full' and math.abs(step) == 1 then step = step * 2 end
+        if step < 0 or C.more then C.scroll = math.max(0, C.scroll + step) end
+    elseif what == 'left' or what == 'right' then C.tab, C.scroll = (C.tab - 1 + (what == 'left' and -1 or 1)) % #C.TABS + 1, 0 end
+end
+function C.events()
+    C.keys = require('mist.keys').new(function () return C.mode ~= nil and os.clock() - (C.looked or -9) < 0.3 end, C.act, { up = true, down = true, left = true, right = true, pageup = true, pagedown = true })
+end
+function C.draw_full(dl, st, o, sw, sh, scale)
+    local k = sh / 1080 * math.max(0.9, math.min(1.2, scale * 1.15))
+    local w, h = math.min(sw * 0.86, 1320 * k), sh * 0.78
+    local x, y, t = (sw - w) / 2, sh * 0.115, math.min(1, (os.clock() - (C.since or 0)) / 0.15)
+    L.a = t
+    dl:AddRectFilled({ 0, 0 }, { sw, sh }, L.rgba(0.01, 0.04, 0.10, 0.60), 0)
+    C.draw(dl, x, y, k, st, setmetatable({ tabs = true, mouse = true, trim = true, fade = 0, glass = 0.97, stamps = true }, { __index = o }), w, h, false, true)
+    local tw = 300 * k
+    L.three(dl, 'glass/plaque', (sw - tw) / 2, y - 62 * k, tw, 60 * k, 0.23, 0.85); L.text(dl, 'Chat Log', sw / 2, y - 48 * k, 28 * k, L.WHITE, 0.5)
+    L.text(dl, 'Up / Down: scroll     Left / Right: change tab     Cancel: back', sw / 2, y + h + 14 * k, 25 * k, L.WHITE, 0.5)
+    L.a = 1
+end
+
+function C.draw(dl, x, y, k, st, o, w, h, editing, full)
+    if C.mode == 'full' and not full then return end                 -- (drawn over everything instead)
+    local picked = C.mode == 'picked' and not editing
     local now = os.clock()
     local typed, typing = vana.chat.input()
     local tab = C.TABS[C.tab][1]
@@ -81,7 +116,7 @@ function C.draw(dl, x, y, k, st, o, w, h, editing)
     local hover, click, wheel, mx, my = false, false, 0, 0, 0
     if o.mouse and not editing then hover, click, wheel, mx, my = L.mouse('chat', x, y, w, h) end
     -- fading out when nobody talks
-    if hover or typing or editing or C.scroll > 0 then C.wake = now end
+    if hover or typing or editing or picked or C.scroll > 0 then C.wake = now end
     for i = #C.lines, math.max(1, #C.lines - 20), -1 do
         if o[tab .. '_' .. C.lines[i].kind] then C.wake = math.max(C.wake, C.lines[i].at); break end
     end
@@ -95,6 +130,10 @@ function C.draw(dl, x, y, k, st, o, w, h, editing)
     L.a = base * a
     if o.trim then L.frame(dl, 'glass/frame', x - 4 * k, py - 4 * k, w + 8 * k, ph + 8 * k, 0.155, 0.16, 46 * k, 0.078, o.glass)
     else L.panel(dl, 'glass/panel', x, py, w, ph, 0.032, 0.08, 20 * k, o.glass) end
+    if picked then                                                   -- it has the keys: a gold edge that breathes
+        local g = 0.78 + 0.22 * math.sin(now * 5)
+        for i = 0, 3 do dl:AddRect({ x - (5 + i) * k, py - (5 + i) * k }, { x + w + (5 + i) * k, y + h + (5 + i) * k }, L.rgba(1, 0.86, 0.45, g * (i == 0 and 1 or 0.55 - i * 0.13)), 8 * k) end
+    end
     -- tabs
     if o.tabs then
         local tw = math.min(112 * k, (w - 88 * k) / #C.TABS)
@@ -116,7 +155,7 @@ function C.draw(dl, x, y, k, st, o, w, h, editing)
     -- lines, newest at the bottom
     local size = o.size * k
     local lh, bottom, top = size * 1.12, y + h - 24 * k, py + 22 * k
-    if typing then bottom = bottom - 38 * k end
+    if typing or picked then bottom = bottom - 38 * k end
     local fit = math.max(1, math.floor((bottom - top) / lh))
     local width, skip, drawn = w - pad * 2 - 14 * k, C.scroll, 0
     local rows, first = {}, nil
@@ -132,6 +171,7 @@ function C.draw(dl, x, y, k, st, o, w, h, editing)
     end
     if skip > 0 then C.scroll = math.max(0, C.scroll - skip) end
     local more = #rows > fit
+    C.more, C.fits = more, fit
     for n = 1, math.min(fit, #rows) do
         local line, j, s = rows[n][1], rows[n][2], rows[n][3]
         local ly = bottom - n * lh
@@ -153,6 +193,13 @@ function C.draw(dl, x, y, k, st, o, w, h, editing)
     if C.scroll > 0 then
         L.image(dl, 'glass/scroll_down', ax, bottom - 12 * k, 16 * k, 10 * k, 0.7 + 0.3 * math.sin(now * 5))
         if click and my > bottom - 34 * k and mx > ax - 14 * k then C.scroll = 0 end
+    end
+    if picked and not typing then                                    -- what the keys do now
+        local iy = y + h - 58 * k
+        L.three(dl, 'glass/select', x + 12 * k, iy - 1 * k, w - 24 * k, 38 * k, 0.11, 1.38, 0.95)
+        local says, z = 'Confirm: open in full    Up / Down: scroll    Left / Right: tab', 22 * k
+        while z > 12 * k and L.width(says, z) > w - 90 * k do z = z - k end
+        L.text(dl, says, x + w / 2, iy + 18 * k - z * 0.58, z, L.WHITE, 0.5)
     end
     -- what you're typing
     if typing then
