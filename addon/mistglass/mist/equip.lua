@@ -223,7 +223,7 @@ function E.show()
     local q = { side = 1, row = 1, ids = {}, raw = {}, heard = {}, made = os.clock(), born = os.clock(), seen = os.clock(), back = E.back }
     E.open, S.modal = q, q
     for _, what in ipairs({ 'up', 'down', 'left', 'right', 'select' }) do
-        local ok, id = pcall(vana.gameui.catch, 'main_menu', what, function ()
+        local ok, id = pcall(vana.gameui.catch, 'main_menu', L.side(what), function ()
             if E.open == q and os.clock() - q.made > 0.05 then q.heard[what] = os.clock(); E.act(what) end
         end)
         if ok and id then q.ids[#q.ids + 1] = id end

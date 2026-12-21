@@ -301,7 +301,7 @@ function X.show()
     load(q); books(q)
     X.open, S.modal = q, q
     for _, what in ipairs({ 'up', 'down', 'left', 'right', 'select' }) do
-        local ok, id = pcall(vana.gameui.catch, 'mcrmenu', what, function () if X.open == q and os.clock() - q.made > 0.05 then X.act(what) end end)
+        local ok, id = pcall(vana.gameui.catch, 'mcrmenu', L.side(what), function () if X.open == q and os.clock() - q.made > 0.05 then X.act(what) end end)
         if ok and id then q.ids[#q.ids + 1] = id end
     end
     vana.log(('mistglass macros: open, book %s page %s'):format(tostring(q.book), tostring(q.page)))
@@ -458,7 +458,7 @@ function X.draw_bar(dl, x, y, k, st, o, w, h, editing)
     local g = game()
     if not g then return end
     local rows = {}
-    for r = 1, 2 do for _, n in ipairs(BAR[r]) do local ok, win = pcall(vana.gameui.window, n); if ok and win and not win.closing then rows[#rows + 1] = r; break end end end
+    for r = 1, 2 do for _, n in ipairs(BAR[r]) do local ok, win = pcall(vana.gameui.window, n); if ok and win and not win.closing then rows[#rows + 1] = r; rows['w' .. r] = win; break end end end
     if #rows == 0 then if editing then rows = { 1 } else return end end
     local cw, now = (w - 100 * k) / 10, os.clock()
     if not X.bar or now - X.bar.at > 0.25 or X.open then             -- (read again a few times a second)
@@ -469,11 +469,19 @@ function X.draw_bar(dl, x, y, k, st, o, w, h, editing)
         local ry = y + h - (#rows - n + 1) * h
         L.shadow(dl, x, ry, w, h, k); L.frame(dl, 'glass/frame', x, ry, w, h, 0.155, 0.16, 30 * k, nil, o.glass)
         L.text(dl, r == 1 and 'Ctrl' or 'Alt', x + 50 * k, ry + h / 2 - 15 * k, 28 * k, L.GOLD, 0.5)
+        -- the one the game's cursor is on: its slots are 1 to 10, left to right
+        local win = rows['w' .. r]
+        local at = win and (#rows == 1 or win.focused) and tonumber(win.cursor) or 0
         for c = 0, 9 do
             local t, cx = X.bar[(r - 1) * 10 + c] or '', x + 84 * k + c * cw
-            cell(dl, cx, ry + 10 * k, cw - 4 * k, h - 20 * k, false, t ~= '', k)
+            local on = at == c + 1
+            cell(dl, cx, ry + 10 * k, cw - 4 * k, h - 20 * k, on, t ~= '', k)
             L.text(dl, KEYS[c + 1], cx + 7 * k, ry + 12 * k, 20 * k, L.GOLD)
             if t ~= '' then L.text(dl, fit(t, 25 * k, cw - 12 * k), cx + cw / 2 - 2 * k, ry + 32 * k, 25 * k, L.WHITE, 0.5) end
+            if on then
+                local g = L.rgba(1, 0.86, 0.45, 0.85 + 0.15 * math.sin(now * 5))
+                for i = 0, 2 do dl:AddRect({ cx - i * k, ry + (10 - i) * k }, { cx + cw - (4 - i) * k, ry + h - (10 - i) * k }, g, 6 * k) end
+            end
         end
     end
 end

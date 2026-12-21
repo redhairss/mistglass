@@ -3,6 +3,8 @@
 - **Code**: Mistglass contributors, written with the help of Claude (Anthropic). GPL-3.0, see `LICENSE`.
 - **Pictures** (frames, icons, textures): made for this add-on with Krea's image generator, then cut and finished by the scripts here. No game art is included.
 - **Minimaps**: drawn by `make_map.py` from the navigation meshes of [LandSandBoat/xiNavmeshes](https://github.com/LandSandBoat/xiNavmeshes), which are under the GPL-2.0. The maps are under the same licence: `addon/mistglass/maps/LICENSE-GPL-2.0.txt`.
+- **The game's own maps on the minimap** are read from your install; none are included. Finding the game's map table and floor check follows [boussole](https://github.com/loonsies/boussole) by loonsies and YunaUI (GPL-3.0).
+- **Auction house**: the idea of one searchable window is from CatsEyeXI's auction house add-on by Carver; the code here is its own.
 - **Lettering**: Mistglass Sans, which is [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) by The Alegreya Sans Project Authors with same-width digits. SIL Open Font License 1.1: `addon/mistglass/fonts/OFL.txt`.
 - **VanaCore** and **Ashita**, whose add-on interfaces this runs on. The macro editor uses Ashita's own macro library from your install.
 

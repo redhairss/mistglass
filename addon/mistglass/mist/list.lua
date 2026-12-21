@@ -151,7 +151,7 @@ function S.show(kind, host, row)
     recall()
     local mine = S.open
     local function hear(event, fn)
-        local good, id = pcall(vana.gameui.catch, host, event, function () if S.open == mine then fn() end end)
+        local good, id = pcall(vana.gameui.catch, host, L.side(event), function () if S.open == mine then fn() end end)
         if good and id then mine.ids[#mine.ids + 1] = id end
     end
     hear('up', function () S.move(-1) end); hear('down', function () S.move(1) end); hear('select', S.choose)
@@ -161,19 +161,29 @@ end
 function S.pressed(host, id)
     -- (one press can reach us twice, once for the list and once for the row under it: the press that used a spell never opens the list again)
     if S.open or S.modal or S.pending or (S.acted and os.clock() - S.acted < 0.15) or not S.kinds[id] or S.host ~= host then return end
+    if S.kinds[id] == 'map' then require('mist.atlas').show(host, id); return end
     if S.kinds[id] == 'equipment' then require('mist.equip').show(); return end
     S.show(S.kinds[id], host, id)
     vana.log(('mistglass list: %s open on %s row %d, %d kinds, %d rows'):format(S.open.kind, host, id, #S.open.cats, #rows()))
+end
+-- the game's own action for a row we take: our catches are let go for a moment
+function S.pass(host, id)
+    off(S.ids)
+    for _, t in ipairs(S.old or {}) do off(t.ids) end
+    S.ids, S.old, S.sig, S.kinds, S.passing = {}, {}, nil, {}, os.clock() + 1
+    L.press(host, id)
 end
 -- each frame, with the menu that's up: which of its rows open our lists, and closing with it.
 -- A press reaches us a frame after it's made, so what was caught a moment ago stays caught until it has.
 function S.follow(m, o)
     local want, sig, now = {}, '', os.clock()
-    if m and m.name ~= 'socialme' and (o.lists or S.equip_on) then
+    if S.passing and now < S.passing then return end               -- (a press of ours on its way to the game itself)
+    if m and m.name ~= 'socialme' and (o.lists or S.equip_on or S.map_on) then
         for _, r in ipairs(m.rows) do
             local kind = KIND[r.text:lower()]
             if not o.lists or (kind == 'items' and m.name ~= 'playermo') then kind = nil end   -- (the main menu's Items is the whole bag: the game's own, for now)
             if r.text == 'Equipment' and m.name == 'menuwind' and S.equip_on then kind = 'equipment' end
+            if r.text == 'Map' and m.name == 'menuwind' and S.map_on then kind = 'map' end
             if kind and not r.disabled then want[r.id] = kind; sig = sig .. m.name .. r.id .. kind end
         end
     end
@@ -289,7 +299,7 @@ function S.draw(dl, x, bottom, k, st, o, menu_x)
     if o.mouse then hover, click, wheel, _, my = L.mouse('list', x, y0, w, count * rh) end
     if wheel ~= 0 then S.move(wheel > 0 and -1 or 1, true) end
     local sy = y0 + L.ease('list' .. q.kind .. (q.cat or 0), q.at - q.first, 24) * rh
-    if #list > 0 then L.three(dl, 'glass/select', x - 6 * k, sy - 4 * k, w + 40 * k, rh + 8 * k, 0.11, 1.38, 0.92 + 0.08 * math.sin(now * 4)) end
+    if #list > 0 then L.three(dl, 'glass/select', x - 6 * k, sy - 4 * k, w + 12 * k, rh + 8 * k, 0.11, 1.38, 0.92 + 0.08 * math.sin(now * 4)) end
     local recast, hit = vana.game.recasts(), nil
     for i = q.first, math.min(#list, q.first + count - 1) do
         local r, ry = list[i], y0 + (i - q.first) * rh

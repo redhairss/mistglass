@@ -1,7 +1,8 @@
 -- The minimap: the zone's walkable land as blue glass with a glowing coast, north up, you in the middle.
 local L = require('mist.lib')
 local index = dofile(L.root .. 'maps\\index.lua')
-local M = { zone = nil, tex = nil, foes = {}, at = -9 }
+local G = require('mist.gamemap')
+local M = { index = index, zone = nil, tex = nil, foes = {}, at = -9 }
 
 local function load_zone(zone)
     if M.zone == zone then return end
@@ -29,17 +30,25 @@ local function foes(range)
     return out
 end
 
+M.enemies = foes
+
 function M.draw(dl, bx, by, k, st, opt)
     local me = st.me
     if not me or not st.zone then return end
     load_zone(st.zone)
+    local tex, info, real = M.tex, M.info, nil
+    if opt.real and not G.broken then
+        local ok, got = pcall(G.get, st.zone, me.x, me.y, me.z or 0)
+        if not ok then G.broken = true; vana.log('mistglass minimap: the game\'s maps can\'t be read: ' .. tostring(got)) end
+        if ok and got then tex, info, real = got.tex, got.info, true end
+    end
     local range = opt.range
     local half = 150 * k
     local cx, cy = bx + half, by + 26 * k + half
-    if opt.round then half = half * 0.83; dl:AddCircleFilled({ cx, cy }, half * 1.04, L.rgba(0.02, 0.07, 0.15, 0.72), 64) end
+    if opt.round then half = half * 0.93; dl:AddCircleFilled({ cx, cy }, half * 1.01, L.rgba(0.02, 0.07, 0.15, 0.72), 64) end
     local ppy = half / range                       -- screen pixels per yalm
-    if M.tex then
-        local i = M.info
+    if tex then
+        local i = info
         local u0, v0 = (me.x - i[1]) * i[3] / i[4], (i[2] - me.y) * i[3] / i[5]
         local du, dv = i[3] / i[4] / ppy, i[3] / i[5] / ppy
         local function part(x0, y0, x1, y1, a)     -- a piece of the map, kept inside the picture
@@ -47,14 +56,14 @@ function M.draw(dl, bx, by, k, st, opt)
             local rx, ry = cx + (1 - u0) / du, cy + (1 - v0) / dv
             x0, y0, x1, y1 = math.max(x0, lx), math.max(y0, ly), math.min(x1, rx), math.min(y1, ry)
             if x1 <= x0 or y1 <= y0 then return end
-            dl:AddImage(M.tex.ptr, { x0, y0 }, { x1, y1 }, { u0 + (x0 - cx) * du, v0 + (y0 - cy) * dv },
+            dl:AddImage(tex.ptr, { x0, y0 }, { x1, y1 }, { u0 + (x0 - cx) * du, v0 + (y0 - cy) * dv },
                 { u0 + (x1 - cx) * du, v0 + (y1 - cy) * dv }, L.rgba(1, 1, 1, a))
         end
         if opt.round then                          -- a circle, cut from thin strips
-            local n = 72
+            local n = 160                          -- (even steps round the rim)
             for r = 0, n - 1 do
-                local y0, y1 = -half + half * 2 * r / n, -half + half * 2 * (r + 1) / n
-                local c = math.sqrt(math.max(0, half * half - math.max(math.abs(y0), math.abs(y1)) ^ 2)) * 0.985
+                local y0, y1 = -half * math.cos(math.pi * r / n), -half * math.cos(math.pi * (r + 1) / n)
+                local c = math.sqrt(math.max(0, half * half - math.max(math.abs(y0), math.abs(y1)) ^ 2))
                 part(cx - c, cy + y0, cx + c, cy + y1, 1)
             end
         else
@@ -70,7 +79,7 @@ function M.draw(dl, bx, by, k, st, opt)
     end
     local function dot(name, x, y, z, clamp)
         local px, py = (x - me.x) * ppy, (me.y - y) * ppy
-        local far, lim = math.max(math.abs(px), math.abs(py)), half * 0.94
+        local far, lim = math.max(math.abs(px), math.abs(py)), half * (opt.round and 0.91 or 0.94)
         if opt.round then far = math.sqrt(px * px + py * py) end
         if far > lim then
             if not clamp then return end
@@ -87,12 +96,12 @@ function M.draw(dl, bx, by, k, st, opt)
         for s = 1, 3 do
             local r = reach * s / 3
             dl:AddTriangleFilled({ cx, cy }, { cx + math.cos(a0) * r, cy + math.sin(a0) * r }, { cx + math.cos(a1) * r, cy + math.sin(a1) * r },
-                L.rgba(0.62, 1, 0.76, 0.17))
+                real and L.rgba(0.05, 0.42, 0.62, 0.17) or L.rgba(0.62, 1, 0.76, 0.17))
         end
     end
     L.image(dl, 'ui/map_player', cx - 13 * k, cy - 13 * k, 26 * k, 26 * k)
-    if opt.round then local r = half * 1.165; L.image(dl, 'glass/ring', cx - r, cy - r * 1.02, r * 2, r * 2.04) end
-    L.image(dl, 'ui/compass_n', cx - 13 * k, cy - (opt.round and half * 1.17 or half) - (opt.round and 13 or 24) * k, 26 * k, 26 * k)
+    if opt.round then local r = half * 1.10; L.image(dl, 'glass/ring', cx - r, cy - r, r * 2, r * 2) end
+    L.image(dl, 'ui/compass_n', cx - 13 * k, cy - (opt.round and half * 1.03 or half) - (opt.round and 13 or 24) * k, 26 * k, 26 * k)
     if opt.zone and st.zone_name then L.text(dl, st.zone_name, cx, by + 330 * k, 25 * k, L.WHITE, 0.5) end
 end
 return M

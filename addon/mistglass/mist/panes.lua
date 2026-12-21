@@ -1,16 +1,16 @@
 -- The game's other windows in glass: whatever a window shows (its words, item pictures, gauges, the cursor's row) is read
 -- each frame and drawn our way, beside the menu it came from. The game's own window keeps running, unseen, behind it.
-local L = require('mist.lib')
-local P = { on = false, hid = {}, up = {}, extra = {}, off = {} }
+local L, Z = require('mist.lib'), require('mist.slots')
+local P = { trouble = {}, on = false, hid = {}, up = {}, extra = {}, off = {} }
 local WHITE = { 1, 1, 1 }
 -- name = { column, place in it, title }. Column 1 stands against the menu, 2 beside that.
 P.KNOWN = {
     persona = { 1, 1 }, level = { 1, 2 }, profile = { 2, 5 }, btlskill = { 2, 5 }, joblevel = { 2, 5 },
     inventor = { 1, 1, 'Items' }, bank = { 1, 1, 'Storage' }, money = { 1, 3 }, iteminfo = { 1, 4 }, itmsort2 = { 2, 1, 'Sort' }, itmsortw = { 2, 1, 'Sort' },
-    link6 = { 1, 1 }, link5 = { 1, 2, 'Linkshell' }, quest00 = { 1, 2 }, evitem = { 1, 2 }, faqsub = { 1, 2, 'Help Desk' }, comyn = { 3, 1 }, mgcskill = { 2, 5 }, trdskill = { 2, 5 }, miss00 = { 1, 2 },
+    link6 = { 1, 1 }, link5 = { 1, 2, 'Linkshell' }, quest00 = { 1, 2 }, evitem = { 1, 2 }, faqsub = { 1, 2, 'Help Desk' }, comyn = { 3, 1 }, conquer1 = { 1, 1 }, conq6sta = { 1, 2 }, conq3pts = { 1, 3 }, mgcskill = { 2, 5 }, trdskill = { 2, 5 }, miss00 = { 1, 2 },
 }
 -- windows other people and shops open: only with 'npc' on
-P.NPC = { query = { 4, 1 }, shop = { 1, 1, 'Shop' }, shopbuy = { 1, 2 }, shopsell = { 1, 2 }, itemctrl = { 2, 2 }, comment = { 1, 2 }, jobcselu = { 1, 2 }, merit1 = { 1, 1 }, merit2 = { 1, 2 }, merit3 = { 2, 2 }, raid1 = { 1, 1 }, raid2 = { 1, 2 } }
+P.NPC = { query = { 4, 1 }, gmtell = { 4, 1 }, shop = { 1, 1, 'Shop' }, auclist = { 1, 1, 'Auction House' }, itemctrl = { 2, 5 }, moneyctr = { 2, 5 }, handover = { 1, 0 }, trade = { 1, -1 }, gift = { 1, 0 }, post1 = { 1, 1 }, post2 = { 1, 2 }, delivery = { 1, 1 }, comment = { 1, 2 }, jobcselu = { 1, 2 }, merit1 = { 1, 1 }, merit2 = { 1, 2 }, merit3 = { 2, 2 }, raid1 = { 1, 1 }, raid2 = { 1, 2 } }
 -- never drawn by us: things that aren't menus, the maps, and what another part of Mistglass draws
 local NOT = { '^netstat', '^targetwi', '^gaugewin', '^casttime', '^subwindo', '^map', '^cnq', '^conq', '^scan', '^mcr', '^prty', '^party', '^log', '^chat', '^input', '^inline', '^helpwind', '^titlewin', '^menuwind',
     '^socialme', '^playermo', '^equip', '^magic', '^mgc', '^magsel', '^abi', '^query', '^status', '^compass', '^string', '^delivery', '^post', '^shop', '^trade', '^loot', '^auc', '^gift', '^inspect', '^ut_', '^vc' }
@@ -19,7 +19,7 @@ local function hide(name, on)
     if pcall(vana.gameui[on and 'hide' or 'show'], name) then P.hid[name] = on or nil end
 end
 -- which windows are ours now, and the ones the game keeps (their items can't be read)
-local function banned(n) for _, p in ipairs(NOT) do if n:find(p) then return true end end return false end
+local function banned(n) if P.KNOWN[n] or P.NPC[n] then return true end for _, p in ipairs(NOT) do if n:find(p) then return true end end return false end
 function P.set_npc(on)
     if P.npc == on then return end
     P.npc = on
@@ -40,6 +40,10 @@ end
 local function utf8(s)
     local ok, u = pcall(vana.encoding.from_shift_jis, s or '')
     return ((ok and type(u) == 'string') and u or s or ''):gsub('[%z\1-\31]', ''):gsub('^%s+', ''):gsub('%s+$', '')
+        :gsub('\239([\188\189])([\128-\191])', function (a, b)       -- full-width letters and brackets: the plain ones, which our lettering has
+            local n = (a == '\189' and 64 or 0) + b:byte() - 128 + 32
+            return n >= 33 and n <= 126 and string.char(n) or nil
+        end)
 end
 local function number(t) return t:match('^[%d,%./%%%+%-]+$') ~= nil end
 -- the words of a window in lines, letters printed one by one (its numbers) put together again
@@ -55,6 +59,9 @@ function P.words(w)
                 if o.num and math.abs(o.y - t.y) < 11 and (math.abs(o.y - t.y) < 3 or t.t == '/' or o.t:sub(-1) == '/' or t.y < w.y) and t.x >= o.x - 1 and t.x - (o.x + o.w) < 7 then home = o; break end
             end
         end
+        if not home and w.name == 'conquer1' and #t.t == 1 and out[#out] and not out[#out].num and #out[#out].t < 8 and math.abs(out[#out].y - t.y) < 4 and t.x - out[#out].x - out[#out].w < 4 then home = out[#out] end   -- ("days", a letter at a time)
+        local last = out[#out]
+        if not home and w.name == 'auclist' and last and last.t:find('^%[') and not last.t:find('%]$') and math.abs(last.y - t.y) < 4 then home = last end   -- (how many are up for sale: "[2]")
         if home then home.t = home.t .. t.t; home.w = t.x + t.w - home.x
         else out[#out + 1] = { t = t.t, x = t.x, y = t.y, w = t.w, h = t.h, color = t.color, num = t.num } end
     end
@@ -76,6 +83,19 @@ local function item(name)
         end
     end
     return names[name]
+end
+Z.find = function (name) return item(utf8(name)) end
+Z.know = function (id) local i = id and vana.gamedata.items[id]; for _, n in ipairs(i and { i.name, i.log_name } or {}) do names[n:lower()] = id end end
+-- a shop's or the auction house's goods aren't in anyone's bag: every item's name, learned a few at a time while one is open
+local scan = 1
+local function learn()
+    if scan > 30000 or not (P.up.shop or P.up.auclist) then return end
+    for id = scan, scan + 249 do
+        local ok, i = pcall(function () return vana.gamedata.items[id] end)
+        local n = ok and i and i.name
+        if n and n ~= '' and not names[n:lower()] then names[n:lower()] = id end
+    end
+    scan = scan + 250
 end
 local function tint(c, lit)
     local r, g, b = (c or ''):match('^#(%x%x)(%x%x)(%x%x)')
@@ -105,6 +125,8 @@ function P.read()
             end
         end
     end
+    Z.read(P.up); learn()
+    for n in pairs(P.trouble) do if not P.up[n] then P.trouble[n] = nil end end
 end
 
 -- the character's card: what the game's two small Status panels say, together
@@ -141,11 +163,32 @@ local CARD_W, CARD_H = 330, 492
 
 -- one window: its size here first, then the drawing
 local PAD = 20
+local WIDE = { shop = true, query = true, gmtell = true }
+local SAYS = { BalanceofPower = 'Balance of Power', ConquestPoints = 'Conquest Points', RegionalControl = 'Regional Control' }
 local function measure(u, k)
     if u.name == 'persona' then return CARD_W * k, CARD_H * k, 0 end
-    local w = u.w
+    if Z.IS[u.name] then return Z.measure(u, k) end
+    local w = setmetatable({}, { __index = u.w })                   -- (what's changed below is ours, not the game's)
+    u.w = w
     local sw, sh = vana.ui.screen()
     u.words = P.words(w)
+    -- buttons side by side (Yes and No): each word goes in the middle of its button, and a question's two in the middle of it
+    local side, x0, x1 = {}, nil, nil
+    for _, r in ipairs(w.rows or {}) do for _, q in ipairs(w.rows) do
+        if q ~= r and (r.text or '') ~= '' and (q.text or '') ~= '' and math.abs(q.y - r.y) < 4 and math.abs(q.x - r.x) > 8 then side[r.id] = true end
+    end end
+    if next(side) then
+        local rows = {}
+        for i, r in ipairs(w.rows) do
+            rows[i] = { id = r.id, text = r.text, x = r.x, y = r.y, w = r.w, h = r.h, drawn = r.drawn, disabled = r.disabled, side = side[r.id] }
+            if side[r.id] then
+                x0, x1 = math.min(x0 or r.x, r.x), math.max(x1 or 0, r.x + r.w)
+                for _, t in ipairs(u.words) do local cx = t.x + t.w / 2; if cx >= r.x - 4 and cx < r.x + r.w + 4 and math.abs(t.y + t.h / 2 - r.y - r.h / 2) < 9 then t.mid = rows[i] end end
+            end
+        end
+        if u.name == 'comyn' then local dx = w.x + w.w / 2 - (x0 + x1) / 2; for _, r in ipairs(rows) do if r.side then r.x = r.x + dx end end end
+        w.rows = rows
+    end
     -- pictures of items with no name beside them can't be told apart from here: such a window stays the game's
     local blind = 0
     for _, p in ipairs(w.pictures or {}) do
@@ -168,6 +211,13 @@ local function measure(u, k)
         for _, r in ipairs(w.rows or {}) do if first.y >= r.y - 2 and first.y < r.y + (r.h or 0) then alone = false end end
         if alone then u.title = first.t; table.remove(u.words, 1); head = first.h or 14 end
     end
+    if SAYS[u.title or ''] then u.title = SAYS[u.title] end
+    for _, t in ipairs(u.words) do t.t = SAYS[t.t] or t.t end
+    if WIDE[u.name] then                                            -- (its buttons are narrower than what's written on them)
+        local rows = {}
+        for i, r in ipairs(w.rows or {}) do rows[i] = { id = r.id, text = r.text, x = r.x, y = r.y, w = w.x + w.w - r.x - 8, h = r.h, drawn = r.drawn, disabled = r.disabled } end
+        w.rows = rows
+    end
     u.head = head
     local s = math.min(2.3 * k / (w.scale or 1), (sh - 150 * k) / math.max(1, w.h - head))
     u.s = s
@@ -189,6 +239,7 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
         L.three(dl, 'glass/plaque', x + (pw - tw) / 2, y - 44 * k, tw, 60 * k, 0.23, 0.85)
         L.text(dl, u.title, x + pw / 2, y - 30 * k, 28 * k, L.WHITE, 0.5)
     end
+    if Z.IS[u.name] then Z.draw(dl, u, x, y, pw, ph, k, mouse); L.a = base; return end
     local ox, oy = x + PAD * k - w.x * s, y + PAD * 0.8 * k - (w.y + u.head) * s
     local function at(px, py) return ox + px * s, oy + py * s end
     local size = math.min(29 * k, 14 * s)
@@ -210,14 +261,23 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
             local best, far
             for _, t in ipairs(u.words) do
                 local d = math.abs(t.y + t.h / 2 - r.y - r.h / 2)
-                if not t.num and t.x >= r.x - 12 and t.x < r.x + r.w and d < 18 and (not far or d < far) then best, far = t, d end
+                if t.mid and t.mid.id == r.id then best, far = t, -1000
+                elseif not t.num and t.x >= r.x - 12 and t.x < r.x + r.w and d < 18 then
+                    if d < 7 then d = t.x - 10000 end                -- (on the row itself: its first word, not the small "G" at its end)
+                    if not far or d < far then best, far = t, d end
+                end
             end
-            if best then r = { id = r.id, x = r.x, w = r.w, y = best.y - 1, h = 16, drawn = r.drawn, disabled = r.disabled } end
+            if best then r = { id = r.id, x = r.x, w = r.w, y = best.y - 1, h = 16, drawn = r.drawn, disabled = r.disabled, side = r.side, mid = best.y } end
         end
         local rx, ry = at(r.x, r.y)
         if r.id == w.cursor and (w.focused or u.name == 'inventor' or u.name == 'bank') then
             lit = r
-            L.three(dl, 'glass/select', rx - 8 * k, ry - 3 * k, r.w * s + 16 * k, r.h * s + 6 * k, 0.11, 1.38, w.focused and 0.92 + 0.08 * math.sin(now * 4) or 0.5)
+            local bh = 16 * s + 6 * k
+            local bx, bw, by = rx - 8 * k, r.w * s + 16 * k, ry + r.h * s / 2 - bh / 2
+            if r.mid then local _, ty = at(r.x, r.mid); by = ty + size / 2 - bh / 2 end      -- (level with its words)
+            if not r.side and r.w > w.w * 0.6 then bx, bw = x - 14 * k, pw + 28 * k end         -- a list: right across, as in the menus
+            lit.bx, lit.cy = bx, by + bh / 2
+            L.three(dl, 'glass/select', bx, by, bw, bh, 0.11, 1.38, w.focused and 0.92 + 0.08 * math.sin(now * 4) or 0.5)
         elseif r == over then L.image(dl, 'glass/row_pick', rx, ry, r.w * s, r.h * s, 0.55) end
     end
     if over and click and not over.disabled then L.press(u.name, over.id) end
@@ -248,10 +308,14 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
     for _, t in ipairs(u.words) do
         local tx, ty = at(t.x, t.y)
         local on = lit and t.y + t.h / 2 >= lit.y and t.y + t.h / 2 < lit.y + lit.h and t.x >= lit.x - 4 and t.x < lit.x + lit.w
+        if t.mid then on = lit and lit.id == t.mid.id end
         local col = tint(t.color, on)
         for _, r in ipairs(w.rows or {}) do if r.disabled and t.y + t.h / 2 >= r.y and t.y + t.h / 2 < r.y + r.h and t.x >= r.x and t.x < r.x + r.w then col = L.GREY end end
-        local text, z = t.t:gsub('\239\188\154', ':'), size
-        if t.num then
+        local text, z = t.t:gsub('\239\188\154', ':'):gsub('%?%(', '? ('), size
+        if (text == 'G' or text:find('^%[%d+%]$')) and t.h < 12 then z, ty = size * 0.86, ty - 1 * k end   -- (level with its price)
+        if t.mid then
+            for _, r in ipairs(w.rows) do if r.id == t.mid.id then L.text(dl, text, at(r.x + r.w / 2, 0), ty, z, col, 0.5) end end
+        elseif t.num then
             local small = t.h < 12 and size * 0.86 or size
             L.text(dl, text, tx + t.w * s, ty - 1 * k, small, on and L.WHITE or col, 1)
         else
@@ -263,11 +327,17 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
             L.text(dl, text, tx, ty, z, col)
         end
     end
-    if lit and w.focused then local rx, ry = at(lit.x, lit.y); L.image(dl, 'ui/cursor_hand', rx - 52 * k + math.sin(now * 5) * 3 * k, ry + lit.h * s / 2 - 17 * k, 50 * k, 34 * k) end
+    if lit and w.focused then L.image(dl, 'ui/cursor_hand', math.max(3 * k, lit.bx - 44 * k) + math.sin(now * 5) * 3 * k, lit.cy - 17 * k, 50 * k, 34 * k) end
     L.a = base
 end
 -- a window we can't draw goes back to the game, by itself
-function P.fail(name, why) P.off[name] = true; hide(name, false); vana.log('mistglass pane ' .. name .. ': ' .. tostring(why)) end
+-- (a window's words can come a moment after the window itself: it gets a second to become readable)
+function P.fail(name, why)
+    local now = os.clock()
+    P.trouble[name] = P.trouble[name] or now
+    if now - P.trouble[name] < 1 and not tostring(why):find('its items can') then return end
+    P.off[name] = true; hide(name, false); vana.log('mistglass pane ' .. name .. ': ' .. tostring(why))
+end
 -- every window that's up, in columns to the right of x, their feet level with the menu's
 function P.draw(dl, x, bottom, k, st, o, titled)
     local cols, sw, sh = { {}, {}, {}, {} }, vana.ui.screen()
@@ -275,6 +345,7 @@ function P.draw(dl, x, bottom, k, st, o, titled)
     for n, u in pairs(P.up) do
         if not (n == 'level' and status) then
             local c = u.spec[1]
+            if c == 1 and (n == 'inventor' or n == 'iteminfo') and (P.up.trade or P.up.gift or P.up.handover or P.up.delivery) then c = 2 end
             if c == 0 then c = (status or P.up.inventor or P.up.bank) and 2 or 1 end
             cols[c][#cols[c] + 1] = u
         end
@@ -295,7 +366,7 @@ function P.draw(dl, x, bottom, k, st, o, titled)
             local y = math.max(8, math.min(bottom - tall, sh - tall - 10 * k))
             for _, u in ipairs(cols[c]) do
                 y = y + u.gap
-                if not u.bad then local a = L.a; local fine, why = pcall(pane, dl, u, x, y, u.pw, u.ph, k, o, st, o.mouse); if not fine then L.a = a; P.fail(u.name, why) end end
+                if not u.bad then local a = L.a; local fine, why = pcall(pane, dl, u, x, y, u.pw, u.ph, k, o, st, o.mouse); if fine then P.trouble[u.name] = nil else L.a = a; P.fail(u.name, why) end end
                 y = y + u.ph
             end
             x = x + wide + 6 * k
@@ -305,7 +376,7 @@ function P.draw(dl, x, bottom, k, st, o, titled)
     for _, u in ipairs(cols[3]) do                                  -- a question: in the middle, over everything; what you're asked by someone lower, under them
         local a = L.a
         local fine, why = pcall(function () local pw, ph = measure(u, k * 1.15); pane(dl, u, (sw - pw) / 2, u.low and math.min(sh * 0.60, sh - ph - 90 * k) or sh * 0.44 - ph / 2, pw, ph, k * 1.15, o, st, o.mouse) end)
-        if not fine then L.a = a; P.fail(u.name, why) end
+        if fine then P.trouble[u.name] = nil else L.a = a; P.fail(u.name, why) end
     end
 end
 return P

@@ -1,3 +1,4 @@
+import os
 """Draw tests/mock.lua's calls to a picture. usage: render.py calls.txt addon_dir out.png"""
 import sys
 from PIL import Image,ImageDraw,ImageFont,ImageChops,ImageFilter
@@ -15,7 +16,7 @@ for line in filter(None,L):
     p=line.rstrip('\n').split('\t');count[p[0]]=count.get(p[0],0)+1
     if p[0]=='GRAD' and (float(p[3])<=float(p[1]) or float(p[4])<=float(p[2])):print('empty gradient',p[1:5]);continue
     if p[0]=='IMG':
-        t=C.setdefault(p[1],None) or C.__setitem__(p[1],Image.open(root+'/'+p[1]).convert('RGBA')) or C[p[1]]
+        t=C.setdefault(p[1],None) or C.__setitem__(p[1],Image.open(os.path.join(root,p[1])).convert('RGBA')) or C[p[1]]
         x0,y0,x1,y1,u0,v0,u1,v1=map(float,p[2:10]);X0,Y0,X1,Y1=map(round,(x0,y0,x1,y1))
         if X1<=X0 or Y1<=Y0:continue
         im=t.resize((X1-X0,Y1-Y0),Image.BILINEAR if (u1-u0)<.99 else Image.LANCZOS,box=(max(0,u0*t.width),max(0,v0*t.height),min(t.width,u1*t.width),min(t.height,v1*t.height)))

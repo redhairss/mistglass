@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 (21 December 2026)
+
+- A message in the game when a new version is out, with a button that installs it.
+- Updates fetch only the files that changed and keep your settings.
+- Shops, trades with people and NPCs, the delivery box, the Moogle's menus and NPC choices in glass, with item pictures and a clear amount picker.
+- The minimap shows the game's own maps, map packs included, in a slim ring.
+- The macro bar shows which macro you're on.
+- An auction house of its own: search every item by name, see what's for sale and what it last sold for, bid, sell from your bag and take your listings down, all in one window. Opens at a counter or with `/mist ah`.
+- Selection bars sit straight on what's chosen, and Yes and No stand in the middle.
+- The big map gets a glass frame and keeps the maps your game has, map packs included. Mistglass's own maps, with zoom, are an option.
+- `/mist update` looks for a new version. The check can be turned off under `/mist` > General.
+
 ## 0.7.0 (21 December 2026)
 
 First public version.

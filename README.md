@@ -16,6 +16,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **HUD**: party list, target, status icons with timers, minimap, chat with tabs, cast bar, XP bar and macro bar.
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. Drag to turn, wheel to zoom.
+- **Minimap**: your game's own maps, map packs like Remapster included, in a slim ring. Mistglass's engraved maps are a switch away.
 - **Macros**: see a whole page at once, and build lines by picking a spell, ability or item and who it's for. Your macro files are copied to a backup folder before the first change each day.
 - **Keys, controller and mouse** all work, with your own button settings.
 
@@ -27,7 +28,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.7.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.8.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -37,6 +38,12 @@ To load it every time, close the launcher, open `config.json` in the XI: Forever
 "vanacore_extra": ["/addon load mistglass"],
 ```
 
+## Updates
+
+From 0.8.0 on, Mistglass looks for a new version on GitHub when it loads, and shows a small window if there is one. Nothing is installed until you click **Update now** (or type `/mist update`). It fetches only the files that changed, and your settings stay. You can turn this off under `/mist` > General.
+
+Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` folder over the old one.
+
 ## Commands
 
 | | |
@@ -44,12 +51,15 @@ To load it every time, close the launcher, open `config.json` in the XI: Forever
 | `/mist` | Settings |
 | `/mist edit` | Move pieces by dragging, resize them with the wheel |
 | `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `help`, `macros`) |
+| `/mist update` | Look for a new version, or install the one it found |
+| `/mist record` | Start or stop writing down the game's window layouts to a file on your PC (`VanaCore\settings\addons\mistglass\recording.txt`), for a problem report. It includes names, items and gil the windows showed |
 | `/mist reset` | Everything back to how it started |
 
 ## Good to know
 
-- These stay the game's own: trades, the delivery box, the auction house, equipment sets and the big maps.
-- Shops and NPC choices can be turned on under `/mist` > Command menu. They're new and haven't had much testing.
+- The auction house opens in one window when you talk to a counter, or with `/mist ah`: search by name, stock, past prices, bidding, selling and your listings. The idea is from CatsEyeXI's auction house add-on by Carver; the code here is its own. The game's own is one switch away under `/mist` > Command menu.
+- These stay the game's own: the equipment set editor and typing a delivery's recipient. The big maps are your own, in a glass frame.
+- Shops, trades, delivery and NPC choices can be given back to the game under `/mist` > Command menu.
 - If a window can't be drawn, it goes back to the game's own by itself.
 - The Magic and Abilities lists don't follow an order you set with the game's Rearrange. Blue Magic lists the spells you know, not the ones you have set.
 - Your settings and macro backups are in `VanaCore\settings\addons\mistglass`.

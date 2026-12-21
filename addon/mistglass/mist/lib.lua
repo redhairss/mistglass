@@ -8,6 +8,9 @@ function L.load(file)
     local f = io.open(root .. file, 'rb')
     if not f then return nil end
     local data = f:read('*a'); f:close()
+    return L.texture(data)
+end
+function L.texture(data)
     local ptr = ffi.new('IDirect3DTexture8*[1]')
     local hr = ffi.C.D3DXCreateTextureFromFileInMemoryEx(d3d.get_device(), data, #data, 0xFFFFFFFF, 0xFFFFFFFF, 1, 0,
         ffi.C.D3DFMT_A8R8G8B8, ffi.C.D3DPOOL_MANAGED, ffi.C.D3DX_DEFAULT, ffi.C.D3DX_DEFAULT, 0, nil, nil, ptr)
@@ -66,6 +69,22 @@ function L.frame(dl, name, x, y, w, h, u, v, c, gem, a)
         if X[i + 1] > X[i] and Y[j + 1] > Y[j] then dl:AddImage(t.ptr, { X[i], Y[j] }, { X[i + 1], Y[j + 1] }, { U[i], V[j] }, { U[i + 1], V[j + 1] }, col) end
     end end
 end
+-- only the metal of a frame: its corners, and thin strips of its sides (m = how much of the corner's size is metal)
+function L.border(dl, name, x, y, w, h, u, v, c, gem)
+    local t = L.get(name)
+    if not t then return end
+    local m = 0.30
+    local col, d = L.rgba(1, 1, 1), c * m
+    local g = c * gem / u
+    local function im(x0, y0, x1, y1, u0, v0, u1, v1) dl:AddImage(t.ptr, { x0, y0 }, { x1, y1 }, { u0, v0 }, { u1, v1 }, col) end
+    for j = 0, 1 do                                                 -- top and bottom, then the sides
+        local y0, v0, v1 = j == 0 and y or y + h - d, j == 0 and 0 or 1 - v * m, j == 0 and v * m or 1
+        im(x, y0, x + c, y0 + d, 0, v0, u, v1); im(x + w - c, y0, x + w, y0 + d, 1 - u, v0, 1, v1)
+        im(x + c, y0, x + w / 2 - g, y0 + d, u, v0, 0.5 - gem, v1); im(x + w / 2 - g, y0, x + w / 2 + g, y0 + d, 0.5 - gem, v0, 0.5 + gem, v1); im(x + w / 2 + g, y0, x + w - c, y0 + d, 0.5 + gem, v0, 1 - u, v1)
+        local x0, u0, u1 = j == 0 and x or x + w - d, j == 0 and 0 or 1 - u * m, j == 0 and u * m or 1
+        im(x0, y + d, x0 + d, y + c, u0, v * m, u1, v); im(x0, y + c, x0 + d, y + h - c, u0, v, u1, 1 - v); im(x0, y + h - c, x0 + d, y + h - d, u0, 1 - v, u1, 1 - v * m)
+    end
+end
 -- a bar with ends that keep their shape: u = how much of the picture an end is, ratio = its width for this height
 function L.three(dl, name, x, y, w, h, u, ratio, a)
     local t = L.get(name)
@@ -99,6 +118,9 @@ end
 
 -- a press handed to the game's window. It takes none for a moment after another one: tried again each frame until it does
 local presses = {}
+-- the game's own names for left and right are the other way round: pressing right is heard as 'left' (measured in recordings)
+local SIDES = { left = 'right', right = 'left' }
+function L.side(what) return SIDES[what] or what end
 function L.press(window, row, event)
     presses[#presses + 1] = { w = window, r = row, e = event, at = os.clock() }
     L.pressing()
@@ -106,7 +128,7 @@ end
 function L.pressing()
     local p = presses[1]
     if not p then return end
-    local ok, took = pcall(vana.gameui.press, p.w, p.r, p.e)
+    local ok, took = pcall(vana.gameui.press, p.w, p.r, L.side(p.e))
     if (ok and took) or os.clock() - p.at > 0.6 then table.remove(presses, 1) end
 end
 -- an item's own icon, read from the game once

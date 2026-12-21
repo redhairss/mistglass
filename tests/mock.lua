@@ -6,7 +6,7 @@ local function fix(p) return (p:gsub('\\', '/')) end
 io.open = function(p, m) return raw_open(fix(p), m) end
 dofile = function(p) return raw_dofile(fix(p)) end
 package.path = dir .. '/?.lua;' .. package.path
-addon = { path = dir .. '\\' }
+addon = { path = dir .. '\\', version = '0.8.0' }
 bit = require('bit')
 local h, size = {}, 20
 local function out(...) local t = { ... }; for i = 1, #t do t[i] = tostring(t[i]) end; io.stdout:write(table.concat(t, '\t'), '\n') end
@@ -24,7 +24,7 @@ local now_win
 local imgui = { GetForegroundDrawList = function() return dl end,
     Begin = function(n) UI.depth = UI.depth + 1; now_win = n; return true end, End = function() UI.depth = UI.depth - 1 end,
     BeginTabBar = function() return true end, EndTabBar = function() end, BeginTabItem = function() return true end, EndTabItem = function() end,
-    InvisibleButton = function() return UI.click ~= nil and now_win == UI.over end, GetMousePos = function() local c = UI.click or { 0, 0 }; return c[1], c[2] end,
+    InvisibleButton = function() return UI.click ~= nil and now_win == UI.over end, GetMousePos = function() local c = UI.click or UI.mouse or { 0, 0 }; return c[1], c[2] end,
     CollapsingHeader = function() return true end, IsItemActive = function() return now_win == 'Mistglass macro line' or UI.drag ~= nil and now_win == 'Mistglass move ' .. UI.drag[1] end,
     IsItemHovered = function() return now_win == UI.over end, IsMouseClicked = function() return UI.click ~= nil end, GetMouseDragDelta = function() if UI.drag then return UI.drag[2], UI.drag[3] end return 0, 0 end,
     GetIO = function() return { MouseWheel = UI.wheel } end, Button = function(l) return UI.press[l] end, BeginPopup = function() return UI.popup end,
@@ -42,7 +42,7 @@ ImGuiStyleVar_WindowPadding, ImGuiStyleVar_WindowRounding, ImGuiStyleVar_FrameRo
 local V, store, saves = {}, nil, 0
 TYPED, WATCH, PCT, WIN = nil, {}, 0, {}
 local XP = 2140
-vana = { chat = { input = function() return TYPED or '', TYPED ~= nil end }, encoding = { from_shift_jis = function(s) return s end },
+vana = { chat = { input = function() return TYPED or '', TYPED ~= nil end }, encoding = { from_shift_jis = function(s) return (s:gsub('\129\105', '\239\188\136'):gsub('\129\106', '\239\188\137')) end },
     ashita = { parse_auto_translate = function(s) return s end }, on = function(n, f) h[n] = h[n] or {}; table.insert(h[n], f) end, log = print, packets = { last = function() end },
     settings = { register = function(o) store = { data = o.defaults, save = function() saves = saves + 1 end }; return store end },
     gameui = { window = function(n) return WIN[n] end, add = function() end, press = function(w, r) PRESSED = w .. r; return true end, watch = function(w, f) for _, n in ipairs(type(w) == 'table' and w or { w }) do WATCH[n] = f end return 1 end, hide = function(w) V[w] = true end, show = function(w) V[w] = nil end },
@@ -55,8 +55,9 @@ vana.gamedata.items = { [4112] = { name = 'Potion', category = 'usable', use_tar
 local function bits(n, on) local t = {}; for _, i in ipairs(on) do local b = math.floor(i / 8) + 1; t[b] = bit.bor(t[b] or 0, bit.lshift(1, i % 8)) end; local o = {}; for i = 1, n do o[i] = string.char(t[i] or 0) end; return table.concat(o) end
 CATCH, RAN, RECAST = {}, {}, { abilities = { [87] = 60 * 95 }, spells = {} }
 vana.gameui.catch = function(w, e, i, f) if not f then f, i = i, nil end; CATCH[#CATCH + 1] = { w = w, e = e, i = i, f = f }; return #CATCH end
-vana.gameui.on = vana.gameui.catch; vana.gameui.off = function(id) CATCH[id] = false end; vana.gameui.windows = function() local t = {}; for n in pairs(WIN) do t[#t + 1] = n end; return t end
-function FIRE(w, e, i) for n = 1, #CATCH do local c = CATCH[n]; if c and (c.w == w or (c.w == 'main_menu' and w == 'menuwind')) and c.e == e and (c.i == nil or c.i == i) then c.f({ menu = w, event = e, item = i }) end end end
+vana.gameui.on = function(...) local id = vana.gameui.catch(...); CATCH[id].hears = true; return id end; vana.gameui.off = function(id) CATCH[id] = false end; vana.gameui.windows = function() local t = {}; for n in pairs(WIN) do t[#t + 1] = n end; return t end
+function FIRE(w, e, i) e = ({ left = 'right', right = 'left' })[e] or e  -- (e is the key pressed: the game names these two the other way round)
+    for n = 1, #CATCH do local c = CATCH[n]; if c and (c.w == w or (c.w == 'main_menu' and w == 'menuwind')) and c.e == e and (c.i == nil or c.i == i) then c.f({ menu = w, event = e, item = i }) end end end
 vana.chat.run = function(l) RAN[#RAN + 1] = l end; vana.gamepad = { bindings = function() return { xinput = false, confirm = 1, cancel = 2 } end }
 local now, E0 = 1797828000, 0x3C307D70
 local function member(i, name, hp, max, mp, tp, extra)
@@ -161,7 +162,26 @@ if arg[2] == 'macros' then
     if arg[3] then for _, e in ipairs({ 'select', 'down', 'down', 'select', 'down', 'select', 'down', 'select' }) do FIRE('mcrmenu', e, 1); skipped = skipped + 0.1; frame() end end
     skipped = skipped + 1; frame(); out('CUT'); frame(); return
 end
-if arg[2] == 'bar' then place_small(); WIN = { mcr1long = { name = 'mcr1long', drawn = true } }; skipped = 1; frame(); out('CUT'); frame(); return end
+-- the game's map table as it lies in memory: zone, floor, scale, picture, corner
+local function map_table(rows)
+    local mem = {}
+    local function put(at, v, n) for i = 0, n - 1 do mem[at + i] = math.floor(v / 256 ^ i) % 256 end end
+    for i, r in ipairs(rows) do local b = 0x5000 + (i - 1) * 14; put(b, r[1], 2); put(b + 2, r[2], 1); put(b + 5, r[3] % 256, 1); put(b + 8, r[4], 2); put(b + 10, r[5] % 65536, 2); put(b + 12, r[6] % 65536, 2) end
+    local was = ashita.memory
+    local function get(at, n) local v = 0; for i = n - 1, 0, -1 do v = v * 256 + (mem[at + i] or 0) end return v end
+    ashita.memory = { find = function(_, _, pat, off) return pat:sub(1, 6) == '8A0D??' and 0x4000 or 0 end, read_uint32 = function(a) return a == 0x401C and 0x5000 or was.read_uint32(a) end,
+        read_uint8 = function(a) return get(a, 1) end, read_uint16 = function(a) return get(a, 2) end, read_int16 = function(a) local v = get(a, 2); return v >= 32768 and v - 65536 or v end }
+end
+if arg[2] == 'minimap' then          -- minimap <zone> <x> <y> [game]: from the real files, a map pack's first
+    local G, K = require('mist.gamemap'), os.getenv('XIFOREVER')
+    G.list = arg[6] and {} or { K .. '/Ashita/polplugins/DATs/Remapster/' }; vana.paths.game = K .. '/Game/SquareEnix/FINAL FANTASY XI'
+    local zone = tonumber(arg[3]); local id = G.files.zones[zone][0][1]
+    map_table({ { zone, 0, 2, id - 5312, -256, -256 } }); for _, m in ipairs(party.members) do m.zone = zone end
+    local dx, dy = tonumber(arg[4]) - 60, tonumber(arg[5]) + 190; for _, t in ipairs({ at, foe }) do for i, p in pairs(t) do t[i] = { p[1] + dx, p[2] + dy } end end
+    L.texture = function(d) local n = os.tmpname(); local f = raw_open(n, 'wb'); f:write(d); f:close(); return { ptr = n } end
+    place_small(); skipped = 1; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'bar' then place_small(); WIN = { mcr1long = { name = 'mcr1long', drawn = true, focused = true, cursor = 4 } }; skipped = 1; frame(); out('CUT'); frame(); return end
 if arg[2] == 'child' then
     JOB = 8; local d = store.data
     d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63
@@ -185,6 +205,57 @@ if arg[2] == 'small' then
     d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30
     win('playermo', { 'Attack', 'Magic', 'Abilities', 'Items', 'Trade', 'Check' }, 2); WIN.helpwind = { lines = { { text = 'Cast magic spells.', x = 1, y = 1 } } }
     skipped = 1; frame(); hear(50, 'Adventurer starts casting Cure IV on Tovan.'); frame(); PCT = 0.3; frame(); PCT = 0.62; for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'atlas' then            -- atlas [areas|near]
+    vana.gamedata.zones = setmetatable({}, { __index = function(_, z) return { name = z == 107 and 'South Gustaberg' or 'Area number ' .. z } end })
+    place_small(); store.data.menu.atlas = true; win('menuwind', MAIN, 12); skipped = 1; frame(); FIRE('menuwind', 'select', 12); skipped = 1.2; frame()
+    if arg[3] == 'areas' then for _ = 1, 4 do FIRE('menuwind', 'down', 12) end; FIRE('menuwind', 'select', 12) elseif arg[3] == 'near' then for _ = 1, 4 do FIRE('menuwind', 'right', 12) end end
+    for i = 1, 60 do skipped = skipped + 0.02; frame() end; out('CUT'); frame(); return
+end
+-- what the slot windows need to know: the bag's names, and the packets of a trade and the delivery box
+local function goods()
+    local bag = {}
+    for i, n in ipairs({ 'Meat Mithkabob', 'Shall Shell', 'Harvester', 'Sole Sushi', 'Squid Sushi', 'Tuna Sushi', 'Pea Soup' }) do vana.gamedata.items[900 + i] = { name = n }; bag[i] = { id = 900 + i, count = 1 } end
+    vana.game.container = function(b) return b == 0 and bag or nil end
+end
+local function sent(id, d) for _, f in ipairs(h.packet_out or {}) do f({ id = id, data = d }) end end
+local function came(id, d) for _, f in ipairs(h.packet_in) do f({ id = id, data = d }) end end
+local function parcel(box, slot, id) return '\75\44\0\0\6' .. string.char(box, slot) .. ('\0'):rep(13) .. 'Mirelle' .. ('\0'):rep(21) .. string.char(id % 256, math.floor(id / 256)) .. ('\0'):rep(38) end
+-- an auction house to talk to: the real item list, made-up stock, and the server's side of the packets
+local function market()
+    local N, H = require('mist.ahnet'), require('mist.auction')
+    vana.gamedata.items = {}
+    for n = 0, 7 do local ok, t = pcall(raw_dofile, GD .. 'items_' .. n .. '.lua'); if ok then for id, i in pairs(t) do vana.gamedata.items[id] = i end end end
+    local lists, asks = {}, {}
+    N.list = function(cat, tell) asks[#asks + 1] = cat; local t = {}; for id, i in pairs(vana.gamedata.items) do if i.ah == cat then t[#t + 1] = { id = id, one = id % 4, many = (i.stack or 1) > 1 and id % 3 or 0 } end end; lists[#lists + 1] = function() tell(t) end end
+    N.sales = function(id, stack, tell) local t = {}; for i = 1, 10 do t[i] = { price = (stack and 9000 or 800) + (i * 37) % 11 * 20, date = now - i * 9000, seller = 'Aldric', buyer = i % 2 == 0 and 'Mirelle' or 'Tovan' } end; lists[#lists + 1] = function() tell(t) end end
+    N.tick = function() local f = table.remove(lists, 1); if f then f() end end
+    local sent = {}
+    vana.packets.inject = function(incoming, id, d) assert(not incoming and id == 0x04E and #d == 60); sent[#sent + 1] = d end
+    vana.game.container = function(b) return b == 0 and { capacity = 81, [0] = { id = 65535, count = 184250 }, [1] = { id = 4112, count = 12, index = 1 }, [2] = { id = 16385, count = 1, index = 2, flags = 5 }, [3] = { id = 17440, count = 1, index = 3 }, [4] = { id = 4096, count = 7, index = 4 } } or {} end
+    return H, N, sent, asks
+end
+local function reply(t) local b = {}; for i = 0, 59 do b[i] = 0 end; b[0] = 0x4C; for at, v in pairs(t) do local n = type(v) == 'table' and v[2] or 1; v = type(v) == 'table' and v[1] or v; for i = 0, n - 1 do b[at + i] = math.floor(v / 256 ^ i) % 256 end end; local s = {}; for i = 0, 59 do s[i + 1] = string.char(b[i]) end; local d, kept = table.concat(s), nil; for _, f in ipairs(h.packet_in) do if f({ id = 0x04C, data = d }) then kept = true end end; return kept end
+if arg[2] == 'auction' then          -- auction [search|sell|sure]
+    JOB = 8; place_small(); local H = market(); L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
+    skipped = 1; frame(); reply({ [4] = 2 }); for i = 1, 45 do skipped = skipped + 0.05; frame() end
+    local q = H.open; if arg[3] == 'sell' then H.act('down'); H.act('select') elseif arg[3] == 'search' then q.find[1] = 'potion'; q.stale = true else q.group, q.cat, q.stale = 1, 3, true end
+    for i = 1, 20 do skipped = skipped + 0.05; frame() end; q.side, q.at = 'list', arg[3] == 'sell' and 1 or 4; H.act('select'); for i = 1, 20 do skipped = skipped + 0.05; frame() end
+    if arg[3] == 'sure' then q.line = 3; H.act('select'); frame() end
+    out('CUT'); frame(); return
+end
+if arg[2] == 'win' then              -- win <window> [window...]: recorded windows, nothing else open
+    JOB = 8; place_small(); goods(); L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
+    skipped = 1; frame(); for i = 3, #arg do WIN[arg[i]] = assert(GAME[arg[i]], arg[i]) end; frame()
+    sent(0x034, '\52\6\0\0\1\0\0\0' .. string.char(902 % 256, 3, 24, 1)); for i = 0, 5 do came(0x04B, parcel(1, i, 901 + i)) end
+    require('mist.slots').ids.handover[1] = 903
+    for i = 1, 40 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'update' then           -- update [working|failed]: the new version window
+    local U = require('mist.update'); place_small(); skipped = 1; frame()
+    U.found = { version = '0.9.0', notes = { 'A message in the game when a new version is out, with a button that installs it.', 'Updates fetch only the files that changed and keep your settings.', 'Shops in glass.' }, files = {} }
+    U.state, U.shown, U.note, U.part = arg[3] or 'found', true, arg[3] == 'failed' and 'a file could not be fetched' or 'Fetching 3 of 7', 0.45
+    for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
 if arg[2] == 'edit' then TYPED = '/p Careful, there are two more around the corner'; store.data.map.round = true; assert(cmd({ command = '/mist edit' })); skipped = 1; frame(); skipped = 1.7; frame(); return end
 skipped = 1; frame()
@@ -263,7 +334,7 @@ skipped = skipped + 0.02; frame(); assert(WIN.playermo.closing, 'told to close')
 -- items; the menu moved to any corner keeps its list on the screen; the menu gone takes the list with it
 WIN.playermo.lines[1].text = 'Items'; frame(); FIRE('playermo', 'select', 1); assert(names() == 'Potion,Warp Ring' and S.open.cats[1].rows[1].count == 5, names())
 for _, c in ipairs({ { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } }) do D.menu.ax, D.menu.ay, D.menu.x, D.menu.y = c[1], c[2], 0, 0; local seen; out = function(k, t, a, b, e, f) if k == 'IMG' and tostring(t):find('glass/frame') then seen = { a, b, e, f } end end; skipped = skipped + 1; frame(); assert(S.open and seen, 'drawn'); assert(seen[1] >= -45 and seen[2] >= 0 and seen[3] <= 1965 and seen[4] <= 1081, table.concat(seen, ' ')) end
-out = function() end; WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; assert(not S.open, 'closed with the menu'); local live = 0; for i = 1, #CATCH do if CATCH[i] and CATCH[i].w ~= 'mcrmenu' then live = live + 1 end end; assert(live == 0, 'no key kept from the game: ' .. live)
+out = function() end; WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; assert(not S.open, 'closed with the menu'); local live = 0; for i = 1, #CATCH do if CATCH[i] and CATCH[i].w ~= 'mcrmenu' and not CATCH[i].hears then live = live + 1 end end; assert(live == 0, 'no key kept from the game: ' .. live)
 -- as the real game does it: the lit row's letters come back wrong, a press arrives a frame late, and the words go for a moment
 local function press_late(w, id, meanwhile)
     local hit = {}; for n = 1, #CATCH do local c = CATCH[n]; if c and c.w == w and c.e == 'select' and (c.i == nil or c.i == id) then hit[#hit + 1] = n end end
@@ -286,7 +357,7 @@ sub('statcom2', { 'Profile', 'JobLevels', 'CombatSkl.', 'Mouse?Cam.' }); frame()
 sub('prty1', { 'Seek Party', 'Find Member', 'Request' }); for i = 1, 4 do skipped = skipped + 0.25; frame() end; assert(W.CHILDREN.prty1 and V.prty1 and W.up.prty1, 'a new plain list is taken in')
 do assert(D.learned and D.learned.prty1, 'remembered'); assert(V.searchma and V.region and V.menuwind and V.playermo, 'hidden before they open')
     local n0 = W.root and W.root.name; assert(n0 == 'menuwind'); WIN = {}; frame(); assert(W.root, 'it waits between two menus'); main_menu(); frame(); assert(W.up.menuwind.born == 0, 'back without sliding in'); sub('prty1', { 'Seek Party', 'Find Member', 'Request' }); frame() end
-main_menu(); frame(); sub('query', { 'Yes', 'No' }); WIN.query.lines[3] = { text = 'Sell it all?', x = 1, y = 1, h = 14 }; for i = 1, 4 do skipped = skipped + 0.25; frame() end; assert(not W.CHILDREN.query and not V.query, 'a question stays the game\'s'); WIN = {}; for i = 1, 4 do skipped = skipped + 0.3; frame() end
+D.menu.npc = false; main_menu(); frame(); sub('query', { 'Yes', 'No' }); WIN.query.lines[3] = { text = 'Sell it all?', x = 1, y = 1, h = 14 }; for i = 1, 4 do skipped = skipped + 0.25; frame() end; assert(not W.CHILDREN.query and not V.query, 'a question stays the game\'s'); WIN = {}; for i = 1, 4 do skipped = skipped + 0.3; frame() end
 assert(W.command('Trust') == 'Trust' and W.command('Trade') == 'Trade' and W.command('Attcak') == 'Attack' and W.command('Items') == 'Items' and W.command('CheckK') == 'Check')
 WIN.inventor = { name = 'inventor', drawn = true, rows = {}, lines = { { text = 'Potion', x = 1, y = 2 } } }; for i = 1, 4 do skipped = skipped + 0.3; frame() end; assert(W.told['inventorlayout'], 'studied'); WIN = {}; JOB = nil
 -- the equipment screen
@@ -310,7 +381,7 @@ do
     FIRE('menuwind', 'select', 2); skipped = skipped + 0.2; if E.open.list then assert(key(true) and E.open and not E.open.list); key(false) end; skipped = skipped + 0.3; assert(key(true) and not E.open and not CAM.on, 'cancel: the camera goes back'); key(false)
     skipped = skipped + 0.5; frame(); FIRE('menuwind', 'select', 2); assert(E.open); WIN = {}; for i = 1, 4 do skipped = skipped + 0.2; frame() end; assert(not E.open and not CAM.on, 'the menu gone: closed')
     win('menuwind', { 'Status', 'Equipment' }, 2); skipped = skipped + 0.5; frame(); FIRE('menuwind', 'select', 2); vana.world.to_screen = function() error('no camera yet') end; vana.camera.set_pose = function() error('lost') end; frame(); frame(); assert(E.open and not CAM.on, 'no camera: the screen still works'); D.menu.equip = false; frame(); assert(not E.open); D.menu.equip = true
-    WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; for i = 1, #CATCH do assert(not CATCH[i] or CATCH[i].w == 'mcrmenu', 'nothing left caught') end; JOB = nil
+    WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; for i = 1, #CATCH do assert(not CATCH[i] or CATCH[i].hears or CATCH[i].w == 'mcrmenu', 'nothing left caught') end; JOB = nil
 end
 -- the macro editor
 do
@@ -348,11 +419,11 @@ do
     local seen; for _, t in ipairs(P.words(GAME.inventor)) do if t.t:match('^%d+/%d+$') then seen = t.t end end; assert(seen, 'how full the bag is')
     UI.over = 'Mistglass pane inventor'; WIN = { inventor = GAME.inventor }; for x9 = 100, 1000, 150 do for y9 = 100, 1000, 25 do UI.click = { x9, y9 }; frame() end end; UI.over, UI.click = nil, nil; assert(PRESSED:find('^inventor'), tostring(PRESSED))
     -- one that can't be drawn goes back to the game alone; a new one is taken in, the map isn't
-    WIN = { bank = { name = 'bank', x = 1, y = 1, w = 100, h = 100, drawn = true, focused = true, rows = { { id = 1 } }, lines = {}, cursor = 1 }, money = GAME.money }; frame(); assert(P.off.bank and not V.bank and V.money, 'handed back'); P.off = {}
+    WIN = { bank = { name = 'bank', x = 1, y = 1, w = 100, h = 100, drawn = true, focused = true, rows = { { id = 1 } }, lines = {}, cursor = 1 }, money = GAME.money }; frame(); assert(not P.off.bank, 'it gets a moment'); for _ = 1, 12 do skipped = skipped + 0.1; frame() end; assert(P.off.bank and not V.bank and V.money, 'handed back'); P.off = {}
     WIN = {}; main_menu(); frame(); WIN = { magskill = { name = 'magskill', x = 130, y = 48, w = 252, h = 92, scale = 1, drawn = true, focused = false, rows = {}, pictures = {}, cursor = -1, lines = { { text = 'Magic Skills', x = 138, y = 51, w = 80, h = 14 } } }, statcom2 = GAME.statcom2, mapframe = { name = 'mapframe', x = 0, y = 0, w = 400, h = 300, drawn = true, rows = {}, lines = { { text = 'x', x = 1, y = 1 } } } }
     for i = 1, 8 do skipped = skipped + 0.1; frame() end; assert(P.extra.magskill and D.panes.magskill and V.magskill and not V.mapframe, 'taken in')
     -- a trade: its items have no names, so it's never ours; the same for any other window like it
-    assert(not V.gift and not V.trade and not V.query); D.menu.npc = true; frame(); assert(V.query and V.shopbuy)
+    assert(not V.auction); D.menu.npc = true; frame(); assert(V.query and V.shop and V.trade)
     local slots = {}; for i = 1, 8 do slots[i] = { name = 'menu    itemslot', x = 23 + i * 34, y = 70, w = 32, h = 32 } end
     WIN = { shop = { name = 'shop', x = 16, y = 48, w = 300, h = 94, drawn = true, focused = true, cursor = 1, rows = {}, lines = { { text = 'G', x = 177, y = 56 } }, pictures = slots } }; frame(); assert(P.off.shop and not V.shop and D.kept.shop, 'items it cannot name: handed back for good')
     WIN = { query = { name = 'query', x = 16, y = 800, w = 366, h = 80, drawn = true, focused = true, cursor = 2, count = 2, rows = { { id = 1, text = '', x = 20, y = 820, w = 340, h = 16, drawn = true }, { id = 2, text = '', x = 20, y = 836, w = 340, h = 16, drawn = true } }, lines = { { text = 'Where to?', x = 20, y = 803, w = 60 }, { text = 'The Mog House.', x = 30, y = 820, w = 90 }, { text = 'Nowhere.', x = 30, y = 836, w = 60 } }, pictures = {} } }
@@ -365,4 +436,197 @@ PCT = 0; frame(); PCT = 0.4; frame(); PCT = 0; frame(); assert(B.cast.broke)
 -- experience: gains, the hourly rate, a level
 skipped = skipped + 10; B.gains = {}; frame(); XP = 2352; skipped = skipped + 1; frame(); assert(B.pop.n == 212); XP = 2600; skipped = skipped + 60; frame(); assert(B.rate() > 5000 and B.rate() < 30000, B.rate())
 assert(B.commas(1234567) == '1,234,567')
+-- slots, amounts, shops: which item is where, and presses going to the right row
+do
+    local Z, P2 = require('mist.slots'), require('mist.panes')
+    local box, cam = vana.game.container, D.menu.npc; D.menu.npc = true; goods(); WIN, P2.off, D.kept = {}, {}, {}
+    local function go(n) for _ = 1, n or 1 do skipped = skipped + 0.1; frame() end end
+    local function show(...) WIN = {}; go(5); for _, n in ipairs({ ... }) do WIN[n] = GAME[n] end; go(3); for _, n in ipairs({ ... }) do assert(not P2.off[n], n .. ' was given back to the game') end end
+    for n in pairs(GAME) do if P2.NPC[n] then show(n); assert(V[n] and P2.up[n], n) end end
+    local said = {}; local function hear_text() said = {}; out = function(k, a, b, c, d, e, t) if k == 'TXT' then said[tostring(t)] = true end end; go(); out = function() end end
+    show('handover'); hear_text(); assert(said['4 G'] and said.OK and said.Cancel)
+    show('moneyctr'); hear_text(); assert(said['4'] and said['of 1,020,536 gil'] and said['Changing the ones'], 'gil')
+    show('itemctrl'); hear_text(); assert(said['2'] and said['of 12'], 'how many')
+    -- the game opens it before its number is there
+    local blank = setmetatable({ lines = {} }, { __index = GAME.itemctrl }); WIN = {}; go(5); for _, w in ipairs({ 'trade', 'shop' }) do WIN = { [w] = GAME[w], itemctrl = blank }; go(3); assert(V.itemctrl and not P2.off.itemctrl, 'not given up'); WIN.itemctrl = GAME.itemctrl; hear_text(); assert(said['2'] and said['of 12'], 'how many, a moment later'); WIN = {}; go(5) end
+    show('auclist'); hear_text(); assert(said['Koenigs Knuckles'] or said['Cesti'] or said['Poison Cesti'], 'auction'); local n = 0; for t in pairs(said) do if t:find('^%[%d+%]$') then n = n + 1 end; assert(t ~= '[' and t ~= ']', 'brackets') end; assert(n > 0, 'how many there are')
+    show('query'); hear_text(); assert(said['Teleport where? (Windurst Woods)'], 'brackets')
+    show('conquer1'); hear_text(); if not (said['Regional Control'] and said['149'] and said.days) then for t in pairs(said) do io.stderr:write('[' .. t .. '] ') end end; assert(said['Regional Control'] and said['149'] and said.days, 'letters put together')
+    show('post2'); hear_text(); assert(said.Take and said.Drop and said.Return and said['Forever Offline'])
+    came(0x04B, parcel(1, 4, 904)); show('post1'); hear_text(); assert(Z.ids.post1[5] == 904 and said['Sole Sushi']); came(0x04B, parcel(1, 4, 0)); hear_text(); assert(not Z.ids.post1[5] and said.Empty)
+    came(0x04B, 'short'); came(0x023, 'x'); came(0x03C, 'xxxxx')
+    -- a trade with someone: the server's word for each slot
+    show('trade', 'gift'); sent(0x034, '\52\6\0\0\1\0\0\0' .. string.char(902 % 256, 3, 24, 1)); assert(Z.ids.trade[1] == 902); hear_text(); assert(said['Shall Shell'])
+    came(0x023, '\35\20\0\0\2\0\0\0\1\0' .. string.char(905 % 256, 3, 5, 3) .. ('\0'):rep(26)); assert(Z.ids.gift[3] == 905)
+    came(0x023, '\35\20\0\0\0\0\0\0\1\0' .. string.char(905 % 256, 3, 5, 3) .. ('\0'):rep(26)); assert(not Z.ids.gift[3], 'taken back')
+    came(0x022, ('\0'):rep(16)); assert(not Z.ids.trade[1], 'a new trade starts empty')
+    -- an NPC: what was picked from the bag, then what the game says stands there
+    show('handover'); FIRE('handover', 'select', 1); local bag = {}; for a, b in pairs(GAME.inventor) do bag[a] = b end; bag.cursor = 1; bag.rows = { { id = 1, text = '', x = 203, y = 54, w = 132, h = 16, drawn = true } }; bag.x, bag.w = 200, 182; bag.lines = { { text = 'Harvester', x = 221, y = 54, w = 73, h = 16 } }; WIN.inventor = bag; FIRE('inventor', 'select', 1); assert(Z.ids.handover[1] == 903)
+    local hand = {}; for a, b in pairs(GAME.handover) do hand[a] = b end; hand.cursor = 1; WIN = { handover = hand, iteminfo = { name = 'iteminfo', x = 130, y = 240, w = 366, h = 72, drawn = true, rows = {}, lines = { { text = 'Tuna Sushi', x = 181, y = 244, w = 80, h = 16 } } } }; go(4); assert(Z.ids.handover[1] == 906, 'the game knows best')
+    WIN = {}; go(6); assert(not Z.ids.handover[1])
+    -- OK stands over Cancel beside the slots, where the game's arrow keys look for it
+    for _, w in ipairs({ 'trade', 'handover', 'delivery' }) do
+        local at = {}; show(w); out = function(k, a, b, c, d, e, t) if k == 'TXT' and (t == 'OK' or t == 'Cancel') then at[t] = { tonumber(c), tonumber(d) } end end; go(); out = function() end
+        assert(at.OK and at.Cancel and at.OK[2] < at.Cancel[2] - 40, w .. ': OK above Cancel')
+    end
+    -- the mouse
+    show('handover'); UI.over = 'Mistglass pane handover'; PRESSED = nil; local hit = {}
+    for my = 0, 1080, 12 do for mx = 0, 700, 12 do UI.click = { mx, my }; PRESSED = nil; frame(); if PRESSED then hit[PRESSED] = true end; skipped = skipped + 0.01 end end; UI.click, UI.over = nil, nil
+    local n = 0; for a in pairs(hit) do n = n + 1 end; assert(n == 11, 'every slot, the gil and both buttons can be clicked: ' .. n)
+    -- the game's own big map: framed, our pieces out of its way
+    WIN = { mapframe = GAME.mapframe }; go(3); hear_text(); assert(said.Map, 'maybe another zone'); WIN = { mapframe = { name = 'mapframe', x = 0, y = 0, w = 106, h = 14, drawn = true, rows = {}, pictures = {}, cursor = -1, lines = { { text = '(G-8)', x = 16, y = 49, w = 30, h = 11 } } } }; hear_text(); assert(said['South Gustaberg  (G-8)'], 'where you are'); WIN = { cnqframe = GAME.cnqframe }; hear_text(); assert(said.Conquest)
+    WIN = {}; go(3); vana.game.container = box; D.menu.npc = cam; assert(D.menu.map)
+end
+-- the auction house
+do
+    local items, box, tick = vana.gamedata.items, vana.game.container, nil
+    WIN = {}; frame(); local H, N, sent, asks = market()
+    local function go(n) for _ = 1, n or 1 do skipped = skipped + 0.1; frame() end end
+    local function last(at, n) local v = 0; for i = n - 1, 0, -1 do v = v * 256 + sent[#sent]:byte(at + 1 + i) end return v end
+    assert(H.on and not H.open); D.menu.auction = false; go(); assert(not reply({ [4] = 2 }), 'turned off: the game\'s own'); go(); assert(not H.open)
+    D.menu.auction = true; go(); assert(reply({ [4] = 2 }) == true, 'the game\'s own menu stays away'); go(45); local q = H.open; assert(q and #H.cats[3] > 50, 'items learned')
+    q.find[1] = 'hi-pot'; q.stale = true; go(5); assert(#q.rows >= 2 and q.rows[1].name:find('^Hi%-Pot'), 'search'); for _, r in ipairs(q.rows) do assert(vana.gamedata.items[r.id].ah > 0) end
+    q.instock = true; q.stale = true; go(3); for _, r in ipairs(q.rows) do assert(r.up > 0) end; q.instock = nil; q.stale = true; go()
+    q.side, q.at = 'list', 1; H.act('select'); go(3); assert(q.side == 'card' and tonumber(q.price[1]) > 0, 'last price filled in')
+    q.stack = false; q.price[1] = '5000'; q.line = 3; local n = #sent; H.act('select'); assert(q.sure and #sent == n, 'asks first'); H.act('select'); assert(not q.sure and #sent == n, 'No is where it starts')
+    H.act('select'); H.act('left'); H.act('select'); assert(#sent == n + 1 and last(4, 1) == 0x0E and last(8, 4) == 5000 and last(0x0C, 2) == q.id and last(0x10, 4) == 1, 'a bid')
+    H.act('select'); assert(not q.sure and #sent == n + 1, 'one at a time'); local up = H.stock[q.id].one; reply({ [4] = 0x0E, [6] = 1 }); assert(not q.wait and H.stock[q.id].one == math.max(0, up - 1)); go()
+    q.price[1] = '999999'; H.act('select'); assert(not q.sure and q.note_bad, 'more than you have')
+    q.price[1] = '50'; H.act('select'); H.act('left'); H.act('select'); reply({ [4] = 0x0E, [6] = 0xC5 }); assert(q.note_bad and not q.wait)
+    H.back(); assert(q.side == 'list'); H.back(); assert(q.side == 'left'); q.row = 2; H.act('select'); go(3); assert(q.tab == 'sell' and #q.rows == 4 and not q.rows[1].why and q.rows[4].why)
+    -- selling: the fee is asked for, then a yes
+    for i, r in ipairs(q.rows) do if r.id == 4112 then q.at = i end end; q.side = 'list'; H.act('select'); go(2); assert(q.id == 4112 and q.stack == (vana.gamedata.items[4112].stack == 12)); q.price[1] = '700'; q.line = 3; H.act('select')
+    assert(last(4, 1) == 4 and last(8, 4) == 700 and last(0x0C, 2) == 1 and last(0x0E, 2) == 4112); reply({ [4] = 4, [6] = 1, [7] = 2, [8] = { 57, 4 } }); assert(q.sure and q.sure.fee == 57); go(); H.act('left'); H.act('select'); assert(last(4, 1) == 0x0B and last(8, 4) == 700 and last(0x0C, 2) == 1); reply({ [4] = 0x0B, [6] = 1 }); assert(not q.id and not q.wait); go()
+    for i, r in ipairs(q.rows) do if r.id == 16385 then q.at = i end end; H.act('select'); go(2); q.price[1] = '10'; q.line = 3; n = #sent; H.act('select'); assert(#sent == n and q.note_bad, 'something you wear stays'); H.back(); H.back()
+    -- your listings: pages of six, asked in turn
+    local up2 = {}; for i = 1, 8 do up2[i] = { id = 4111 + i, price = i * 100, stack = 1 } end; local page = 1
+    local function serve() if last(4, 1) ~= 5 then return end
+        local function chat(t) local kept; for _, f in ipairs(h.packet_in) do kept = f({ id = 0x017, data = ('\0'):rep(23) .. t }) or kept end; assert(kept, 'kept out of chat') end
+        if (page - 1) * 6 >= #up2 then chat('No results for page: ' .. page .. ' of 99.'); page = 1 end
+        local rows = {}; for i = 1, 6 do rows[i] = up2[(page - 1) * 6 + i] end; chat(('Current page: %d of 99. Showing %d items.'):format(page, #rows))
+        for i, r in ipairs(rows) do reply({ [4] = 0x0C, [5] = i - 1, [0x14] = 3, [0x28] = { r.id, 2 }, [0x2A] = r.stack, [0x2C] = { r.price, 4 } }) end; page = page + 1
+    end
+    q.row = 3; n = #sent; H.act('select'); for _ = 1, 80 do go(); if #sent > n then n = #sent; serve() end end
+    assert(not H.sweep and #H.mine == 8 and #q.rows == 8 and q.rows[8].price == 800, 'all pages'); assert(not q.rows[1].stack)
+    q.side, q.at = 'list', 1; H.act('select'); H.act('select'); assert(q.sure and q.sure.kind == 'down'); H.act('left'); H.act('select'); n = #sent - (last(4, 1) == 5 and 0 or 1)
+    for _ = 1, 80 do go(); if #sent > n then n = #sent; serve() end; if last(4, 1) == 0x0C then break end end
+    assert(last(4, 1) == 0x0C and last(5, 1) == 0, 'the right slot of the right page'); reply({ [4] = 0x0C, [5] = 0, [6] = 0 }); go(); assert(#H.mine == 7 and #q.rows == 7)
+    -- no answer
+    q.tab = 'buy'; q.id, q.pick, q.side, q.line = 4112, { id = 4112 }, 'card', 3; q.price[1] = '100'; H.act('select'); H.act('left'); H.act('select'); go(90); assert(not q.wait and q.note_bad)
+    -- one press that comes several ways counts once: the keyboard twice over, a pad as itself and as an XInput one
+    local function hit(kind, e) for _, f in ipairs(h[kind]) do f(e) end end
+    local function tap(k) hit('key_data', { key = k, down = true }); hit('key_data', { key = k, down = true }); hit('key_data', { key = k, down = false }); hit('key_data', { key = k, down = true }); hit('key_data', { key = k, down = false }); go(2) end
+    q.sure, q.typing, q.wait, q.id, q.side, q.row = nil, nil, nil, nil, 'left', 1; tap(0xD0); assert(q.row == 2, 'one step: ' .. q.row); tap(0xD0); assert(q.row == 3); tap(0xC8); assert(q.row == 2)
+    hit('dinput_button', { button = 32, state = 18000 }); hit('xinput_button', { button = 1, state = 1 }); hit('dinput_button', { button = 32, state = 18000 }); hit('dinput_button', { button = 32, state = 0xFFFFFFFF }); hit('xinput_button', { button = 1, state = 0 }); go(3); assert(q.row == 3, 'pad: ' .. q.row); go(10); assert(q.row == 3, 'let go')
+    hit('key_data', { key = 0xD0, down = true }); go(8); assert(q.row > 4, 'held down it runs'); hit('key_data', { key = 0xD0, down = false }); local was = q.row; go(8); assert(q.row == was)
+    q.id, q.pick, q.side, q.line, q.stack = 4112, { id = 4112 }, 'card', 3, false; q.price[1] = '100'; n = #sent; tap(0x1C); assert(q.sure and not q.sure.yes, 'the question stays up')
+    UI.over, UI.mouse = 'Mistglass auction sure', { 1060, 610 }; go(3)
+    q.sure = q.sure or { kind = 'buy', id = 4112, price = 100, yes = false }; tap(0xCB); assert(q.sure.yes, 'Yes, with a mouse lying on No'); tap(0xCD); assert(not q.sure.yes); tap(0xCB); tap(0x1C); assert(not q.sure and #sent == n + 1 and last(4, 1) == 0x0E, 'one bid'); q.wait, UI.over, UI.mouse = nil, nil, nil
+    -- typing, clicking, odd packets
+    q.typing, q.focus = 'find', true; UI.typed = 'ether'; go(3); assert(q.find[1] == 'ether' and not q.typing and q.rows[1].name:lower():find('ether'))
+    for _, d in ipairs({ '', 'xx', ('\255'):rep(60), ('\0'):rep(24) }) do for _, f in ipairs(h.packet_in) do f({ id = 0x04C, data = d }) end end
+    for _, w in ipairs({ 'left', 'top', 'list', 'card' }) do UI.over = 'Mistglass auction ' .. w; for my = 100, 1000, 45 do for mx = 100, 1850, 90 do UI.click = { mx, my }; frame(); skipped = skipped + 0.01; if q.sure then H.back() end; q.wait = nil end end end; UI.click, UI.over = nil, nil
+    assert(H.open == q and D.menu.auction, 'nothing broke it'); for _ = 1, 5 do H.back() end; assert(not H.open and not S.modal); H.close(); go()
+    vana.gamedata.items, vana.game.container = items, box
+end
+-- the minimap on the game's own maps, and which macro the bar is on
+do
+    local G, tex, mem, game, list = require('mist.gamemap'), L.texture, ashita.memory, vana.paths.game, nil
+    local function le(v) return string.char(v % 256, math.floor(v / 256) % 256, math.floor(v / 65536) % 256, 0) end
+    local head = ('\0'):rep(48) .. '\177menumap m_100_00' .. le(40) .. le(64) .. le(64) .. '\1\0\8\0' .. ('\0'):rep(24)
+    local flat, packed = head .. le(10) .. ('\1\2\3\128'):rep(256) .. ('\7'):rep(64 * 64), head .. '3TXD' .. le(4096) .. le(256) .. ('\119'):rep(4096)
+    assert(#head == 105); local bmp, dds = G.picture(flat), G.picture(packed)
+    assert(bmp:sub(1, 2) == 'BM' and #bmp == 54 + 1024 + 4096 and bmp:sub(-1) == '\7' and dds:sub(1, 4) == 'DDS ' and #dds == 128 + 4096 and dds:byte(129) == 255 and dds:byte(137) == 119, 'both kinds of picture')
+    for _, bad in ipairs({ '', 'x', flat:sub(1, 900), packed:sub(1, 200), ('\255'):rep(5000) }) do assert(not G.picture(bad)) end
+    map_table({ { 107, 0, 2, 7, -256, -128 }, { 107, 3, -4, 8, 10, 20 }, { 100, 0, 2, 1, 0, 0 } })
+    L.texture = function(d) return { ptr = 'markers/enemy.png', data = d } end
+    vana.paths.game = 'GAME'; G.list = { 'PACK\\' }; G.table, G.zone, G.broken, G.at = nil, nil, nil, -9
+    local e = G.entries(107); assert(#e == 2 and e[2].scale == 4 and e[1].x == -256 and e[2].floor == 3)
+    local file = G.files.files[G.number(107, e[1])]:gsub('/', '\\') .. '.DAT'
+    FILES['GAME\\' .. file] = flat; local got = G.get(107, 0, 0, 0); assert(got and got.tex.data:sub(1, 2) == 'BM' and got.info[1] == -640 and got.info[2] == 320 and math.abs(got.info[3] - 0.4) < 1e-9, 'where it lies')
+    FILES['PACK\\' .. file] = packed; G.zone, G.at = nil, -9; assert(G.get(107, 0, 0, 0).tex.data:sub(1, 3) == 'DDS', 'a map pack first')
+    FILES['PACK\\' .. file] = 'broken'; G.zone, G.at = nil, -9; assert(G.get(107, 0, 0, 0).tex.data:sub(1, 2) == 'BM', 'a broken one: the game\'s')
+    G.zone, G.at = nil, -9; assert(not G.get(999, 0, 0, 0), 'no map: ours stays'); assert(G.number(231, { floor = 0, pic = 191 }) == 5503 and G.number(100, { floor = 0, pic = 1 }) == 5313)
+    ashita.memory = { find = function() error('no') end }; G.table, G.check, G.zone, G.at = nil, nil, nil, -9; frame(); assert(V.map ~= false)
+    FILES['GAME\\' .. file], FILES['PACK\\' .. file] = nil, nil; ashita.memory, L.texture, vana.paths.game, G.broken, G.zone, G.table = mem, tex, game, nil, nil, nil
+    -- the macro bar: a gold frame round the slot the game's cursor is on, and only there
+    local function lit(n) WIN = { mcr1long = { name = 'mcr1long', drawn = true, focused = true, cursor = n } }; skipped = skipped + 0.5; frame(); local x = {}; local was = L.rgba; L.rgba = function(r, g, b, a) return ('%.2f %.2f %.2f'):format(r, g, b) end
+        out = function(k, a, b, c, d, e2) x[#x + 1] = table.concat({ k, tostring(a), tostring(e2) }, '|') end; frame(); out = function() end; L.rgba = was; return table.concat(x, '\n') end
+    local a, b, c = lit(1), lit(4), lit(-1); assert(a ~= b and #c < #a, 'the macro you are on shows'); WIN = {}; frame()
+end
+-- the big map: opened from the menu, moved, another area, the way through to the game's own; then the recorder
+do
+    D.menu.atlas = true
+    local A, S, R = require('mist.atlas'), require('mist.list'), require('mist.record')
+    local function go() skipped = skipped + 0.1; frame() end
+    WIN = {}; for _ = 1, 8 do go() end; win('menuwind', MAIN, 12); go(); go()
+    PRESSED = nil; FIRE('menuwind', 'select', 12); go(); assert(A.open and S.modal == A.open and A.open.zone == 107 and A.open.tex, 'open')
+    FIRE('menuwind', 'right', 12); assert(A.open.zoom == 1.5); go(); for _ = 1, 20 do FIRE('menuwind', 'right', 12) end; assert(A.open.zoom == 14); for _ = 1, 40 do go() end
+    for _ = 1, 3 do FIRE('menuwind', 'down', 12) end; FIRE('menuwind', 'select', 12); assert(A.open.pan); local u = A.open.u; FIRE('menuwind', 'right', 12); assert(A.open.u > u); for _ = 1, 400 do FIRE('menuwind', 'right', 12) end; go(); assert(A.open.u <= A.open.info[4], 'stays on the map')
+    A.back(); assert(A.open and not A.open.pan)
+    local was = vana.gamedata.zones; vana.gamedata.zones = setmetatable({}, { __index = function(_, z) return { name = 'Area ' .. z } end })
+    FIRE('menuwind', 'down', 12); FIRE('menuwind', 'select', 12); assert(#A.open.areas > 200); go(); FIRE('menuwind', 'down', 12); FIRE('menuwind', 'select', 12); assert(A.open.zone ~= 107 and not A.open.areas); go()
+    A.act('up'); A.act('up'); A.act('select'); assert(A.open.zone == 107 and A.open.zoom >= 4); go()
+    A.open.row = 6; FIRE('menuwind', 'select', 12); assert(not A.open and not S.modal and PRESSED == 'menuwind12', 'the game\'s own map'); PRESSED = nil
+    FIRE('menuwind', 'select', 12); go(); assert(not A.open, 'not caught on its way'); for _ = 1, 12 do go() end; FIRE('menuwind', 'select', 12); go(); assert(A.open, 'ours again')
+    WIN = {}; for _ = 1, 6 do go() end; assert(not A.open, 'goes with the menu'); vana.gamedata.zones = was
+    D.menu.atlas = false; win('menuwind', MAIN, 12); for _ = 1, 6 do go() end; FIRE('menuwind', 'select', 12); go(); assert(not A.open); WIN = {}; for _ = 1, 6 do go() end
+    local text, fopen = {}, io.open
+    io.open = function(p2, m) if m == 'ab' then return { write = function(_, t) text[#text + 1] = t end, flush = function() end, close = function() end } end return fopen(p2, m) end
+    cmd({ command = '/mist record' }); assert(R.on); WIN = { inventor = GAME.inventor, chatlog = GAME.inventor }; go(); go(); go(); WIN = {}; go()
+    for _, f in ipairs(h.packet_in) do f({ id = 0x03C, data = 'ab', size = 2 }); f({ id = 0x017, data = 'secret', size = 6 }) end
+    FIRE('shop', 'select', 1); cmd({ command = '/mist record' }); io.open = fopen; local all = table.concat(text); assert(not R.on)
+    local _, n = all:gsub('window "inventor"', ''); assert(n == 1 and all:find('gone "inventor"', 1, true) and all:find('packet in 03C 2 6162', 1, true) and not all:find('packet in 017') and not all:find('chatlog'), all:sub(1, 300))
+end
+-- updates: found, fetched, checked, put in place; and every way that can go wrong
+do
+    local U = require('mist.update')
+    assert(U.sha256('') == 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+    assert(U.sha256('abc') == 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
+    for _, n in ipairs({ 'mistglass.lua', 'art/glass/frame.png' }) do   -- against sha256sum, on real files
+        local f = raw_open(dir .. '/' .. n, 'rb'); local s = f:read('*a'); f:close()
+        local p = io.popen('sha256sum "' .. dir .. '/' .. n .. '"'); assert(p:read('*l'):sub(1, 64) == U.sha256(s), n); p:close()
+    end
+    for i = 50, 130 do assert(#U.sha256(('a'):rep(i)) == 64) end
+    assert(U.newer('0.10.0', '0.9.9') and U.newer('1.0.0', '0.9.9') and not U.newer('0.8.0', '0.8.0') and not U.newer('0.7.9', '0.8.0'))
+    local root, st = L.root, 'INST\\settings\\addons\\mistglass\\update'
+    local NET, LOCKED, asked, RUNS = {}, nil, {}, {}
+    local LISTED
+    vana.json = { decode = function(s) if s == 'LIST' then return LISTED elseif s == 'OLD' then return OLDLIST end error('not json') end, encode = function(t) return 'WRITTEN' .. t.version end }
+    vana.http = { get = function(url, o) asked[#asked + 1] = url; assert(o.strict); return { await = function() coroutine.yield(); local b = NET[url]; if not b then error({ code = 'http', message = '404' }) end return { body = b } end } end }
+    vana.async = function(f) RUNS[#RUNS + 1] = coroutine.create(f) end
+    coroutine.sleep = function() coroutine.yield() end; coroutine.sleepf = coroutine.sleep
+    local function run() for _ = 1, 200 do for i = #RUNS, 1, -1 do local ok, e = coroutine.resume(RUNS[i]); assert(ok, e); if coroutine.status(RUNS[i]) == 'dead' then table.remove(RUNS, i) end end; skipped = skipped + 0.02; frame() end; assert(#RUNS == 0) end
+    vana.fs.write = function(p, d) if p == LOCKED then return nil, 'in use' end FILES[p] = d; return true end
+    vana.fs.remove = function(p) local had = FILES[p] ~= nil; FILES[p] = nil; return had end
+    local site = 'https://raw.githubusercontent.com/redhairss/mistglass/v9.0.0/addon/mistglass/'
+    local list_at = 'https://github.com/redhairss/mistglass/releases/latest/download/files.json'
+    local function f(s) return { #s, U.sha256(s) } end
+    local function fresh()
+        for p in pairs(FILES) do if p:sub(1, #root) == root or p:sub(1, 4) == 'INST' then FILES[p] = nil end end
+        FILES[root .. 'mistglass.lua'], FILES[root .. 'a.lua'], FILES[root .. 'same.lua'], FILES[root .. 'gone.lua'], FILES[root .. 'files.json'] = 'old main', 'old a', 'same', 'gone', 'OLD'
+        OLDLIST = { version = addon.version, files = { ['mistglass.lua'] = f('old main'), ['a.lua'] = f('old a'), ['same.lua'] = f('same'), ['gone.lua'] = f('gone') } }
+        LISTED = { version = '9.0.0', notes = { 'New things' }, files = { ['mistglass.lua'] = f('new main'), ['a.lua'] = f('new a'), ['same.lua'] = f('same'), ['b/new.lua'] = f('new b') } }
+        NET = { [list_at] = 'LIST', [site .. 'mistglass.lua'] = 'new main', [site .. 'a.lua'] = 'new a', [site .. 'b/new.lua'] = 'new b' }
+        U.state, U.found, U.shown, LOCKED, asked, RAN = 'idle', nil, false, nil, {}, {}
+        D.update.skip, D.update.done = '', ''
+    end
+    local function untouched(what) assert(FILES[root .. 'mistglass.lua'] == 'old main' and FILES[root .. 'a.lua'] == 'old a' and not FILES[root .. 'b\\new.lua'] and FILES[root .. 'gone.lua'] and FILES[root .. 'files.json'] == 'OLD' and #RAN == 0, what) end
+    fresh(); U.looked, U.since = nil, nil; frame(); assert(#asked == 0); skipped = skipped + 9; frame(); run(); assert(#asked == 1 and U.shown and U.state == 'found', 'it looks by itself once'); untouched('nothing before you say so')
+    cmd({ command = '/mist update' }); run()
+    assert(FILES[root .. 'mistglass.lua'] == 'new main' and FILES[root .. 'a.lua'] == 'new a' and FILES[root .. 'b\\new.lua'] == 'new b' and FILES[root .. 'same.lua'] == 'same', 'new files in')
+    assert(not FILES[root .. 'gone.lua'] and FILES[root .. 'files.json'] == 'WRITTEN9.0.0' and #asked == 4 and RAN[1] == '/addon reload mistglass' and #RAN == 1 and D.update.done == '9.0.0', 'only what changed, then a reload')
+    for p in pairs(FILES) do assert(p:sub(1, #st) ~= st, 'left over: ' .. p) end
+    fresh(); NET[site .. 'a.lua'] = 'nEw a'; U.check(D, print); run(); cmd({ command = '/mist update' }); run(); assert(U.state == 'failed'); untouched('a wrong file')
+    NET[site .. 'a.lua'] = 'new a'; cmd({ command = '/mist update' }); run(); assert(FILES[root .. 'a.lua'] == 'new a' and U.state == 'done', 'trying again')
+    fresh(); LOCKED = root .. 'mistglass.lua'; U.check(D, print); run(); cmd({ command = '/mist update' }); run(); assert(U.state == 'failed'); untouched('the last file is locked: all back')
+    fresh(); FILES[root .. 'files.json'] = nil; U.check(D, print); run(); cmd({ command = '/mist update' }); run(); assert(#asked == 4 and U.state == 'done', 'no list here: files are compared')
+    for _, bad in ipairs({ '../x.lua', 'a/../../x', '/x', 'C:/x', 'a\\x', 'files.json', 'a//b' }) do fresh(); LISTED.files[bad] = f('x'); U.check(D, print); run(); assert(not U.shown and U.state == 'idle', bad) end
+    fresh(); LISTED.version = addon.version; U.check(D, print, true); run(); assert(not U.shown)
+    fresh(); NET = {}; U.check(D, print, true); run(); assert(not U.shown and U.state == 'idle', 'offline')
+    fresh(); U.check(D, print); run(); U.skip(D, function() end); assert(not U.shown and D.update.skip == '9.0.0'); U.state = 'idle'; U.check(D, print); run(); assert(not U.shown, 'skipped'); U.check(D, print, true); run(); assert(U.shown, 'asked for after all')
+    local kk = D.scale; local w, h = 700 * kk, (164 + 32) * kk      -- the buttons
+    UI.over, UI.click = 'Mistglass update', { 960, 1080 * 0.27 + h - 50 * kk }; frame(); assert(not U.shown, 'Later'); U.shown = true
+    UI.click = { 960 - w / 2 + 60 * kk, UI.click[2] }; frame(); assert(U.state == 'working', 'Update now'); UI.over, UI.click = nil, nil; run(); assert(U.state == 'done')
+end
 io.stderr:write('ALL TESTS PASSED\n')

@@ -3,6 +3,8 @@ local W, B = require('mist.menu'), require('mist.bars')
 local L, H, M, Y, C, T = require('mist.lib'), require('mist.hud'), require('mist.minimap'), require('mist.layout'), require('mist.config'), require('mist.chat')
 local S, Q = require('mist.list'), require('mist.equip')
 local P, X = require('mist.panes'), require('mist.macros')
+local U, A, R = require('mist.update'), require('mist.atlas'), require('mist.record')
+local H2 = require('mist.auction')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
 local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' } }
@@ -80,8 +82,9 @@ local function save() store:save() end
 W.learned = function (name, title) store.data.learned = store.data.learned or {}; store.data.learned[name] = title; save() end
 P.learned = function (name) store.data.panes = store.data.panes or {}; store.data.panes[name] = true; save() end
 P.keep = function (name) store.data.kept = store.data.kept or {}; store.data.kept[name] = true; if store.data.panes then store.data.panes[name] = nil end; save() end
+C.check = function () U.check(store.data, say, true) end
 local function recall() for n in pairs(store.data.kept or {}) do P.off[n] = true end for n in pairs(store.data.panes or {}) do if not W.CHILDREN[n] then P.extra[n] = true end end for n, t in pairs(store.data.learned or {}) do if not W.CHILDREN[n] then W.CHILDREN[n] = t end end end
-local function reclaim() failed = {}; claim(); Q.close('settings'); W.release(); P.release(); X.close('settings') end
+local function reclaim() failed = {}; claim(); Q.close('settings'); A.close('settings'); H2.close('settings'); W.release(); P.release(); X.close('settings') end
 
 vana.on('load', function ()
     L.fonts(); claim(); recall()
@@ -91,7 +94,7 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-require('mist.list').events(); Q.events()
+require('mist.list').events(); Q.events(); require('mist.slots').events(); H2.events()
 vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release() end)
 vana.on('packet_in', H.packet)
 vana.on('text_in', function (e) T.text_in(e); B.text_in(e, st.name) end)
@@ -99,14 +102,23 @@ vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
     L.pressing()
-    if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); return end
+    if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); A.close('the interface is hidden'); H2.close('the interface is hidden'); return end
     local now = os.clock()
     if now >= next_read then next_read = now + 0.1; read() end
-    if not st.on then Q.close('not in the world'); return end
+    if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); return end
+    if not U.looked then                         -- (once, a little after you're in)
+        U.since = U.since or now
+        if now - U.since > 8 then
+            U.looked = true
+            local u = store.data.update
+            if u.done ~= '' then if u.done == addon.version then say('updated to ' .. addon.version .. '.') end u.done = ''; save() end
+            if u.check then U.check(store.data, say) end
+        end
+    end
     local g, sw, sh = vana.game, vana.ui.screen()
     if not sw or sw <= 0 then return end
     st.me, st.mates = nil, {}
-    if store.data.map.on then                    -- places every frame, so the map moves smoothly
+    if store.data.map.on or A.open then                    -- places every frame, so the map moves smoothly
         for i = 1, 6 do
             local m = st.party.members[i]
             local e = m.active and m.target_index ~= 0 and g.entity(m.target_index)
@@ -122,6 +134,42 @@ vana.on('present', function ()
         if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('chronicle', 'quiet', 1) end) end     -- (Chronicle's cards make room)
         return
     end
+    R.tick()
+    H2.on = store.data.menu.auction and store.data.menu.on and not Y.edit
+    if H2.open and not H2.on then H2.close('turned off') end
+    local fine5, why5 = pcall(H2.draw, dl, st, sw, sh, store.data.scale)
+    if not fine5 then L.a = 1; H2.close('error'); store.data.menu.auction = false; say('the auction house stopped, so the game\'s own is back: ' .. tostring(why5)); vana.log('mistglass auction: ' .. tostring(why5)) end
+    if H2.open then
+        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('chronicle', 'quiet', 1) end) end
+        R.draw(dl, sw, sh)
+        return
+    end
+    S.map_on = store.data.menu.atlas and store.data.menu.on and not Y.edit
+    if A.open and not S.map_on then A.close('turned off') end
+    local fine4, why4 = pcall(A.draw, dl, st, sw, sh, store.data.scale)
+    if not fine4 then L.a = 1; A.close('error'); store.data.menu.atlas = false; say('the big map stopped: ' .. tostring(why4)); vana.log('mistglass map: ' .. tostring(why4)) end
+    if A.open then
+        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('chronicle', 'quiet', 1) end) end
+        R.draw(dl, sw, sh)
+        return
+    end
+    -- the game's big maps fill the screen: our pieces make room, and glass goes round the edge
+    local chart
+    if store.data.menu.map and store.data.menu.on and not Y.edit then
+        for _, n in ipairs({ 'mapframe', 'cnqframe' }) do local ok, w = pcall(vana.gameui.window, n); if ok and w and not w.closing then chart = w end end
+    end
+    if chart then
+        local k = sh / 1080 * store.data.scale
+        local ok, bad = pcall(function ()
+            L.border(dl, 'glass/frame', 4 * k, 4 * k, sw - 8 * k, sh - 8 * k, 0.155, 0.16, 60 * k, 0.078)
+            local at
+            for _, l in ipairs(chart.lines or {}) do at = at or chart.name == 'mapframe' and (l.text or ''):match('^%(%u+%-%d+%)$') end
+            local t = chart.name == 'cnqframe' and 'Conquest' or at and (st.zone_name or 'Map') .. '  ' .. at or 'Map'   -- (without your place on it, it can be another zone's: a teleport's)
+            local tw = math.max(380 * k, L.width(t, 28 * k) + 130 * k)
+            L.three(dl, 'glass/plaque', (sw - tw) / 2, 2 * k, tw, 60 * k, 0.23, 0.85); L.text(dl, t, sw / 2, 16 * k, 28 * k, L.WHITE, 0.5)
+        end)
+        if not ok then store.data.menu.map = false; vana.log('mistglass map frame: ' .. tostring(bad)) end
+    else
     piece('map', M.draw, dl, sw, sh)
     piece('party', H.party, dl, sw, sh)
     piece('target', H.target, dl, sw, sh)
@@ -129,9 +177,10 @@ vana.on('present', function ()
     piece('chat', T.draw, dl, sw, sh)
     piece('xp', B.draw_xp, dl, sw, sh)
     piece('cast', B.draw_cast, dl, sw, sh)
+    end
     require('mist.list').tick(st); W.study()
     piece('help', W.draw_help, dl, sw, sh)
-    piece('macros', X.draw_bar, dl, sw, sh)
+    if not chart then piece('macros', X.draw_bar, dl, sw, sh) end
     local mo = store.data.menu
     local fine2, why2 = pcall(function ()                -- the game's other windows, and the macro editor: beside the menu
         local want = mo.on and mo.panes and not P.broken
@@ -152,7 +201,12 @@ vana.on('present', function ()
         if not fine2 then X.broken = true; X.close('error'); say('the macro editor stopped: ' .. tostring(why2)); vana.log('mistglass macros: ' .. tostring(why2)) end
         L.a = 1
     end
+    if not Y.edit then
+        local fine3, why3 = pcall(U.draw, dl, sw, sh, store.data.scale, store.data, say, save)
+        if not fine3 then U.shown = false; vana.log('mistglass update: ' .. tostring(why3)) end
+    end
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
+    R.draw(dl, sw, sh)
     C.draw(store.data, sw, sh, save, reclaim)
 end)
 
@@ -161,8 +215,12 @@ vana.on('command', function (e)
     if not a then return end
     if a == '' or a == 'config' then C.open[1] = not C.open[1]; if not C.open[1] then Y.edit = false end
     elseif a == 'edit' or a == 'move' then Y.edit = not Y.edit; C.open[1] = Y.edit or C.open[1]
+    elseif a == 'update' then U.start(store.data, say, save)
+    elseif a == 'record' then if R.on then R.stop(say) else R.start(say) end
+    elseif a == 'ah' or a == 'auction' then if H2.open then H2.close('command') elseif H2.on then H2.show() else say('the auction house window is turned off in /mist, under Command menu.') end
+    elseif a == 'later' then U.later()
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | help (on or off), /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | help (on or off), /mist ah (auction house), /mist update, /mist reset') end
     return true
 end)

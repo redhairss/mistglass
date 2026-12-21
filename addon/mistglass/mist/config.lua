@@ -48,6 +48,7 @@ function tab.map(o)
     c = toggle(o, 'enemies', 'Show enemies') or c
     c = toggle(o, 'allies', 'Show party members') or c
     c = toggle(o, 'cone', 'Show the way you face') or c
+    c = toggle(o, 'real', "The game's own maps", 'Map packs included. Off: our engraved ones.') or c
     c = toggle(o, 'round', 'Round, in a metal ring', 'Off: the map fades out at its edges, like FF12.') or c
     return toggle(o, 'zone', 'Show the zone name') or c
 end
@@ -57,8 +58,11 @@ function tab.menu(o)
     c = toggle(o, 'icons', 'Show an icon for each command') or c
     c = toggle(o, 'lists', 'Magic, Abilities, Items and Trust open beside it', "Off: the game's own windows open.") or c
     c = toggle(o, 'equip', 'Equipment screen with your character', "Off: the game's own Equipment window.") or c
+    c = toggle(o, 'map', 'Glass frame around the big map', 'It shows the maps your game has, map packs included.') or c
+    c = toggle(o, 'auction', 'Mistglass auction house', 'Search, past prices, bidding and selling in one window. Opens at a counter, or with /mist ah.') or c
+    c = toggle(o, 'atlas', "Mistglass's own maps instead", 'Our engraved maps, with zoom and people on them. Wide Scan and markers open the usual map.') or c
     c = toggle(o, 'panes', 'Items, Status pages, quests and the rest in glass', "Off: they stay the game's own.") or c
-    c = toggle(o, 'npc', 'Shops and NPC choices in glass (new)', "Still being tried out. Off: they stay the game's own.") or c
+    c = toggle(o, 'npc', 'Shops, trades, delivery and NPC choices in glass', "Off: they stay the game's own.") or c
     c = toggle(o, 'editor', 'Macro editor', "Off: the game's own macro window.") or c
     c = toggle(o, 'children', 'Config, Status and other sub-menus open beside it', "Off: they stay the game's own.") or c
     return toggle(o, 'mouse', 'Mouse: click a command') or c
@@ -113,6 +117,10 @@ function C.draw(data, sw, sh, save, claim)
                     if toggle(data[id], 'on', Y.pieces[id].name) then changed, reclaim = true, true end
                     imgui.PopID()
                 end
+                imgui.Separator()
+                changed = toggle(data.update, 'check', 'Tell me when a new version is out', 'Looks on GitHub once each time Mistglass loads. Nothing is installed until you say so.') or changed
+                if imgui.Button('Check for updates') then C.check() end
+                imgui.SameLine(); imgui.TextUnformatted('You have ' .. addon.version)
                 imgui.Separator()
                 if imgui.Button('Reset everything') then imgui.OpenPopup('sure') end
                 if imgui.BeginPopup('sure') then

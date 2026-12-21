@@ -6,7 +6,8 @@ local P, X = require('mist.panes'), require('mist.macros')
 local M = { up = {}, hid = {}, lost = {}, said = {}, told = {} }
 M.WINDOWS = { 'menuwind', 'socialme', 'playermo' }
 -- the menus those open that are plain lists of buttons: drawn against the main menu's right side. Others found while playing are added.
-M.CHILDREN = { mgcmenu = 'Magic', cmbmenu = 'Synthesis', mcrmenu = 'Macros', configwi = 'Config', commenu = 'Communication', missionm = 'Missions', statcom2 = 'Status', searchma = 'Search', region = 'Region Info', mogcont = 'Storage', bazaar = 'Bazaar', prty3 = 'Party' }
+M.CHILDREN = { mgcmenu = 'Magic', cmbmenu = 'Synthesis', mcrmenu = 'Macros', configwi = 'Config', commenu = 'Communication', missionm = 'Missions', statcom2 = 'Status', searchma = 'Search', region = 'Region Info', mogcont = 'Storage', bazaar = 'Bazaar', prty3 = 'Party',
+    shopmain = 'Shop', auc1 = 'Auction House', auc2 = 'Auction House', aucweapo = 'Weapons', shopbuy = 'Buy This?', shopsell = 'Sell This?', mogpost = 'Delivery Box', storage = 'Storage', myroom = 'Moogle' }
 local COMPLEX = { equip = true, inventor = true, itmsort2 = true, magic = true, joblevel = true, comyn = true, persona = true, iteminfo = true, money = true }
 
 local ICONS = { { 'equip', 'equipment' }, { 'status', 'status' }, { 'magic', 'magic' }, { 'key item', 'keyitems' }, { 'item', 'items' }, { 'abilit', 'abilities' },
@@ -46,7 +47,7 @@ function M.command(t)
     end
     return d <= math.max(1, math.floor(#letters(best) / 3)) and best or nil
 end
-local NICE = { ['CombatSkl.'] = 'Combat Skills', ['MagicSkl.'] = 'Magic Skills', ['CraftSkl.'] = 'Craft Skills', ['Currencies2'] = 'Currencies 2', ['Edit Equip.Set'] = 'Edit Equipment Set', ['VanaCore'] = 'VanaCore' }
+local NICE = { ['CombatSkl.'] = 'Combat Skills', ['MagicSkl.'] = 'Magic Skills', ['CraftSkl.'] = 'Craft Skills', ['Currencies2'] = 'Currencies 2', ['Edit Equip.Set'] = 'Edit Equipment Set', ['VanaCore'] = 'VanaCore', ['Ammo&Misc.'] = 'Ammo & Misc.' }
 local function nice(t)
     if NICE[t] then return NICE[t] end
     t = t:gsub('^Mouse.Cam%.$', 'Mouse / Camera'):gsub('^Add.ons$', 'Add-ons')
@@ -209,7 +210,9 @@ local function panel(dl, m, x, y, bottom, w, k, o, editing, still)
     -- the selection bar glides to the cursor's row
     local sy = rows_y + L.ease('menu' .. m.name, at - first, 22) * rh
     -- (its points stay inside where another panel stands against this one)
-    local l, r_ = m.child and 6 * k or 36 * k, still and 0 or 36 * k
+    local beside = m.child and M.root
+    local l, r_ = beside and 6 * k or 36 * k, (beside or still) and 6 * k or 36 * k
+    if still then l = r_ end
     L.three(dl, 'glass/select', x - l, sy - 4 * k, w + l + r_, rh + 8 * k, 0.11, 1.38, 0.92 + 0.08 * math.sin(now * 4))
     for i = first, first + count - 1 do
         local r = m.rows[i]
@@ -224,9 +227,9 @@ local function panel(dl, m, x, y, bottom, w, k, o, editing, still)
             L.image(dl, pic, x + (small and 43 or 36) * k, ry + (small and 9 or 4) * k, (small and 20 or 34) * k, (small and 24 or 34) * k, r.disabled and 0.4 or 1)
             tx = x + 82 * k
         end
-        L.text(dl, r.text, tx, ry + 4 * k, 31 * k, r.disabled and L.GREY or r.cursor and L.WHITE or L.SOFT)
+        L.text(dl, r.text, tx, ry + 5.5 * k, 31 * k, r.disabled and L.GREY or r.cursor and L.WHITE or L.SOFT)
     end
-    if not still then L.image(dl, 'ui/cursor_hand', x - (m.child and 44 or 74) * k + math.sin(now * 5) * 3 * k, sy + 4 * k, 50 * k, 34 * k) end
+    if not still then L.image(dl, 'ui/cursor_hand', math.max(3 * k, x - (beside and 44 or 74) * k) + math.sin(now * 5) * 3 * k, sy + 4 * k, 50 * k, 34 * k) end
     if first > 1 then L.image(dl, 'glass/scroll_up', x + w / 2 - 11 * k, top + 8 * k, 22 * k, 13 * k) end
     if first + count - 1 < n then L.image(dl, 'glass/scroll_down', x + w / 2 - 11 * k, top + ph - 21 * k, 22 * k, 13 * k) end
     if not still and (m.name == 'menuwind' or m.name == 'socialme') then

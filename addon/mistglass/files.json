@@ -1,0 +1,2260 @@
+{
+"version": "0.8.0",
+"notes": [
+"A message in the game when a new version is out, with a button that installs it.",
+"Updates fetch only the files that changed and keep your settings.",
+"Shops, trades with people and NPCs, the delivery box, the Moogle's menus and NPC choices in glass, with item pictures and a clear amount picker.",
+"The minimap shows the game's own maps, map packs included, in a slim ring.",
+"The macro bar shows which macro you're on."
+],
+"files": {
+"CREDITS.md": [
+1366,
+"7f3ac755aa8e18faeb1fe304940aae5918ee61006432197c90e279de1cde95a8"
+],
+"LICENSE": [
+35147,
+"8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+],
+"README.md": [
+4108,
+"7b58a4d10c84471f8a95ba9430ed4a0037a3e268625d202a356c103c0ddd1f01"
+],
+"art/glass/cast.png": [
+67774,
+"1abec012ae85fbcf7ac4dfe7c566e3e47f3b310b58d3af6b61195b485c094344"
+],
+"art/glass/corner_bl.png": [
+10678,
+"5d785b16aa99bfe0896b37726f5cefa26720058658abeef41418b241d87f20dd"
+],
+"art/glass/corner_br.png": [
+10503,
+"bdfc7208645545042471bfa32d7183c778dd7bab6eeaca14f37058932aa5567a"
+],
+"art/glass/corner_tl.png": [
+10835,
+"a838d28988426654e7a22af2497eb7aa3f569268db5bb7ddc9c5b732be430ca7"
+],
+"art/glass/corner_tr.png": [
+10786,
+"57b2357d43c868dc946076cc3d87b75165650be4825e4c24a290240d84a2a17f"
+],
+"art/glass/crest.png": [
+16329,
+"25bcaf6c1e17a48875bdc3e72ad83da6b9a519569c2a31947b0454da219a35c8"
+],
+"art/glass/divider.png": [
+32629,
+"bdc48e88262289c6835a6eca88bdb2c2c0b52362209e5a597e4b37495b53e28b"
+],
+"art/glass/frame.png": [
+575053,
+"2c16d1e399d86d71d7bf42d31cdd64fd3b93766fa107feaea8b03e27e9a404f0"
+],
+"art/glass/frame_dark.png": [
+314372,
+"ac91a790486b95ac30de4ca799d3c8b7b6d335d2979b095ca3c52fba2de1dea7"
+],
+"art/glass/gauge.png": [
+2153,
+"2386db25cb56b46ccd715251d28c2f5f15655450d2c173bdfa50724f558003ae"
+],
+"art/glass/gauge_fill.png": [
+188,
+"c0199b49c518f5340766db452a2a6ed5a9c8a59e7f5e8b7edeae076ac07e8cbd"
+],
+"art/glass/gauge_frame.png": [
+75219,
+"dd36e32f9fe3aa9e174aa8dc8d3c930250fc0fb7aae6fcf4ab2aeb106948b8c9"
+],
+"art/glass/gem_ally.png": [
+18594,
+"fb4943bef184a4cc2d73a79fcba56d2fb4de897d25aba01ab3385d123b2f8fb3"
+],
+"art/glass/gem_enemy.png": [
+18505,
+"43a869e7e9963e183e8106b8b83520ac2aaad885d3c30b466da4bea6d3a41648"
+],
+"art/glass/input.png": [
+37726,
+"dedae86d58c9f0455d139c37330a19993cddc37ae9aee27a2b1149848461f478"
+],
+"art/glass/line_empty.png": [
+666,
+"3b2fb47ea40c524fd92a6713f071ed89c014b5ad7c1ad1c11bcb58fd6bb74b26"
+],
+"art/glass/line_fill.png": [
+777,
+"a438d364bf71cea918f9524ced993b04eb07ab4b1fbeb6f1a547dff9e5eb6ff2"
+],
+"art/glass/line_glow.png": [
+980,
+"609f276e46534fc495ce184ac39f6ea03580cf00d32bc98fbd72874796b44422"
+],
+"art/glass/line_gold.png": [
+773,
+"cd84c0c4a8d83b5307e50a99b8ef4dd9d86012699a3ceccce52215d64b89edc7"
+],
+"art/glass/medallion.png": [
+29544,
+"e50514ee7e637e6a8e701109188e2619df82754c054cbb1f2f251748404535fd"
+],
+"art/glass/panel.png": [
+286916,
+"4e0f2caf75957446b65e7c771ec336cb9b7f872b1637de60244a4dd72a705d1d"
+],
+"art/glass/plaque.png": [
+116558,
+"cfa94a4e43911d2f3658393543cbe783819f86344ae908486ac6e21059382cd9"
+],
+"art/glass/ring.png": [
+90909,
+"cbb0e13c3ed34744ea81f0d637a19bdd7c9e89f3891d9aa4eddae8ed596e6c55"
+],
+"art/glass/row_dark.png": [
+83861,
+"b73c2953d452af1257b127a42c7f7143b2d832cf813ae5445d60e3487935404b"
+],
+"art/glass/row_me.png": [
+86927,
+"09f3b8d543c0fc564b2ec72d3123dcae772a39049d59f615fff6e82fb60f3fb0"
+],
+"art/glass/row_pick.png": [
+87695,
+"5c07eec4afd10f2febad2e02b8b94b0499060d767470a93b9a2c9f46d053fcc2"
+],
+"art/glass/scroll_down.png": [
+4547,
+"ff3905be3a68ee787f0a9d13202904721a847b369deefad8c5b103d571a10c6b"
+],
+"art/glass/scroll_up.png": [
+5217,
+"b91aeb8973dd0d2b1ed0b6cc59b7cb834e538cb996cb25b561d06412a0ea7450"
+],
+"art/glass/select.png": [
+90881,
+"5f355837547f60b4c922a73e8abec1c87da17bdca67c6d56004e3ccf7f4dbca4"
+],
+"art/glass/shade.png": [
+12579,
+"8ced6517c648f9920588bd996049cacd9cfcda5b4927986979edd79adf6288be"
+],
+"art/glass/tab_off.png": [
+8344,
+"40be7a85553c338ac33b2a323f7016ddb142be212e750851ce32843b46c58587"
+],
+"art/glass/tab_on.png": [
+9431,
+"913e0899fa29c421805cdeb23f8bb71d8906f57d9ff722c7a7da2e350309f50f"
+],
+"art/glass/title_line.png": [
+53041,
+"f78c1587e39993255dd28e847d5f02214036aa49ef8ea8e075df20bd9acee3b1"
+],
+"art/glass/xp.png": [
+22970,
+"c3b1e0a5e02d20857bd8c7ad8279ba0746987e3e54c66fb3701dfb1e77c13bba"
+],
+"art/markers/battle.png": [
+16643,
+"601ffc8fa3cd6687a21fd818fdecc6d57c3e04c59580d24d529140979b1aa32e"
+],
+"art/markers/chest.png": [
+14190,
+"9ca0b7e9b90ee12cb6c2b5c33adf07501fe0ea3b59e4efc3c302fc95a5af30bc"
+],
+"art/markers/enemy.png": [
+19821,
+"f96471e520a6e4a2e4c5f9c864b35b09d67b1fa6cef1aa82569427763a256003"
+],
+"art/markers/exit.png": [
+11666,
+"ae0355d2136aff7bd25b35ea87fd698f99c39ec0e6007c08a7ba0e132e84966f"
+],
+"art/markers/flag.png": [
+10123,
+"81e47324f9f2902020419389b5d8074af87e2832fd17b07d853c2be4dbafc6c0"
+],
+"art/markers/gather.png": [
+12572,
+"b9bbc409569db394e56d01683a33b5ac963034131fff889e8ade4bded28c185e"
+],
+"art/markers/gem_ally.png": [
+13986,
+"473ad24f5333b7659397d03700217c868dfcb2ebc36211783e79187c1d1700e9"
+],
+"art/markers/gem_enemy.png": [
+14372,
+"662e3711ebe0f42c6f6f85274e4c037bfca9198e92d5127068cb5fa191abb503"
+],
+"art/markers/gold.png": [
+20063,
+"3e6eec389da6cf0f057abaa9f8f95c7cb14310fc686285f67ac2353fb43c9330"
+],
+"art/markers/guide.png": [
+13089,
+"22324e88aed3b80adb4c2a9148b4a81dba6ebf456deba622723f8578f86243d7"
+],
+"art/markers/homepoint.png": [
+10066,
+"80de0c4cc010152587200ac499da639ab069b93cae09a8e02673585597eb42bb"
+],
+"art/markers/leader.png": [
+13069,
+"931dd3aa3a9802cf7b8bd0c53593384dfc9435ffc44c118fa518f7895074257d"
+],
+"art/markers/lock.png": [
+12829,
+"8372276a46e6f49be5f722d9f2fac4d72105d7790975e42a2cfd7d4fa24645fe"
+],
+"art/markers/npc.png": [
+19910,
+"3c7afa808f374890afe698ceed964a1882038667e6f574cd3bb000f58912733c"
+],
+"art/markers/quest.png": [
+10088,
+"a69b6f4c4325d9c28205b27dae275e9a7364edf3c8f6eb530fa6417d012dca81"
+],
+"art/markers/subtarget_arrow.png": [
+11252,
+"af1efc7f28813d47640ba8d3ceb60d06169f8b7b1d7120539ef561112babdf55"
+],
+"art/markers/target_arrow.png": [
+10694,
+"477cac8f8834927784c3bbb12d61d3f7ef42c3e29bc8c10fc2c1b00a3a38e779"
+],
+"art/markers/violet.png": [
+20145,
+"832a925c9440aabef6453226b55c1432b7fe8f5d7161a47039cf516a76923eea"
+],
+"art/menu/abilities.png": [
+16288,
+"c10a319d066096b3dfd8c990a338acb46bcd1e469b2290acdb136f0e5ace77d6"
+],
+"art/menu/attack.png": [
+12782,
+"bbe385a441b594311ef3e3ed60f801458089f7e63352cfb2957b0c74d45e8a6e"
+],
+"art/menu/bazaar.png": [
+14607,
+"79b9281c4354e5fdb7beb7429806b251816726cd4785caa16628575d7e79442a"
+],
+"art/menu/clock.png": [
+12763,
+"14cad2c4f8b2f233030bcab3da236df338bb7ecd47a55167c970a9dca7f66b19"
+],
+"art/menu/config.png": [
+15571,
+"0fcd9ad4ed7cd577b7094dd9e84232e646860c63b83f822a7ab927c1d8c641f4"
+],
+"art/menu/equipment.png": [
+13902,
+"5efc5c954eccded8c3cb245152841c26f3caa137c6492736e9955ed881f419d6"
+],
+"art/menu/exit.png": [
+13026,
+"1d082257e979f274895150dead8cbbd5f3be08c6b23481eb667a21824f183103"
+],
+"art/menu/help.png": [
+9708,
+"4d2b2e85625676a5e375a8c9e76b8ae089ffc209c5605445de24ab85f64e8623"
+],
+"art/menu/house.png": [
+15112,
+"653132c7209965c6c0eaac40f5ee133a1b16988ec8775ea119183f289ba484a4"
+],
+"art/menu/items.png": [
+13603,
+"c16c12dd73f6c7bda959fb2dff4583d15e04dc4f7152eb8876f7fa62bfa9385e"
+],
+"art/menu/keyitems.png": [
+8877,
+"555093a8832dd29ec36a5252c2e39e0592b663d7531eaed07358e7f30b9b2428"
+],
+"art/menu/linkshell.png": [
+15720,
+"6d975b1404ac1aab4b716952198c9cfe550e9f1d9a08f85416f851611406d5ea"
+],
+"art/menu/macros.png": [
+15164,
+"d18b2a735ec581fdf6514dff2db9cbac0c377924b2963812e2a596936408921f"
+],
+"art/menu/magic.png": [
+14790,
+"82e6e8cffb2dfdb6a766b8e2755d3e4b4077c9730eddc0ea05d2b945138ebdb4"
+],
+"art/menu/mail.png": [
+11374,
+"925445188895de76738da5640e41d2ee8619b13d60133047d6caca08d6bff505"
+],
+"art/menu/map.png": [
+13055,
+"3e3c40ce115c43016c03211b4e8b10e6063fa08dd64831d18a526c9fcdcd0dd1"
+],
+"art/menu/missions.png": [
+15218,
+"2c65a88617470a80ce97a90e90e13cb5bc004a3d7b2d3eb3fcff16942fb457b4"
+],
+"art/menu/party.png": [
+13165,
+"13f07b5e452dfb6f4cda8b7846726380162a93283f7da573c0a407150fc430e2"
+],
+"art/menu/quests.png": [
+13176,
+"06e4acc27e00500c9f540fe390e04939dc73e788e6d43e03731a6e287f90dd64"
+],
+"art/menu/region.png": [
+11439,
+"b0e67adfd7c658a6a54f5d8390f020a99ff1434f3e63dc8c62ff689d425a722c"
+],
+"art/menu/search.png": [
+11004,
+"27550413af8eff5b6863a033a518c76cae9657ad10adb6cf4c89fc6c16689dbb"
+],
+"art/menu/status.png": [
+13346,
+"1e58954fd3e850e9b445db53e6a89a6c6e3fbdceca90ce7f24edcbde2a21c4e6"
+],
+"art/menu/synthesis.png": [
+11953,
+"00244d96fc1cb1e29ec7eb5dc7bc97bd165a3e6765341fd0f6212ebeef1bf625"
+],
+"art/menu/trade.png": [
+10312,
+"e1b6022c39f6e605825cd6b463d25e30d7637420d5e9eb784a5abcce2c468c38"
+],
+"art/status/accuracy.png": [
+21581,
+"6dcae33a16ce46510c241fa56cddbdb54252e57a98879a6d43262649c9019749"
+],
+"art/status/addle.png": [
+22101,
+"74555e77e99811e051106b0d9d3d0aa33b05d072ecffba46e12d1c40ab5f2919"
+],
+"art/status/afflatus_misery.png": [
+22625,
+"7d76597c598ea7eb3c68b23c41cc945e360a81cda7ee8e1d27555a1eda3903ac"
+],
+"art/status/afflatus_solace.png": [
+21082,
+"c95da2b2990f57c67c6af0d12c236650dbb97034f1051d3f1e86f728ca4f94e1"
+],
+"art/status/aftermath.png": [
+20981,
+"7fedfcbc25cc469f28f02ae66476aeeb101c1ccde2357d5b560cb95d1c6f8cca"
+],
+"art/status/aggressor.png": [
+19412,
+"979f01e83cbd3f02fa46fe17d670d628211a6d0448fed6d264c60371db180efd"
+],
+"art/status/agi.png": [
+19969,
+"58f9abaef90b8d22e3e56dc5fea649683c72cbfe77fce2d789e006a0481510f7"
+],
+"art/status/amnesia.png": [
+21608,
+"1dc6375bea8eae0328c23527ea274f1242fe398be580cb4341aa17fee1bae736"
+],
+"art/status/aquaveil.png": [
+21009,
+"dadd3fd59e7973a7059850475f9df3fdc46e6e299a34d809e618e00224c5f12c"
+],
+"art/status/arcane_circle.png": [
+22040,
+"3577c013f627bd1fe29c496a9f34248cb6c487308f1dd1b3fd5b0f91c7d64e46"
+],
+"art/status/astral_flow.png": [
+21744,
+"d091e5ac4b47967c71b3852acd8ec990bf34491730d54621712554ebc5db81f0"
+],
+"art/status/attack.png": [
+18826,
+"56d5489decb11a1c2cf43ac080234f9d8e0e3822b637d8693f863fd275b1159f"
+],
+"art/status/ballad.png": [
+19783,
+"d6798979995cff59db15edc1dc99c0ddc2dd96cbedecc68123ae684cd38bbd99"
+],
+"art/status/bane.png": [
+22450,
+"80e6123306c77f0315875df446066802e969059ca78a767de52c8f3e6f0cbaa4"
+],
+"art/status/barrage.png": [
+19885,
+"0f699125bd001e217aad0764c7211921089f1f05984dd51c8fe9e782b2418a69"
+],
+"art/status/battlefield.png": [
+20778,
+"fd18303bf4fb2db98842696108093c55ce5ae1d6b89659492c12773669c3e215"
+],
+"art/status/berserk.png": [
+21480,
+"dd164fb995d37fec66d461e77d38abeee1eb3eb60d1781fc37d1a5120f36a728"
+],
+"art/status/bind.png": [
+20664,
+"ecaa2b63214d52baa95a51de7434c7b8d1e0167783d987922351dcdba3e62175"
+],
+"art/status/blaze_spikes.png": [
+18852,
+"6ece4fa7db19deff025793145c1fc2dbefc40e85b441297e3bc7aba46fe293b2"
+],
+"art/status/blindness.png": [
+20164,
+"2437be9c09e9c3a9ff9fb91aa8e37cbbd7321710d1a8df284073b6cbe85bb4dd"
+],
+"art/status/blink.png": [
+19663,
+"7e618396a31d6a4b9b1aaa57cc790603e19cae48501ae6a8372b333efb293b54"
+],
+"art/status/blood_weapon.png": [
+19328,
+"4cf01836f38c7f92a1d052a0072055f5175ab2d40dfc076e02e7eeae7b308aef"
+],
+"art/status/boost.png": [
+21563,
+"818a50c21a8fe428317ab2158920fbb620f8e5d9f52b12b7b2abec9971ddb241"
+],
+"art/status/bust.png": [
+20937,
+"5dd1ac40a7a4aa4018f8d7ea21b93954fda0b650e3cd38ae7f2cf4403bf39928"
+],
+"art/status/camouflage.png": [
+22214,
+"0ae58025b9e292f4ec575f471a87f0378322dc3a0c90e8d4d8125fe5d987eb20"
+],
+"art/status/chainspell.png": [
+23664,
+"7e6a0d24d8981277da97d00dbd83f5ecf00ef84ea2d6123283f103757aed5b2e"
+],
+"art/status/charm.png": [
+19214,
+"aed704b235cadc92095a3601db63c47296bfcdff1d193ca5e4de3a2663f2ecbd"
+],
+"art/status/chr.png": [
+21571,
+"c633cfe570ac5f66f521739dfd2eae4d02c1c2e8e66dcc5cd61d2201bfd89342"
+],
+"art/status/composure.png": [
+20327,
+"01c504eed1f1fcfe02078188d9523898049321b12b82ae74868e60e86d3bd8bc"
+],
+"art/status/copy_image.png": [
+20944,
+"a5ba5ace350e385256d3d79c8a899330f0339f54fd7e977c3781339b64c5eeb0"
+],
+"art/status/costume.png": [
+20409,
+"321f611abd8d2543c426aa894875cd5a02492dacba65fbe1698d2e06d2091326"
+],
+"art/status/counterstance.png": [
+21839,
+"68cc3aef78f1c240ad8a8cb1ef583a97f2fa560f5935a829886750ae5292f3ba"
+],
+"art/status/cover.png": [
+22793,
+"ce23d77c6c303443d7842d0bc277a504a80e91e2d064211d16d03ebac9743979"
+],
+"art/status/crafting.png": [
+21322,
+"accb82550ebec137dfb5058ac6093f31c8f89b20b9770687c5f32634ba6647f0"
+],
+"art/status/curse.png": [
+21350,
+"78626005e7e881b34a0aeea00c74b31f49028e617f56b478e9fb17eb88d7ee6b"
+],
+"art/status/dark.png": [
+21576,
+"a4243cf71bd912d49bfdd4c7b435e3f8b5ced90686bf4ad54fa529b741da0b37"
+],
+"art/status/dark_arts.png": [
+22679,
+"ccd5fc876db98e0a8823d25d38a5316fc31aabfb32fb9cedca5387458b302539"
+],
+"art/status/daze.png": [
+21298,
+"9088076723eff638ef91e5dfa7d18dd868f291e916150884b187e75ca629f29a"
+],
+"art/status/dedication.png": [
+20212,
+"c320f7d2f5c4f754f10b85c330a9afaa6a2f7162c1d43e02ca9c8736427ce347"
+],
+"art/status/defender.png": [
+20934,
+"2876af4959ad97f311baed1f20a76b578b7a2ab35d05e25260fd66afdc3227dd"
+],
+"art/status/defense.png": [
+22977,
+"17eee138f8081077a91a553dd9ac94906a2a2dde8a11853f211fb653a4563f4f"
+],
+"art/status/deodorize.png": [
+21256,
+"f2e3f76de04ce56f1d339ea5c0995a03ceac90c0b4f763573d4e3315e24c3f52"
+],
+"art/status/dex.png": [
+20518,
+"d26e194a9f066c0976a35ac3c80c098f11f5ccb8a8d1730676d1f5d5c784360b"
+],
+"art/status/disease.png": [
+20892,
+"569fa4d845dd1516b679d5d50da801e09e64616f2ab95660a5e0fb08afecd626"
+],
+"art/status/divine_seal.png": [
+20418,
+"9a92b8cb4c59b663fe0afc97c040ba308891948ca50534ad6597d8115378c400"
+],
+"art/status/dodge.png": [
+20809,
+"20ad7ba899dd0d25bfb1969058cfbc2875ada816173b3ab69919acd95d787486"
+],
+"art/status/doom.png": [
+22034,
+"0b18a7a1ea59ba9c10978f7267e082fefd2c584bbbee23ccf0a0b2b347b091a6"
+],
+"art/status/double_up.png": [
+19393,
+"8301ffd3ed7d4031b7162f69a5ef500ba561d99478d7dd6fd866a0b280d76fe0"
+],
+"art/status/earth.png": [
+20924,
+"8dc34569d40838432fa1afa8837633eb8b63ba176f203c80e3f6e9498d6de57e"
+],
+"art/status/elemental_seal.png": [
+20708,
+"6d42a33db9223fea5aa2f45e9dbfd0b410848733666005dbd7b3e8c34d0efd7d"
+],
+"art/status/enchantment.png": [
+20664,
+"bdeb0b113ab9d4875d2c565156aed4b4e471d84eb4635ecd9a34b98be66f0245"
+],
+"art/status/encumbrance.png": [
+20945,
+"e0ffe9f1579a62ede12a18eed1c7c3b1b36b508b3a50038ddd91f38067536c7a"
+],
+"art/status/enmity.png": [
+15995,
+"d4597bce821b5880388ffb24f2b1f64750e32487c5f97555a12b4ce223990141"
+],
+"art/status/evasion.png": [
+20713,
+"9a8cab693423f6cd1f9c228b6a521393a272e52d776f7a58e5fb97d3603d382f"
+],
+"art/status/favor.png": [
+21375,
+"b488cc29515363b694b640ee3998bc80ee103fbec03f861925c3a9ca1142d0e3"
+],
+"art/status/finishing_move.png": [
+20341,
+"fecf7ab42a78a1ef5d6f07f414e633bddbd7e9e751fc307b8fa33d2c96b6beb4"
+],
+"art/status/fire.png": [
+18778,
+"821593198cfe8635fbf904707ae49840598f89d331cfe174005c39d11eb9b479"
+],
+"art/status/flash.png": [
+20208,
+"8dcbb82dec9d901d387b8165f7049c0d47f5c196580c1f20f8b4d149b71b9822"
+],
+"art/status/flee.png": [
+20445,
+"b59c044c2c617e98f81979ea17a76e916864dedd1b17ca308f50ff8b23383111"
+],
+"art/status/focus.png": [
+19420,
+"b285a0e7f7a254fcd67518954e7445cebe2dc43e027ba6a639b7864adf1c3124"
+],
+"art/status/food.png": [
+19893,
+"2f2622af6d3300f8e36a10b6761806858852e176460a3683819bdb365be8018f"
+],
+"art/status/footwork.png": [
+22310,
+"7c319ff1f57746df07c2894903d61e8c226548071f54a126a18486ceb9c20d1d"
+],
+"art/status/generic.png": [
+18922,
+"78ee046c989712e90cd1dab014696a366f76eef5c9a5f9787db423fb7b179a82"
+],
+"art/status/geomancy.png": [
+20087,
+"9bd4a39fd46eb970a1a1a09955bab3f625dcbf396b17f858fa16bfc84fa23bd7"
+],
+"art/status/hasso.png": [
+21364,
+"7fc68128363ec1248ce6e8294373a6c4d4744dbbdbcca768db48d90f1e76f32b"
+],
+"art/status/haste.png": [
+21087,
+"666eba3ddc25cfb478a9bf6ba379ae2844674cb25a6dda956e9affdf23235307"
+],
+"art/status/helix.png": [
+21162,
+"43f4eb0476e4b635c7b385b823746d067acd37ea0ca63de70b38805e6fb010c9"
+],
+"art/status/hide.png": [
+21323,
+"6ba3901f75a1d0f05592cdfad9c2e110a8759fa86f4be6d16bc9a65526174eea"
+],
+"art/status/holy_circle.png": [
+21227,
+"a503f8694b52eb0583f3883af417ff0cb9b013d144092f8fb0a4b6b1eb783bb9"
+],
+"art/status/hundred_fists.png": [
+22571,
+"c92fc58ccf0c5aae1da144ac004f417f3bfdf74bd620b6e98d0b69f8d0d43e53"
+],
+"art/status/ice.png": [
+21316,
+"56b48a0ea1f62e12396c934052bca41448117eb3dadcb3c1ff01fc4b60e2ef5f"
+],
+"art/status/ice_spikes.png": [
+20605,
+"081271ed5a4b59c671d6cb1572c3896aae256c30328ffa2343aeaca2f7aa8205"
+],
+"art/status/impetus.png": [
+20841,
+"066f0548751c9e407f25258fa20f188d5e65c64cffc6694b228aed8c3f362fc6"
+],
+"art/status/int.png": [
+21372,
+"f718f61152525877f7de09006624fa4373e69262d05d5e3c24674512d23a3c7c"
+],
+"art/status/invincible.png": [
+22993,
+"5854e820e6a69d93b60067bb56f43d55f848f63d2d583c12beed27ad800c5e05"
+],
+"art/status/invisible.png": [
+19453,
+"259db9567533a39777f33032a3001d99ab1c2d86f81966b6cf97b84cf44c7218"
+],
+"art/status/ko.png": [
+20041,
+"deb3e9da8c3f8c53de6538b59bcbf76814370daad7762b3efe662ba02270e462"
+],
+"art/status/last_resort.png": [
+20022,
+"20483b3bd00272cc3b218e41ab0cbd26e55d7331781bed0f69a9f468c1390785"
+],
+"art/status/level_sync.png": [
+19505,
+"211429d6ab2cee01eb73a668fffe762ff7e187f944a12264d627e698d86ad68f"
+],
+"art/status/light.png": [
+20699,
+"42b12a9c114a172cc08547abc5b57bbcd560d474a24450e605e044295e335f53"
+],
+"art/status/light_arts.png": [
+19972,
+"0e2562bd96fdf9e9f70c0025551b78e3d43340cbd18cb31903c88de583da7d73"
+],
+"art/status/madrigal.png": [
+19908,
+"7479f867c4c0b268e9c2d300c07f4c7d3bedcf3f61b8a0b469d4c90d2e0eae56"
+],
+"art/status/magic_attack.png": [
+21579,
+"2738e47b0d908b205c4ac7f9fcb6c9489dbfb46086af958eadb678dd5c3898e1"
+],
+"art/status/magic_defense.png": [
+21562,
+"b40182e0f5e2c955e92d0832c190a19af6c5b5840fb24ab9944b40001430c188"
+],
+"art/status/manafont.png": [
+22045,
+"7cc9a4cbca7cd907c7715ab5ce3238ef96d059e2deb7cddafb07a60e4c54cad2"
+],
+"art/status/maneuver.png": [
+20490,
+"078cdeb94aea3cf0aa94cb0b837987015972bf22a1046afce7398d3ab9bd88ed"
+],
+"art/status/march.png": [
+21454,
+"87e86972d758cd3efc7f009ff9d780466829ea0ac8d2e8d154bfd87dc26b385e"
+],
+"art/status/max_hp.png": [
+20899,
+"f6804d0de8a09e5c2934cbb2370d71025fb8b3f114b8b93b75b5717b99e803a8"
+],
+"art/status/max_mp.png": [
+21280,
+"a820d59279e561e24a3a98674dd94c7098893d4b9057cb4efc135eb5d8dd449d"
+],
+"art/status/medicine.png": [
+19983,
+"a2fdf0119025307584c508d7db86951cfd35572fda7cfcb42215a8844bf17232"
+],
+"art/status/meikyo_shisui.png": [
+21668,
+"b7bd5973a9fac0fd5e7653a2b1c5315f4170fb6fdc7706b6cea87e565a347b3a"
+],
+"art/status/mighty_strikes.png": [
+21778,
+"04051956f5b77f24abbf63fe3cde4e7ba0ba693ced0ecdd4d5399f1d76081435"
+],
+"art/status/minuet.png": [
+19943,
+"ab5ed65263c60fd806922e2f347fbc78d1b1c5bb2d98c137b7069a9aa02a5f36"
+],
+"art/status/mnd.png": [
+21250,
+"68ea6754798b94f77ed53ec099f98e9970db17decd1fbce0934c2ab621cb4d62"
+],
+"art/status/mounted.png": [
+20980,
+"1a8ee7106cdea527985ab3f926e597144a86afc8440eb7fecd9a03e41116c5ad"
+],
+"art/status/overload.png": [
+20711,
+"f8c8ea244263c74cc28c49d32d4b823527f22068f0c7cae81c67087ab1bc68dd"
+],
+"art/status/paralysis.png": [
+20828,
+"376e471813c632077653dad5ba8307ff8c04d82a8fee61881d5a347b3e560e3b"
+],
+"art/status/perfect_dodge.png": [
+21146,
+"af45ccd42d0deb06513d48c60116f59819c7b1bbec06d35ee20309b17419d7cf"
+],
+"art/status/petrification.png": [
+21457,
+"e7f28e2679fca5db8e9c485126feb70111b6810fbc5bc43fb0b4277d63cc8cd2"
+],
+"art/status/phalanx.png": [
+21655,
+"c855ccba23c5e3884d2c4d0a23cc874f94e1f1a3dc97652cba9c105b24d8b903"
+],
+"art/status/plague.png": [
+20919,
+"d7264480fb896c4e20ae296abc9725a5463745d91070b162ea5e9ba6f556ae81"
+],
+"art/status/poison.png": [
+19608,
+"9a613fc3be3a8eb0212fad970e3c86210834e8de0a778ce323c32cefc9ccc9eb"
+],
+"art/status/protect.png": [
+20000,
+"dc2d571113ccef358bdcd80fc21089db19c4ca35b39c9799ac68ebec76139299"
+],
+"art/status/refresh.png": [
+20562,
+"5e7dc27998838ec31b683a67719d1b6732dfb4113c7e70a8bce23d99b367fee8"
+],
+"art/status/regen.png": [
+19624,
+"170f6350abf3925be32d553b4a61234eba23f7be7d591d0963588cb6d801633c"
+],
+"art/status/reprisal.png": [
+22101,
+"b99394cba617082d03b04e904578c67536a176aa18a1694704dd216e96317bde"
+],
+"art/status/reraise.png": [
+21574,
+"e2039191b9510ba517eb647a51bdf7e8be9c6a80f26b8e29a5e415a2b9da2cb4"
+],
+"art/status/restraint.png": [
+22944,
+"efb1bc54578d136fc3cc7f2e08806c9d6e07300799d996765cd11dfab78e264f"
+],
+"art/status/retaliation.png": [
+21703,
+"a73fd8a3f0e04e600899cbe4c2e85be8b3b2230d824c220815fbda7220ae60e4"
+],
+"art/status/roll.png": [
+21451,
+"0de51e5250d088db0717b8126e4549c86d28957d5f40efb1e9dabc9bbc2beeae"
+],
+"art/status/rune.png": [
+20391,
+"ca171811b79fe3651cad641697dee48ecd3fa4173cd15e74b562035ecf6cd57a"
+],
+"art/status/saboteur.png": [
+20879,
+"61ae924f0fad24232e14db987f1580d72ff483a0a76fed21bb784aeec35287e8"
+],
+"art/status/samba.png": [
+19934,
+"312eef3a9e858e8f70c956424d0dc534152b86250f51e1ae0532cf15a6024bab"
+],
+"art/status/sanction.png": [
+21757,
+"9cb4d2b2528c2e9049632ede4348280d9d973aa054b083fff35c21d2f6f52406"
+],
+"art/status/seigan.png": [
+19605,
+"445d89a15137099ff0028083813cecd699a5983e37bf30a55a70bb4ce9cb9473"
+],
+"art/status/sentinel.png": [
+20343,
+"a29a516a7162124b2738aef771951ca1fc43751b7233053ff14ec0f87e6df9e8"
+],
+"art/status/sharpshot.png": [
+20640,
+"f75c8f66172e2d7de6b3e89725177e2727d30c4c9239ad05b19af647fb94d9fd"
+],
+"art/status/shell.png": [
+20976,
+"42d65704bd094527262bdf227fc826e3d8c82e4dc666336daf3528f62581979d"
+],
+"art/status/shock_spikes.png": [
+19079,
+"79b471f1ec809bc45c3e0e4cc55b2b17103c5c1477add0198c1757fa1acfc6cb"
+],
+"art/status/signet.png": [
+20398,
+"54f4901fa8ded3a906ae536c4e2737cb8ebe395a0c1036c26d79c22f40ec1007"
+],
+"art/status/silence.png": [
+19602,
+"b72ac65a411a3162f432dd8cc0d9862fdfe3b381c7cc89f244f340dd77dc12da"
+],
+"art/status/sleep.png": [
+19857,
+"7895fc08ef1e713107422ebd8c0981cc18aa1b354af74f02643c0ea2841b2b81"
+],
+"art/status/slow.png": [
+21204,
+"1117955dc7811deefe090301e9fcfd3095351e56b726f7bfe3e7522635f57892"
+],
+"art/status/sneak.png": [
+20262,
+"4bfe0ce9254bae2c961c6f8c2f143aa73f74ba4e80bb984e5986e000a47117b7"
+],
+"art/status/sneak_attack.png": [
+20480,
+"b6c327f15f0e20d4729c5b2afdf39efd74fd064fc50b44c4738e5561a6020eaa"
+],
+"art/status/song.png": [
+20292,
+"a2dcbc8e06205591d305b63edad89f3d24fdf92f2f3900e0228bfbc02d2c8bc0"
+],
+"art/status/soul_voice.png": [
+19867,
+"c8622481f872369fadfef3fce8aea8acdb76eeb6d99484df2a417d121cb29921"
+],
+"art/status/souleater.png": [
+20098,
+"000c6a2978b61cb9852bcc7d05bd578d84da3445b5cfa3b07157f92fb16f061d"
+],
+"art/status/stoneskin.png": [
+20799,
+"7ced6ad7401bbc84fa07a54ebad5978859a3822852b9d6778f28396557127ad9"
+],
+"art/status/storm.png": [
+21517,
+"90455a17041856fed6186763dd76148c75522578536db1d118fba4dc87645905"
+],
+"art/status/str.png": [
+22118,
+"fd3a29429ad975d9f8737caa605c9b6315c62d2bc3b3f73d820847d4eb37b75e"
+],
+"art/status/stun.png": [
+18970,
+"7c182f9c4a08ca69441f9818b1315a910a74863f96183d5b299960878ca169de"
+],
+"art/status/sublimation.png": [
+20637,
+"211a1e8fd4dbcba8f1805d9f95c7edef0f6bd14826257b552d3dbde03c579ea6"
+],
+"art/status/terror.png": [
+21109,
+"34ce8563e1215a3ca314950645701f01bb68638a4eaaf35838d352fea8f93238"
+],
+"art/status/third_eye.png": [
+20660,
+"720cb6620e40b6f778f1675cd96b8ff6890873da4c20664e1cb7b0d4dbe9bf74"
+],
+"art/status/thunder.png": [
+19641,
+"2153df72a15aa6f5d9c15e817e57bc847ffd7e7bff64a6d95586696f7e99da72"
+],
+"art/status/tp.png": [
+19668,
+"7f305eb8c6ea07259d52a55f2f692f08e289d66dea8e31810fe84432afc7f486"
+],
+"art/status/trick_attack.png": [
+21504,
+"a4e238e79dd18fc590c1b39b46190c7fc14d5e93708eb663f6a05e1a6f6b66b3"
+],
+"art/status/vallation.png": [
+20476,
+"4c1acfe43bb46e3f21e32cea1d70fb5ad29066ebf653731aa52add3544caebe7"
+],
+"art/status/vit.png": [
+20918,
+"f2ba3a5cc8d5de64361ab2d8f4f9827d5b6b98fdc8752ee3f035dc8771a55825"
+],
+"art/status/warcry.png": [
+20137,
+"02e5aea2aaa05d771dad7c16a5ab20abd5bd512d528ab0be59e3d8dce17c2218"
+],
+"art/status/water.png": [
+20721,
+"82de3b5a40e5a3f8e43b907d30d9dcf7e6760f982ceddc0c76b7c2d3b63eec1d"
+],
+"art/status/weakness.png": [
+19176,
+"f5a3b1a0eaac65d9bb8177756b07d7a520f9d32224785542ed45292ba91c3b04"
+],
+"art/status/wind.png": [
+21014,
+"e0f38a4f6ab86bfc28e1784ef0c4e87ccae3acc25ec374223c2d267c7eb50fd9"
+],
+"art/ui/arrow_left.png": [
+37319,
+"1b0e920b64fca96bce77cbdc89faac51bf35044dc9c2b4357e6b4eb1411a557f"
+],
+"art/ui/arrow_right.png": [
+38290,
+"362ebd51bfcba319d2aaba0e18920a622ba1b174a707f23b548c22fc0501b9db"
+],
+"art/ui/badge_help.png": [
+57251,
+"392489d3fc341caa9cd26e4789a96823835173db2ef49b8c10c03dfef9e3b207"
+],
+"art/ui/bar_plain.png": [
+120650,
+"aee1626587578fe35bf1e46c30fba604196a8204a435d6166d5155734cdd50a6"
+],
+"art/ui/bar_selected.png": [
+117791,
+"d0b738442d003f4914edb3f3d9e39eb0af3d9af007644a49b411afe400551f49"
+],
+"art/ui/compass_n.png": [
+43593,
+"496173097687cd65afe24effc13fa905ab09a46e461202514f220e9a750db849"
+],
+"art/ui/cursor_hand.png": [
+54766,
+"7afca5a747125b2eb23fd52c1f751eef83d2dc2dc88c4ecad23b00a96d156ab3"
+],
+"art/ui/gambit_g.png": [
+55201,
+"6d31db908837ad0ba1e24425dae35568037bd35e8dadc1b10fede94e6bb84084"
+],
+"art/ui/icon_frame.png": [
+57551,
+"90eb3211330b22aecc5edcadca3173def42b29b74960992052814b3c6890c353"
+],
+"art/ui/map_ally.png": [
+30033,
+"7d944f6724cf110b1be98a21df4d740d23f9926afe6b7c76aff5c4bbcf730d75"
+],
+"art/ui/map_player.png": [
+56294,
+"5f1a943c8af40cc64e1fc2df863ee6c6b4c610dcc77508c4e6c270ccf96336c9"
+],
+"art/ui/panel_command.png": [
+254060,
+"ad32a808cecb03fe500e8ea9a64eace68f3a9da85233c5e732cfc100cb34b1ae"
+],
+"art/ui/panel_tab.png": [
+128382,
+"0528c860821ae0ffc642fca3204ffa880ca51cdc28afa31c93c7ba15cafd098e"
+],
+"fonts/MistglassSans-Bold.ttf": [
+263948,
+"11842b1a3f9e764fbe39b80d189d50ab04c69cc19e820be7029e910023ef053a"
+],
+"fonts/MistglassSans-Medium.ttf": [
+261664,
+"093c895032dd3e7bf6bedb01480ac0484d4b8d151518e4faca5718182a8160f4"
+],
+"fonts/OFL.txt": [
+4405,
+"0677891e6a143f297350d260ad766ad33bfc18ed5fa4f213acf648d6b597ec1a"
+],
+"maps/0.png": [
+717484,
+"5f90cc6a86010e8afcd3bfdc678f36a602aa7d451cf6bafdd52d29e5f9198704"
+],
+"maps/1.png": [
+11990,
+"197009510a8588452cddab657bbc1eec99d6a3bafdf64ded58cf30b857cfbb2c"
+],
+"maps/10.png": [
+131924,
+"82171b920e9962646cec37896a05c2e3f97a5b0183e13ea68947cf88bfbc6225"
+],
+"maps/100.png": [
+751234,
+"b28588f1659bb4014a305de7603495e8d34784ba0bb4a66b4faba51633de997c"
+],
+"maps/101.png": [
+743071,
+"5df8dfc58bd7317e801b7446b5d0576a98ab5e52b2e67e92cb9f432fb7b79c30"
+],
+"maps/102.png": [
+810450,
+"6c736b5a027658f36a831813c516e906d40029798a362fa514e3c99a3b9b1495"
+],
+"maps/103.png": [
+368482,
+"a035daf690b77f8d1c08500aea882d1953a735110bb54631b5b2ba8d603a12a1"
+],
+"maps/104.png": [
+842474,
+"28c81547c8882682b653904242f87489b3bd2b7b6a1537d777ed751141b6ee40"
+],
+"maps/105.png": [
+686290,
+"1a2694d61fca2ecf1cc6774a86c4a03bdc6aabd6faf5a22fbffc9331865209a6"
+],
+"maps/106.png": [
+553606,
+"95f2c53221cdfbfbb0ac201ff0d90a2765bdeb88db056be23a51e3c1ddf213be"
+],
+"maps/107.png": [
+376744,
+"25eb48faf3b77ec6cfb846c6699ca7d3eac683f80ee5f2fb2053727d3d262a6a"
+],
+"maps/108.png": [
+623456,
+"10b9134ec37a4b57eeaa803d88a0ea37a1cf0a945e14bfa9f4f5be4ca713b0d6"
+],
+"maps/109.png": [
+735931,
+"c35bae7350548882ae5cbd19a6a2de00d1e54ff9e679c83743c0d0d336373ec8"
+],
+"maps/11.png": [
+168337,
+"42d331a0e6ee4381f594c50a67474fdef47906ad345aefef2db9a607089e0e81"
+],
+"maps/110.png": [
+571301,
+"43a86075d53ec35595440df02015d3921de31b058d7ed943693003d2887f67aa"
+],
+"maps/111.png": [
+673673,
+"f16a6c7c8a3b1c3e6d422ae24ae48bb6a6d31f9da7bbfaf312296dc5f3143cb4"
+],
+"maps/112.png": [
+601207,
+"3e63935eed04e8bca42055619965c6ed7d45ec05c667bba5d517a82dce61333c"
+],
+"maps/113.png": [
+723376,
+"73c9964f615e4292abe42e74537d279fec4db0d2f26ca851ff87034780ea5f38"
+],
+"maps/114.png": [
+983754,
+"405bcba29eb22b66352f9a8b2e2d3b1097757bd3b56f84e5187e74d5e6fa5f32"
+],
+"maps/115.png": [
+552084,
+"6c5f93aa7f15d3576d2874265b5ce3f2ac96f1b633f0d48a5a49ed9436f1d6d3"
+],
+"maps/116.png": [
+468063,
+"86d198d4919798b08c8d5faae9f067e49fa74bbc8d32b8d7c8b6f50f8e1733fe"
+],
+"maps/117.png": [
+419231,
+"4c20cbf9d560caec76f7b4b48e97858d16ffa2d7017dde11c13eeec3acfd5b7a"
+],
+"maps/118.png": [
+573207,
+"e3d5589f6e0750df6700b28d4fc0d1caff91b9dbcb0b67767963b6f2765f0a04"
+],
+"maps/119.png": [
+768054,
+"8f0a9354a129315a2fcd8b06981c2a40744dd6c317e507f2a507dd0339ea9b50"
+],
+"maps/12.png": [
+166237,
+"bd19b7e730951fc25a0d76533a669716a3dea076c8b9793d917b20e7f52f7b2a"
+],
+"maps/120.png": [
+499704,
+"8278a528e12e608d841078a740b603d1a7a9a649d2d4e184806d322531232ac9"
+],
+"maps/121.png": [
+421437,
+"1bc5dea6e99a3bd417754098f36bfc9204954dc2d9404d76980710afe38c4e16"
+],
+"maps/122.png": [
+226898,
+"c3da3c148f2c5ca6d02fb8299fcefaac7014ea43096e9e80194d1f569f22e4c9"
+],
+"maps/123.png": [
+513806,
+"3df12a15c8167e7774530e4c7db78d2b9bbb04e0f9ae55d7d11bce286c318d2a"
+],
+"maps/124.png": [
+483595,
+"8252c7a7af1febff5c2c2f0fc3d73012e69e554376d4ea1d8db32558d3f26137"
+],
+"maps/125.png": [
+777195,
+"69e2e434f0e11abe3caa14fbefe24e50b605778bddf2924c9c24222848cbb392"
+],
+"maps/126.png": [
+506253,
+"e53b41e5cf357a759f369e3320637c49955ed10ec789b3f1a440ef8e053fc619"
+],
+"maps/127.png": [
+191192,
+"0ab04486f37df74d682161cc569d1b6dc4dd252e4791974151aff7d871ffe3cd"
+],
+"maps/128.png": [
+95928,
+"a55e3e392cc59fea5bfd26f67a713de082d8820e335574d3afcd6ec69e30574d"
+],
+"maps/129.png": [
+600545,
+"0880d5ce0ba28e3ff1976b49661b8653a788f67c759421ba4142c7d4b23238b9"
+],
+"maps/13.png": [
+92044,
+"ff566fe55397a21a8cf8b925db4cae83b133d11546d29a420107f5f19fef199b"
+],
+"maps/130.png": [
+518754,
+"bf3b167b29980bd54e196fd4b3c46ea48569a9d746943a25ff1bbed4acbb6c53"
+],
+"maps/131.png": [
+25328,
+"0d0d0db5db007faf8ed7ecc33ea90238b44d3a0e4cc17e527b249862f11b5a45"
+],
+"maps/132.png": [
+849941,
+"fb7e7b6d97adee369d7cd25f44b5f00d8b4aad920d4a941bbdeac37cc8032b70"
+],
+"maps/133.png": [
+624208,
+"7d8115ebc52cbffaf5080b3b862fc94f965c81a20d47a04a63daa81dd23578fc"
+],
+"maps/134.png": [
+813889,
+"4b96b56c929da73205a18e682cc2a29151a8470d0d47a53acebc27904d9b51e5"
+],
+"maps/135.png": [
+601260,
+"48716e90b2792427ca2f0012238d2a406f30b423f2154b7fba77df31583c778f"
+],
+"maps/136.png": [
+703100,
+"67ef6c5a5aff72a4658856550aca55ec7342ece839989aa66ac100cae12bdc3a"
+],
+"maps/137.png": [
+439460,
+"2645da767ad9c06904010f91fdc7dec1f80a352f8aec8cfdf3e5548eba12ab12"
+],
+"maps/138.png": [
+181964,
+"da6ec836ae5f361fb91d03de2f5d6bb3eb5876a6a079cf864a4e37e0089824cc"
+],
+"maps/139.png": [
+140523,
+"583fe7489d896a98275b3366f4ffce657055142663b150005845c2800b880719"
+],
+"maps/14.png": [
+33859,
+"07b216b2cb36f7216f57a2dee7885bbb3889870e1c4d80bb8082b961fc9a25cc"
+],
+"maps/140.png": [
+246264,
+"f488aa202d538f3ca8b1007d618422f645a51f44644d63f7b561086001cee638"
+],
+"maps/141.png": [
+161558,
+"5245a4110d54d290bc179e789729676a53feb00a4c359dc13f036c4fa7158be6"
+],
+"maps/142.png": [
+113266,
+"f77031f97555ce71760d5904ea5d6403f0a7dbe30e192895866597eb7ebb3f6b"
+],
+"maps/143.png": [
+181884,
+"1e38be023aaee40e7f81bec9571a6bdcc05b05ba823e246eef636e33c362be29"
+],
+"maps/144.png": [
+73355,
+"43a9332466c3d3b778868e978cce910d00bd832aa5058311ea2576459be2d0b1"
+],
+"maps/145.png": [
+247465,
+"0cceb9020a152a2380067f3eb91552ccf5cf9e2e53996c757215266310ae0c84"
+],
+"maps/146.png": [
+62936,
+"ae1cb8d67c98475efcc5cc96962587304e96d20573e567ef7d617ebb32bedfb8"
+],
+"maps/147.png": [
+448818,
+"e199b4c0cc36db637f129aad8581bba49f70a3ad14ce01f8e5115cdbc56b5ca0"
+],
+"maps/148.png": [
+42158,
+"496d1186692913edad229c143252b7811515029b65765e3a245eda5f1f0d5674"
+],
+"maps/149.png": [
+318001,
+"afec5f1fbdc793583ee2d960f800d002b38609cf43cd9bd98590c2c1613c6bdf"
+],
+"maps/15.png": [
+680118,
+"ac294f9c8cbd99b59e111f56a9337e1d1f7113bca8bb1640fc4aa1cd3bd8e4b2"
+],
+"maps/150.png": [
+105697,
+"b6495f0f7a8b00e0e2b0f02a7f9a58caa8a568d8131dcfac9517ed7b678b95be"
+],
+"maps/151.png": [
+183469,
+"85062621f2989387d150eb2260c922323585ecb6691199db2b7db715708c7e57"
+],
+"maps/152.png": [
+32440,
+"b97cc2fb2f546aae67bbacdfb5966fefbbf130d735555a82d2629f46221e36fa"
+],
+"maps/153.png": [
+259438,
+"d7eb6b3c8644083ee5593dd63bcfa306c91b99941c25499ccb126cd7fa397746"
+],
+"maps/154.png": [
+24554,
+"f6c6f1f1e5bd69281680032600566c44a4c73fd18b86f8421803f3a0ad1e78e1"
+],
+"maps/155.png": [
+165946,
+"422e97c8719c29784995585043c460fc1c601818104e0bc9d6eac119db0b79bc"
+],
+"maps/156.png": [
+36497,
+"afea3ced455f591264858916fa746571e2436e84f4864d87d1a0de17cc9440a8"
+],
+"maps/157.png": [
+112893,
+"3ac0c7ac06ad3f845d1f8bdad86ab74e18075da1c1713f779374f3ef5cea76df"
+],
+"maps/158.png": [
+72092,
+"e90e26ff9fa033d3778f595dc4654c0cd79961356b21d8c1a8739bc44000d041"
+],
+"maps/159.png": [
+160240,
+"9adc22ad56b5df2dbe5cd98c621a6f18a88fa17710296320275697540624246f"
+],
+"maps/16.png": [
+360270,
+"045c6331d8f1918ae149a5ea60b65eb58508591f76f92b157dca8ff59d0196f6"
+],
+"maps/160.png": [
+253613,
+"199189f4774171b09b9015c5459ae1ccd0d5361a3a7cec25965d17bb3f2cb8e7"
+],
+"maps/161.png": [
+171507,
+"c0013b20d2e319a9182e6e36d39253009fffe8210bcdee2771f7b4c332de6121"
+],
+"maps/162.png": [
+156227,
+"e36317a58b175f21a1b8a1007409d031768f290605f47ae39a68d83ebde956b9"
+],
+"maps/163.png": [
+54185,
+"3f2be826b9a81ea6bcf0ebe17e0aba9eb77efa7c7a539cf4ae6f781efd3995d5"
+],
+"maps/164.png": [
+204624,
+"64bea30dae6bcae35f4d5abd0c9e30312c70b75006f305ba2deb6affe2d57579"
+],
+"maps/165.png": [
+45926,
+"abeea732e9f1ff35c48d625f580116f17f533f87314fd44d7fc1f9f2f33fbb33"
+],
+"maps/166.png": [
+131987,
+"9f8d995f3d0babf7984b5bd48490101af26cae498074cb700366f3c9ef6315bd"
+],
+"maps/167.png": [
+119770,
+"3233ab7a42f250ffcbaac07d3949f09a77651b062db6e03b14b1f1cb75c37f6a"
+],
+"maps/168.png": [
+48940,
+"373ae511e98e9ab85a03e738c4f58e5ad81565b90ec9fd15a0e5256f86035b73"
+],
+"maps/169.png": [
+202244,
+"009c4424c83dc7e2c673838e5000faa121015f7d4a6b26a44cad3f163a3cc9eb"
+],
+"maps/17.png": [
+85735,
+"9739cb3bca6ff916bf1a9487e84f6169bc4c064d3213807a3660c6bbdeb7188d"
+],
+"maps/170.png": [
+113095,
+"7c1f5aaac5247a356757381718cc91ebb9064b1603a73aa8d2e83c0f43e0b7ed"
+],
+"maps/171.png": [
+265978,
+"3fbe24136ea99b36ac8a09a4072d2f459d18474cf1ca70ca1ee3b3933232e4cb"
+],
+"maps/172.png": [
+106273,
+"63b2434aa4f344093652f39b849a3c916e93601255e8fa921ff22842c5946bdf"
+],
+"maps/173.png": [
+178388,
+"604bd08c102d28483175e240f7be676ccd516de4425ae92f21f2108a8f0b90e7"
+],
+"maps/174.png": [
+150303,
+"2aaeafaf92e5560c8011bf7dce0203793db9fde75b162821ba2c60b3d9a46000"
+],
+"maps/175.png": [
+224403,
+"3da7f8903a06b38a2372fbfac38bf0a250d356f96dcca319f6bd0c6919eaba58"
+],
+"maps/176.png": [
+320173,
+"ccee0aed99f41914895c2f4e2638d2f98b06d6a1944a3b68dfd02dc809d92d36"
+],
+"maps/177.png": [
+343896,
+"211b680bbc07aec01624408ce325e098d20c09a7435915e090f83b1b0ed67aa3"
+],
+"maps/178.png": [
+224782,
+"c1ec1eb58e17482222cd926525c3b78ae5bbface442a7ad3303f7f2732523a69"
+],
+"maps/179.png": [
+121183,
+"2eb371a1ebb12dc99fb6a21c75c7c248fe87e959b71ed98eb68f5943e98d681b"
+],
+"maps/18.png": [
+358733,
+"f6ee3fc315cf708e5b2c5bb57cb239fe3dcefcba405807ca7d8d6a2521ef5700"
+],
+"maps/180.png": [
+95770,
+"b0c17d4b6169326d0b915f23fa124100d70e1bd3d395159cf8000268d6e14183"
+],
+"maps/181.png": [
+39582,
+"99af49963483a44f61a180e6f62c9cd55ebca743f4cc3dedcd53be9f8aea34cd"
+],
+"maps/182.png": [
+586867,
+"1567c0249203b3943fda4c7f39e5c7c67c0bea38a7e9834e1537c1217c1423ff"
+],
+"maps/183.png": [
+52957,
+"4d4e41dc3bd81dd885e65504395b5ae50ee70be53c78a4ebde4425509f4e061c"
+],
+"maps/184.png": [
+114013,
+"88307463ac7522a946b0d2bc2933716994006ffd92862913283b838efdbaffea"
+],
+"maps/185.png": [
+93974,
+"f034ecc4d6c7e16bd287a2ac8a080d515371b577826c7e93acc24d7d136b0a32"
+],
+"maps/186.png": [
+72050,
+"123aef3c92441d3d4d8243aeb72e9c913bdfd185a35f8b9b13dcd5e2ccf1b0c8"
+],
+"maps/187.png": [
+267642,
+"0f0ccbba92823d90a7eeca9966d55aadc17e1c0e7f877ca27f23331220316da7"
+],
+"maps/188.png": [
+40849,
+"12b309a78dcd0df113ea7bf1ae1acc363c848a8d5f606f48115cc6e080c560f4"
+],
+"maps/189.png": [
+349064,
+"e4cc41eb2d2e76e2bdb79b3282d3c97c4e5e9793e8c0de1b93fcf874ddf994b8"
+],
+"maps/19.png": [
+84243,
+"74889e87d40a89a601600f7b6e09a27b741c3defbbbfe9c61a7773fc91678b1a"
+],
+"maps/190.png": [
+251870,
+"bcaef666ee11f0897894c52bb97c65b421d21dcd0ec9c5299a7a5360b049db85"
+],
+"maps/191.png": [
+574504,
+"6fc665f3353b742b89489d9aa98893df987cc63b1c485193f73157c7f62445c4"
+],
+"maps/192.png": [
+166915,
+"794bdd476be262a5d3773b1e27a712f3e1571b19c850dbccb92bf318cf946655"
+],
+"maps/193.png": [
+247423,
+"3ad0937669502f89dd09d46c84ef5be3ae2dcde26fc39c0265671a11af9fe02f"
+],
+"maps/194.png": [
+82129,
+"4809047002ff3f9006b824d2d39f672bf894e791c10548d146dec59b1b0b1a6d"
+],
+"maps/195.png": [
+232224,
+"304bb2c5840da5837b84654a8d6c53047f49212ccd3a690d9c54b034b28e24dd"
+],
+"maps/196.png": [
+236788,
+"ebe8e6ece25d6517241b7e611b37d9502f9c36d59b26e92bbe1f0104ee2e35e7"
+],
+"maps/197.png": [
+265633,
+"15067a161a57556b5292162a4df4133c3908da1b6487651a7f9512c211e4f968"
+],
+"maps/198.png": [
+243478,
+"d7e3d1cc73c4b89f3d5c8ca08498688afc01d08c586d81e27b93de47909fa011"
+],
+"maps/199.png": [
+2184,
+"658554e2e6a96264eb79fe8e5d91d6d618156df131dce942b49be14682b069a5"
+],
+"maps/2.png": [
+494044,
+"6c3c355064c9e2820da100768486402c0f6aeed89a9a5547040bcfdf20ad1b4b"
+],
+"maps/20.png": [
+499683,
+"07585fe6fff92c4b5d7b9e15b23596bf109576fd657261dab1768df1b1c71e5a"
+],
+"maps/200.png": [
+176433,
+"2a5254e040247777ae2f6317082edd72871e34413e393eef419377626f4eaeb2"
+],
+"maps/201.png": [
+44228,
+"a7075c07fe6fbc32e5ef908799d8e708dde0ebce477b0035508bd79b95c03016"
+],
+"maps/202.png": [
+46805,
+"e2d48cabcf3dccdc66af145aba1ca79551817748bddcb9e73d311ecb06852346"
+],
+"maps/203.png": [
+44387,
+"c7884eef32dabe68380b4e7d2606a2093625b5ebbdb52e865e9872848d70f53f"
+],
+"maps/204.png": [
+234049,
+"b1589aa03462bc2cb4d445f18c38615c8b39aa00c5b0ee288e918e1d3c817db1"
+],
+"maps/205.png": [
+378741,
+"9345b2b5142c24207bbf3d5d326ec564c47e8551b7571d02c065a808c2916cd7"
+],
+"maps/206.png": [
+145707,
+"a2a8e470a5c4b5aed35cdcc562338314070f56de6b26e095503a52ca609e8c0f"
+],
+"maps/207.png": [
+50630,
+"809281c101898f080a855c456c3d77184ddf6f291ab2508b030ef9fd779f3a16"
+],
+"maps/208.png": [
+173685,
+"8bf5c70c14e31e94faa79230f476308cc3d061b878e0ca4909a68a4865bfaddd"
+],
+"maps/209.png": [
+42837,
+"1357986e27837a613de92110fe28997fde25235731eeb60e8c5c83dfae0c05e7"
+],
+"maps/21.png": [
+83428,
+"67c1fb0208d5bef8dcd1a45add8a93c9347f6b8aa95e87e8c2959e487e20feb1"
+],
+"maps/210.png": [
+144764,
+"33c92f42276dd8f75feb01ef3c0ae5e029ced894ca9d54675c54a0c5d307e57a"
+],
+"maps/211.png": [
+50055,
+"485f2ac17aeb76f5fb0a7f7942926047f3adaf9416153c3cc8af2e5a27b9d827"
+],
+"maps/212.png": [
+179380,
+"e7898f469bde9bb7fee7c7cb4b018fe387fea7ba12946878d16c00702aaa4d69"
+],
+"maps/213.png": [
+129512,
+"21745b0f1b758396b2d41581fcdcbff6366aa897acf1a93cc0a5847bae85c7c5"
+],
+"maps/215.png": [
+510206,
+"f3dc327b5a7ea24ac888a9a3985d4a2eb993096d5f5090da6326a851b1077aaf"
+],
+"maps/216.png": [
+479668,
+"42210129926fddae07ffedfada97dcfcdcfa54f28a89ac9e1ceda9aadbdea5ee"
+],
+"maps/217.png": [
+774290,
+"03120f8e05d1b654550551e6945056f09b46dc91c10b1d627754b4fd3fea0f63"
+],
+"maps/218.png": [
+766494,
+"4a21b2333225d53c2d4badae8bd4cdc8d379fae3274b288bda9039eb7e30784d"
+],
+"maps/22.png": [
+333805,
+"d8821b69d9e44ee2b697eeeef1208f9fb785ca37fc6697800297238e7a0b95f3"
+],
+"maps/220.png": [
+54669,
+"7c7170a91428bc9c71f2bf3391d153a05ffb7b6f5d49265352cc66da9a8bf70d"
+],
+"maps/221.png": [
+54669,
+"7c7170a91428bc9c71f2bf3391d153a05ffb7b6f5d49265352cc66da9a8bf70d"
+],
+"maps/222.png": [
+138246,
+"1e77f908ba80ac14c5905c051b54d5ff3dc5073cce92cbb765d9425791804bf8"
+],
+"maps/223.png": [
+5152,
+"1cfcc1597642349b005c391de59992030b01ff3565f0e39410645d8bf51fec3c"
+],
+"maps/224.png": [
+5152,
+"1cfcc1597642349b005c391de59992030b01ff3565f0e39410645d8bf51fec3c"
+],
+"maps/225.png": [
+5152,
+"1cfcc1597642349b005c391de59992030b01ff3565f0e39410645d8bf51fec3c"
+],
+"maps/226.png": [
+5152,
+"1cfcc1597642349b005c391de59992030b01ff3565f0e39410645d8bf51fec3c"
+],
+"maps/227.png": [
+54669,
+"7c7170a91428bc9c71f2bf3391d153a05ffb7b6f5d49265352cc66da9a8bf70d"
+],
+"maps/228.png": [
+54669,
+"7c7170a91428bc9c71f2bf3391d153a05ffb7b6f5d49265352cc66da9a8bf70d"
+],
+"maps/229.png": [
+144764,
+"33c92f42276dd8f75feb01ef3c0ae5e029ced894ca9d54675c54a0c5d307e57a"
+],
+"maps/23.png": [
+90163,
+"6dabef0b712a8492f099c3022c74de7cc6792b0eab8078f12647b8ca8380609c"
+],
+"maps/230.png": [
+107503,
+"0019fc1044a30b2615b9570d1c65b3244fa6e2ec420e682fe2b552e96e4f54b2"
+],
+"maps/231.png": [
+118370,
+"341156c88556ba674d5491f493b9d7163c6ac813d84eb39d719e893a9950796e"
+],
+"maps/232.png": [
+50472,
+"696856d104d7bddd20550c3bace660eb2e6891f4da6fcec8d1d055671cb492f1"
+],
+"maps/233.png": [
+22391,
+"d6d005020e86afcc3dc3796c18ea695adedc1c0df5c307d834a34e717df24348"
+],
+"maps/234.png": [
+80632,
+"2b6d5ac7da838c4b4e7066c690065efd26e81c6eefc1f18e41607502cd67742a"
+],
+"maps/235.png": [
+173999,
+"6d312e5e6a6c803775806edce9b3b35b379d5fdcc40475ebc59ca2e9b35d8b60"
+],
+"maps/236.png": [
+118043,
+"65e9a599f64c5147b661179508b77dc28e75a5e47b48eeec568d4e8dbb6fe4d7"
+],
+"maps/237.png": [
+93051,
+"fc419d0f1862fc28c4edbfeff726c0267a0aa33400eb9ced1cc4bcb8a1a394ed"
+],
+"maps/238.png": [
+267268,
+"9eb82dea9e26210785e0effb84dee00e49bf3be98c8c28d49e7c73c6c4176080"
+],
+"maps/239.png": [
+266979,
+"c01a16ebb608c4afdd456523c4ef7b44b85312567abe5ef9e71b985fc0d32222"
+],
+"maps/24.png": [
+509378,
+"913f45e61ce19ffaa72b6cf031c0dc7b31b32436413ac7624d4d5dab1ce95575"
+],
+"maps/240.png": [
+374805,
+"70841826821dbb2f6d0d5ab7a8906cc139280b5f41de44d0b4102f62d2ad451c"
+],
+"maps/241.png": [
+191481,
+"12565eaeed9492f0e3875e89bcb4a7bc90752f93abaf2f781ffa284165fb0256"
+],
+"maps/242.png": [
+15475,
+"0030ad5f961c3d1d26e8462165fe1d215a03184c0984a2138da5322f3ea4451f"
+],
+"maps/243.png": [
+43755,
+"dae1774fba4ff8212e899c5a4ecaa351888f5a71c16327d7ce847dba134f264a"
+],
+"maps/244.png": [
+287779,
+"4843b057e8376050631303f4a1d285da35924d489b6001afb7f554b699fece97"
+],
+"maps/245.png": [
+59712,
+"56374b1a3362c61fd270a25d6348799f8839d33b5bbfb9715ddf2812fa9e4874"
+],
+"maps/246.png": [
+292755,
+"8a9f30ad94286c1b945371f4a8557ff2092be777b9368091b4e4b9457942cf24"
+],
+"maps/247.png": [
+119937,
+"59777fab35ff0f54d3180f3f39a955c1d12c87514b1b090493535a2c28fc12cd"
+],
+"maps/248.png": [
+63746,
+"2cd88f4b59d85fe09a5a1d89e2d336c30eecd5641be5da8873187c60b9a52b1d"
+],
+"maps/249.png": [
+48832,
+"a9de3e6e0be731fc43b8ba7796719f2dfedd208a2632031c3ea2efcc96c8d8ad"
+],
+"maps/25.png": [
+484311,
+"6864188cd0f7d03c2d2cadd0f04d08b47979b5c2c384d033cbb5737222713c3b"
+],
+"maps/250.png": [
+105557,
+"12a8812db037c17b603de8bfc8612889d900a10b4040846de0c536eaab81f4ca"
+],
+"maps/251.png": [
+38900,
+"b52a607582fec1d735cd55766557ecc018d2ce58c65671cf423cf11182eaa0a3"
+],
+"maps/252.png": [
+26061,
+"4202a4afe1beb36502e34fc814e57c21a6252798568fdfad06d6bca8d517a57a"
+],
+"maps/253.png": [
+623227,
+"d81d81bdc8e9b5ea284be760da620cfeff4c715ed4cd0f6323ad19ac88820543"
+],
+"maps/254.png": [
+562181,
+"34b9bdbfdb6f1c76d3fee1bb56d61ae435b6bdb926bd9aaaf5eb7cb9708e70a2"
+],
+"maps/255.png": [
+106267,
+"8ab0163ea840d15ad37984a632adcf1bcd7d2ceca747f3787daaa55c59cc226f"
+],
+"maps/256.png": [
+151062,
+"039ebd858b7113362337097293a325270b574f354c760ff1bc8f082f508afb4f"
+],
+"maps/257.png": [
+99471,
+"cb3da4eac25ab6a161368c7e8ecec624bd884cf3e61e9071fae1525017ff7dfe"
+],
+"maps/258.png": [
+330176,
+"d822a2ecad95b95e6239dfbe216ac1fcbb48ff315ef0af4cecb7f7f1bfe4be87"
+],
+"maps/259.png": [
+330176,
+"d822a2ecad95b95e6239dfbe216ac1fcbb48ff315ef0af4cecb7f7f1bfe4be87"
+],
+"maps/26.png": [
+67226,
+"986927c9a5b6231585e2b7e8c1046968e2a18651d88878c78ec7754e5acd3d34"
+],
+"maps/260.png": [
+858157,
+"8f1cb6abdc8aeb1e3854509da4e3aacb034c04e55d781bea61e09eac2b85b770"
+],
+"maps/261.png": [
+790675,
+"bafe4cfcc33c9863e81ad8c33f960dcb50c5ded4836e48c005af476e686324ff"
+],
+"maps/262.png": [
+1114166,
+"02bcc9ce826e782c0668dd085517307725fd0108b7e58ab335a27d4acd21eef2"
+],
+"maps/263.png": [
+719468,
+"0324b463d3d4e9254ec3a068db7f26d7f41c17e0c7fdb66496221290d7bf9d03"
+],
+"maps/264.png": [
+719547,
+"0a272d8381bc6bbc3cafbac9ce61c9c9f125027e2b5321af19b4e2710dc17049"
+],
+"maps/265.png": [
+985681,
+"efef02baddc181d2ecc085bfa9e21477e501b2ea6ebe5319c6ed3ac7baaaa653"
+],
+"maps/266.png": [
+833802,
+"96ba036411860559dd73771362404adfa5ec80f87429a10c179d0c4963efb53c"
+],
+"maps/267.png": [
+596725,
+"13dd9dc8e64d3e02cfc9426ecbbfa91c15655d89039ae1e4504b618b00f797b9"
+],
+"maps/268.png": [
+259810,
+"19d0b1afa8ffd9e6343ee7611d7a2c0d369ab0e9b72711a6e918985aaead8dcb"
+],
+"maps/269.png": [
+242667,
+"e9885b2030718af914ea2ce783bdb67bfaa240368b9bf770f5f730b5a7d97394"
+],
+"maps/27.png": [
+159707,
+"bce599a4881352844cb1f7cff03b4554d1bae5d7eba7c4a2c5228f6155f726a7"
+],
+"maps/270.png": [
+532367,
+"7f1d28d5d80048fa335590c60f0efd1a4ad1496900c37139fbba6bde34c6c6e2"
+],
+"maps/271.png": [
+532411,
+"5772f9ab7c1654f5af0ddcf5f7693d80d56a489448c4a8aeb34c675631d7f12d"
+],
+"maps/272.png": [
+309899,
+"f95a76a343ea64f08de54bfdefa02cc70c36b7064a930e6c38b7a0dae6b83b6e"
+],
+"maps/273.png": [
+282508,
+"833b1c7d6f52373aff9c55b1e9f031da7cd12a6f7d87477a76b28adf1a1c05ed"
+],
+"maps/274.png": [
+351893,
+"9dd115de3a05a4bfa94241aab32169f8bce816a83e1d06c3ec18ac5aae5062fe"
+],
+"maps/275.png": [
+349064,
+"e4cc41eb2d2e76e2bdb79b3282d3c97c4e5e9793e8c0de1b93fcf874ddf994b8"
+],
+"maps/276.png": [
+219223,
+"28b75254b2335981ebfc1e3c872a659fdfd752842199c69895f2b4b58c0fb272"
+],
+"maps/277.png": [
+99970,
+"1c4777005d0ea42509eb43e79264a3b08a3c8618a0a6e2c1a7456eb9df06a5e8"
+],
+"maps/278.png": [
+22742,
+"4fc2bee6783d2de3645f91b1af63045ea706371e21a63e5530c51a977667f202"
+],
+"maps/279.png": [
+586867,
+"1567c0249203b3943fda4c7f39e5c7c67c0bea38a7e9834e1537c1217c1423ff"
+],
+"maps/28.png": [
+109293,
+"3401d0c9c41bc8e375a75ad11710b8dfc4480f5e7e9d9f85651ce3cbd022b43b"
+],
+"maps/280.png": [
+57592,
+"2791c183ea99eae19951442fa47168a0e0d07fa0ae6b542eb900d5934399eff6"
+],
+"maps/281.png": [
+33287,
+"5c2e44aa59df0c65422710477bd3c3dc0ba85bc3567c6caea69c09a22d023f9d"
+],
+"maps/282.png": [
+80651,
+"64435ab2ad819b18efe93bb727ce9ae67f444f3f7dc6bee85acee9303abfda9b"
+],
+"maps/283.png": [
+2595,
+"05aa48a008d7c2bf9222c418cbd1d30fc61b14c4cba0ae6b8827c7ad7067969f"
+],
+"maps/284.png": [
+3654,
+"6d6b8f7a7ca8920a285c89c8e34511c8816597cf2fd173fd6bc52e1303af047d"
+],
+"maps/285.png": [
+194106,
+"2b362c262e42cbdcbf755eac1cd6c157db65fea08b4f4303b33f75d18ff03d5e"
+],
+"maps/287.png": [
+52957,
+"4d4e41dc3bd81dd885e65504395b5ae50ee70be53c78a4ebde4425509f4e061c"
+],
+"maps/288.png": [
+574927,
+"3bb4a5eb06a05b1ccebb6a59950a59868c69c4ca10688e2f3b0529bea3bd157b"
+],
+"maps/289.png": [
+518799,
+"aa732cd8a3e25c839992b630f3353e37f1a883accaf36a389625493ea4111528"
+],
+"maps/29.png": [
+253241,
+"4a7174bbb2a512fce312977101aba1801c903718575cbdc92766ee6ad9049af9"
+],
+"maps/290.png": [
+55103,
+"c876b34a522318c695f3ce367af6e78a46b106819fec11a5aff5e2bdf2da2f16"
+],
+"maps/291.png": [
+219561,
+"290cde4f76b08dfa4c7bf5730c891b912672a967c9153411d11454000cc7b5e4"
+],
+"maps/292.png": [
+166021,
+"acccba7e9649b81b16326244bf6058f75b00ea6cfd4fa59d654da3b5e5c59c29"
+],
+"maps/293.png": [
+38903,
+"b4e325d7be31511bf4fbae1d581710a9b56eccb2dd53e4698f6c5e72d0f4c5ea"
+],
+"maps/294.png": [
+93974,
+"f034ecc4d6c7e16bd287a2ac8a080d515371b577826c7e93acc24d7d136b0a32"
+],
+"maps/295.png": [
+72050,
+"123aef3c92441d3d4d8243aeb72e9c913bdfd185a35f8b9b13dcd5e2ccf1b0c8"
+],
+"maps/296.png": [
+267642,
+"0f0ccbba92823d90a7eeca9966d55aadc17e1c0e7f877ca27f23331220316da7"
+],
+"maps/297.png": [
+40849,
+"12b309a78dcd0df113ea7bf1ae1acc363c848a8d5f606f48115cc6e080c560f4"
+],
+"maps/298.png": [
+586867,
+"1567c0249203b3943fda4c7f39e5c7c67c0bea38a7e9834e1537c1217c1423ff"
+],
+"maps/299.png": [
+31306,
+"5cbcc2c9fe959acd5587731c8f57a2c988b329164f99a5e7eff03eec517b8c01"
+],
+"maps/3.png": [
+12708,
+"bc284388e154cc3a04697f986646ea4665e87f5e102522a40baaeebcdf458e3d"
+],
+"maps/30.png": [
+199863,
+"b546c5ad2903162ba5ce76dcc4ea2ab674a2236794afc7fb95be0b181fcea28d"
+],
+"maps/31.png": [
+125403,
+"60601f5ff717049e23376e797aff6bc100bf4b0b85bcb7221dffa370a13a84d7"
+],
+"maps/32.png": [
+112133,
+"f3ce643b600fbc062e5f48219fd21e90b5b3e6dbd878b2e03d2a91c7259fffa3"
+],
+"maps/33.png": [
+731894,
+"1e34df97a8535376e9a3352a1246cde077877829171872e95dfb68f13179cee2"
+],
+"maps/34.png": [
+213249,
+"8eebaf2bfd6436ee9c9d77017185c8f24d9281ca724d01ac86cca51c94578eb8"
+],
+"maps/35.png": [
+317244,
+"8c521c212c25d8eaa8deb912e54d30c18d74219f3c52ff69008cf6d939ac48d4"
+],
+"maps/36.png": [
+43247,
+"d6ec35b662e80842d4277067c98ae0a2891756c4235e82b4a93ca3e11df2ce67"
+],
+"maps/37.png": [
+293589,
+"ac163592a046a4bc0b7ff9ab65c59aa076e8f680b1224af0a88c650aa7c967fa"
+],
+"maps/38.png": [
+348258,
+"6017db65e8381db26d3bf17870b50337876133bc00b3fb6fd67b3663f1694ec9"
+],
+"maps/39.png": [
+368679,
+"d94ffeab3b9a1b9a32d04b59f0379aa047c161315c623265993cf274c924c857"
+],
+"maps/4.png": [
+194318,
+"3a6cf3a91767c6546badbc7b375581e593d09f81cfefbf659f3dbdec207b44c0"
+],
+"maps/40.png": [
+573259,
+"8685ee7a5e92ce0f637359bc30cc50ba5fb58e47bca01fe294ebbf58e0f946a5"
+],
+"maps/41.png": [
+506333,
+"92235626360a863e4e8071e874e83e411c00f4efb3839935f60c913236131213"
+],
+"maps/42.png": [
+63049,
+"f8486dad55f07b17a8075c0d27b1114b7d8d35f0fa4185830729af8123747990"
+],
+"maps/43.png": [
+246314,
+"a22e3b4ae8731135a4dcf90dab157616f7f6ab59d3507edb50e4b37a85d8a0f7"
+],
+"maps/44.png": [
+194013,
+"ea2ab508c5eeb4f6284258b2289cbc102f36331902bf62f569889036eac84b6f"
+],
+"maps/45.png": [
+505534,
+"0b274e37a28bdbd1947ae0148f7d5c41c90e053c3c24de6d02cf749f0ee0596b"
+],
+"maps/46.png": [
+54665,
+"d4124c429e098061e78752523d7236a44e92e3986bcf2a45cd804f3bcae04e3d"
+],
+"maps/47.png": [
+54657,
+"5f4e9a6a57924a283f00c08638b0e10c4eccf7b8c6cfa42984cf259acdf72b61"
+],
+"maps/48.png": [
+91483,
+"84deeb8505c5dec5553313f234bfe2e0f1cfc0f8650c0e6f3d9aad00d6682598"
+],
+"maps/49.png": [
+144764,
+"33c92f42276dd8f75feb01ef3c0ae5e029ced894ca9d54675c54a0c5d307e57a"
+],
+"maps/5.png": [
+640842,
+"e419c68646900760aa832b5d9559e0eb90d75f41ae782ead04007cc5091f76c5"
+],
+"maps/50.png": [
+128052,
+"4e2475d29a2c6adb18232dd42428ce5271aa10cad597951a4c7148d6e80fb709"
+],
+"maps/51.png": [
+709585,
+"9411dbe95543d20f39e0a72e43ce0a7ab0d3f54c935e6d7a7fd3a2cfd1334a72"
+],
+"maps/52.png": [
+388426,
+"e2e8facba913a86eaa3a56e4ac285de76d8ecdf4c88de7dfc85fcb13cf9afa75"
+],
+"maps/53.png": [
+32331,
+"6373b6abb504d2f723cedeb4b7cfdeb885296ac9bc8bc9c9e8be654e798fa955"
+],
+"maps/54.png": [
+714135,
+"f3d1203106d9cc489d290e546067a588027b0bb14a191775f178a83050f943cf"
+],
+"maps/55.png": [
+806595,
+"52ba1eef8aea3fc8a58cfefaa7cfc7e8fd9033bae34abfb785899616c67ed248"
+],
+"maps/56.png": [
+754194,
+"0a5c6bc858654c95b8974f8d21392fe3dbf348de8718bc8ff6c3553d5053d4e7"
+],
+"maps/57.png": [
+176929,
+"cfe3783c85a1f40733a8fb9d58076580ca52346fe56ba94af16f76c13c202448"
+],
+"maps/58.png": [
+54659,
+"93b938ea5a1804b3b28b59566f16ab0683822e60c0df4d5ce3f811ae2143fb92"
+],
+"maps/59.png": [
+54659,
+"93b938ea5a1804b3b28b59566f16ab0683822e60c0df4d5ce3f811ae2143fb92"
+],
+"maps/6.png": [
+343010,
+"ce8e5f92dc1aca536e2dcaad1693985cc6e070098d0b0f0c5156c41d7f1a790f"
+],
+"maps/60.png": [
+12663,
+"3423b844f190bc2b56125a5fade93d89cde3db35b33102034fac30345d368f3b"
+],
+"maps/61.png": [
+439123,
+"9a9841d6ef9ef7437220447e619d6c6cee260646a205e84628351125ddf04344"
+],
+"maps/62.png": [
+470545,
+"189dc2d3034943899f3793ec8cf7a0ecbcbb3ef25bfdce41744ec061b09fa9bb"
+],
+"maps/63.png": [
+738373,
+"f045fd2fcefbd9a7661d522da2cf64b5f38de91ce2e50954387969adee45a30f"
+],
+"maps/64.png": [
+266470,
+"d311e40aec96e9eef5012787fc967b61ba4d1ab1bc72c79bf7d21f6523afede0"
+],
+"maps/65.png": [
+400600,
+"b73501edef72ec55c5ae204fc3eb4153a0a96d6a0aa44a429e390b30c654a123"
+],
+"maps/66.png": [
+614403,
+"43c099dc704bc5f564f7e91db47dd3d1e0077d2c00fbb316c8347b301fff7f6c"
+],
+"maps/67.png": [
+59598,
+"feaadffbeadcce7e340970b86956eea81a1cc85d68694773de8b0ec30e12895d"
+],
+"maps/68.png": [
+375012,
+"ce3775ee0980319f77e6b36ecb09d753d00a413f5a56322a83054f6dcb00329a"
+],
+"maps/69.png": [
+500515,
+"e2d9d444221c2258f565cdf5051c4272033b803602d3a87d9f03a4c1f221b9fb"
+],
+"maps/7.png": [
+516231,
+"c70cb0a4eca72c1b442ffc19e121afa6265c3a30d86faf1e659eb79e9013bb47"
+],
+"maps/70.png": [
+365712,
+"41a89cd27077aa6d2dc9b0816f500f414966587b1917165fc6c204d79cac2ee6"
+],
+"maps/71.png": [
+211356,
+"20013c27824e2991e9c5068a8abed0763973e05fa42d7339ba4d20b69de1e02a"
+],
+"maps/72.png": [
+228564,
+"3938835bf36385018a212aceed531fb5d06af5cb51803aeb1e0030303a52abc6"
+],
+"maps/73.png": [
+279837,
+"d47ce83ceb82b2bf767441ddccedfbf831acfb4d8e35f633266d57e4d04e9d56"
+],
+"maps/74.png": [
+273595,
+"8a22595c60e3d95a29ecf36a8d0409b942c11526640a75b5268315826d77cb0c"
+],
+"maps/75.png": [
+398686,
+"bf2f571a4dea1ed3db6511dbc28b50e3b711378d4a69bd92ad1d714d42cac99e"
+],
+"maps/76.png": [
+353337,
+"9c44630ce6f105376c34839272a4fe44d4cc0c73234ffb8e3a6d5b0e5cfab1d9"
+],
+"maps/77.png": [
+421256,
+"76cf98d392769a7c8359d926365322b8418038af657d34a9ef39aa3d2e07335c"
+],
+"maps/78.png": [
+201597,
+"c08633b2923bbec3a7a734b2eb16db0b2ce5bb53879b4cdb10871ab83395b1b7"
+],
+"maps/79.png": [
+539195,
+"1013fe6438bb7fb912604c70936afaf95a8f78e703f2a7b6b4e4b4f9894b5440"
+],
+"maps/8.png": [
+181362,
+"79485ff3bf4ba0f612f1622540458a01597380425414c0ba293785a2e07d3437"
+],
+"maps/80.png": [
+95927,
+"59d624fb131bd5391e50511bce93379a79221dde6ce99c345fa394a1a823587c"
+],
+"maps/81.png": [
+764471,
+"db8ebd065550a8001d2040c4eb574b00adaa0e7beb630365651a21e1e6581260"
+],
+"maps/82.png": [
+608043,
+"da67ee547a444cbdd27d99a7ea0ac5bf28b333a1aa59388f8f99d447c087fb9d"
+],
+"maps/83.png": [
+767041,
+"1d77acaedb83bfe14b6d5129a1f2304d5b981eec1e8ac0767370cdf17c85a2c5"
+],
+"maps/84.png": [
+865829,
+"1f70bd8adb9756494854aeb1786a39358b34cde57b494bb83968e4ca869f51ce"
+],
+"maps/85.png": [
+365068,
+"8ace1a026d24e3a8e4ffe802ba2e78d77db0e0a2a11442e0bd925a830614b7df"
+],
+"maps/86.png": [
+580321,
+"797e68a30753c5930ee31aa83ff8d3e0bfa88421633c0b239d57322ef1c00d1e"
+],
+"maps/87.png": [
+144242,
+"a8d0520e3db74661124bedbfde8c7f2ee856ef6664497ac6c0a175fec4cab97c"
+],
+"maps/88.png": [
+566399,
+"4fe3bdcf5ca92e337011ab8f687bc0807ad56b953721dd5a47a973abad3413f7"
+],
+"maps/89.png": [
+459120,
+"d18b0287574ec959c109fd3613a3b18b7c4f8aed4b7634851d1636dded9535a0"
+],
+"maps/9.png": [
+267235,
+"5b836b0f35f3b6dd7642f65d7ccb00badce247301afa921d181436f6b85bbc28"
+],
+"maps/90.png": [
+853442,
+"d3e3cf91d17c671a2d412e764f9d489c508b618f927cd65d99c0cd0261cff8a7"
+],
+"maps/91.png": [
+542781,
+"dc3699bedb0d8a3daee153d70fcf40830fd5cdf32765a7eb4dc5f87102cfa449"
+],
+"maps/92.png": [
+337181,
+"4cc3ff4dad372ceeb4753ac6668195a0a5a466d37ca13cf2e6656af8c48df2f9"
+],
+"maps/93.png": [
+458767,
+"f1f5e2920d24fed5e19a8f217477a3f8660f6c97ba9f0f2da8a2020f460b16af"
+],
+"maps/94.png": [
+231908,
+"4f79f84651278c453f12bfb9e4c5a0e4457f9ac37f3ab99d9789fdc4291cee2a"
+],
+"maps/95.png": [
+589806,
+"304073e4e95ec297be12532871358a23a690f0bdd340246561fdcbf15597a903"
+],
+"maps/96.png": [
+371466,
+"ddea8324b02e98baa913ccd34ce9af321a36c93543977138225afa66ccd3156c"
+],
+"maps/97.png": [
+697148,
+"093aefbb8029b790236e8dfcd8f8d53d4ee8b4aaf728979bbd00bd4fc6addd2d"
+],
+"maps/98.png": [
+558292,
+"509246f21eef700f99cc080b1830fc5262d416769a26f5de9ce2b23016b3b416"
+],
+"maps/99.png": [
+222464,
+"f46b78d38ec3e99cd7488a4a874f374d2fcd166b9c0c691db7bca551f4fed201"
+],
+"maps/LICENSE-GPL-2.0.txt": [
+18047,
+"c03cea027b4b40e4402fabd08557736727ec3d5bc54ad64ab6472de432198cad"
+],
+"maps/files.lua": [
+25424,
+"9d26aafebaace84bce6d608090aac2795fe563fcc85109df263f19507da9de03"
+],
+"maps/index.lua": [
+12908,
+"81fa9ab02dbce56c9bf692ec72f6cda2be8c2645a860a586e6e155c8c77212ee"
+],
+"mist/ahnet.lua": [
+8549,
+"373fca8e48dc3aa07feea8eb3f9b24a14c5866a38a637b614a0cd52fc0ebad1d"
+],
+"mist/atlas.lua": [
+11794,
+"ef98e0f2436f5aca991aa007ea2105fb0b7bca60463ad7d5a5624d01af6a4e52"
+],
+"mist/auction.lua": [
+42480,
+"598a57d34c714b2089c9b94d08c1570eacdae97ffbae832dd3f1f5ccca9a4227"
+],
+"mist/bars.lua": [
+6540,
+"1c99d8fe20ed174448a2431d29099c6d1dbae4570398cb87c4de18cfaa43faac"
+],
+"mist/chat.lua": [
+9889,
+"e199c2a33eecc8c849cc07247d025e4c73da7bd98d636add483b8e4ea6e2a26d"
+],
+"mist/config.lua": [
+9392,
+"ac9c0a8c2e35a5172da05c29b13b9a10e77d1bfd6667f93f325f092a14b613e6"
+],
+"mist/equip.lua": [
+22811,
+"e20adce9b677833cf464a17a2ad121025d7d4c65dae46c11f032ca48323f85ca"
+],
+"mist/gamemap.lua": [
+6565,
+"a1626c4ef19a1b606064b9dd8df212adae787c1a6de218bac3c76535575af6e1"
+],
+"mist/hud.lua": [
+9616,
+"9270d10100b62cce70ec97609f9704d161c41e5a1a33b5ac36323cadaa5dffb0"
+],
+"mist/layout.lua": [
+7565,
+"c96f62637a9a474041e447e2d3bd5f364c901958cf653325b3a51ed7e19f2ad4"
+],
+"mist/lib.lua": [
+10570,
+"008f521e1150ade48e644cc7bfd172f4bb769cea204e9850bc1a17aef5b9228e"
+],
+"mist/list.lua": [
+19787,
+"4a81d6b357a12d2d66aa811380410542f96559bfcfee9491cd298b6a82f1c173"
+],
+"mist/macros.lua": [
+29583,
+"c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
+],
+"mist/main.lua": [
+13316,
+"730d450f094b0dc697db0985e9773fa496031a893d696cdb2d96904fb3e8b44b"
+],
+"mist/menu.lua": [
+20650,
+"cd0ef314ec36971b1a21cad8d8987037f9b09eda9324b960087f909d18f52b73"
+],
+"mist/minimap.lua": [
+5524,
+"427b949c1c49bc778c0fe76039612593628a9f5ea4810b95cdbe4e1a2c752a43"
+],
+"mist/panes.lua": [
+24527,
+"40e6e92bdc9f2178b67293fe19a2d3efa447680b72ad04454dbe9828b9fcccc4"
+],
+"mist/pi.lua": [
+8542,
+"3813d3d89669f7bcd0ce266d52483ea3fa6ba522cab8c0ccf49dc9f6e781dde8"
+],
+"mist/record.lua": [
+5413,
+"105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
+],
+"mist/slots.lua": [
+13945,
+"d0077148c4d75c422e065d9acb8f48deb76df4abbe70609daa3165041466f641"
+],
+"mist/statuses.lua": [
+5037,
+"45e2fb73268b1b6959e828cfaf5150a33b2f7a50e523c83e6481023dc6d96b7e"
+],
+"mist/update.lua": [
+12983,
+"f4c02c4e588a1456cbc0686e663973bb95b68f6aea9191a7b9fa910b4c5d29f7"
+],
+"mistglass.lua": [
+536,
+"f479d14f6e084cb31263ae7c47e7be0fb695a9a061633624ed7487630c244cba"
+]
+}
+}

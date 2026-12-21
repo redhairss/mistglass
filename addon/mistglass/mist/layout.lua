@@ -8,17 +8,17 @@ Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
     status = { name = 'Status icons', w = 660, h = 148, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 34, y = 70, per_row = 12, timers = true, right = false } },
-    map    = { name = 'Minimap',      w = 300, h = 354, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -28, y = 22, range = 110, enemies = true, allies = true, cone = true, zone = true, round = false } },
+    map    = { name = 'Minimap',      w = 300, h = 354, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -28, y = 22, range = 110, enemies = true, allies = true, cone = true, zone = true, round = true, real = true } },
     chat   = { name = 'Chat', w = 640, h = 290, d = chat.defaults({ on = true, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -62, width = 640, height = 290, size = 24,
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true }) },
-    menu   = { name = 'Command menu', w = 340, h = 620, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 1, x = 76, y = -372, glass = 0.96, header = true, icons = true, mouse = true, lists = true, children = true, equip = true, panes = true, editor = true, npc = false } },
+    menu   = { name = 'Command menu', w = 340, h = 620, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 1, x = 76, y = -372, glass = 0.96, header = true, icons = true, mouse = true, lists = true, children = true, equip = true, panes = true, editor = true, map = true, atlas = false, auction = true, npc = true } },
     cast   = { name = 'Cast bar', w = 520, h = 84, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -190 } },
     xp     = { name = 'XP bar', w = 960, h = 58, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -4, text = true, rate = true } },
     macros = { name = 'Macro bar', w = 1120, h = 84, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -66, glass = 0.96 } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
-    local out = { scale = 1, outline = 1, snap = true }
+    local out = { scale = 1, outline = 1, snap = true, update = { check = true, skip = '', done = '' } }
     for id, p in pairs(Y.pieces) do out[id] = {}; for k, v in pairs(p.d) do out[id][k] = v end end
     return out
 end
@@ -28,6 +28,18 @@ function Y.fill(data)                         -- settings saved by an older vers
         if type(data.party) == 'table' then data.party.plain, data.party.icons = nil, nil end
         if type(data.target) == 'table' and data.target.y == 66 then data.target.y = 40 end
         data.version = 2
+    end
+    if data.version < 3 then                  -- 0.8: shops, NPCs and trades can be drawn now
+        if type(data.menu) == 'table' then data.menu.npc = nil end
+        for _, n in ipairs({ 'trade', 'gift', 'handover', 'moneyctr' }) do
+            if type(data.kept) == 'table' then data.kept[n] = nil end
+            if type(data.panes) == 'table' then data.panes[n] = nil end
+        end
+        data.version = 3
+    end
+    if data.version < 4 then                  -- 0.8: the minimap shows the game's own maps, in a slim ring
+        if type(data.map) == 'table' then data.map.round = nil end
+        data.version = 4
     end
     for k, v in pairs(Y.defaults()) do
         if type(v) == 'table' then
