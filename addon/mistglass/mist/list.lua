@@ -66,7 +66,7 @@ end
 function build.items()
     local rows, seen = {}, {}
     local function add(e, worn)
-        local i = e and (e.id or 0) > 0 and e.id < 65535 and vana.gamedata.items[e.id]
+        local i = e and (e.id or 0) > 0 and e.id < 65535 and L.itemdata(e.id)
         if not i or not i.name then return end
         if not (i.category == 'usable' or (worn and (i.max_charges or 0) > 0)) then return end
         if seen[e.id] then seen[e.id].count = seen[e.id].count + (e.count or 1); return end

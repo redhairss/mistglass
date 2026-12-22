@@ -722,4 +722,26 @@ do -- prestige: the server's lines kept out of the chat, asked only once it answ
     cmd({ command = '/mist prestige' }); frame(); PR.close()
     T.add = add
 end
+do -- our own items (in the game's files, not VanaCore's tables), like the Bulwark of Forever (a made-up id: the real
+   -- item list above has already been asked about every real one)
+    local L, E = require('mist.lib'), require('mist.equip')
+    local logged, oldlog, oldgame = {}, vana.log, vana.game.item
+    vana.log = function (t) logged[#logged + 1] = t end
+    vana.game.item = function (id) if id == 64997 then return { id = 64997, name = 'Bulwark of Forever', slots = 2, level = 1, jobs = 8388606, races = 510, shield_size = 3, description = 'DEF:10 HP+20 MP+20' } end end
+    local i = L.itemdata(64997)
+    assert(i and i.name == 'Bulwark of Forever' and i.own and i.category == 'armor', 'an own item read from the game')
+    assert(L.itemdata(64997) == i and #logged == 1 and logged[1]:find('64997'), 'read once, said once: ' .. tostring(logged[1]))
+    assert(L.itemdata(4112).name == 'Potion' and not L.itemdata(4112).own, 'VanaCore\'s tables first')
+    assert(L.itemdata(64998) == nil and #logged == 2, 'an id nobody has: nil, said once')
+    assert(L.itemdata(0) == nil and L.itemdata(65535) == nil, 'no item')
+    -- the equip list offers it for the off hand
+    local bag = { capacity = 81, [1] = { id = 64997, count = 1 } }
+    local oldc = vana.game.container; vana.game.container = function (b) return b == 0 and bag or nil end
+    local ok, list = pcall(E.fits, 1, { player = { main_job = 8, main_job_level = 1, sub_job = 0, sub_job_level = 0 } })
+    vana.game.container = oldc
+    assert(ok, tostring(list))
+    local found = false; for _, r in ipairs(list) do if r.id == 64997 then found = true end end
+    assert(found, 'the Bulwark is offered for the off hand')
+    vana.log, vana.game.item = oldlog, oldgame
+end
 io.stderr:write('ALL TESTS PASSED\n')

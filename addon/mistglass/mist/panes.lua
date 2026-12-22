@@ -77,7 +77,7 @@ local function item(name)
         for b = 0, 16 do
             local ok, bag = pcall(vana.game.container, b)
             for _, e in pairs(ok and type(bag) == 'table' and bag or {}) do
-                local i = type(e) == 'table' and (e.id or 0) > 0 and e.id < 65535 and vana.gamedata.items[e.id]
+                local i = type(e) == 'table' and (e.id or 0) > 0 and e.id < 65535 and L.itemdata(e.id)
                 if i then for _, n in ipairs({ i.name, i.log_name }) do if n then names[n:lower()] = e.id end end end
             end
         end
@@ -85,13 +85,13 @@ local function item(name)
     return names[name]
 end
 Z.find = function (name) return item(utf8(name)) end
-Z.know = function (id) local i = id and vana.gamedata.items[id]; for _, n in ipairs(i and { i.name, i.log_name } or {}) do names[n:lower()] = id end end
+Z.know = function (id) local i = id and L.itemdata(id); for _, n in ipairs(i and { i.name, i.log_name } or {}) do names[n:lower()] = id end end
 -- a shop's or the auction house's goods aren't in anyone's bag: every item's name, learned a few at a time while one is open
 local scan = 1
 local function learn()
     if scan > 30000 or not (P.up.shop or P.up.auclist) then return end
     for id = scan, scan + 249 do
-        local ok, i = pcall(function () return vana.gamedata.items[id] end)
+        local ok, i = pcall(function () return L.itemdata(id) end)
         local n = ok and i and i.name
         if n and n ~= '' and not names[n:lower()] then names[n:lower()] = id end
     end

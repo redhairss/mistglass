@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3 (22 December 2026)
+
+- Items a server made itself (not in VanaCore's item tables) now show everywhere: in the equip screen's lists, with their icons, names and descriptions. XI: Forever's own Forever gear is one of them.
+
 ## 0.9.2 (22 December 2026)
 
 - Prestige page: the chosen job's record (when it reached its rank, its best run, and how long the run you're on has taken so far). Needs Prestige 0.3.0 on the server.

@@ -183,7 +183,7 @@ function Z.draw(dl, u, x, y, pw, ph, k, mouse)
             if post and id or count ~= '' then                     -- (a trade's slots say how many: no number, nothing in it)
                 if not (id and L.item(dl, id, cx + 5 * k, cy + 5 * k, z - 10 * k)) then L.image(dl, 'menu/items', cx + 12 * k, cy + 12 * k, z - 24 * k, z - 24 * k, 0.6) end
                 if count ~= '' and count ~= '1' then L.text(dl, count, cx + z - 5 * k, cy + z - 27 * k, 24 * k, L.WHITE, 1, true) end
-                if on then local i = id and vana.gamedata.items[id]; says = i and i.name or 'Something from your bag' end
+                if on then local i = id and L.itemdata(id); says = i and i.name or 'Something from your bag' end
             elseif on then says = 'Empty' end
             spots[#spots + 1] = { cx, cy, z, z, r }
         end end

@@ -17,7 +17,7 @@ local function worn(slot)
     local e = bag and bag[at.index]
     return e and (e.id or 0) > 0 and e.id < 65535 and { id = e.id, index = at.index, bag = at.container, extra = e.extra } or nil
 end
-local function name(e) local i = e and vana.gamedata.items[e.id]; return i and i.name or nil end
+local function name(e) local i = e and L.itemdata(e.id); return i and i.name or nil end
 -- what fits the slot and this character: job, level, race
 function E.fits(slot, st)
     local p, out, race = st.player, {}, (E.me or {}).race or 0
@@ -32,7 +32,7 @@ function E.fits(slot, st)
         local bag = vana.game.container(b)
         for n = 1, bag and (bag.capacity or 1) - 1 or 0 do
             local e = bag[n]
-            local i = e and (e.id or 0) > 0 and e.id < 65535 and vana.gamedata.items[e.id]
+            local i = e and (e.id or 0) > 0 and e.id < 65535 and L.itemdata(e.id)
             if i and i.slots and bit.band(i.slots, bit.lshift(1, slot)) ~= 0 and (i.level or 0) <= p.main_job_level
                 and bit.band(i.jobs or 0, bit.lshift(1, p.main_job)) ~= 0 and (race == 0 or bit.band(i.races or 510, bit.lshift(1, race)) ~= 0)
                 and not (slot == 1 and bit.band(i.slots, 1) ~= 0 and not two) then
@@ -52,7 +52,7 @@ local function numbers(e)
     if not e or e.none then return {} end
     local key = e.id .. ':' .. tostring(e.extra)
     if cache[key] then return cache[key] end
-    local out, i = {}, vana.gamedata.items[e.id] or {}
+    local out, i = {}, L.itemdata(e.id) or {}
     local function add(label, v, percent) local o = out[label] or { 0, percent }; o[1] = o[1] + v; out[label] = o end
     if (i.damage or 0) > 0 then add('Damage', i.damage) end
     if (i.delay or 0) > 0 then add('Delay', i.delay) end
@@ -264,7 +264,7 @@ function E.help()
     if q.none and os.clock() - q.none < 1.8 then return 'You have nothing you can wear there.' end
     local e = q.list and q.list[q.at] or worn(slot())
     if e and e.none then return 'Take off what you wear there.' end
-    local i = e and vana.gamedata.items[e.id]
+    local i = e and L.itemdata(e.id)
     return i and ((i.description or '') ~= '' and i.description:gsub('%s+', ' ') or i.name) or 'Nothing worn there.'
 end
 function E.draw(dl, st, sw, sh, scale)

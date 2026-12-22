@@ -16,7 +16,7 @@ local NAMES = { 'Hand-to-Hand', 'Daggers', 'Swords', 'Great Swords', 'Axes', 'Gr
     [36] = 'Cards', [37] = 'Cursed Items', [38] = 'Smithing', [39] = 'Goldsmithing', [40] = 'Clothcraft', [41] = 'Leathercraft', [42] = 'Bonecraft', [43] = 'Woodworking', [44] = 'Alchemy', [45] = 'Geomancy', [46] = 'Misc.', [47] = 'Fishing Gear',
     [48] = 'Pet Items', [49] = 'Ninja Tools', [50] = 'Beast-made', [51] = 'Fish', [52] = 'Meat & Eggs', [53] = 'Seafood', [54] = 'Vegetables', [55] = 'Soups', [56] = 'Breads & Rice', [57] = 'Sweets', [58] = 'Drinks', [59] = 'Ingredients',
     [60] = 'Dice', [61] = 'Automaton', [62] = 'Grips', [63] = 'Alchemy 2', [64] = 'Misc. 2', [65] = 'Misc. 3' }
-local function item(id) return id and vana.gamedata.items[id] end
+local function item(id) return id and L.itemdata(id) end
 local function name(id) local i = item(id); return i and i.name or 'Item ' .. tostring(id) end
 local function gil(n) return (tostring(math.floor(n or 0)):reverse():gsub('(%d%d%d)', '%1,'):reverse():gsub('^,', '')) end
 local function fit(s, size, w) s = tostring(s); if L.width(s, size) <= w then return s end while #s > 1 and L.width(s .. '..', size) > w do s = s:sub(1, -2) end return s .. '..' end

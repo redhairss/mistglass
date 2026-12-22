@@ -131,19 +131,60 @@ function L.pressing()
     local ok, took = pcall(vana.gameui.press, p.w, p.r, L.side(p.e))
     if (ok and took) or os.clock() - p.at > 0.6 then table.remove(presses, 1) end
 end
+-- an item's data: VanaCore's tables (vana.gamedata.items, made from CatsEyeXI's files), else this game's own files
+-- (vana.game.item): items a server made itself (ours: the Bulwark of Forever) are only in the second
+local own, told = {}, {}
+local function note(id, what)
+    if told[id .. what] then return end
+    told[id .. what] = true
+    pcall(vana.log, string.format('mistglass item %d: %s', id, what))
+end
+function L.itemdata(id)
+    if not id or id <= 0 or id >= 65535 then return nil end
+    local ok, i = pcall(function () return vana.gamedata.items[id] end)
+    if ok and i then return i end
+    if own[id] == nil then
+        own[id] = false
+        local okG, g = pcall(function () return vana.game and vana.game.item and vana.game.item(id) end)
+        if okG and type(g) == 'table' and g.name then
+            g.shield_size = g.shield_size
+            g.category = (g.slots or 0) ~= 0 and (((g.damage or 0) > 0 or (g.skill or 0) > 0) and 'weapon' or 'armor') or g.category
+            g.own = true
+            own[id] = g
+            note(id, string.format('not in VanaCore\'s tables; from the game\'s own files: "%s" slots %s level %s jobs %s',
+                g.name, tostring(g.slots), tostring(g.level), tostring(g.jobs)))
+        else
+            note(id, 'in neither VanaCore\'s tables nor the game\'s own files (' .. tostring(okG and g or 'error') .. ')')
+        end
+    end
+    return own[id] or nil
+end
+
 -- an item's own icon, read from the game once
 local icons = {}
+local function icon_from(bytes, size)
+    local ptr = ffi.new('IDirect3DTexture8*[1]')
+    if ffi.C.D3DXCreateTextureFromFileInMemoryEx(d3d.get_device(), bytes, size, 0xFFFFFFFF, 0xFFFFFFFF, 1, 0,
+        ffi.C.D3DFMT_A8R8G8B8, ffi.C.D3DPOOL_MANAGED, ffi.C.D3DX_DEFAULT, ffi.C.D3DX_DEFAULT, 0xFF000000, nil, nil, ptr) ~= ffi.C.S_OK then return nil end
+    local keep = d3d.gc_safe_release(ffi.cast('IDirect3DTexture8*', ptr[0]))
+    return { keep = keep, ptr = tonumber(ffi.cast('uint32_t', keep)) }
+end
 function L.item(dl, id, x, y, size, a)
     if icons[id] == nil then
         icons[id] = false
         pcall(function ()
             local item = AshitaCore:GetResourceManager():GetItemById(id)
-            local ptr = ffi.new('IDirect3DTexture8*[1]')
-            if ffi.C.D3DXCreateTextureFromFileInMemoryEx(d3d.get_device(), item.Bitmap, item.ImageSize, 0xFFFFFFFF, 0xFFFFFFFF, 1, 0,
-                ffi.C.D3DFMT_A8R8G8B8, ffi.C.D3DPOOL_MANAGED, ffi.C.D3DX_DEFAULT, ffi.C.D3DX_DEFAULT, 0xFF000000, nil, nil, ptr) ~= ffi.C.S_OK then return end
-            local keep = d3d.gc_safe_release(ffi.cast('IDirect3DTexture8*', ptr[0]))
-            icons[id] = { keep = keep, ptr = tonumber(ffi.cast('uint32_t', keep)) }
+            icons[id] = icon_from(item.Bitmap, item.ImageSize) or false
         end)
+        if not icons[id] then                    -- (an item the resource manager hasn't: read from its DAT instead)
+            local ok, bmp = pcall(function () return vana.ashita and vana.ashita.item_icon and vana.ashita.item_icon(id) end)
+            if ok and type(bmp) == 'string' and #bmp > 0 then
+                icons[id] = icon_from(bmp, #bmp) or false
+                note(id, icons[id] and ('icon read from its DAT (' .. #bmp .. ' bytes)') or ('its DAT\'s icon (' .. #bmp .. ' bytes) would not load'))
+            elseif own[id] then
+                note(id, 'no icon anywhere (' .. tostring(ok and (bmp == '' and 'empty' or type(bmp)) or bmp) .. ')')
+            end
+        end
     end
     if icons[id] then dl:AddImage(icons[id].ptr, { x, y }, { x + size, y + size }, { 0, 0 }, { 1, 1 }, L.rgba(1, 1, 1, a)) end
     return icons[id] and true or false
