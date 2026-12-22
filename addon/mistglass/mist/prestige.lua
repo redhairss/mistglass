@@ -49,6 +49,14 @@ function P.read(line)
     elseif f[1] == 'OPEN' then P.show()
     elseif f[1] == 'NEW' and INDEX[f[2]] then
         P.flash = { job = f[2], rank = tonumber(f[3]) or 0, stars = tonumber(f[4]) or 0, at = os.clock() }
+    elseif f[1] == 'H' and INDEX[f[2]] then
+        -- a prestiged job's record (Prestige 0.3.0): when each rank came, each run's time, the best, this run so far
+        local run = tonumber(f[6]) or -1
+        job(f[2]).hist = { on = nums(f[3]), took = nums(f[4]), best = tonumber(f[5]) or 0, run = run >= 0 and run or nil, when = os.clock() }
+    elseif f[1] == 'DONE' and INDEX[f[2]] then
+        local took = tonumber(f[4]) or -1
+        P.flash = { job = f[2], rank = tonumber(f[3]) or 0, done = true, took = took >= 0 and took or nil,
+            best = took >= 0 and took == tonumber(f[5]), at = os.clock() }
     end
     return true
 end
@@ -164,6 +172,26 @@ function P.speed(d, i)
     if r < 5 then return ('Prestige %d run: %sx experience'):format(r + 1, rate(d, r + 1)) end
     return nil
 end
+function P.duration(sec)
+    sec = math.max(0, math.floor(sec or 0))
+    local h, m = math.floor(sec / 3600), math.floor(sec % 3600 / 60)
+    if h > 0 then return ('%dh %02dm'):format(h, m) end
+    return m > 0 and ('%dm'):format(m) or 'under a minute'
+end
+-- a job's record in one line: when it reached its rank, its best run, the run so far; nil without one
+function P.record(i, d)
+    local name = P.JOBS[i]
+    local j, r = P.jobs[name], d and d.ranks[i] or 0
+    local h = j and j.hist
+    if not h or r == 0 then return nil end
+    local parts = {}
+    local on = h.on[r] or 0
+    if on > 0 then parts[#parts + 1] = ('Prestige %d on %s'):format(r, os.date('%d %b %Y', on)) end
+    if h.best > 0 then parts[#parts + 1] = 'best run ' .. P.duration(h.best) end
+    -- (the run so far, counted on from when the server said it)
+    if h.run then parts[#parts + 1] = 'this run ' .. P.duration(h.run + (os.clock() - (h.when or os.clock()))) end
+    return #parts > 0 and table.concat(parts, '  ·  ') or nil
+end
 -- what the next rank of a job still needs; nil when it can be done now
 function P.missing(d, i)
     local r, lv = d.ranks[i] or 0, d.levels[i] or 0
@@ -187,11 +215,12 @@ function P.draw(dl, st, sw, sh, scale)
     if P.flash and now - P.flash.at < 7 then
         local f = P.flash
         L.a = math.min(1, (now - f.at) / 0.3, (7 - (now - f.at)) / 0.6)
-        local t = ('%s  Prestige %d!'):format(P.NAMES[INDEX[f.job]] or f.job, f.rank)
+        local t = f.done and ('%s back to %d%s'):format(P.NAMES[INDEX[f.job]] or f.job, P.data and P.data.at or 75, f.took and ('  ·  run %s%s'):format(P.duration(f.took), f.best and ', a best!' or '') or '!')
+            or ('%s  Prestige %d!'):format(P.NAMES[INDEX[f.job]] or f.job, f.rank)
         local tw = math.max(520 * k, L.width(t, 34 * k) + 160 * k)
         L.three(dl, 'glass/plaque', (sw - tw) / 2, sh * 0.26, tw, 72 * k, 0.23, 0.85)
         L.text(dl, t, sw / 2, sh * 0.26 + 18 * k, 34 * k, L.GOLD, 0.5, true)
-        for i = 1, f.stars do P.star(dl, sw / 2 + (i - (f.stars + 1) / 2) * 34 * k, sh * 0.26 + 92 * k, 13 * k, gold(L.a), navy(L.a)) end
+        for i = 1, f.stars or 0 do P.star(dl, sw / 2 + (i - (f.stars + 1) / 2) * 34 * k, sh * 0.26 + 92 * k, 13 * k, gold(L.a), navy(L.a)) end
         L.a = 1
     elseif P.flash then P.flash = nil end
     if not q then return end
@@ -256,6 +285,8 @@ function P.draw(dl, st, sw, sh, scale)
     if j and j.cap then lad = lad .. ';  at 5: ' .. j.cap end
     local size = math.min(22 * k, 22 * k * (w - 100 * k) / math.max(1, L.width(lad, 22 * k)))
     L.text(dl, lad, x + 44 * k, fy + 40 * k, size, L.SOFT)
+    local rec = P.record(i, d)
+    if rec then L.text(dl, rec, x + w - 44 * k, fy + 70 * k, 20 * k, L.GOLD, 1) end
     local miss = P.missing(d, i)
     L.text(dl, miss or ('Ready! Talk to Emeritus in Upper Jeuno on %s.'):format(P.NAMES[i]), x + 44 * k, fy + 70 * k, 22 * k, miss and L.GREY or L.GOLD)
     -- how to leave it

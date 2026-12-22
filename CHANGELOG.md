@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2 (22 December 2026)
+
+- Prestige page: the chosen job's record (when it reached its rank, its best run, and how long the run you're on has taken so far). Needs Prestige 0.3.0 on the server.
+- A banner when you finish a prestige run: the job is back to 75, with the run's time.
+
 ## 0.9.1 (22 December 2026)
 
 - Prestige stars sit in a row under your name instead of beside it.

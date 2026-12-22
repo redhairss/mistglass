@@ -273,8 +273,10 @@ if arg[2] == 'prestige' then         -- prestige [page|name|new]: the Prestige s
     end
     hear(1, '[MG:P]R|1|0,0,0,0,0,2,0,5,0,0,0,0,0,1,0,0,0,0|1,7,1,1,1,75,1,12,1,1,1,1,1,75,1,1,1,1|1,3,5,8,12|75|1,3,6,10,18|8|2840|8,6,5,4,3|20')
     local ent2 = vana.game.entity; vana.game.entity = function(i) local e = ent2(i); if e and i == 0x401 then e.name, e.name_x, e.name_top, e.name_bottom = 'Adventurer', 960, 470, 488 end; return e end
-    if arg[3] == 'page' then PR.show() end
+    hear(1, ('[MG:P]H|DRK|%d,%d,%d,%d,%d|11520,9000,8100,7700,0|7700|3125'):format(os.time() - 86400 * 9, os.time() - 86400 * 6, os.time() - 86400 * 4, os.time() - 86400 * 2, os.time() - 3600))
+    if arg[3] == 'page' then PR.show(); PR.open.row = 8 end
     if arg[3] == 'new' then hear(1, '[MG:P]NEW|DRK|5|3') end
+    if arg[3] == 'done' then hear(1, '[MG:P]DONE|DRK|5|7700|7700') end
     for i = 1, 12 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
 if arg[2] == 'edit' then TYPED = '/p Careful, there are two more around the corner'; store.data.map.round = true; assert(cmd({ command = '/mist edit' })); skipped = 1; frame(); skipped = 1.7; frame(); return end
@@ -709,6 +711,15 @@ do -- prestige: the server's lines kept out of the chat, asked only once it answ
     assert(PR.data.marks == -1 and PR.speed(PR.data, 8) == 'Leveling back up at 0.4x experience', 'a 1x server without marks'); cmd({ command = '/mist prestige' }); frame(); PR.close()
     hear(1, '[MG:P]NEW|DRK|2|1'); assert(PR.flash and PR.flash.rank == 2); frame()
     hear(1, '[MG:P]OPEN'); assert(PR.open, 'the server opens it'); PR.close()
+    -- run records (Prestige 0.3.0): a job's record line, and the run-finished banner
+    hear(1, '[MG:P]H|DRK|1766400000,0,0,0,0|11520,0,0,0,0|11520|600')
+    local rec = PR.record(8, PR.data); assert(rec and rec:find('Prestige 1 on ', 1, true) and rec:find('best run 3h 12m', 1, true) and rec:find('this run 10m', 1, true), tostring(rec))
+    assert(PR.record(6, PR.data) == nil, 'no record for a job never prestiged')
+    hear(1, '[MG:P]H|DRK|0,0,0,0,0|0,0,0,0,0|0|-1'); assert(PR.record(8, PR.data) == nil, 'a run from before records shows nothing')
+    hear(1, '[MG:P]DONE|DRK|1|11520|11520'); assert(PR.flash and PR.flash.done and PR.flash.took == 11520 and PR.flash.best, 'run done'); frame()
+    hear(1, '[MG:P]DONE|DRK|1|-1|0'); assert(PR.flash.done and not PR.flash.took, 'an untimed run'); frame()
+    assert(PR.duration(59) == 'under a minute' and PR.duration(3 * 3600 + 12 * 60) == '3h 12m')
+    cmd({ command = '/mist prestige' }); frame(); PR.close()
     T.add = add
 end
 io.stderr:write('ALL TESTS PASSED\n')
