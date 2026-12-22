@@ -126,6 +126,8 @@ function C.draw(data, sw, sh, save, claim)
                 if imgui.Button('Check for updates') then C.check() end
                 imgui.SameLine(); imgui.TextUnformatted('You have ' .. addon.version)
                 imgui.Separator()
+                changed = toggle(data.prestige, 'stars', 'Prestige stars by my name', 'On a server with the Prestige add-on: a star by your name for every few jobs you prestige. /mist prestige shows the page.') or changed
+                imgui.Separator()
                 if imgui.Button('Reset everything') then imgui.OpenPopup('sure') end
                 if imgui.BeginPopup('sure') then
                     imgui.TextUnformatted('Put every piece and option back?')

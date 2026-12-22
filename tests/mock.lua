@@ -263,6 +263,20 @@ if arg[2] == 'update' then           -- update [working|failed]: the new version
     U.state, U.shown, U.note, U.part = arg[3] or 'found', true, arg[3] == 'failed' and 'a file could not be fetched' or 'Fetching 3 of 7', 0.45
     for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'prestige' then         -- prestige [page|name|new]: the Prestige server add-on's lines, from its real settings
+    place_small(); skipped = 1; frame()
+    local S2 = raw_dofile(os.getenv('PRESTIGE_SETTINGS') or '../xi-prestige/mod/files/prestige/lua/prestige_settings.lua')
+    local PR = require('mist.prestige')
+    for _, name in ipairs(PR.JOBS) do
+        for _, b in ipairs(S2.BONUSES[name]) do hear(1, ('[MG:P]J|%s|%s|%s'):format(name, b[2], table.concat(b[3], ','))) end
+        hear(1, ('[MG:P]C|%s|%s'):format(name, S2.CAPSTONES[name][3]))
+    end
+    hear(1, '[MG:P]R|1|0,0,0,0,0,2,0,5,0,0,0,0,0,1,0,0,0,0|1,7,1,1,1,75,1,12,1,1,1,1,1,75,1,1,1,1|1,3,5,8,12|75|1,3,6,10,18|8|2840|8,6,5,4,3|20')
+    local ent2 = vana.game.entity; vana.game.entity = function(i) local e = ent2(i); if e and i == 0x401 then e.name, e.name_x, e.name_top, e.name_bottom = 'Adventurer', 960, 470, 488 end; return e end
+    if arg[3] == 'page' then PR.show() end
+    if arg[3] == 'new' then hear(1, '[MG:P]NEW|DRK|5|3') end
+    for i = 1, 12 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
 if arg[2] == 'edit' then TYPED = '/p Careful, there are two more around the corner'; store.data.map.round = true; assert(cmd({ command = '/mist edit' })); skipped = 1; frame(); skipped = 1.7; frame(); return end
 skipped = 1; frame()
 assert(V.party_list and V.target_window and V.status_icons, 'the game windows are not hidden')
@@ -669,5 +683,32 @@ do
     local kk = D.scale; local w, h = 700 * kk, (164 + 32) * kk      -- the buttons
     UI.over, UI.click = 'Mistglass update', { 960, 1080 * 0.27 + h - 50 * kk }; frame(); assert(not U.shown, 'Later'); U.shown = true
     UI.click = { 960 - w / 2 + 60 * kk, UI.click[2] }; frame(); assert(U.state == 'working', 'Update now'); UI.over, UI.click = nil, nil; run(); assert(U.state == 'done')
+end
+do -- prestige: the server's lines kept out of the chat, asked only once it answers, the page and its keys
+    local PR, D = require('mist.prestige'), store.data
+    local function press(k) skipped = skipped + 0.2; frame(); for _, f in ipairs(h.key_data) do f({ key = k, down = true }) end; for _, f in ipairs(h.key_data) do f({ key = k, down = false }) end; frame() end
+    D.prestige.seen, RAN = false, {}
+    local got, add = {}, T.add; T.add = function(m, s) got[#got + 1] = s; return add(m, s) end
+    for _ = 1, 3 do skipped = skipped + 5; frame() end
+    for _, l in ipairs(RAN) do assert(not l:find('prestige', 1, true), 'never asks a server that never answered') end
+    local e = { mode = 1, message = '[MG:P]R|1|0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0|1,1,1,1,1,70,1,1,1,1,1,1,1,49,1,1,1,1|1,3,5,8,12|75|1,3,6,10,18|8|300' }
+    for _, f in ipairs(h.text_in) do f(e) end
+    assert(e.blocked and #got == 0, 'kept out of the chat'); assert(D.prestige.seen, 'remembered')
+    local s = PR.summary(); assert(s.stars == 1 and s.jobs == 1 and s.ready == 1 and s.next_star == 3, 'stars and counts')
+    assert(PR.speed(PR.data, 6) == nil, 'an old server sends no rates'); PR.data.rates, PR.data.server = { 8, 6, 5, 4, 3 }, 20
+    assert(PR.speed(PR.data, 6) == 'Prestige 1 run: 8x experience' and PR.speed(PR.data, 8) == 'Leveling back up at 8x experience', 'rates'); PR.data.server = 4; assert(PR.speed(PR.data, 6):find('4x'), 'never above the server')
+    assert(PR.missing(PR.data, 6) == 'Prestige 1 needs level 75 (now 70)', PR.missing(PR.data, 6)); assert(PR.missing(PR.data, 8):find('3 jobs at 75 %(you have 1%)'), 'rank 2 needs')
+    hear(1, '[MG:P]J|DRK|Attack +%d|5,10,15,20,25'); hear(1, '[MG:P]C|DRK|Weapon skill damage +5%'); hear(1, 'Tovan : just chat')
+    assert(PR.jobs.DRK and PR.jobs.DRK.cap == 'Weapon skill damage +5%' and #got == 1, 'bonus lines read, the rest left alone')
+    RAN, PR.asked_zone, PR.asked_at, PR.zoned = {}, nil, -99, -99; skipped = skipped + 1; frame(); frame()
+    assert(RAN[1] == '/say !prestige mg' and #RAN == 1, 'asks once in a new area: ' .. tostring(RAN[1]))
+    assert(cmd({ command = '/mist prestige' }) and PR.open, 'the page'); local r = PR.open.row; assert(r == 8, 'on the main job')
+    press(0xD0); assert(PR.open.row == 9); press(0xCD); assert(PR.open.row == 18, 'across'); press(0xD0); assert(PR.open.row == 1, 'round')
+    press(0x1C); assert(not PR.open, 'confirm closes'); assert(cmd({ command = '/mist prestige' }) and PR.open); assert(cmd({ command = '/mist prestige' }) and not PR.open, 'the command closes it too')
+    hear(1, '[MG:P]R|1|0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0|1,1,1,1,1,70,1,1,1,1,1,1,1,49,1,1,1,1|1,3,5,8,12|75|1,3,6,10,18|8|-1|0.4,0.3,0.25,0.2,0.15|1')
+    assert(PR.data.marks == -1 and PR.speed(PR.data, 8) == 'Leveling back up at 0.4x experience', 'a 1x server without marks'); cmd({ command = '/mist prestige' }); frame(); PR.close()
+    hear(1, '[MG:P]NEW|DRK|2|1'); assert(PR.flash and PR.flash.rank == 2); frame()
+    hear(1, '[MG:P]OPEN'); assert(PR.open, 'the server opens it'); PR.close()
+    T.add = add
 end
 io.stderr:write('ALL TESTS PASSED\n')

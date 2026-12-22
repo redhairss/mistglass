@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 (22 December 2026)
+
+- Prestige, on a server with the Prestige add-on: stars by your name for the jobs you've prestiged, a page with every job's level, rank, bonus and capstone and what the next rank needs (`/mist prestige`), and a banner when you reach a new rank. Mistglass asks the server only once it knows the server answers, and its answers never show in your chat. The stars can be turned off under `/mist` > General.
+
 ## 0.8.2 (21 December 2026)
 
 - Under the minimap: your map square, like (G-8), Vana'diel's day and time, and the weather, each with its element's icon. Each can be turned off in the Minimap settings, and your own computer's time can be added.

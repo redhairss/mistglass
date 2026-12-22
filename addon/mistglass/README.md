@@ -19,7 +19,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.8.2.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
+1. Download `mistglass-0.9.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -42,6 +42,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist` | Settings |
 | `/mist edit` | Move pieces by dragging, resize them with the wheel |
 | `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `help`, `macros`) |
+| `/mist prestige` | The prestige page (on a server with the Prestige add-on) |
 | `/mist update` | Look for a new version, or install the one it found |
 | `/mist record` | Start or stop writing down the game's window layouts to a file on your PC (`VanaCore\settings\addons\mistglass\recording.txt`), for a problem report. It includes names, items and gil the windows showed |
 | `/mist reset` | Everything back to how it started |
@@ -49,6 +50,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 ## Good to know
 
 - The auction house opens in one window when you talk to a counter, or with `/mist ah`: search by name, stock, past prices, bidding, selling and your listings. The idea is from CatsEyeXI's auction house add-on by Carver; the code here is its own. The game's own is one switch away under `/mist` > Command menu.
+- On a server with the Prestige add-on: stars by your name for the jobs you've prestiged, and a page of every job's rank, bonus and capstone with `/mist prestige`. Its idea is from CatsEyeXI's prestige stars.
 - These stay the game's own: the equipment set editor and typing a delivery's recipient. The big maps are your own, in a glass frame.
 - Shops, trades, delivery and NPC choices can be given back to the game under `/mist` > Command menu.
 - If a window can't be drawn, it goes back to the game's own by itself.

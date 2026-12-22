@@ -5,8 +5,10 @@ local S, Q = require('mist.list'), require('mist.equip')
 local P, X = require('mist.panes'), require('mist.macros')
 local U, A, R = require('mist.update'), require('mist.atlas'), require('mist.record')
 local H2 = require('mist.auction')
+local PR = require('mist.prestige')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
+PR.on_seen = function () if not store.data.prestige.seen then store.data.prestige.seen = true; store:save() end end
 local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input', 'logwindo', 'fulllog' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' } }
 
 local function claim()       -- the game's own windows: hidden while ours is on, back when it's off or unloaded
@@ -94,10 +96,10 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-require('mist.list').events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
+require('mist.list').events(); PR.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
 vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release() end)
 vana.on('packet_in', H.packet)
-vana.on('text_in', function (e) T.text_in(e); B.text_in(e, st.name) end)
+vana.on('text_in', function (e) if PR.text_in(e) then return true end T.text_in(e); B.text_in(e, st.name) end)
 vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -105,7 +107,8 @@ vana.on('present', function ()
     if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); A.close('the interface is hidden'); H2.close('the interface is hidden'); return end
     local now = os.clock()
     if now >= next_read then next_read = now + 0.1; read() end
-    if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); return end
+    pcall(PR.tick, st, store.data.prestige.seen)
+    if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); PR.close(); return end
     if not U.looked then                         -- (once, a little after you're in)
         U.since = U.since or now
         if now - U.since > 8 then
@@ -171,6 +174,7 @@ vana.on('present', function ()
         end)
         if not ok then store.data.menu.map = false; vana.log('mistglass map frame: ' .. tostring(bad)) end
     else
+    if not Y.edit then pcall(PR.draw_name, dl, st, store.data.prestige) end
     piece('map', M.draw, dl, sw, sh)
     piece('party', H.party, dl, sw, sh)
     piece('target', H.target, dl, sw, sh)
@@ -210,6 +214,10 @@ vana.on('present', function ()
         local ok, bad = pcall(T.draw_full, dl, st, store.data.chat, sw, sh, store.data.scale)
         if not ok then L.a = 1; T.mode = nil; vana.log('mistglass chat log: ' .. tostring(bad)) end
     end
+    if not Y.edit then
+        local okp, whyp = pcall(PR.draw, dl, st, sw, sh, store.data.scale)
+        if not okp then L.a = 1; PR.close(); vana.log('mistglass prestige: ' .. tostring(whyp)) end
+    end
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
     R.draw(dl, sw, sh)
     C.draw(store.data, sw, sh, save, reclaim)
@@ -224,8 +232,9 @@ vana.on('command', function (e)
     elseif a == 'record' then if R.on then R.stop(say) else R.start(say) end
     elseif a == 'ah' or a == 'auction' then if H2.open then H2.close('command') elseif H2.on then H2.show() else say('the auction house window is turned off in /mist, under Command menu.') end
     elseif a == 'later' then U.later()
+    elseif a == 'prestige' then if PR.open then PR.close() else PR.show() end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | help (on or off), /mist ah (auction house), /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | help (on or off), /mist ah (auction house), /mist prestige, /mist update, /mist reset') end
     return true
 end)

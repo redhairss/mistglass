@@ -1,7 +1,7 @@
 {
-"version": "0.8.2",
+"version": "0.9.0",
 "notes": [
-"Under the minimap: your map square, like (G-8), Vana'diel's day and time, and the weather, each with its element's icon. Each can be turned off in the Minimap settings, and your own computer's time can be added."
+"Prestige, on a server with the Prestige add-on: stars by your name for the jobs you've prestiged, a page with every job's level, rank, bonus and capstone and what the next rank needs (`/mist prestige`), and a banner when you reach a new rank. Mistglass asks the server only once it knows the server answers, and its answers never show in your chat. The stars can be turned off under `/mist` > General."
 ],
 "files": {
 "CREDITS.md": [
@@ -13,8 +13,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-4108,
-"077c5bd8923d73069f4a9b211abecf75160f612fa42363ce09d92f445fd5aa6e"
+4397,
+"4c775e846725401621048b5f68e60bd665f4828c802fbb3e6921cb585a0de5e2"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2181,8 +2181,8 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-9693,
-"1e11652b68e10af4b0ba7e4cd22a925e5da7f47a7f9fd8980a7725c6935a2d95"
+9949,
+"569e8e1aaca39366bab8e67ffc6e9213088607c6258b2db69af44afd257e636a"
 ],
 "mist/equip.lua": [
 22811,
@@ -2201,8 +2201,8 @@
 "d965201c7c559132d5e9e8dd2ab365b91df6731fc8f8980fefbafa52381de22a"
 ],
 "mist/layout.lua": [
-7626,
-"a043fe948c8cfc4a4691b7dd04d9416754f3b57cdd3b47ef9ec133cdca8c4d78"
+7680,
+"ce4656f335e68d092a8873736550646f5339b8368b6ab72e77a46eccb2afb51a"
 ],
 "mist/lib.lua": [
 10570,
@@ -2217,8 +2217,8 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-13663,
-"7a06f687e9967252a75a872b6c3df1409dac3be36f117ce8a439770df83a570d"
+14303,
+"dbf77b7701d8a2ed00c063266dba39b628cec74cc8c9a613301c6075fddefb71"
 ],
 "mist/menu.lua": [
 20650,
@@ -2235,6 +2235,10 @@
 "mist/pi.lua": [
 8542,
 "3813d3d89669f7bcd0ce266d52483ea3fa6ba522cab8c0ccf49dc9f6e781dde8"
+],
+"mist/prestige.lua": [
+14707,
+"fa5e7f5e79c02f19d6c3270dd422e9998e37a0a3f13d269c587efbf68ed59701"
 ],
 "mist/record.lua": [
 5413,
@@ -2258,7 +2262,7 @@
 ],
 "mistglass.lua": [
 536,
-"7f1c9b1ada53e31d690bac6bb7698c6c6e41bd16e40768ff673162eb72d69c17"
+"6b62574f0185dc081c5e723698ec2874b21632856261c9d590fa9bb74555155f"
 ]
 }
 }
