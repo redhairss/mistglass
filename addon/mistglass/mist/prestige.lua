@@ -109,11 +109,11 @@ function P.draw_name(dl, st, o)
     if not e or not e.name_x or not e.name_top or not e.name_bottom then return end
     local h = e.name_bottom - e.name_top
     if h < 4 then return end
-    local w = L.width(e.name or st.name or '', h * 1.05)
-    local r = h * 0.42
-    local x = e.name_x + w / 2 + r * 1.4 + (o.nudge or 0) * h / 16
-    local y = (e.name_top + e.name_bottom) / 2
-    for i = 1, s.stars do P.star(dl, x + (i - 1) * r * 2.05, y, r, gold(), navy()) end
+    -- a centred row under the name (nudge moves it down or up, in sixteenths of the name's height)
+    local r, gap = h * 0.38, h * 0.38 * 2.05
+    local x = e.name_x - (s.stars - 1) * gap / 2
+    local y = e.name_bottom + r * 1.15 + (o.nudge or 0) * h / 16
+    for i = 1, s.stars do P.star(dl, x + (i - 1) * gap, y, r, gold(), navy()) end
 end
 
 -- the page

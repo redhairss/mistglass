@@ -1,7 +1,7 @@
 {
-"version": "0.9.0",
+"version": "0.9.1",
 "notes": [
-"Prestige, on a server with the Prestige add-on: stars by your name for the jobs you've prestiged, a page with every job's level, rank, bonus and capstone and what the next rank needs (`/mist prestige`), and a banner when you reach a new rank. Mistglass asks the server only once it knows the server answers, and its answers never show in your chat. The stars can be turned off under `/mist` > General."
+"Prestige stars sit in a row under your name instead of beside it."
 ],
 "files": {
 "CREDITS.md": [
@@ -14,7 +14,7 @@
 ],
 "README.md": [
 4397,
-"4c775e846725401621048b5f68e60bd665f4828c802fbb3e6921cb585a0de5e2"
+"583362a987e1e9ec0b07bd881590535ec4fdbedc871bd41c1caba034f95f695a"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2237,8 +2237,8 @@
 "3813d3d89669f7bcd0ce266d52483ea3fa6ba522cab8c0ccf49dc9f6e781dde8"
 ],
 "mist/prestige.lua": [
-14707,
-"fa5e7f5e79c02f19d6c3270dd422e9998e37a0a3f13d269c587efbf68ed59701"
+14767,
+"b725860102983e47f7d9f18f33f2a5901ed2b4a2a0626108a0b9aaa786459824"
 ],
 "mist/record.lua": [
 5413,
@@ -2262,7 +2262,7 @@
 ],
 "mistglass.lua": [
 536,
-"6b62574f0185dc081c5e723698ec2874b21632856261c9d590fa9bb74555155f"
+"f03c8de9d4e9c54bb2b756171cb859b5147d98d591e0cac43696a009190580e2"
 ]
 }
 }

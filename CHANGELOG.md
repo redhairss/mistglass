@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 (22 December 2026)
+
+- Prestige stars sit in a row under your name instead of beside it.
+
 ## 0.9.0 (22 December 2026)
 
 - Prestige, on a server with the Prestige add-on: stars by your name for the jobs you've prestiged, a page with every job's level, rank, bonus and capstone and what the next rank needs (`/mist prestige`), and a banner when you reach a new rank. Mistglass asks the server only once it knows the server answers, and its answers never show in your chat. The stars can be turned off under `/mist` > General.
