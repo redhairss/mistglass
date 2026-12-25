@@ -1,7 +1,10 @@
 {
-"version": "0.9.3",
+"version": "0.9.4",
 "notes": [
-"Items a server made itself (not in VanaCore's item tables) now show everywhere: in the equip screen's lists, with their icons, names and descriptions. XI: Forever's own Forever gear is one of them."
+"Cooldowns: a new piece on the screen lists the abilities and spells you've used that aren't ready yet, soonest first, with the time left and a bar. It says \"Ready\" for a moment when one is back. Move it with `/mist edit`; how many, Trust spells and more are under `/mist` > Cooldowns.",
+"Trading with an NPC: items that don't stack no longer show as Empty.",
+"Works with Wayfarer: its tracker and arrow make room while the equipment screen is open.",
+"On a server with auto-gear and its gear locks: a padlock on each slot of the equipment screen. Other servers show nothing new."
 ],
 "files": {
 "CREDITS.md": [
@@ -13,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-4397,
-"098ba25e75c4a99672af15a7229b4eca0d7d7d4f72a41de69c8c632e9608ff67"
+4556,
+"137d8c69ad2268750aee741b345677c0475901466d05419799d3699749beee03"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2181,12 +2184,16 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-9949,
-"569e8e1aaca39366bab8e67ffc6e9213088607c6258b2db69af44afd257e636a"
+10408,
+"72617616059322c21777468affa3978c078bad977fb235f419c54e28b206e932"
+],
+"mist/cooldowns.lua": [
+7370,
+"bff4228b6367ebc8ce4532e02193e3ea4aca9b2be76982b035cf5bcae21975e9"
 ],
 "mist/equip.lua": [
-22775,
-"f9ee961722a697d218cfebca4e565807139d81b8fa53ec3c45d98938246e419d"
+23894,
+"5e8fcfbac590679fe9064d099207c4afcf970515c008dfb3112003ba2840d60e"
 ],
 "mist/gamemap.lua": [
 7057,
@@ -2201,8 +2208,8 @@
 "d965201c7c559132d5e9e8dd2ab365b91df6731fc8f8980fefbafa52381de22a"
 ],
 "mist/layout.lua": [
-7680,
-"ce4656f335e68d092a8873736550646f5339b8368b6ab72e77a46eccb2afb51a"
+7996,
+"907fd2f645f6a10f1fcb6e8c350c8a8298e755f72d5efebcf97c20aaa14c0036"
 ],
 "mist/lib.lua": [
 12750,
@@ -2212,13 +2219,17 @@
 19778,
 "50711f64038cb6e199037faa606c0526e507b8d8a7961f7a1c3d09fde36ba6a0"
 ],
+"mist/locks.lua": [
+2939,
+"46befde15b044d5b5822ad757de8c0b8e01a24e62039701b60a965bba8557752"
+],
 "mist/macros.lua": [
 29583,
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-14303,
-"dbf77b7701d8a2ed00c063266dba39b628cec74cc8c9a613301c6075fddefb71"
+14632,
+"7c3df3ab3452a060786be46be41294dde247e2229f8e9e4e0c5155602c4e2625"
 ],
 "mist/menu.lua": [
 20650,
@@ -2249,8 +2260,8 @@
 "9384e9911e047549f5bcda8b27a9629f862527f559ba8688e16c84908f7e5a18"
 ],
 "mist/slots.lua": [
-13936,
-"e0d1b4f741ca0b7cc3f1c2e591d508ab86b7ac6dec643daccb0f57e17f39f789"
+15617,
+"313aea5d8a1a10b0b978bb4b3af6fced4bf6d87689f71fcb130c7f1d0f0acb0e"
 ],
 "mist/statuses.lua": [
 5037,
@@ -2262,7 +2273,7 @@
 ],
 "mistglass.lua": [
 536,
-"b094a4111b4220fc6862db2031a51615656d38e625130a7ec48a09d7973b2978"
+"54fef5b9f1be58e3995bb5a30d2168d10e108156b59ed13baaecfb6c4a31b758"
 ]
 }
 }

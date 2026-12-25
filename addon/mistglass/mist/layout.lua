@@ -3,7 +3,7 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
@@ -15,10 +15,11 @@ Y.pieces = {
     cast   = { name = 'Cast bar', w = 520, h = 84, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -190 } },
     xp     = { name = 'XP bar', w = 960, h = 58, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -4, text = true, rate = true } },
     macros = { name = 'Macro bar', w = 1120, h = 84, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -66, glass = 0.96 } },
+    cooldowns = { name = 'Cooldowns', w = 300, h = 216, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -30, y = 30, rows = 6, abilities = true, spells = true, trusts = false, flash = true, grow_up = false, least = 0 } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
-    local out = { scale = 1, outline = 1, snap = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 } }
+    local out = { scale = 1, outline = 1, snap = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false } }
     for id, p in pairs(Y.pieces) do out[id] = {}; for k, v in pairs(p.d) do out[id][k] = v end end
     return out
 end
@@ -55,7 +56,7 @@ end
 function Y.box(data, id, sw, sh)              -- left, top, width, height, pixels per unit
     local p, o, u = Y.pieces[id], data[id], sh / 1080
     local k = u * data.scale * o.scale
-    local w, h = (o.width or p.w) * k, (o.height or p.h) * k
+    local w, h = (o.width or p.w) * k, (o.height or (id == 'cooldowns' and o.rows * 36) or p.h) * k
     local x, y = (sw - w) * o.ax + o.x * u, (sh - h) * o.ay + o.y * u
     return math.max(0, math.min(math.max(0, sw - w), x)), math.max(0, math.min(math.max(0, sh - h), y)), w, h, k
 end

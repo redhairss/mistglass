@@ -51,23 +51,47 @@ local function commas(n) n = tostring(n):gsub('%D', ''); return (n:reverse():gsu
 
 -- An NPC is told of the items only at the end, so what's picked from the bag is noted as you pick it. The game names the
 -- item under the cursor itself: that always wins.
-local pick
-local function under_cursor(name)
+-- The game puts a number on what stacks only: anything else in an NPC's window has nothing written on it, so what went in
+-- is remembered (Z.put) once the keys are back on that window. (The bag's list stays up beside it all the while.)
+local pick, bag, trying, took
+Z.put = {}
+local function under_cursor(name, row)
     local ok, w = pcall(vana.gameui.window, name)
-    if not ok or not w then return nil end
-    for _, r in ipairs(w.rows or {}) do if r.id == w.cursor then
+    if not (ok and w) then w = bag end                            -- (heard a frame later: the bag can be closed already)
+    if not w then return nil end
+    row = row or w.cursor
+    for _, r in ipairs(w.rows or {}) do if r.id == row then
         for _, l in ipairs(words_at(w, r.x, r.y - 2, w.x + w.w, r.y + r.h + 2)) do if (l.text or ''):find('%a%a') then return Z.find(l.text) end end
     end end
 end
 function Z.events()
     pcall(vana.gameui.on, 'handover', 'select', function (e) if (e.item or 0) >= 1 and e.item <= 8 then pick = { slot = e.item, at = os.clock() } end end)
-    pcall(vana.gameui.on, 'inventor', 'select', function () if pick then Z.ids.handover[pick.slot] = under_cursor('inventor') end end)
+    pcall(vana.gameui.on, 'inventor', 'select', function (e)
+        if not pick then return end
+        local n = pick.slot
+        if not trying then trying = { slot = n, id = Z.ids.handover[n], put = Z.put[n] } end
+        Z.ids.handover[n], Z.put[n] = under_cursor('inventor', e and e.item), nil
+        pcall(vana.log, ('mistglass trade: slot %d, bag row %s, item %s'):format(n, tostring(e and e.item), tostring(Z.ids.handover[n])))
+    end)
+    pcall(vana.gameui.on, 'inventor', 'cancel', function ()        -- nothing was taken after all: what was there before is
+        local was = trying or took and os.clock() - took.at < 0.3 and took   -- (heard a frame late: the keys can be back already)
+        if was then Z.ids.handover[was.slot], Z.put[was.slot] = was.id, was.put end
+        trying, took = nil, nil
+    end)
     vana.on('packet_in', Z.packet_in); vana.on('packet_out', Z.packet_out)
 end
 function Z.read(up)
     if up.handover then Z.gone = nil else
         Z.gone = Z.gone or os.clock()
-        if os.clock() - Z.gone > 0.3 then pick, Z.ids.handover = nil, {} end
+        if os.clock() - Z.gone > 0.3 then pick, bag, trying, took, Z.ids.handover, Z.put = nil, nil, nil, nil, {}, {} end
+    end
+    if up.handover then
+        if up.inventor then bag = up.inventor.w end
+        if trying and up.handover.w.focused then
+            Z.put[trying.slot], took, trying = true, trying, nil
+            took.at = os.clock()
+            pcall(vana.log, 'mistglass trade: slot ' .. took.slot .. ' shown')
+        end
     end
     local info = up.iteminfo and up.iteminfo.w
     for _, n in ipairs({ 'handover', 'trade', 'gift' }) do
@@ -180,7 +204,10 @@ function Z.draw(dl, u, x, y, pw, ph, k, mouse)
             local count = join(words_at(w, r.x, r.y + r.h / 2, r.x + r.w, r.y + r.h + 2)):gsub('%D', '')
             local id = ids[r.id]
             local post = u.name == 'post1' or u.name == 'delivery'
-            if post and id or count ~= '' then                     -- (a trade's slots say how many: no number, nothing in it)
+            local info = id and L.itemdata(id)
+            local one = not (info and (info.stack or 1) > 1)        -- (what doesn't stack has no number on it, there or not)
+            local there = count ~= '' or one and (u.name == 'handover' and Z.put[r.id] or (post or u.name ~= 'handover') and id)
+            if post and id or there then
                 if not (id and L.item(dl, id, cx + 5 * k, cy + 5 * k, z - 10 * k)) then L.image(dl, 'menu/items', cx + 12 * k, cy + 12 * k, z - 24 * k, z - 24 * k, 0.6) end
                 if count ~= '' and count ~= '1' then L.text(dl, count, cx + z - 5 * k, cy + z - 27 * k, 24 * k, L.WHITE, 1, true) end
                 if on then local i = id and L.itemdata(id); says = i and i.name or 'Something from your bag' end

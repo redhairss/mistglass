@@ -8,6 +8,9 @@ local H2 = require('mist.auction')
 local PR = require('mist.prestige')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
+local GL = require('mist.locks')
+local D = require('mist.cooldowns')
+GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
 PR.on_seen = function () if not store.data.prestige.seen then store.data.prestige.seen = true; store:save() end end
 local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input', 'logwindo', 'fulllog' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' } }
 
@@ -99,7 +102,7 @@ end)
 require('mist.list').events(); PR.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
 vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release() end)
 vana.on('packet_in', H.packet)
-vana.on('text_in', function (e) if PR.text_in(e) then return true end T.text_in(e); B.text_in(e, st.name) end)
+vana.on('text_in', function (e) if PR.text_in(e) or GL.text_in(e) then return true end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -108,6 +111,7 @@ vana.on('present', function ()
     local now = os.clock()
     if now >= next_read then next_read = now + 0.1; read() end
     pcall(PR.tick, st, store.data.prestige.seen)
+    GL.known = GL.known or store.data.autogear.seen
     if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); PR.close(); return end
     if not U.looked then                         -- (once, a little after you're in)
         U.since = U.since or now
@@ -134,7 +138,7 @@ vana.on('present', function ()
     local fine, why = pcall(Q.draw, dl, st, sw, sh, store.data.scale)       -- (your gear: the screen is its own while it's open)
     if not fine then L.a = 1; Q.close('error'); store.data.menu.equip = false; say('the equipment screen stopped: ' .. tostring(why)); vana.log('mistglass equip: ' .. tostring(why)) end
     if Q.open then
-        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('chronicle', 'quiet', 1) end) end     -- (Chronicle's cards make room)
+        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('wayfarer', 'quiet', 1) end) end     -- (Wayfarer's cards make room)
         return
     end
     R.tick()
@@ -144,7 +148,7 @@ vana.on('present', function ()
     local fine5, why5 = pcall(H2.draw, dl, st, sw, sh, store.data.scale)
     if not fine5 then L.a = 1; H2.close('error'); store.data.menu.auction = false; say('the auction house stopped, so the game\'s own is back: ' .. tostring(why5)); vana.log('mistglass auction: ' .. tostring(why5)) end
     if H2.open then
-        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('chronicle', 'quiet', 1) end) end
+        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('wayfarer', 'quiet', 1) end) end
         R.draw(dl, sw, sh)
         return
     end
@@ -153,7 +157,7 @@ vana.on('present', function ()
     local fine4, why4 = pcall(A.draw, dl, st, sw, sh, store.data.scale)
     if not fine4 then L.a = 1; A.close('error'); store.data.menu.atlas = false; say('the big map stopped: ' .. tostring(why4)); vana.log('mistglass map: ' .. tostring(why4)) end
     if A.open then
-        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('chronicle', 'quiet', 1) end) end
+        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('wayfarer', 'quiet', 1) end) end
         R.draw(dl, sw, sh)
         return
     end
@@ -182,6 +186,7 @@ vana.on('present', function ()
     piece('chat', T.draw, dl, sw, sh)
     piece('xp', B.draw_xp, dl, sw, sh)
     piece('cast', B.draw_cast, dl, sw, sh)
+    piece('cooldowns', D.draw, dl, sw, sh)
     end
     require('mist.list').tick(st); W.study()
     piece('help', W.draw_help, dl, sw, sh)
@@ -235,6 +240,6 @@ vana.on('command', function (e)
     elseif a == 'prestige' then if PR.open then PR.close() else PR.show() end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | help (on or off), /mist ah (auction house), /mist prestige, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | help (on or off), /mist ah (auction house), /mist prestige, /mist update, /mist reset') end
     return true
 end)

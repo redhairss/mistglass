@@ -71,6 +71,15 @@ function tab.menu(o)
     c = toggle(o, 'children', 'Config, Status and other sub-menus open beside it', "Off: they stay the game's own.") or c
     return toggle(o, 'mouse', 'Mouse: click a command') or c
 end
+function tab.cooldowns(o)
+    local c = slide(o, 'rows', 'Most shown at once', 1, 12, true)
+    c = toggle(o, 'abilities', 'Show abilities') or c
+    c = toggle(o, 'spells', 'Show spells') or c
+    c = toggle(o, 'trusts', 'Show Trust spells') or c
+    c = slide(o, 'least', 'Leave out cooldowns under (seconds)', 0, 60, true) or c
+    c = toggle(o, 'flash', 'Say "Ready" for a moment') or c
+    return toggle(o, 'grow_up', 'Fill from the bottom up') or c
+end
 function tab.cast() return false end
 function tab.help() return false end
 function tab.macros(o) return slide(o, 'glass', 'Glass strength', 0, 1, false, true) end

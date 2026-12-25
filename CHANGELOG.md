@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.4 (24 December 2026)
+
+- Cooldowns: a new piece on the screen lists the abilities and spells you've used that aren't ready yet, soonest first, with the time left and a bar. It says "Ready" for a moment when one is back. Move it with `/mist edit`; how many, Trust spells and more are under `/mist` > Cooldowns.
+- Trading with an NPC: items that don't stack no longer show as Empty.
+- Works with Wayfarer: its tracker and arrow make room while the equipment screen is open.
+- On a server with auto-gear and its gear locks: a padlock on each slot of the equipment screen. Other servers show nothing new.
+
 ## 0.9.3 (22 December 2026)
 
 - Items a server made itself (not in VanaCore's item tables) now show everywhere: in the equip screen's lists, with their icons, names and descriptions. XI: Forever's own Forever gear is one of them.

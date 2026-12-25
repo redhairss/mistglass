@@ -196,6 +196,8 @@ if arg[2] == 'child' then
 end
 if arg[2] == 'equip' then
     kit(); JOB = 8; store.data.scale = 0.72; win('menuwind', { 'Status', 'Equipment', 'Magic' }, 2); skipped = 1; frame(); FIRE('menuwind', 'select', 2); skipped = 1.2; frame(); if arg[3] == 'pick' then FIRE('menuwind', 'right', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'select', 2); FIRE('menuwind', 'down', 2) end
+    do local G = require('mist.locks'); G.known, G.mask = true, 1 + 32 + 2 ^ 13 end   -- (as with auto-gear: three slots locked)
+    if arg[3] == 'pick' then FIRE('menuwind', 'cancel', 2); local Q2 = require('mist.equip'); Q2.open.list = nil; FIRE('menuwind', 'select', 2) end
     for i = 1, 80 do skipped = skipped + 0.02; frame() end; out('CUT'); frame(); return
 end
 if arg[2] == 'lists' then
@@ -282,6 +284,14 @@ end
 if arg[2] == 'edit' then TYPED = '/p Careful, there are two more around the corner'; store.data.map.round = true; assert(cmd({ command = '/mist edit' })); skipped = 1; frame(); skipped = 1.7; frame(); return end
 skipped = 1; frame()
 assert(V.party_list and V.target_window and V.status_icons, 'the game windows are not hidden')
+if arg[2] == 'cooldowns' then        -- cooldowns [own]: used skills, at the default places or at 72% with moved pieces
+    package.loaded['mist.cooldowns'].fresh()
+    vana.gamedata.status_effects = raw_dofile(GD .. 'status_effects.lua'); JOB = 8
+    if arg[3] then local d = store.data; d.scale = 0.72; d.map.x, d.map.y, d.map.scale = -124, 50, 1.05; d.party.x, d.party.y = -20, -186; d.target.y = 180; d.chat.x, d.chat.y = 30, -11 end
+    vana.game.abilities = function() return bits(224, { 512 + 35, 512 + 31, 512 + 49, 512 + 51, 512 + 23 }) end
+    RECAST = { abilities = { [5] = 60 * 30, [1] = 60 * 300, [0] = 60 * 7200, [87] = 60 * 25 }, spells = { [252] = 60 * 45 } }; skipped = 1; frame(); skipped = 24; RECAST = { abilities = { [5] = 60 * 7, [1] = 60 * 277, [0] = 60 * 7177, [87] = 60 }, spells = { [252] = 60 * 22 } }; frame()
+    skipped = 25.2; RECAST = { abilities = { [5] = 60 * 5.8, [1] = 60 * 275.8, [0] = 60 * 7175 }, spells = { [252] = 60 * 21 } }; frame(); out('CUT'); frame(); return
+end
 if arg[2] ~= 'test' then return end
 out = function() end
 assert(cmd({ command = '/mist' }) and not cmd({ command = '/mistake' }) and not cmd({ command = '/echo /mist' }), 'commands')
@@ -405,6 +415,30 @@ do
     win('menuwind', { 'Status', 'Equipment' }, 2); skipped = skipped + 0.5; frame(); FIRE('menuwind', 'select', 2); vana.world.to_screen = function() error('no camera yet') end; vana.camera.set_pose = function() error('lost') end; frame(); frame(); assert(E.open and not CAM.on, 'no camera: the screen still works'); D.menu.equip = false; frame(); assert(not E.open); D.menu.equip = true
     WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; for i = 1, #CATCH do assert(not CATCH[i] or CATCH[i].hears or CATCH[i].w == 'mcrmenu', 'nothing left caught') end; JOB = nil
 end
+-- auto-gear's locks in the equipment screen
+do
+    local before = {}; for s2, n in pairs(WORN or {}) do before[s2] = n end
+    kit(); JOB = 8; local E, G = require('mist.equip'), require('mist.locks'); local run, sent = vana.chat.run, {}
+    vana.chat.run = function(c) sent[#sent + 1] = c end
+    local function hear2(t) local e = { mode = 1, message = t }; for _, f in ipairs(h.text_in) do f(e) end return e.blocked end
+    local function asked(what) for _, c in ipairs(sent) do if c == '/say !autogear ' .. what then return true end end return false end
+    local function menu() WIN = {}; win('menuwind', { 'Status', 'Equipment', 'Magic' }, 2); skipped = skipped + 1; frame(); FIRE('menuwind', 'select', 2); skipped = skipped + 0.3; frame(); assert(E.open) end
+    menu(); assert(not asked('mg') and not G.shown(), 'never asks a server it has not heard auto-gear from'); E.close()
+    assert(not hear2('Bob : [Auto-gear] hi') and not G.known, 'someone else saying it does not count')
+    assert(not hear2('[Auto-gear] Lv75 DRK: 2 slot(s) changed.') and G.known and store.data.autogear.seen, 'auto-gear\'s own line stays in the log')
+    skipped = skipped + 2; menu(); assert(asked('mg'), 'asks as the screen opens')
+    assert(hear2('[MG:A]0|32') and G.shown() and G.locked(5) and not G.locked(0), 'the answer is hidden from the log'); frame()
+    E.open.side, E.open.row = 1, 1; FIRE('menuwind', 'select', 2); local list = E.open.list
+    assert(list[1].lock and list[1].name == 'Lock this slot' and E.open.at > 1, 'the lock is on top, not picked'); frame()
+    E.open.at = 1; frame(); FIRE('menuwind', 'select', 2); assert(asked('mglock main') and G.locked(0) and not E.open.list, 'locked'); frame()
+    skipped = skipped + 5; frame(); assert(not G.locked(0) and G.locked(5), 'no answer: as the server last said')
+    G.toggle(5); assert(asked('mgunlock body')); hear2('[MG:A]0|0'); skipped = skipped + 5; frame(); assert(not G.locked(5), 'the answer stands')
+    -- the mouse: on the padlock it locks, beside it the list opens
+    local mouse, hit = L.mouse, nil; L.mouse = function(id, x, y, w, hh) if id == 'slots1' and hit then local c = hit; return true, true, 0, x + w * c, y + 5 end return mouse(id, x, y, w, hh) end
+    hit = 0.82; frame(); hit = nil; assert(G.locked(0) and not E.open.list, 'a click on the padlock'); hit = 0.4; frame(); hit = nil; assert(E.open.list, 'a click on the name'); L.mouse = mouse
+    hear2('[MG:A]1|1'); E.open.list = nil; FIRE('menuwind', 'select', 2); assert(not G.shown() and not E.open.list[1].lock, 'auto-gear off: no locks'); frame()
+    E.close(); vana.chat.run = run; G.known, G.mask, store.data.autogear.seen = nil, nil, false; for s2 = 0, 15 do WORN[s2] = before[s2] end; WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; JOB = nil
+end
 -- the macro editor
 do
     local X = require('mist.macros'); local hex = function(t) return (t:gsub('.', function(c) return ('%02x'):format(c:byte()) end)) end
@@ -486,6 +520,26 @@ do
     show('handover'); FIRE('handover', 'select', 1); local bag = {}; for a, b in pairs(GAME.inventor) do bag[a] = b end; bag.cursor = 1; bag.rows = { { id = 1, text = '', x = 203, y = 54, w = 132, h = 16, drawn = true } }; bag.x, bag.w = 200, 182; bag.lines = { { text = 'Harvester', x = 221, y = 54, w = 73, h = 16 } }; WIN.inventor = bag; FIRE('inventor', 'select', 1); assert(Z.ids.handover[1] == 903)
     local hand = {}; for a, b in pairs(GAME.handover) do hand[a] = b end; hand.cursor = 1; WIN = { handover = hand, iteminfo = { name = 'iteminfo', x = 130, y = 240, w = 366, h = 72, drawn = true, rows = {}, lines = { { text = 'Tuna Sushi', x = 181, y = 244, w = 80, h = 16 } } } }; go(4); assert(Z.ids.handover[1] == 906, 'the game knows best')
     WIN = {}; go(6); assert(not Z.ids.handover[1])
+    -- what doesn't stack has no number on it in the game's window: it still shows, once the bag has closed on it
+    do
+        local function sack(i, name) local b = {}; for a, c in pairs(GAME.inventor) do b[a] = c end; b.cursor = i; b.rows, b.lines = {}, {}
+            for q, m in ipairs({ 'Sole Sushi', name }) do b.rows[q] = { id = q, text = '', x = 203, y = 36 + 18 * q, w = 132, h = 16, drawn = true }; b.lines[q] = { text = m, x = 221, y = 36 + 18 * q, w = 73, h = 16 } end; b.x, b.w = 200, 182; return b end
+        local hand = {}; for a, b in pairs(GAME.handover) do hand[a] = b end; hand.cursor, hand.focused, hand.lines = 1, true, {}; for _, l in ipairs(GAME.handover.lines) do if l.text:find('%a') or l.y < 68 then hand.lines[#hand.lines + 1] = l end end
+        WIN = {}; go(6); WIN = { handover = hand }; go(3); hear_text(); assert(said.Empty, 'nothing in it yet')
+        -- as recorded: the bag's list is up beside the slots the whole time, only the keys go from one to the other
+        local function both(in_bag, i) local h2, b2 = setmetatable({ focused = not in_bag }, { __index = hand }), sack(i or 1, 'Harvester'); b2.focused = in_bag; WIN = { handover = h2, inventor = b2 } end
+        local slot; local real_item = L.item
+        L.item = function (d2, id, x, y, z) if z > 40 then slot = id end return real_item(d2, id, x, y, z) end
+        local function see() slot = nil; go(); return slot end
+        both(false); go(3); assert(not see(), 'empty, with the bag beside it')
+        FIRE('handover', 'select', 1); both(true); go(3); FIRE('inventor', 'select', 2); go(2); assert(not see(), 'not before it is taken'); both(false); go(2); assert(see() == 903, 'an item without a number is there')
+        FIRE('handover', 'select', 1); both(true); go(3); FIRE('inventor', 'cancel', 1); both(false); go(2); assert(see() == 903, 'only looked')
+        FIRE('handover', 'select', 1); both(true); go(3); FIRE('inventor', 'select', 1); go(2); FIRE('inventor', 'cancel', 1); both(false); go(2); assert(see() == 903, 'refused, backed out: the one before stays')
+        FIRE('handover', 'select', 2); both(true); go(3); both(false); FIRE('inventor', 'select', 2); go(2); assert(Z.put[2] and Z.ids.handover[2] == 903, 'heard once the keys are back already')
+        L.item = real_item
+        WIN = {}; go(6); WIN = { handover = hand }; go(3); hear_text(); assert(said.Empty and not said.Harvester, 'the next trade starts empty')
+        WIN = {}; go(6)
+    end
     -- OK stands over Cancel beside the slots, where the game's arrow keys look for it
     for _, w in ipairs({ 'trade', 'handover', 'delivery' }) do
         local at = {}; show(w); out = function(k, a, b, c, d, e, t) if k == 'TXT' and (t == 'OK' or t == 'Cancel') then at[t] = { tonumber(c), tonumber(d) } end end; go(); out = function() end
@@ -743,5 +797,27 @@ do -- our own items (in the game's files, not VanaCore's tables), like the Bulwa
     local found = false; for _, r in ipairs(list) do if r.id == 64997 then found = true end end
     assert(found, 'the Bulwark is offered for the off hand')
     vana.log, vana.game.item = oldlog, oldgame
+end
+do  -- cooldowns
+    local CD, d = require('mist.cooldowns'), store.data
+    local o = d.cooldowns; WIN, TYPED = {}, nil; CD.forget(); CD.used = {}
+    vana.game.abilities = function() return bits(224, { 512 + 35, 512 + 31, 512 + 184, 512 + 189 }) end
+    local function at_(sec, ab, sp) skipped = skipped + sec; RECAST = { abilities = ab or {}, spells = sp or {} }; frame() end
+    local function names() local l = {}; for _, r in ipairs(CD.rows) do l[#l + 1] = r.name .. (r.ready and '!' or '') end return table.concat(l, ',') end
+    at_(1, {}); assert(names() == '', 'nothing used: ' .. names())
+    at_(1, { [5] = 60 * 30, [1] = 60 * 300, [87] = 60 * 60 }, { [1] = 60 * 5 }); assert(names() == 'Cure,Provoke,Berserk', 'soonest first, and only what you have: ' .. names())
+    assert(math.abs(CD.rows[2].now - 30) < 0.2 and CD.time(171) == '2:51' and CD.time(9.2) == '10' and CD.time(7200) == '2:00:00')
+    at_(4, { [5] = 60 * 26, [1] = 60 * 296 }, { [1] = 60 }); at_(1, { [5] = 60 * 25, [1] = 60 * 295 }); assert(names() == 'Cure!,Provoke,Berserk', 'ready for a moment: ' .. names())
+    at_(4, { [5] = 60 * 21, [1] = 60 * 291 }); assert(names() == 'Provoke,Berserk', 'and then gone: ' .. names()); assert(CD.rows[1].full == 30, 'the bar knows the whole wait')
+    at_(1, { [1] = 60 * 290 }); assert(names() == 'Berserk', 'gone early (another job): no Ready')
+    at_(1, { [216] = 60 * 60 }); assert(names() == 'Sambas', 'a shared timer: ' .. names())
+    for _, f in ipairs(h.text_in) do f({ mode = 28, message = 'Adventurer uses Haste Samba.' }) end
+    at_(1, { [216] = 60 * 59 }); assert(names() == 'Haste Samba', 'the one you used: ' .. names())
+    at_(1, {}, { [1010] = 60 * 200 }); assert(names() == '', 'trusts are off'); o.trusts = true; at_(1, {}, { [1010] = 60 * 199 }); assert(names() == 'Zeid II'); o.trusts = false
+    o.least = 40; CD.forget(); at_(1, { [5] = 60 * 30, [1] = 60 * 300 }); assert(names() == 'Berserk', 'short ones left out'); o.least = 0
+    o.rows = 1; at_(1, { [5] = 60 * 29, [1] = 60 * 299 }); o.rows = 6; o.grow_up = true; at_(1, { [5] = 60 * 28 }); o.grow_up = false
+    assert(cmd({ command = '/mist cooldowns' }) and not o.on); CD.rows = {}; at_(1, { [5] = 60 * 27 }); assert(#CD.rows == 0, 'turned off'); cmd({ command = '/mist cooldowns' }); assert(o.on)
+    require('mist.layout').edit = true; CD.forget(); at_(1, {}); assert(#CD.rows == 3, 'an example while moving'); require('mist.layout').edit = false
+    RECAST = nil; frame(); RECAST = { abilities = {}, spells = {} }
 end
 io.stderr:write('ALL TESTS PASSED\n')

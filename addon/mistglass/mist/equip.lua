@@ -1,6 +1,6 @@
 -- The equipment screen: your character in the middle (the game's own model, the camera brought round to its front), the
 -- sixteen slots at its sides, what you can wear, and what a change would do before you make it.
-local L, S = require('mist.lib'), require('mist.list')
+local L, S, G = require('mist.lib'), require('mist.list'), require('mist.locks')
 local bit = require('bit')
 local E = { open = nil }
 -- the game's slot numbers, as the two columns show them
@@ -49,7 +49,7 @@ end
 local cache = {}
 local WORDS = { DEF = 'Defense', ATT = 'Attack', ACC = 'Accuracy', RATT = 'Ranged Attack', RACC = 'Ranged Accuracy', EVA = 'Evasion', MATT = 'Magic Attack', MACC = 'Magic Accuracy' }
 local function numbers(e)
-    if not e or e.none then return {} end
+    if not e or e.none or e.lock then return {} end
     local key = e.id .. ':' .. tostring(e.extra)
     if cache[key] then return cache[key] end
     local out, i = {}, L.itemdata(e.id) or {}
@@ -201,7 +201,7 @@ function E.act(what)
         elseif what == 'left' then q.at = math.max(1, q.at - 8) elseif what == 'right' then q.at = math.min(n, q.at + 8)
         elseif what == 'select' then
             local e = q.list[q.at]
-            if e and not e.on then wear(slot(), e); q.flash = os.clock() end
+            if e and e.lock then G.toggle(slot()) elseif e and not e.on then wear(slot(), e); q.flash = os.clock() end
             q.list = nil
         end
     elseif what == 'up' then q.row = (q.row - 2) % 8 + 1 elseif what == 'down' then q.row = q.row % 8 + 1
@@ -210,6 +210,10 @@ function E.act(what)
         local ok, list = pcall(E.fits, slot(), E.st)
         if not ok then vana.log('mistglass equip: ' .. tostring(list)); list = {} end
         q.at, q.first, q.none = 1, 1, nil
+        if G.shown() and (#list > 0 or worn(slot())) then          -- auto-gear's lock on top, never the one picked first
+            table.insert(list, 1, { lock = true, name = G.locked(slot()) and 'Unlock this slot' or 'Lock this slot' })
+            q.at = list[2] and 2 or 1
+        end
         for i, e in ipairs(list) do if e.on then q.at = i end end
         if #list > 0 then q.list, q.born = list, os.clock() else q.none = os.clock() end
     end
@@ -230,6 +234,7 @@ function E.show()
     end
     local ok, why = pcall(camera_on, q)
     if not ok then vana.log('mistglass equip: ' .. tostring(why)) end
+    G.ask()
     vana.log('mistglass equip: open')
 end
 function E.events()
@@ -264,6 +269,7 @@ function E.help()
     if q.none and os.clock() - q.none < 1.8 then return 'You have nothing you can wear there.' end
     local e = q.list and q.list[q.at] or worn(slot())
     if e and e.none then return 'Take off what you wear there.' end
+    if e and e.lock then return G.locked(slot()) and 'Auto-gear may change this slot again.' or 'Auto-gear will leave this slot alone until you unlock it.' end
     local i = e and L.itemdata(e.id)
     return i and ((i.description or '') ~= '' and i.description:gsub('%s+', ' ') or i.name) or 'Nothing worn there.'
 end
@@ -276,7 +282,7 @@ function E.draw(dl, st, sw, sh, scale)
     local up = false
     for _, n in ipairs({ 'menuwind', 'socialme' }) do local ok, w = pcall(vana.gameui.window, n); if ok and w and not w.closing then up = true end end
     if up then q.seen = now elseif now - q.seen > 0.4 then E.close('the menu closed'); return end
-    keys(q)
+    keys(q); G.tick()
     if E.open ~= q then return end
     local ok, why = pcall(camera, q, sh)
     if not ok then vana.log('mistglass equip: camera, ' .. tostring(why)); camera_off(q) end
@@ -307,12 +313,16 @@ function E.draw(dl, st, sw, sh, scale)
         local x = X[side]
         box(dl, x, y, w, h, k)
         plaque(dl, side == 1 and 'Arms & Jewels' or 'Armor', x, y, w, k)
-        local hover, click, _, _, my = L.mouse('slots' .. side, x, y + 22 * k, w, 8 * rh)
+        local hover, click, _, mx2, my = L.mouse('slots' .. side, x, y + 22 * k, w, 8 * rh)
+        local locks = G.shown()
         for r = 1, 8 do
             local s, ry = SIDES[side][r], y + 22 * k + (r - 1) * rh
             local on = q.side == side and q.row == r
             if on then L.three(dl, 'glass/select', x - 10 * k, ry - 2 * k, w + 20 * k, rh + 4 * k, 0.11, 1.38, q.list and 0.6 or 0.92 + 0.08 * math.sin(now * 4)) end
-            if hover and my >= ry and my < ry + rh then
+            local at_lock = locks and hover and my >= ry and my < ry + rh and mx2 >= x + w - 114 * k
+            if at_lock then
+                if click then q.side, q.row, q.list = side, r, nil; G.toggle(s) end
+            elseif hover and my >= ry and my < ry + rh then
                 if not on then L.image(dl, 'glass/row_pick', x + 14 * k, ry, w - 28 * k, rh, 0.5) end
                 if click then q.side, q.row, q.list = side, r, nil; E.act('select') end
             end
@@ -321,7 +331,8 @@ function E.draw(dl, st, sw, sh, scale)
             dl:AddRectFilled({ x + 50 * k, ry + 9 * k }, { x + 94 * k, ry + 53 * k }, L.rgba(0.01, 0.05, 0.11, 0.65), 5 * k)
             if e then L.item(dl, e.id, x + 51 * k, ry + 10 * k, 42 * k) end
             L.text(dl, NAMES[s], x + 108 * k, ry + 6 * k, 21 * k, L.GOLD)
-            L.text(dl, n and fit(n, 28 * k, w - 160 * k) or 'Empty', x + 108 * k, ry + 25 * k, 28 * k, n and (on and L.WHITE or L.SOFT) or L.GREY)
+            L.text(dl, n and fit(n, 28 * k, w - (locks and 222 or 160) * k) or 'Empty', x + 108 * k, ry + 25 * k, 28 * k, n and (on and L.WHITE or L.SOFT) or L.GREY)
+            if locks then G.draw(dl, x + w - 84 * k, ry + rh / 2, 34 * k, G.locked(s), at_lock) end
         end
     end end
     if q.list then
@@ -340,9 +351,9 @@ function E.draw(dl, st, sw, sh, scale)
                 if i ~= q.at then L.image(dl, 'glass/row_pick', x + 14 * k, ry, w - 28 * k, lh, 0.5) end
                 if click then pick = i end
             end
-            if e.none then L.image(dl, 'menu/exit', x + 50 * k, ry + 7 * k, 34 * k, 34 * k) else L.item(dl, e.id, x + 50 * k, ry + 6 * k, 36 * k) end
+            if e.lock then G.draw(dl, x + 67 * k, ry + lh / 2, 32 * k, G.locked(slot()), true) elseif e.none then L.image(dl, 'menu/exit', x + 50 * k, ry + 7 * k, 34 * k, 34 * k) else L.item(dl, e.id, x + 50 * k, ry + 6 * k, 36 * k) end
             L.text(dl, fit(e.name, 28 * k, w - 220 * k), x + 98 * k, ry + 8 * k, 28 * k, i == q.at and L.WHITE or L.SOFT)
-            if e.on then L.text(dl, 'Worn', x + w - 54 * k, ry + 11 * k, 23 * k, L.GOLD, 1) elseif not e.none then L.text(dl, 'Lv ' .. e.level, x + w - 54 * k, ry + 11 * k, 23 * k, L.SOFT, 1) end
+            if e.on then L.text(dl, 'Worn', x + w - 54 * k, ry + 11 * k, 23 * k, L.GOLD, 1) elseif not e.none and not e.lock then L.text(dl, 'Lv ' .. e.level, x + w - 54 * k, ry + 11 * k, 23 * k, L.SOFT, 1) end
         end
         if q.first > 1 then L.image(dl, 'glass/scroll_up', x + w / 2 - 11 * k, y + 8 * k, 22 * k, 13 * k) end
         if q.first + count - 1 < n then L.image(dl, 'glass/scroll_down', x + w / 2 - 11 * k, y + ph - 21 * k, 22 * k, 13 * k) end
@@ -353,7 +364,8 @@ function E.draw(dl, st, sw, sh, scale)
     local x, py, p = (sw - pw) / 2, sh - 138 * k - 26 * k, st.player or {}
     box(dl, x, py, pw, ph, k)
     local e = q.list and q.list[q.at]
-    if e then
+    if e and e.lock then L.text(dl, E.help(), x + pw / 2, py + 50 * k, 30 * k, L.SOFT, 0.5)
+    elseif e then
         local diff = E.compare(worn(slot()), e)
         if e.on or #diff == 0 then L.text(dl, e.on and 'You are wearing this.' or 'No change to your numbers.', x + pw / 2, py + 50 * k, 30 * k, L.SOFT, 0.5) end
         local cw = (pw - 80 * k) / 4
