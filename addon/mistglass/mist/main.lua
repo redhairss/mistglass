@@ -9,10 +9,10 @@ local PR = require('mist.prestige')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
 local GL = require('mist.locks')
-local D = require('mist.cooldowns')
+local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
 PR.on_seen = function () if not store.data.prestige.seen then store.data.prestige.seen = true; store:save() end end
-local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input', 'logwindo', 'fulllog' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' } }
+local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input', 'logwindo', 'fulllog' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' }, vitals = { 'gaugewin' } }
 
 local function claim()       -- the game's own windows: hidden while ours is on, back when it's off or unloaded
     for piece, windows in pairs(PIECES) do
@@ -48,6 +48,8 @@ local function read()
     end
     local p = g.player()
     st.player, st.name = p, first.name
+    local self = first.target_index ~= 0 and g.entity(first.target_index)
+    st.race = self and self.race or st.race
     if p and (p.main_job_level or 0) > 0 then B.track(p) end
     st.mine, st.left, st.slot, st.hp_max = {}, {}, {}, p and p.hp_max
     if p then
@@ -74,6 +76,12 @@ local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes 
     local o = store.data[name]
     if not o.on or failed[name] then return end
     local x, y, w, h, k = Y.box(store.data, name, sw, sh)
+    if name == 'help' and store.data.vitals.on and not failed.vitals and not Y.edit then      -- the help line never runs across the portrait
+        local vx, vy, vw, vh = Y.box(store.data, 'vitals', sw, sh)
+        if x < vx + vw and x + w > vx and y < vy + vh and y + h > vy then
+            if vx + vw / 2 < sw / 2 then x = vx + vw + 6 * k elseif vy + vh / 2 < sh / 2 then y = vy + vh else y = vy - h end
+        end
+    end
     L.a = o.alpha
     local ok, why = pcall(fn, dl, x, y, k, st, o, w, h, Y.edit)
     L.a = 1
@@ -180,6 +188,7 @@ vana.on('present', function ()
     else
     if not Y.edit then pcall(PR.draw_name, dl, st, store.data.prestige) end
     piece('map', M.draw, dl, sw, sh)
+    piece('vitals', V.draw, dl, sw, sh)
     piece('party', H.party, dl, sw, sh)
     piece('target', H.target, dl, sw, sh)
     piece('status', H.status, dl, sw, sh)
@@ -225,12 +234,15 @@ vana.on('present', function ()
     end
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
     R.draw(dl, sw, sh)
+    C.me, C.race = st.name, st.race
     C.draw(store.data, sw, sh, save, reclaim)
+    C.file(store.data, save)
 end)
 
 vana.on('command', function (e)
     local a = e.command:lower():match('^/mist%s*$') and '' or e.command:lower():match('^/mist%s+(%S+)')
     if not a then return end
+    if a == 'portrait' then a = 'vitals' end
     if a == '' or a == 'config' then C.open[1] = not C.open[1]; if not C.open[1] then Y.edit = false end
     elseif a == 'edit' or a == 'move' then Y.edit = not Y.edit; C.open[1] = Y.edit or C.open[1]
     elseif a == 'update' then U.start(store.data, say, save)
@@ -240,6 +252,6 @@ vana.on('command', function (e)
     elseif a == 'prestige' then if PR.open then PR.close() else PR.show() end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | help (on or off), /mist ah (auction house), /mist prestige, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | portrait | help (on or off), /mist ah (auction house), /mist prestige, /mist update, /mist reset') end
     return true
 end)

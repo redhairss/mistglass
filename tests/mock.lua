@@ -87,6 +87,18 @@ local ent = { GetSpawnFlags = function(_, i) return foe[i] and 0x10 or 0 end, Ge
 AshitaCore = { GetMemoryManager = function() return { GetEntity = function() return ent end, GetCastBar = function() return { GetPercent = function() return PCT end } end } end }
 local L = require('mist.lib')
 L.load = function(f) local x = raw_open(dir .. '/' .. fix(f)); if not x then return nil end; x:close(); return { ptr = fix(f) } end
+-- portraits: real files, in a pretend VanaCore folder (PORTRAITS), decoded by the renderer
+local PF = require('mist.portrait'); PORTRAITS = os.getenv('PORTRAITS') or '/nonexistent'; DECODED = 0
+vana.paths = vana.paths or {}; vana.paths.install = vana.paths.install or PORTRAITS
+PF.dir = function() return PORTRAITS .. '/settings/addons/mistglass/portraits' end
+PF.decode = function(d, w, h) DECODED = DECODED + 1; local n = os.tmpname(); local f = raw_open(n, 'wb'); f:write(d); f:close(); return { ptr = n, tw = w, th = h } end
+function REALFS() vana.fs = {}
+vana.fs.list = function(d, filter) assert(filter == '', 'the filter is a regular expression'); local t, p = {}, io.popen('ls "' .. d .. '" 2>/dev/null'); for l in p:lines() do t[#t + 1] = l end p:close(); return t end
+vana.fs.exists = function(f) local x = raw_open(fix(f)); if x then x:close() end return x ~= nil end
+vana.fs.create_dir = function(d) return os.execute('mkdir -p "' .. fix(d) .. '"') and true end; vana.fs.is_dir = function() return true end
+vana.fs.write = function(f, b) local x = raw_open(fix(f), 'wb'); if not x then return nil, 'no' end x:write(b); x:close(); return true end
+end
+imgui.GetCursorScreenPos = function() return 700, 300 end; imgui.GetWindowDrawList = function() return dl end
 require('mist.main')
 for _, f in ipairs(h.load) do f() end
 -- a party effects packet, as the server lays it out
@@ -291,6 +303,14 @@ if arg[2] == 'cooldowns' then        -- cooldowns [own]: used skills, at the def
     vana.game.abilities = function() return bits(224, { 512 + 35, 512 + 31, 512 + 49, 512 + 51, 512 + 23 }) end
     RECAST = { abilities = { [5] = 60 * 30, [1] = 60 * 300, [0] = 60 * 7200, [87] = 60 * 25 }, spells = { [252] = 60 * 45 } }; skipped = 1; frame(); skipped = 24; RECAST = { abilities = { [5] = 60 * 7, [1] = 60 * 277, [0] = 60 * 7177, [87] = 60 }, spells = { [252] = 60 * 22 } }; frame()
     skipped = 25.2; RECAST = { abilities = { [5] = 60 * 5.8, [1] = 60 * 275.8, [0] = 60 * 7175 }, spells = { [252] = 60 * 21 } }; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'portrait' then         -- portrait [own|low]: the corner, at the default places or at 72% with moved pieces
+    local d = store.data; JOB = 8; REALFS(); PF.refresh(); vana.gamedata.jobs[1] = { short = 'WAR' }
+    if arg[3] then d.scale = 0.72; d.map.x, d.map.y, d.map.scale = -124, 50, 1.05; d.party.x, d.party.y = -20, -186; d.target.y = 180; d.chat.x, d.chat.y = 30, -11; d.status.ax, d.status.x, d.status.y = 0.5, -102, 70; d.help.x, d.help.y = 0, 100 end
+    local c0 = vana.game.container; vana.game.container = function(b) local r = c0(b); if b == 0 then r[0] = { id = 65535, count = 1284630 } end return r end
+    if arg[3] == 'low' then party.members[1].hp, party.members[1].hpp, party.members[1].tp = 212, 16, 2350 end
+    if arg[4] == 'menu' then WIN = {}; place_small(); win('menuwind', MAIN, 6) end
+    skipped = 1; for i = 1, 40 do skipped = skipped + 0.1; frame() end out('CUT'); frame(); return
 end
 if arg[2] ~= 'test' then return end
 out = function() end
@@ -819,5 +839,49 @@ do  -- cooldowns
     assert(cmd({ command = '/mist cooldowns' }) and not o.on); CD.rows = {}; at_(1, { [5] = 60 * 27 }); assert(#CD.rows == 0, 'turned off'); cmd({ command = '/mist cooldowns' }); assert(o.on)
     require('mist.layout').edit = true; CD.forget(); at_(1, {}); assert(#CD.rows == 3, 'an example while moving'); require('mist.layout').edit = false
     RECAST = nil; frame(); RECAST = { abilities = {}, spells = {} }
+end
+do  -- the portrait, its bars and gil
+    local VT, d, o = require('mist.vitals'), store.data, store.data.vitals
+    local tmp, ofs = os.tmpname(), vana.fs; os.remove(tmp); PORTRAITS = tmp; REALFS(); PF.refresh(); WIN, TYPED = {}, nil
+    local dir, old = PF.dir(), out
+    local art = raw_open(arg[1] .. '/art/portraits/mage.png', 'rb'):read('*a')
+    local function put(n, b) vana.fs.create_dir(dir); assert(vana.fs.write(dir .. '/' .. n, b)); PF.refresh() end
+    local function shot(sec) local t, p = {}, {}; skipped = skipped + (sec or 1); out = function(kind, a, ...) if kind == 'TXT' then t[select(5, ...)] = true elseif kind == 'IMG' then p[#p + 1] = { a, ... } end end; frame(); out = old; return t, p end
+    assert(o.on and V.gaugewin, "the game's own HP window is hidden")
+    vana.game.container = function(b) return b == 0 and { capacity = 81, [0] = { id = 65535, count = 1284630 } } or {} end
+    VT.reset(); shot(); local t = shot(); assert(t['1,284,630'] and t.HP and t.MP and t.TP and t.Adventurer, 'name, bars and gil')
+    o.gil = false; assert(not shot()['1,284,630']); o.gil = true
+    -- which picture
+    assert(PF.which('', 'Nobody', 8) == 'giant' and PF.which('', nil, nil) == 'swordsman' and PF.which('mage', 'x', 8) == 'mage' and PF.which('mine/gone.png', 'x', 3) == 'knight')
+    put('ADVENTURER.png', art); assert(PF.which('', 'Adventurer', 3) == 'mine/ADVENTURER.png', 'named after the character')
+    put('notes.txt', 'hello'); assert(#PF.mine() == 1, 'only pictures')
+    -- your own picture: copied, never over another one, and the wrong files are refused with a reason
+    local src = tmp .. '-src'; vana.fs.create_dir(src); vana.fs.write(src .. '/my face (1).png', art)
+    local pick = assert(PF.add(src .. '/my face (1).png')); assert(pick == 'mine/my face _1_.png', pick)
+    assert(PF.add(src .. '/my face (1).png') == pick, 'the same picture is not copied twice')
+    vana.fs.write(src .. '/my face (1).png', art .. ' '); assert(PF.add(src .. '/my face (1).png') == 'mine/my face _1_-2.png', 'another of that name keeps both')
+    vana.fs.write(src .. '/bad.png', 'not a picture'); local n, why = PF.add(src .. '/bad.png'); assert(not n and why:find('PNG, JPG or BMP'))
+    n, why = PF.add(src .. '/x.gif'); assert(not n and why:find('only PNG')); n, why = PF.add(src .. '/none.png'); assert(not n and why:find('opened'))
+    local sz = PF.size; PF.size = function() return 9000, 9000 end; n, why = PF.add(src .. '/my face (1).png'); assert(not n and why:find('too big')); PF.size = sz
+    local dec = PF.decode; PF.decode = function() return nil end; n, why = PF.add(src .. '/my face (1).png'); assert(not n and why:find('cannot open')); PF.decode = dec
+    -- the button: the file window opens after the settings are drawn; cancelling changes nothing
+    local CF, asked = require('mist.config'), 0
+    vana.ui.open_file = function() asked = asked + 1; return nil end; CF.open[1] = true; UI.press['Use my own picture...'] = true; frame(); UI.press = {}
+    assert(asked == 1 and o.picture == '', 'cancelled'); vana.ui.open_file = function() return src .. '/my face (1).png' end
+    UI.press['Use my own picture...'] = true; local s0 = saves; frame(); UI.press = {}; assert(o.picture == 'mine/my face _1_-2.png' and saves > s0, 'picked and kept')
+    vana.ui.open_file = function() error('no window') end; UI.press['Use my own picture...'] = true; frame(); UI.press = {}; assert(PF.note:find('folder instead')); CF.open[1] = false; frame()
+    -- read once, not every frame; again at another size
+    shot(); local n0 = DECODED; for i = 1, 20 do shot(0.1) end; assert(DECODED == n0, 'decoded once'); d.scale = 0.5; shot(1); assert(DECODED == n0 + 1, 'and again at a new size'); d.scale = 1; shot(1)
+    -- a deleted or broken pick falls back; the crop stays inside the picture
+    put('my face _1_-2.png', 'broken'); PF.drop(true); local _, p = shot(); assert(o.on and #p > 0); o.picture = ''
+    for _, wh in ipairs({ { 100, 100 }, { 1600, 900 }, { 300, 1200 } }) do for _, z in ipairs({ 1, 2.5, 4 }) do for _, at in ipairs({ 0, 0.5, 1 }) do
+        local u0, v0, u1, v1 = PF.crop({ w = wh[1], h = wh[2] }, z, at, 1 - at); assert(u0 >= -1e-9 and v0 >= -1e-9 and u1 <= 1 + 1e-9 and v1 <= 1 + 1e-9 and math.abs((u1 - u0) * wh[1] - (v1 - v0) * wh[2]) < 0.01, 'a true square') end end end
+    -- knocked out, no MP, full TP, no player yet
+    local m = party.members[1]; local k = { m.hp, m.hpp, m.mp, m.mpp, m.tp }; m.hp, m.hpp, m.mp, m.mpp, m.tp = 0, 0, 0, 0, 3000; shot(); m.hp, m.hpp, m.mp, m.mpp, m.tp = unpack(k)
+    local pl = vana.game.player; vana.game.player = function() return nil end; shot(); vana.game.player = pl; vana.game.container = function() error('no') end; shot(); shot()
+    assert(cmd({ command = '/mist portrait' }) and not o.on and not V.gaugewin, "off: the game's own is back"); cmd({ command = '/mist portrait' }); assert(o.on and V.gaugewin)
+    -- icons nobody moved make room once; moved ones stay
+    local LY = require('mist.layout'); local a = { version = 4, status = { ax = 0, ay = 0, x = 34, y = 70 } }; LY.fill(a); assert(a.status.y == 284); a = { version = 4, status = { ax = 0.5, ay = 0, x = -102, y = 70 } }; LY.fill(a); assert(a.status.y == 70 and a.vitals.on)
+    os.execute('rm -r "' .. tmp .. '" "' .. src .. '"'); vana.fs = ofs
 end
 io.stderr:write('ALL TESTS PASSED\n')

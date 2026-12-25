@@ -3,11 +3,11 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'vitals' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
-    status = { name = 'Status icons', w = 660, h = 148, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 34, y = 70, per_row = 12, timers = true, right = false } },
+    status = { name = 'Status icons', w = 660, h = 148, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 34, y = 284, per_row = 12, timers = true, right = false } },
     map    = { name = 'Minimap',      w = 300, h = 436, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -28, y = 22, range = 110, enemies = true, allies = true, cone = true, zone = true, round = true, real = true, place = true, clock = true, weather = true, pc_time = false } },
     chat   = { name = 'Chat', w = 640, h = 290, d = chat.defaults({ on = true, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -62, width = 640, height = 290, size = 24,
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true }) },
@@ -16,6 +16,7 @@ Y.pieces = {
     xp     = { name = 'XP bar', w = 960, h = 58, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -4, text = true, rate = true } },
     macros = { name = 'Macro bar', w = 1120, h = 84, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -66, glass = 0.96 } },
     cooldowns = { name = 'Cooldowns', w = 300, h = 216, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -30, y = 30, rows = 6, abilities = true, spells = true, trusts = false, flash = true, grow_up = false, least = 0 } },
+    vitals = { name = 'Portrait', w = 600, h = 262, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 14, y = 12, picture = '', zoom = 1, across = 0.5, down = 0.5, flip = false, name = true, job = true, most = true, gil = true } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
@@ -41,6 +42,11 @@ function Y.fill(data)                         -- settings saved by an older vers
     if data.version < 4 then                  -- 0.8: the minimap shows the game's own maps, in a slim ring
         if type(data.map) == 'table' then data.map.round = nil end
         data.version = 4
+    end
+    if data.version < 5 then                  -- 0.10: the portrait has the top left corner; icons nobody moved make room
+        local s = data.status
+        if type(s) == 'table' and s.ax == 0 and s.ay == 0 and s.x == 34 and s.y == 70 then s.y = 284 end
+        data.version = 5
     end
     for k, v in pairs(Y.defaults()) do
         if type(v) == 'table' then

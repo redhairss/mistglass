@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 (24 December 2026)
+
+- Portrait: the top left corner now has your portrait, name, jobs, and HP, MP and TP bars, in place of the game's small HP window.
+- Use your own picture: `/mist` > Portrait > Use my own picture. PNG, JPG or BMP, with zoom and position. It stays on your computer; other players don't see it. Eight ready-made portraits are included.
+- Your gil, under the TP bar.
+- Status icons nobody had moved now sit below the portrait. `/mist edit` moves everything, and `/mist portrait` turns the portrait off and brings the game's own window back.
+
 ## 0.9.4 (24 December 2026)
 
 - Cooldowns: a new piece on the screen lists the abilities and spells you've used that aren't ready yet, soonest first, with the time left and a bar. It says "Ready" for a moment when one is back. Move it with `/mist edit`; how many, Trust spells and more are under `/mist` > Cooldowns.

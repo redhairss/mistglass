@@ -1,5 +1,6 @@
 -- The settings window: /mist, or Config > Mistglass in the game's own menu.
 local imgui, Y, chat = require('imgui'), require('mist.layout'), require('mist.chat')
+local L, F = require('mist.lib'), require('mist.portrait')
 local C = { open = { false } }
 local tab, box = {}, {}
 
@@ -80,6 +81,62 @@ function tab.cooldowns(o)
     c = toggle(o, 'flash', 'Say "Ready" for a moment') or c
     return toggle(o, 'grow_up', 'Fill from the bottom up') or c
 end
+local listed = 0
+function tab.vitals(o)
+    local now, c = os.clock(), false
+    if now - listed > 2 then listed = now; F.refresh() end          -- (pictures put in the folder show up by themselves)
+    local all = { { '', 'Automatic: one of yours named after your character, or one that fits your race' } }
+    for _, n in ipairs(F.mine()) do all[#all + 1] = { 'mine/' .. n, F.stem(n) } end
+    for _, r in ipairs(F.READY) do all[#all + 1] = r end
+    imgui.TextUnformatted('Pick a portrait')
+    local z, u = 84 * C.unit, C.unit
+    for i, r in ipairs(all) do
+        if (i - 1) % 6 > 0 then imgui.SameLine() end
+        local x, y = imgui.GetCursorScreenPos()
+        local hit = imgui.InvisibleButton('pick' .. i, { z, z })
+        local over, dl = imgui.IsItemHovered(), imgui.GetWindowDrawList()
+        local on = o.picture == r[1]
+        dl:AddRectFilled({ x, y }, { x + z, y + z }, L.rgba(0.02, 0.09, 0.17, 1), 0)
+        local t, why = F.get('small' .. i, r[1] ~= '' and r[1] or F.which('', C.me, C.race), z)
+        if t then
+            local u0, v0, u1, v1 = F.crop(t, 1, 0.5, 0.5)
+            dl:AddImage(t.ptr, { x + 2 * u, y + 2 * u }, { x + z - 2 * u, y + z - 2 * u }, { u0, v0 }, { u1, v1 }, L.rgba(1, 1, 1, (on or over) and 1 or 0.75))
+        end
+        if r[1] == '' then
+            dl:AddRectFilled({ x + 2 * u, y + z - 24 * u }, { x + z - 2 * u, y + z - 2 * u }, L.rgba(0.02, 0.06, 0.13, 0.85), 0)
+            L.text(dl, 'Auto', x + z / 2, y + z - 24 * u, 20 * u, L.WHITE, 0.5)
+        end
+        if on or over then dl:AddRect({ x, y }, { x + z, y + z }, on and L.rgba(1, 0.86, 0.45, 1) or L.rgba(0.5, 0.9, 1, 0.9), 0) end
+        if over then imgui.SetTooltip(why and (r[2] .. ': ' .. why) or r[2]) end
+        if hit and not on then o.picture, o.zoom, o.across, o.down, o.flip = r[1], 1, 0.5, 0.5, false; c = true end
+    end
+    if imgui.Button('Use my own picture...') then C.wants_file = true end
+    if imgui.IsItemHovered() then imgui.SetTooltip('PNG, JPG or BMP from your computer. The game waits while the file window is open.\nThe picture is copied to your portraits folder and stays on your computer.') end
+    imgui.SameLine(); imgui.TextUnformatted(F.note or 'PNG, JPG or BMP')
+    imgui.TextUnformatted('Or put pictures in VanaCore\\settings\\addons\\mistglass\\portraits')
+    imgui.Separator()
+    c = slide(o, 'zoom', 'Zoom', 1, 4, false, true) or c
+    c = slide(o, 'across', 'Picture left / right', 0, 1, false, true) or c
+    c = slide(o, 'down', 'Picture up / down', 0, 1, false, true) or c
+    c = toggle(o, 'flip', 'Face the other way') or c
+    imgui.Separator()
+    c = toggle(o, 'name', 'Show my name') or c
+    c = toggle(o, 'job', 'Show my jobs and levels') or c
+    c = toggle(o, 'most', 'Show the most HP and MP I can have') or c
+    return toggle(o, 'gil', 'Show my gil') or c
+end
+-- (after the window is drawn: Windows' own file window stops the game until it's closed)
+function C.file(data, save)
+    if not C.wants_file then return end
+    C.wants_file = nil
+    local ok, pick, why = pcall(F.add)
+    if not ok then pick, why = nil, tostring(pick) end
+    if pick then
+        local o = data.vitals
+        o.picture, o.zoom, o.across, o.down, o.flip, F.note = pick, 1, 0.5, 0.5, false, 'Done.'
+        save()
+    elseif why then F.note = "That didn't work: " .. why .. '.' end
+end
 function tab.cast() return false end
 function tab.help() return false end
 function tab.macros(o) return slide(o, 'glass', 'Glass strength', 0, 1, false, true) end
@@ -109,8 +166,10 @@ function tab.chat(o)
 end
 
 function C.draw(data, sw, sh, save, claim)
-    if not C.open[1] then return end
+    if not C.open[1] then if C.was then C.was = nil; F.drop() end return end
+    C.was = true
     local u = sh / 1080
+    C.unit = u
     for i, c in pairs(COLORS) do imgui.PushStyleColor(i, c) end
     imgui.PushStyleVar(ImGuiStyleVar_WindowRounding, 8); imgui.PushStyleVar(ImGuiStyleVar_FrameRounding, 5)
     imgui.SetNextWindowSize({ 560 * u, 520 * u }, 4); imgui.SetNextWindowPos({ sw / 2 - 280 * u, sh / 2 - 260 * u }, 4)

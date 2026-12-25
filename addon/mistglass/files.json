@@ -1,10 +1,10 @@
 {
-"version": "0.9.4",
+"version": "0.10.0",
 "notes": [
-"Cooldowns: a new piece on the screen lists the abilities and spells you've used that aren't ready yet, soonest first, with the time left and a bar. It says \"Ready\" for a moment when one is back. Move it with `/mist edit`; how many, Trust spells and more are under `/mist` > Cooldowns.",
-"Trading with an NPC: items that don't stack no longer show as Empty.",
-"Works with Wayfarer: its tracker and arrow make room while the equipment screen is open.",
-"On a server with auto-gear and its gear locks: a padlock on each slot of the equipment screen. Other servers show nothing new."
+"Portrait: the top left corner now has your portrait, name, jobs, and HP, MP and TP bars, in place of the game's small HP window.",
+"Use your own picture: `/mist` > Portrait > Use my own picture. PNG, JPG or BMP, with zoom and position. It stays on your computer; other players don't see it. Eight ready-made portraits are included.",
+"Your gil, under the TP bar.",
+"Status icons nobody had moved now sit below the portrait. `/mist edit` moves everything, and `/mist portrait` turns the portrait off and brings the game's own window back."
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-4556,
-"137d8c69ad2268750aee741b345677c0475901466d05419799d3699749beee03"
+4780,
+"4e446f7a6de1f93f23f34cdb8f21daccdc45fa64f8d083fe2ff365025ad0ae49"
 ],
 "art/glass/cast.png": [
 67774,
@@ -150,6 +150,10 @@
 "art/glass/title_line.png": [
 53041,
 "f78c1587e39993255dd28e847d5f02214036aa49ef8ea8e075df20bd9acee3b1"
+],
+"art/glass/vitals.png": [
+347824,
+"416b4fdfecefd29e2ecc1a1a23b8d3c7081a49ca6b33725bdcd8fa1a4465cf19"
 ],
 "art/glass/xp.png": [
 22970,
@@ -322,6 +326,38 @@
 "art/menu/trade.png": [
 10312,
 "e1b6022c39f6e605825cd6b463d25e30d7637420d5e9eb784a5abcce2c468c38"
+],
+"art/portraits/archer.png": [
+95811,
+"1046a3c4e318eb884ba00945911042f82362609d643d1ebfc2a9effbb53072de"
+],
+"art/portraits/giant.png": [
+109525,
+"563be655c1f58c336fb45aff6fa45431cf19603b2caae95edd5c836066adaa22"
+],
+"art/portraits/huntress.png": [
+93440,
+"ddc81868755e3d17a133bdc8ffc28afc16b829b9b08307e1811744efb7873ca3"
+],
+"art/portraits/knight.png": [
+98959,
+"54874f6e40800183ac64349b8b79b8db04bd69e92bfa532cca1ea57658d6bcd9"
+],
+"art/portraits/mage.png": [
+97628,
+"5b733fb9632ede080620e447327c4b001328f14e3ff93478ec253facf2576859"
+],
+"art/portraits/ninja.png": [
+91950,
+"f95ca8bfbd4443eafbb629f52037f5c5f0ab0611b3bfcc8917b3c9e2f8510fd6"
+],
+"art/portraits/swordsman.png": [
+92210,
+"2ec4d0c18c6cea6bf5f1948d1201dbcc59e4d370bd7e9ef0aa24cfb971f692ea"
+],
+"art/portraits/wizard.png": [
+85741,
+"7d10e59311cbf7b74b4f2a482c516705b491f94746349a91e09bcaa89f6c3bc8"
 ],
 "art/status/accuracy.png": [
 21581,
@@ -930,6 +966,10 @@
 "art/ui/gambit_g.png": [
 55201,
 "6d31db908837ad0ba1e24425dae35568037bd35e8dadc1b10fede94e6bb84084"
+],
+"art/ui/gil.png": [
+10455,
+"eaa44eced91f9d4a4229ac1a112838ed151d681a1328e3c22b21ba4d487e2530"
 ],
 "art/ui/icon_frame.png": [
 57551,
@@ -2184,8 +2224,8 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-10408,
-"72617616059322c21777468affa3978c078bad977fb235f419c54e28b206e932"
+13883,
+"8893b21bdf56efba11f864b363f1086bf234ca52eeb5420e08f146a40205b1fd"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2208,8 +2248,8 @@
 "d965201c7c559132d5e9e8dd2ab365b91df6731fc8f8980fefbafa52381de22a"
 ],
 "mist/layout.lua": [
-7996,
-"907fd2f645f6a10f1fcb6e8c350c8a8298e755f72d5efebcf97c20aaa14c0036"
+8538,
+"b8932f49783f2cfb9860642aa49c38a405fcd738f9adf03fb356f322bf4d4209"
 ],
 "mist/lib.lua": [
 12750,
@@ -2228,8 +2268,8 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-14632,
-"7c3df3ab3452a060786be46be41294dde247e2229f8e9e4e0c5155602c4e2625"
+15421,
+"bc9eb2cb22ab5e1e53c0c2582581853efe22edc0b26dd7f1da2f6498c7bdeb1c"
 ],
 "mist/menu.lua": [
 20650,
@@ -2246,6 +2286,10 @@
 "mist/pi.lua": [
 8542,
 "3813d3d89669f7bcd0ce266d52483ea3fa6ba522cab8c0ccf49dc9f6e781dde8"
+],
+"mist/portrait.lua": [
+8165,
+"76f6c43d549bf1dcf8c38b5058582f3c59a138ed72cf062d2549327256e6ad90"
 ],
 "mist/prestige.lua": [
 16722,
@@ -2271,9 +2315,13 @@
 12983,
 "f4c02c4e588a1456cbc0686e663973bb95b68f6aea9191a7b9fa910b4c5d29f7"
 ],
+"mist/vitals.lua": [
+5793,
+"44be7e688e080a9a35f4989dfd15580a50b4874043c212283651293b625bacbd"
+],
 "mistglass.lua": [
-536,
-"54fef5b9f1be58e3995bb5a30d2168d10e108156b59ed13baaecfb6c4a31b758"
+537,
+"5ba07efaebf0b409ab335d460df5a60e7414ee42cae7a8b60794e235debfb153"
 ]
 }
 }
