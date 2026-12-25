@@ -19,6 +19,7 @@ function dl:AddRectFilledMultiColor(a, b, c, _, d) out('GRAD', a[1], a[2], b[1],
 function dl:AddRect(a, b, c) for _, l in ipairs({ { a[1], a[2], b[1], a[2] + 2 }, { a[1], b[2] - 2, b[1], b[2] }, { a[1], a[2], a[1] + 2, b[2] }, { b[1] - 2, a[2], b[1], b[2] } }) do out('RECT', l[1], l[2], l[3], l[4], c, 0) end end
 function dl:AddCircleFilled(c, r, col) out('RECT', c[1] - r, c[2] - r, c[1] + r, c[2] + r, col, r) end
 function dl:AddTriangleFilled(a, b, c, col) out('TRI', a[1], a[2], b[1], b[2], c[1], c[2], col) end
+function dl:AddLine(a, b, c, w) local dx, dy = b[1] - a[1], b[2] - a[2]; local n = math.max(0.01, math.sqrt(dx * dx + dy * dy)); local ox, oy = -dy / n * (w or 1) / 2, dx / n * (w or 1) / 2; out('TRI', a[1] + ox, a[2] + oy, a[1] - ox, a[2] - oy, b[1] + ox, b[2] + oy, c); out('TRI', b[1] + ox, b[2] + oy, b[1] - ox, b[2] - oy, a[1] - ox, a[2] - oy, c) end
 UI = { press = {}, set = {}, drag = nil, wheel = 0, depth = 0, colors = 0, vars = 0 }
 local now_win
 local imgui = { GetForegroundDrawList = function() return dl end,
@@ -367,6 +368,7 @@ function SQUAD_SERVER()
                 local sets = rest == 'PLD' and { { 107, 'PLD Tank - Leveling', 14 }, { 207, 'PLD Tank - BCNM', 17 }, { 507, 'PLD Library - EXP', 22 }, { 607, 'PLD Tank - Boss Rush', 16 }, { 707, 'PLD Tank - Dynamis', 15 } } or {}
                 if rest == 'PLD' then for _, n in ipairs({ 1, 2, 3 }) do local x = F.made[n]; if x then g('set', n, 'PLD', #x.rules, 'o', x.rev, 'user.' .. n, x.name) end end end
                 if F.others and rest == 'WHM' then sets = { { 901, 'WHM Healer - Leveling', 9 }, { 902, 'WHM Healer - BCNM', 9 }, { 903, 'WHM Cleave - Leveling', 9 } } end
+                if F.sets then sets = F.sets[rest] or {} end
                 local made = 0; if rest == 'PLD' then for _ in pairs(F.made) do made = made + 1 end end
                 for _, x in ipairs(sets) do g('set', x[1], rest, x[3], x[1] == 107 and '-' or 'o', 'r' .. (F.rev or 1), 'rh.' .. x[1], x[2]) end; g('end', #sets + made)
             elseif kind == 'catm' then
@@ -405,6 +407,11 @@ function SQUAD_SERVER()
                 if F.dull then t = { '1,TARGET,ALWAYS,,,,r,,' } end
                 g('hdr', rest, 'PLD', 'o', mine and mine.rev or 'r' .. (F.rev or 1), 'rh', mine and mine.name or 'X'); for i, x in ipairs(t) do if x == 'HELD' then g('held', i, 'ENEMY_ADD -> family SLEEPGA') elseif #x > 40 then g('rule', i, '1/2', x:sub(1, 40)); g('rule', i, '2/2', x:sub(41)) else g('rule', i, '1/1', x) end end; g('end', F.lost and 99 or #t)
             end
+        elseif l == '!rebuild page' then
+            if F.squads then for _, x in ipairs(F.squads) do tell('squadjobs:line|' .. x) end; tell('squadjobs:end|' .. #F.squads + (F.lostsquad and 1 or 0)) end
+        elseif l:find('^!rebuild do_') then
+            if F.refuse_jobs then tell('squadjobs:no|Finish your fight first.') else
+                for _, x in ipairs(F.squads) do local key, w = x:match('^([^|]+)|.*|([^|]+)$'); if l == '!rebuild do_' .. key then for s, j in w:gmatch('(%d+):(%u+)') do M[tonumber(s)][2] = j; F.set[tonumber(s)], F.runs[tonumber(s)] = 0, 0 end end end; tell('squadjobs:done|' .. l:match('do_(.+)$')) end
         elseif l:find('^!squad unequip') then F.saved = 0; tell(('%s took off the %s item. Dismiss and call them again to apply.'):format(M[slot][1], l:match('(%a+)$')))
         elseif l:find('^!squad reapply') then F.runs[slot] = F.set[slot]; F.eq[4] = F.saved ~= 0 and { F.saved, 'gallant_coronet' } or nil
         elseif l:find('^!squad sheet') then tell(('squadexp:%d|%s|%d|WAR|35|%d|%d|%d'):format(slot, M[slot][2], M[slot][3], M[slot][3], slot == 1 and 0 or 7300 * slot % 40000, slot == 1 and 0 or 41000))
@@ -440,7 +447,17 @@ if arg[2] == 'squad' then            -- squad [list|merits|away|perk|none|small|
         F.rev = 9; SQ.open.item = 4; SQ.press('select'); for _ = 1, 90 do skipped = skipped + 0.1; frame() end; SQ.press('right'); SQ.press('select'); for _ = 1, 60 do skipped = skipped + 0.1; frame() end
         local E = require('mist.squadedit'); if arg[3] ~= 'edit' then E.stack[1].row = 6; SQ.press('select'); for _ = 1, 3 do SQ.press('down') end; if arg[3] == 'cond' then SQ.press('select') end end
     end
-    if arg[3] == 'swap' then F.others = true; SQ.open.pane, SQ.open.row = false, 14; SQ.press('select'); for _ = 1, 60 do skipped = skipped + 0.1; frame() end end
+    if arg[3] == 'swap' or arg[3] == 'swaplist' or arg[3] == 'swapjobs' or arg[3] == 'swapfit' then F.others = true
+        if os.getenv('SETS') then F.sets = {}; for _, s in ipairs(raw_dofile(os.getenv('SETS')).sets) do F.sets[s.job] = F.sets[s.job] or {}; table.insert(F.sets[s.job], { s.num, s.name, #s.rules }) end; for i = 1, 5 do F.out[i] = true end; for i, m in ipairs(SQ.mates) do m.out = i < 6 end end
+        SQ.open.pane, SQ.open.row = false, 14; SQ.press('select'); for _ = 1, 200 do skipped = skipped + 0.1; frame() end
+        local W = require('mist.squadswap'); for i, p in ipairs(W.list()) do if p.name == 'Dynamis' then SQ.open.item = i; SQ.press('select') end end
+        if arg[3] == 'swapjobs' or arg[3] == 'swapfit' then
+            for i, j in ipairs({ 'PLD', 'WHM', 'RDM', 'BLM', 'BRD' }) do F.mates[i][1], F.mates[i][2] = ({ 'Brannoc', 'Seraphine', 'Lucien', 'Pipiripi', 'Kasha' })[i], j; F.set[i], F.runs[i] = ({ 707, 703, 705, 704, 710 })[i], ({ 707, 703, 705, 704, 710 })[i] end; SQ.ask_panel()
+            F.squads = { 'dynatank|Dynamis I Tank|Dynamis: I tank|2:WHM,3:RDM,5:BRD,4:BLM,1:SAM', 'x|Dynamis|Dynamis safe|1:PLD' }; for _ = 1, 300 do skipped = skipped + 0.1; frame() end
+            SQ.open.plan = nil; for i, p in ipairs(W.list()) do if p.name == 'Dynamis I Tank' then SQ.open.item = i; SQ.press('select'); break end end; for _ = 1, 60 do skipped = skipped + 0.1; frame() end
+            if arg[3] == 'swapjobs' then SQ.open.jobs = 1 end
+        end
+        if arg[3] == 'swaplist' then SQ.open.item = #W.list() + 1; SQ.press('select') end; for _ = 1, 20 do skipped = skipped + 0.1; frame() end end
     if arg[3] == 'pick' then SQ.open.item = 7; SQ.press('select'); for _ = 1, 20 do skipped = skipped + 0.1; frame() end; SQ.press('down'); SQ.press('down') end
     if arg[3] == 'merits' then SQ.press('select') end
     skipped = skipped + 0.1; out('CUT'); frame(); return
@@ -504,6 +521,15 @@ if arg[2] == 'fight' then            -- fight [own|new]: monster info, damage an
     for i = 1, 24 do skipped = skipped + 1.5; HIT(101, 1, { { MOB, { 90 + i, i % 5 == 0 and 67 or i % 7 == 0 and 15 or 1 } } }); if i % 2 == 0 then HIT(102, 1, { { MOB, { 71, 1 } } }) end; if i % 6 == 0 then HIT(103, 4, { { MOB, { 310, 2 } } }) end; if i == 20 then HIT(104, 3, { { MOB, { 640, 185, 320, 293 } } }, 168) end; frame() end
     hear(1, '[MG:E]' .. MOB .. '|36|102|102:9120,101:8230,103:2900,104:1450'); ACTION(3, 168, MOB, 185)
     skipped = skipped + 0.5; frame(); skipped = skipped + 0.5; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'dyna' then             -- dyna [own|low|add]: the Dynamis timer
+    local d = store.data
+    if arg[3] == 'own' then d.scale = 0.68; d.target.y = 130; d.chat.x, d.chat.y = 30, -11; d.menu.x, d.menu.y, d.menu.ay = 20, 63, 0.5; d.map.x, d.map.y, d.map.scale = -124, 50, 1.05; d.party.x, d.party.y = -20, -186; d.status.ax, d.status.x, d.status.y = 0.5, 24, 20; d.help.x, d.help.y = 0, 200 end
+    party.members[1].zone = 187; skipped = 2; frame(); hear(1, '[MG:D]hello'); hear(1, '[MG:D]run|187|' .. (arg[3] == 'low' and 140 or 3134) .. '|8')
+    for i, r in ipairs({ { 20, 1, 'Manifest Icon' }, { 20, 0, 'Avatar Icon' }, { 10, 0, 'Avatar Icon' }, { 20, 0, 'Avatar Icon' }, { 10, 0, 'Avatar Icon' }, { 20, 0, 'Manifest Icon' }, { 20, 0, 'Manifest Icon' }, { 30, 0, 'Tzee Xicu Idol' } }) do hear(1, ('[MG:D]ext|187|%d|%d|%d|%d|%d|%s'):format(i, r[1], r[2], i * 30 - 100, i * 20 - 90, r[3])) end
+    if arg[3] == 'add' then hear(1, '[MG:D]run|187|4334|8'); hear(1, '[MG:D]ext|187|2|20|1|0|0|Avatar Icon') end
+    require('mist.gamemap').square = function(_, x, y) return ('(%s-%d)'):format(string.char(math.floor(72 + x / 40)), 8 - math.floor(y / 40)) end; require('mist.gamemap').zone, require('mist.gamemap').all = 187, { {} }
+    skipped = skipped + 0.5; frame(); require('mist.gamemap').zone, require('mist.gamemap').all = 187, { {} }; out('CUT'); frame(); return
 end
 if arg[2] == 'chain' then            -- chain [own|open|last]: a skillchain on the target
     local d = store.data
@@ -1116,22 +1142,50 @@ do -- squad: nothing asked until it's opened, the lines kept out of the chat, ca
         F.out = { [1] = true, [2] = true, [5] = true }; SQ.ask_panel(); wait(3); SQ.open.row = 14; key(0x1C); assert(SQ.open.pane); wait(9)
         assert(W.ready()); local l = W.list(); local by = {}; for _, p in ipairs(l) do by[p.name] = p end
         assert(l[1].name == 'BCNM' and by.BCNM.count == 2 and by.Leveling.count == 2 and by.Leveling.sets[2].num == 903 and not by.Leveling.sets[5] and by.Dynamis.count == 1, 'grouped')
-        assert(by.BCNM.sets[1].num == 207 and by.BCNM.sets[2].num == 902); local a, b = sent('!squad ruleset'), sent('!squad reapply')
-        SQ.open.item = 1; key(0x1C); wait(8); assert(sent('!squad ruleset 1 207') >= 1 and sent('!squad ruleset 2 902') == 1 and sent('!squad ruleset') == a + 2 and sent('!squad reapply') == b + 2 and sent('!squad ruleset 5') == 0, 'both changed, the other left alone')
+        assert(by.BCNM.sets[1].num == 207 and by.BCNM.sets[2].num == 902)
+        -- choosing what it is for fills it in and sends nothing; the button does
+        local q, m1 = SQ.open, SQ.mates[1]; local function acts() return sent('!squad ruleset') + sent('!squad reapply') end; local n, all = #l, acts()
+        assert(q.item == 1 and W.changes(q) == 0 and W.fits(q, by.Leveling) and not W.fits(q, by.BCNM)); key(0x1C); wait(0.2); assert(W.changes(q) == 2 and W.fits(q, by.BCNM) and acts() == all, 'only a plan')
+        local a, b = sent('!squad ruleset'), sent('!squad reapply'); key(0xC8); assert(q.item == n + 4, 'up from the top: the button'); key(0x1C); wait(8)
+        assert(sent('!squad ruleset 1 207') >= 1 and sent('!squad ruleset 2 902') == 1 and sent('!squad ruleset') == a + 2 and sent('!squad reapply') == b + 2 and sent('!squad ruleset 5') == 0, 'both changed, the other left alone')
         local at; for i, x in ipairs(F.sent) do if x == '!squad ruleset 2 902' then at = i elseif x == '!squad reapply 2' then assert(at and at < i, 'chosen before it is called again') end end; assert(F.runs[1] == 207 and F.runs[2] == 902)
-        wait(16); assert(R.mates[1].state == 'set'); key(0x1C); wait(3); assert(sent('!squad ruleset') == a + 2 and SQ.note.text:find('already', 1, true), SQ.note.text)
-        -- one person's set can be any of their job's: right, then left and right on them
-        local q, p = SQ.open, W.list()[SQ.open.item]; local m1 = SQ.mates[1]; local all = W.choices(p, m1); assert(all[1].num == 207 and all[#all] == false and #all == #R.sets.PLD + 1, #all)
-        key(0xCD); assert(q.who == 1); key(0xCD); wait(0.2); local s1 = W.gets(q, p, m1); assert(s1 and s1.num ~= 207, 'another one'); key(0xCB); wait(0.2); assert(W.gets(q, p, m1).num == 207 and q.pane); key(0xCB); wait(0.2); assert(W.gets(q, p, m1) == nil, 'stays as it is'); key(0xCD); key(0xCD)
-        a = sent('!squad ruleset'); key(0x1C); local said = SQ.note.text; wait(8); assert(sent('!squad ruleset') == a + 1 and sent('!squad ruleset 1 ' .. s1.num) >= 1 and F.runs[1] == s1.num and F.runs[2] == 902 and said:find('Your picks', 1, true), said)
-        key(0x01); wait(0.2); assert(SQ.open and SQ.open.pane and not q.who, 'back to the list first'); key(0xD0); assert(W.gets(q, W.list()[q.item], m1) == W.list()[q.item].sets[1], 'another purpose starts clean')
-        -- the mouse: every purpose, the arrows, the button
+        wait(16); assert(R.mates[1].state == 'set' and W.changes(q) == 0); key(0x1C); wait(3); assert(sent('!squad ruleset') == a + 2 and SQ.note.text:find('Nothing to change', 1, true), SQ.note.text)
+        -- one of them: a list with every saved set of the job, on the one it has
+        q.item = n + 1; key(0x1C); wait(0.2); assert(q.list == 1 and W.inner(q) and R.sets.PLD[q.lrow].num == 207 and #R.sets.PLD >= 5); local row = q.lrow
+        key(0x01); wait(0.2); assert(SQ.open and SQ.open.pane and not q.list and W.changes(q) == 0, 'Cancel only closes the list'); key(0x1C); wait(0.2); key(0xD0); wait(0.2); assert(q.lrow == row % #R.sets.PLD + 1); local want = R.sets.PLD[q.lrow].num
+        a, all = sent('!squad ruleset'), acts(); key(0x1C); wait(0.2); assert(not q.list and W.changes(q) == 1 and W.gets(q, m1).num == want and acts() == all, 'chosen, not sent')
+        q.item = n + 4; key(0x1C); wait(8); assert(sent('!squad ruleset') == a + 1 and F.runs[1] == want and F.runs[2] == 902); wait(16)
+        -- a job without sets says so, and the list can't choose anything
+        q.item = n + 3; key(0x1C); wait(0.2); assert(q.list == 5); key(0xD0); key(0x1C); wait(0.2); assert(q.list == 5); key(0xCB); wait(0.2); assert(not q.list and q.pane)
+        -- left and right through the purposes; down goes on to the mates, round to the top at the end
+        q.item = 1; key(0xCD); assert(q.item == 2); key(0xCB); assert(q.item == 1); for _ = 1, 20 do key(0xD0); if q.item == n + 4 then break end end; assert(q.item == n + 4); key(0xD0); assert(q.item == 1)
+        -- the mouse: every place that can be pressed. Purposes, a mate, a set in its list, Back, the button
         local function at(px, py) UI.over, UI.click = 'Mistglass squad page', { px, py }; frame(); UI.over, UI.click = nil, nil; wait(0.3) end
         local K0 = math.max(0.72, math.min(1.15, store.data.scale * 1.2)); K0 = math.min(K0, 1920 / 1420, 1080 / 960); local X0, Y0 = (1920 - 1340 * K0) / 2 + 642 * K0, (1080 - 800 * K0) / 2 + 6 * K0 + 34 * K0
-        for i = 1, math.min(#W.list(), W.SHOWN) do q.item, q.who = 1, nil; at(X0 + 60 * K0, Y0 + (102 + (i - 1) * 44 + 15) * K0); assert(q.item == i and q.pane, 'click ' .. i) end
-        q.item, q.own = 1, nil; frame(); local was = W.gets(q, W.list()[1], m1); at(X0 + (658 - 104) * K0, W.low + (32 + 15) * K0); assert(q.who == 1 and W.gets(q, W.list()[1], m1) ~= was, 'the arrow')
-        q.own = nil; a = sent('!squad ruleset'); at(X0 + (658 - 85) * K0, Y0 + 15 * K0); wait(8); assert(sent('!squad ruleset') > a, 'Use these')
-        q.who = nil; q.item = 1; W.wheel(q, 1, false); assert(q.item == 2); W.wheel(q, -1, false); assert(q.item == 1)
+        local function pt(dx, dy) at(X0 + dx * K0, Y0 + dy * K0) end
+        for i = 1, math.min(#W.list(), W.SHOWN * W.COLS) do q.plan, q.ptop = nil, 0; pt(60 + ((i - 1) % 3) * 222, 98 + 32 + math.floor((i - 1) / 3) * 42 + 15); assert(q.item == i and W.fits(q, W.list()[i]), 'click ' .. i) end
+        q.plan = nil; frame(); local low = (W.low - Y0) / K0; pt(60, low + 32 + 20); assert(q.list == 1, 'the row'); pt(600, 15); assert(not q.list, 'Back'); pt(590, low + 32 + 25); assert(q.list == 1, 'Choose set')
+        local other = R.sets.PLD[1].num == F.runs[1] and 2 or 1; pt(60, 104 + (other - 1) * 48 + 15); assert(not q.list and W.gets(q, m1).num == R.sets.PLD[other].num and W.changes(q) == 1, 'a set')
+        pt(60, low + 32 + 58 + 20); assert(q.list == 2 and W.changes(q) == 1); key(0xCB); a = sent('!squad ruleset'); pt(520, low + 32 + 3 * 58 + 8 + 20); wait(8); assert(sent('!squad ruleset') == a + 1 and F.runs[1] == R.sets.PLD[other].num, 'the button'); wait(16)
+        -- more sets than fit: the wheel and the keys both reach the last one
+        local keep = R.sets.PLD; local many = { at = os.clock() }; for i = 1, 20 do many[i] = { num = 3000 + i, job = 'PLD', count = 3, name = ('PLD Try %02d - Thing %d'):format(i, i % 11) .. (i % 11 == 0 and '' or 'x') } end; R.sets.PLD = many
+        q.item = 1; frame(); W.list(); q.list, q.lrow, q.ltop = 1, 1, 1; for _ = 1, 30 do W.wheel(q, 1, true); frame() end; assert(q.ltop == 9 and q.lrow >= 9); key(0xD0); for _ = 1, 25 do key(0xD0) end; assert(q.lrow >= q.ltop and q.lrow <= q.ltop + W.SETS - 1); q.list = nil
+        for _ = 1, 9 do W.wheel(q, 1, false); frame() end; assert(q.ptop == math.ceil(#W.list() / 3) - 3 and q.ptop > 0, 'the purposes scroll'); for i = 1, #W.list() do q.item, q.moved = i, os.clock(); frame(); skipped = skipped + 0.01; assert(math.ceil(i / 3) > q.ptop and math.ceil(i / 3) <= q.ptop + 3, 'in sight') end
+        R.sets.PLD = keep; q.item, q.plan = 1, nil; frame()
+        -- a job without a set for the purpose: said; offered only by a server that can change jobs, asked once
+        assert(sent('!rebuild page') == 1 and not W.squads and #W.misfits(q) == 0 or q.purpose)
+        local function pickp(name) for i, p in ipairs(W.list()) do if p.name == name then q.item = i; key(0x1C); wait(3) end end end
+        pickp('BCNM'); assert(q.purpose == 'BCNM' and #W.misfits(q) == 1 and W.misfits(q)[1].slot == 5 and not W.can_fit(q) and sent('!rebuild page') == 1, 'no answer: no button')
+        F.squads = { 'one|BCNM|BCNM melee|1:PLD,2:WHM,5:SAM', 'two|Leveling|Leveling party|1:PLD', 'three|bcnm|BCNM magic|1:BLM,2:WHM,5:PLD' }
+        F.lostsquad = true; W.forget(); pickp('BCNM'); assert(sent('!rebuild page') == 2 and not W.squads, 'an answer with a line lost'); F.lostsquad = nil; W.forget(); pickp('BCNM')
+        assert(W.squads and #W.squads == 3 and #W.squads_for(q) == 2 and W.can_fit(q)); pickp('Leveling'); assert(W.can_fit(q) and #W.squads_for(q) == 1); pickp('BCNM')
+        local J = #W.list() + 4; q.item = J; key(0x1C); wait(0.2); assert(q.jobs == 1 and W.inner(q)); key(0x01); wait(0.2); assert(not q.jobs and q.pane and SQ.open); key(0x1C); wait(0.2); key(0xD0); assert(q.jobs == 2); key(0xD0); assert(q.jobs == 1)
+        local d = sent('!rebuild do_'); key(0x1C); wait(1); assert(sent('!rebuild do_') == d and SQ.is_sure('jobs one'), 'asks twice'); key(0xD0); key(0x1C); wait(1); assert(sent('!rebuild do_') == d, 'another one: asks again'); wait(5)
+        F.refuse_jobs = true; q.jobs = 1; key(0x1C); wait(0.3); key(0x1C); wait(2); assert(sent('!rebuild do_one') == 1 and q.jobs == 1 and SQ.note.text:find('Finish your fight', 1, true), SQ.note.text); F.refuse_jobs = nil
+        -- the mouse: the button, the card, its own button twice, Back
+        q.jobs = nil; frame(); low = (W.low - Y0) / K0; pt(100, low + 32 + 3 * 58 + 8 + 20); assert(q.jobs == 1, 'Change jobs to fit'); pt(600, 15); assert(not q.jobs, 'Back'); pt(100, low + 32 + 3 * 58 + 8 + 20); pt(60, 104 + 146 + 80); assert(q.jobs == 2 and not SQ.is_sure('jobs three')); wait(5)
+        local jobs5 = F.mates[5][2]; pt(550, 104 + 25); assert(q.jobs == 1 and SQ.is_sure('jobs one')); pt(550, 104 + 25); wait(2); assert(sent('!rebuild do_one') == 2 and not q.jobs and not q.purpose and SQ.note.text:find('Jobs changed', 1, true), SQ.note.text)
+        wait(20); assert(SQ.mates[5].job == 'SAM', 'the page shows the new job'); F.mates[5][2] = jobs5; F.squads = nil; SQ.ask_panel(); wait(20); assert(SQ.mates[5].job == jobs5); q.item, q.pane = 1, true; frame()
         wait(16); key(0xCB); assert(not SQ.open.pane); F.others = nil
     end
     -- everyone home: twice too
@@ -1206,6 +1260,19 @@ do  -- monster info, damage and enmity
     after(6); assert(#H.rows == 0, 'old numbers go'); HIT(MOB, 1, { { 103, { 60, 1 } } }); after(0.1); assert(#H.rows == 1 and H.rows[1].name == 'Mirelle', 'without numbers: who it went for')
     e = { mode = 1, message = 'Tovan : [MG:E]hello' }; for _, f in ipairs(h.text_in) do f(e) end; assert(not e.blocked, 'said by a person')
     d.hate.on, d.foe.on = false, false; after(0.2); assert(RAN[#RAN] == '/say !mghate off'); hear(1, '[MG:E]off'); d.hate.on, d.foe.on = true, true; after(7); assert(RAN[#RAN] == '/say !mghate on'); H.on, H.known, d.enmity.seen = nil, nil, false
+    do  -- the Dynamis timer: silent until the server speaks, then counted down and checked off
+        local Y2, me1 = require('mist.dyna'), party.members[1]; local z0 = me1.zone; me1.zone = 187; local function asked() local n = 0; for _, r in ipairs(RAN) do if r:find('mgdyna') then n = n + 1 end end return n end; local n1 = asked(); after(20); assert(asked() == n1, 'silent')
+        local v = { mode = 1, message = '[MG:D]hello' }; for _, f in ipairs(h.text_in) do f(v) end; assert(v.blocked and d.dynamis.seen); after(0.2); assert(RAN[#RAN] == '/say !mgdyna on', tostring(RAN[#RAN]))
+        hear(1, '[MG:D]run|187|3600|2'); n1 = asked(); hear(1, '[MG:D]ext|187|9|30|0|94.9|-147.8|Tzee Xicu Idol'); hear(1, '[MG:D]ext|187|5|20|1|-3|4|Avatar Icon'); after(10)
+        assert(asked() == n1 and #Y2.rows == 2 and Y2.rows[1].id == 5 and Y2.rows[1].done and Y2.more == 30 and not Y2.plus and Y2.rows[2].y == -147.8); assert(math.abs(Y2.ends - os.clock() - 3590) < 2, 'counts down')
+        hear(1, '[MG:D]run|187|5390|2'); hear(1, '[MG:D]ext|187|9|30|1|94.9|-147.8|Tzee Xicu Idol'); after(0.1); assert(Y2.plus.min == 30 and Y2.more == 0 and Y2.ends - os.clock() > 5300)
+        d.dyna.done = false; after(0.1); assert(#Y2.rows == 0); d.dyna.done = true
+        assert(Y2.clock(3725) == '1:02:05' and Y2.clock(-4) == '0:00:00')
+        v = { mode = 1, message = 'Tovan : [MG:D]hello' }; for _, f in ipairs(h.text_in) do f(v) end; assert(not v.blocked, 'said by a person')
+        cmd({ command = '/mist dynamis' }); assert(not d.dyna.on); after(0.2); assert(RAN[#RAN] == '/say !mgdyna off'); hear(1, '[MG:D]off'); cmd({ command = '/mist dynamis' }); after(0.2); assert(RAN[#RAN] == '/say !mgdyna on')
+        n1 = asked(); after(7); after(7); after(7); after(7); assert(asked() == n1 + 2, 'gives up'); hear(1, '[MG:D]run|187|100|0'); after(0.1); assert(Y2.ends)
+        me1.zone = 239; after(0.2); assert(not Y2.ends and #Y2.rows == 0, 'gone outside'); n1 = asked(); after(20); assert(asked() == n1); me1.zone = z0; Y2.known, d.dynamis.seen = nil, false; after(0.2)
+    end
     -- monster info
     F.zone, F.data = MOBS.zone, MOBS.data; H.levels = {}; after(0.1); local r = F.shown
     assert(r.level == 'Lv 34-37' and r.traits == 'Attacks on sight, links' and #r.weak == 4 and r.weak[1].icon == 'thunder' and r.weak[2].word == 'Blunt' and #r.strong == 3 and r.strong[3].icon == 'water' and r.immune == 'Bind, Petrify', r.traits)

@@ -1,26 +1,30 @@
--- Everyone's gambits at once: the saved sets grouped by what their names say they're for ("PLD Tank - Leveling": Leveling).
--- A purpose fills in a set for everybody it can; below, each one's can be changed to any other set of their job.
+-- Everyone's gambits on one page: each squad mate and the saved set they'll get. Choosing one of them opens every set of
+-- their job. At the top, the same thing for all at once, grouped by what the names say they're for ("PLD Tank - Leveling": Leveling).
+-- Nothing is sent before "Use these". A set only fits its own job: when somebody's job has none for the purpose, the page says
+-- so, and on a server that can change the squad's jobs ("!rebuild page", "squadjobs:" lines) it offers the squads that fit.
 local L, G = require('mist.lib'), require('mist.squadrules')
-local W = { SHOWN = 6, MATES = 6 }
+local W = { COLS = 3, SHOWN = 3, MATES = 6, SETS = 12, SQUADS = 4 }
 local GREY = { 0.66, 0.73, 0.80 }
 local S
 function W.join(page) S = page end
 local function out() local t = {}; for _, m in ipairs(S.mates) do if m.out then t[#t + 1] = m end end return t end
+local function find(m, num) for _, s in ipairs(G.sets[m.job] or {}) do if s.num == num then return s end end end
+local function now_on(m) local g = G.mates[m.slot]; return g and g.chosen or 0 end
+local function key(m) return m.slot .. m.job end
+local function plan(q) q.plan = q.plan or {}; return q.plan end
 function W.purpose(name) local p = name:match('^.+ %- (.+)$'); return p and (p:gsub(' %d+$', '')) end
 -- what each purpose means for those with you: { name, count, sets = { [slot] = set } }, the ones that fit most of them first
 function W.list()
     local by, list = {}, {}
     for _, m in ipairs(out()) do
-        local g = G.mates[m.slot]
         for _, s in ipairs(G.sets[m.job] or {}) do
             local p = W.purpose(s.name)
             if p then
                 local e = by[p:lower()]
                 if not e then e = { name = p, count = 0, sets = {} }; by[p:lower()] = e; list[#list + 1] = e end
-                local had = e.sets[m.slot]
+                local had, now = e.sets[m.slot], now_on(m)
                 if not had then e.count = e.count + 1 end
                 -- (two for one job: the one it has now, or else the lowest number)
-                local now = g and g.chosen
                 if not had or s.num == now or had.num ~= now and s.num < had.num then e.sets[m.slot] = s end
             end
         end
@@ -32,75 +36,130 @@ function W.ready()                               -- everything needed is here
     for _, m in ipairs(out()) do if not G.sets[m.job] or not G.mates[m.slot] then return false end end
     return true
 end
--- what one of them can be given, in the order you go through them: this purpose's sets, the other saved ones, then "stays as it is"
-function W.choices(p, m)
-    local list, rest = {}, {}
-    for _, s in ipairs(G.sets[m.job] or {}) do
-        local mine = (W.purpose(s.name) or ''):lower() == p.name:lower()
-        local to = mine and list or rest
-        to[#to + 1] = s
+-- what one of them gets when you use these: the set, and whether that is a change
+function W.gets(q, m)
+    local s = plan(q)[key(m)] and find(m, plan(q)[key(m)])
+    if s and s.num ~= now_on(m) then return s, true end
+    return find(m, now_on(m)), false
+end
+function W.changes(q) local n = 0; for _, m in ipairs(out()) do if select(2, W.gets(q, m)) then n = n + 1 end end return n end
+-- ---------------------------------------------------------------- jobs
+function W.forget() W.squads, W.coming, W.asked, W.busy = nil, nil, nil, nil end
+function W.line(l)                               -- what follows "squadjobs:"
+    local f = {}
+    for part in (l .. '|'):gmatch('(.-)|') do f[#f + 1] = part end
+    if f[1] == 'line' and #f >= 5 then
+        local s = { key = f[2], purpose = f[3], name = f[4], jobs = {} }
+        for slot, job in f[5]:gmatch('(%d+):(%u+)') do s.jobs[tonumber(slot)] = job end
+        W.coming = W.coming or {}; W.coming[#W.coming + 1] = s
+    elseif f[1] == 'end' then
+        if #(W.coming or {}) == tonumber(f[2]) then W.squads = W.coming or {} end
+        W.coming = nil
+    elseif f[1] == 'no' or f[1] == 'done' then
+        W.busy = nil
+        S.note = { text = f[1] == 'no' and (f[2] or '') or 'Jobs changed. Your squad leaves and comes back in a few seconds.', at = os.clock() }
+        if f[1] == 'done' then G.stale(); if S.open then S.open.plan, S.open.purpose, S.open.jobs = nil, nil, nil; S.again = { os.clock() + 7, os.clock() + 14 } end end
     end
-    for _, s in ipairs(rest) do list[#list + 1] = s end
-    list[#list + 1] = false
-    return list
 end
--- the set one of them gets: your own pick, or the purpose's. false or nil: it stays as it is
-function W.gets(q, p, m)
-    local own = q.own and q.own.key == p.name and q.own[m.slot .. m.job] or nil
-    if own == nil then return p.sets[m.slot] end
-    if own == 0 then return nil end
-    for _, s in ipairs(G.sets[m.job] or {}) do if s.num == own then return s end end
-    return p.sets[m.slot]
+function W.misfits(q)                            -- those whose job has no set for the purpose you chose
+    local t, e = {}, nil
+    if not q.purpose then return t end
+    for _, p in ipairs(W.list()) do if p.name == q.purpose then e = p end end
+    if e then for _, m in ipairs(out()) do if not e.sets[m.slot] then t[#t + 1] = m end end end
+    return t
 end
-function W.change(q, p, m, step)
-    local list, now, at = W.choices(p, m), W.gets(q, p, m) or false, 1
-    for i, s in ipairs(list) do if s == now or s and now and s.num == now.num then at = i end end
-    local s = list[(at - 1 + step) % #list + 1]
-    if not (q.own and q.own.key == p.name) then q.own = { key = p.name } end
-    q.own[m.slot .. m.job] = s and s.num or 0
+function W.squads_for(q)
+    local t = {}
+    for _, s in ipairs(q.purpose and W.squads or {}) do if s.purpose:lower() == q.purpose:lower() then t[#t + 1] = s end end
+    return t
 end
-function W.go(p, q)
-    if not p or not W.ready() then return end
-    local n, some = 0, false
+function W.can_fit(q) return #W.misfits(q) > 0 and #W.squads_for(q) > 0 end
+function W.take(q, s)                            -- that squad: asked twice, because it changes jobs
+    if W.busy and os.clock() < W.busy then return end
+    if not S.sure('jobs ' .. s.key) then return end
+    W.busy = os.clock() + 8
+    S.act('!rebuild do_' .. s.key, 'Changing jobs...')
+end
+function W.fill(q, p)                            -- this purpose for everybody who has a set for it
+    q.plan, q.purpose = {}, p.name
+    -- (once, and only over the server's own channel: a server that doesn't know the word never shows it to anyone)
+    if not W.asked and S.channel then W.asked = true; S.ask('!rebuild page', true) end
+    for _, m in ipairs(out()) do local s = p.sets[m.slot]; if s then q.plan[key(m)] = s.num end end
+end
+function W.fits(q, p)                            -- everybody who can has it, now or in the plan
+    for _, m in ipairs(out()) do local s, g = p.sets[m.slot], W.gets(q, m); if s and (not g or g.num ~= s.num) then return false end end
+    return p.count > 0
+end
+function W.choose(q, m, s) plan(q)[key(m)] = s.num; q.list = nil end
+function W.go(q)
+    if not W.ready() then return end
+    local n = 0
     for _, m in ipairs(out()) do
-        local s, g = W.gets(q or {}, p, m), G.mates[m.slot]
-        some = some or q and q.own and q.own.key == p.name
-        if s and (g.chosen ~= s.num or g.state == 'pending') then
+        local s, new = W.gets(q, m)
+        local g = G.mates[m.slot]
+        if s and (new or g.state == 'pending') then
             n = n + 1
-            if g.chosen ~= s.num then S.act(('!squad ruleset %d %d'):format(m.slot, s.num)) end
+            if new then S.act(('!squad ruleset %d %d'):format(m.slot, s.num)) end
             if S.caps.reapply1 then S.act('!squad reapply ' .. m.slot); G.applied(m) end
             g.chosen = s.num
         end
     end
-    local name = some and 'Your picks' or p.name
-    S.note = { text = n == 0 and 'Everyone who can has that already.' or ('%s: changing %d of your squad. They leave and come back one by one.'):format(name, n), at = os.clock() }
-    if n > 0 and not S.caps.reapply1 then S.note.text = name .. ': chosen. Dismiss them and call them again to use it.' end
+    q.plan, q.purpose = nil, nil
+    S.note = { text = n == 0 and 'Nothing to change. Choose a squad mate to pick another set.' or ('Changing %d of your squad. They leave and come back one by one.'):format(n), at = os.clock() }
+    if n > 0 and not S.caps.reapply1 then S.note.text = 'Chosen. Dismiss them and call them again to use it.' end
 end
-local function pick(q, i) q.item, q.who, q.wtop = i, nil, 1 end
+-- ---------------------------------------------------------------- one mate's sets
+local function opened(q) for _, m in ipairs(out()) do if m.slot == q.list then return m end end q.list = nil end
+local function open(q, m)
+    q.list, q.lrow, q.ltop = m.slot, 1, 1
+    local g = W.gets(q, m)
+    for i, s in ipairs(G.sets[m.job] or {}) do if g and s.num == g.num then q.lrow = i end end
+end
+function W.inner(q) return q.list ~= nil or q.jobs ~= nil end     -- (Cancel closes that list, not the page)
+-- ---------------------------------------------------------------- keys. q.item: the purposes, then the mates, then the button
+local function set_part(q, i) q.item, q.moved = i, os.clock() end
 function W.press(q, what)
-    local list, mates = W.list(), out()
-    local n = #list
-    if q.who then                                 -- on the people below
-        if what == 'back' then q.who = nil
-        elseif #mates == 0 or n == 0 then q.who = nil
-        elseif what == 'up' then q.who = q.who > 1 and q.who - 1 or nil
-        elseif what == 'down' then q.who = math.min(#mates, q.who + 1)
-        elseif what == 'left' or what == 'right' then local m = mates[q.who]; if m then W.change(q, list[math.min(n, q.item)], m, what == 'right' and 1 or -1) end
-        elseif what == 'select' then W.go(list[math.min(n, q.item)], q) end
+    if q.jobs then
+        local squads = W.squads_for(q)
+        if what == 'back' or what == 'left' or #squads == 0 then q.jobs = nil
+        elseif what == 'up' then q.jobs = (q.jobs - 2) % #squads + 1 elseif what == 'down' then q.jobs = q.jobs % #squads + 1
+        elseif what == 'select' then W.take(q, squads[math.min(q.jobs, #squads)]) end
         return
     end
-    if what == 'back' or what == 'left' then q.pane = false
-    elseif n == 0 then return
-    elseif what == 'up' then pick(q, (q.item - 2) % n + 1) elseif what == 'down' then pick(q, q.item % n + 1)
-    elseif what == 'right' then q.who = 1
-    elseif what == 'select' then W.go(list[q.item], q) end
+    local m = q.list and opened(q)
+    if m then
+        local sets = G.sets[m.job] or {}
+        if what == 'back' or what == 'left' then q.list = nil
+        elseif #sets == 0 then return
+        elseif what == 'up' then q.lrow = (q.lrow - 2) % #sets + 1 elseif what == 'down' then q.lrow = q.lrow % #sets + 1
+        elseif what == 'select' and sets[q.lrow] then W.choose(q, m, sets[q.lrow]) end
+        return
+    end
+    local list, mates = W.list(), out()
+    local n, c = #list, W.COLS
+    local fit = W.can_fit(q) and 1 or 0           -- (the button that offers other jobs, before the last one)
+    local last = n + #mates + fit + 1
+    q.item = math.max(1, math.min(q.item, last))
+    local i = q.item
+    if what == 'back' then q.pane = false
+    elseif #mates == 0 or not W.ready() then if what == 'left' then q.pane = false end
+    elseif i <= n then
+        if what == 'left' then if (i - 1) % c == 0 then q.pane = false else set_part(q, i - 1) end
+        elseif what == 'right' then if i % c ~= 0 and i < n then set_part(q, i + 1) end
+        elseif what == 'up' then set_part(q, i > c and i - c or last)
+        elseif what == 'down' then set_part(q, i + c <= n and i + c or math.ceil(i / c) < math.ceil(n / c) and n or n + 1)
+        elseif what == 'select' then W.fill(q, list[i]) end
+    elseif what == 'up' then set_part(q, i - 1) elseif what == 'down' then set_part(q, i % last + 1)
+    elseif what == 'left' then q.pane = false
+    elseif i == last then if what == 'select' then W.go(q) end
+    elseif i == n + #mates + 1 then if what == 'select' or what == 'right' then q.jobs = 1 end
+    elseif what == 'select' or what == 'right' then open(q, mates[i - n]) end
 end
 function W.wheel(q, step, low)
-    local n, m = #W.list(), #out()
-    if n == 0 then return end
-    q.pane = true
-    if low then q.wtop = math.max(1, math.min(math.max(1, m - W.MATES + 1), (q.wtop or 1) + step)); if q.who then q.who = math.max(q.wtop, math.min(q.wtop + W.MATES - 1, q.who)) end
-    else pick(q, math.max(1, math.min(n, q.item + step))) end
+    if q.jobs then q.jobs = math.max(1, math.min(math.max(1, #W.squads_for(q)), q.jobs + step)); return end
+    local m = q.list and opened(q)
+    if m then local n = #(G.sets[m.job] or {}); q.ltop = math.max(1, math.min(math.max(1, n - W.SETS + 1), (q.ltop or 1) + step)); q.lrow = math.max(q.ltop, math.min(q.ltop + W.SETS - 1, q.lrow)); return end
+    if not low then q.ptop = math.max(0, (q.ptop or 0) + step) end
 end
 function W.tick(now)
     for id, w in pairs(G.wait) do if now - w.at > 9 then G.wait[id] = nil; if not G.known then G.tries = G.tries + 1 end end end
@@ -108,60 +167,140 @@ function W.tick(now)
     if now - (G.mates_at or -99) > 15 then G.ask('mates', nil, 'all') end
     for _, m in ipairs(out()) do if now - (G.sets[m.job] and G.sets[m.job].at or -99) > 60 then G.ask('list', m.job, m.job) end end
 end
+-- ---------------------------------------------------------------- drawing
+local function knob(g, words, x, y, w, h, lit, gold, fn)
+    local dl, k = g.dl, g.k
+    L.image(dl, (lit or gold) and 'glass/tab_on' or 'glass/tab_off', x, y, w, h)
+    if lit then L.image(dl, 'glass/row_pick', x, y, w, h, g.pulse * 0.6) end
+    L.text(dl, words, x + w / 2, y + h / 2 - 12 * k, 21 * k, gold and L.GOLD or L.WHITE, 0.5, gold)
+    g.hit(x, y, w, h, fn)
+end
+local function draw_sets(g, q, m)
+    local dl, k, x, w, y = g.dl, g.k, g.x, g.w, g.y
+    local sets = G.sets[m.job] or {}
+    L.text(dl, 'Choose a set for ' .. m.name, x, y, 32 * k, L.WHITE, 0, true)
+    L.text(dl, ('Every saved %s set. Pick one, or go back.'):format(m.job), x, y + 42 * k, 22 * k, L.SOFT)
+    knob(g, 'Back', x + w - 130 * k, y, 130 * k, 40 * k, false, false, function () q.list = nil end)
+    L.image(dl, 'glass/divider', x - 6 * k, y + 78 * k, w + 12 * k, 10 * k, 0.8)
+    if #sets == 0 then L.text(dl, 'No saved sets for this job yet.', x + w / 2, y + 190 * k, 25 * k, L.SOFT, 0.5); return end
+    local top, rh = y + 104 * k, 48 * k
+    q.lrow = math.max(1, math.min(q.lrow, #sets))
+    q.ltop = math.max(1, math.min(math.max(q.lrow - W.SETS + 1, math.min(q.ltop or 1, q.lrow)), math.max(1, #sets - W.SETS + 1)))
+    local gets = W.gets(q, m)
+    for i = q.ltop, math.min(#sets, q.ltop + W.SETS - 1) do
+        local s, ry = sets[i], top + (i - q.ltop) * rh
+        L.image(dl, 'glass/row_dark', x, ry, w, rh - 4 * k, 0.55)
+        if i == q.lrow then L.image(dl, 'glass/row_pick', x, ry, w, rh - 4 * k, g.pulse) end
+        g.fit(dl, s.name, x + 16 * k, ry + 8 * k, 24 * k, w - 250 * k, gets and gets.num == s.num and L.YELLOW or L.WHITE)
+        L.text(dl, s.num == now_on(m) and 'has it now' or gets and gets.num == s.num and 'chosen' or ('%d rules'):format(s.count), x + w - 16 * k, ry + 12 * k, 19 * k, s.num == now_on(m) and L.GOLD or GREY, 1)
+        g.hit(x, ry, w, rh - 4 * k, function () q.pane = true; W.choose(q, m, s) end)
+    end
+    if q.ltop > 1 then L.image(dl, 'glass/scroll_up', x + w / 2 - 12 * k, top - 16 * k, 24 * k, 14 * k) end
+    if q.ltop + W.SETS - 1 < #sets then L.image(dl, 'glass/scroll_down', x + w / 2 - 12 * k, top + W.SETS * rh - 2 * k, 24 * k, 14 * k) end
+end
+local function draw_jobs(g, q)
+    local dl, k, x, w, y = g.dl, g.k, g.x, g.w, g.y
+    local squads, mates = W.squads_for(q), {}
+    if #squads == 0 then q.jobs = nil; return end
+    q.jobs = math.min(q.jobs, #squads)
+    for _, m in ipairs(S.mates) do mates[m.slot] = m end
+    g.fit(dl, 'Change jobs for ' .. q.purpose, x, y, 32 * k, w - 150 * k, L.WHITE, 0, true)
+    L.text(dl, 'Jobs, gambits and gear all change to fit.', x, y + 42 * k, 22 * k, L.SOFT)
+    knob(g, 'Back', x + w - 130 * k, y, 130 * k, 40 * k, false, false, function () q.jobs = nil end)
+    L.image(dl, 'glass/divider', x - 6 * k, y + 78 * k, w + 12 * k, 10 * k, 0.8)
+    local top, rh = y + 104 * k, 146 * k
+    local first = math.max(1, q.jobs - W.SQUADS + 1)
+    for i = first, math.min(#squads, first + W.SQUADS - 1) do
+        local s, ry = squads[i], top + (i - first) * rh
+        local again = S.is_sure('jobs ' .. s.key)
+        L.image(dl, 'glass/row_dark', x, ry, w, rh - 10 * k, 0.6)
+        if i == q.jobs then L.image(dl, 'glass/row_pick', x, ry, w, rh - 10 * k, g.pulse * 0.7) end
+        g.fit(dl, s.name, x + 16 * k, ry + 12 * k, 25 * k, w - 260 * k, L.WHITE, 0, true)
+        local slots = {}
+        for slot in pairs(s.jobs) do slots[#slots + 1] = slot end
+        table.sort(slots)
+        local cw = (w - 32 * k) / math.max(5, #slots)
+        for c, slot in ipairs(slots) do
+            local m, cx = mates[slot], x + 16 * k + (c - 1) * cw
+            local new = m and m.job ~= s.jobs[slot]
+            g.fit(dl, m and m.name or '?', cx, ry + 54 * k, 20 * k, cw - 8 * k, L.SOFT)
+            L.text(dl, s.jobs[slot], cx, ry + 78 * k, 23 * k, new and L.YELLOW or L.WHITE, 0, new)
+            if new then L.text(dl, 'was ' .. m.job, cx, ry + 105 * k, 17 * k, GREY) end
+        end
+        local function go() q.pane, q.jobs = true, i; W.take(q, s) end
+        knob(g, again and 'Press again' or 'Use this squad', x + w - 206 * k, ry + 8 * k, 196 * k, 38 * k, false, again, go)
+        g.hit(x, ry, w, rh - 10 * k, function () q.pane, q.jobs = true, i end)
+    end
+    if first > 1 then L.image(dl, 'glass/scroll_up', x + w / 2 - 12 * k, top - 16 * k, 24 * k, 14 * k) end
+    if first + W.SQUADS - 1 < #squads then L.image(dl, 'glass/scroll_down', x + w / 2 - 12 * k, top + W.SQUADS * rh - 6 * k, 24 * k, 14 * k) end
+end
 function W.draw(g, q)
     local dl, k, x, w, y = g.dl, g.k, g.x, g.w, g.y
-    L.text(dl, 'Everyone\'s gambits', x, y, 34 * k, L.WHITE, 0, true)
-    L.text(dl, 'Pick what they\'re for. Below, change anyone\'s set.', x, y + 42 * k, 22 * k, L.SOFT)
-    L.image(dl, 'glass/divider', x - 6 * k, y + 78 * k, w + 12 * k, 10 * k, 0.8)
     local mates, list = out(), W.list()
     local wait = #mates == 0 and 'Nobody is with you. Call your squad first.' or G.tries >= 3 and 'This server has no gambits to show.' or not W.ready() and 'Asking the server...'
-        or #list == 0 and 'No saved sets for these jobs yet.'
+    local m = not wait and q.list and opened(q)
+    if m then return draw_sets(g, q, m) end
+    if not wait and q.jobs then draw_jobs(g, q); if q.jobs then return end end
+    L.text(dl, 'Everyone\'s gambits', x, y, 34 * k, L.WHITE, 0, true)
+    L.text(dl, 'Choose a squad mate to see all of their sets.', x, y + 42 * k, 22 * k, L.SOFT)
+    L.image(dl, 'glass/divider', x - 6 * k, y + 78 * k, w + 12 * k, 10 * k, 0.8)
     if wait then L.text(dl, wait, x + w / 2, y + 190 * k, 25 * k, L.SOFT, 0.5); return end
     -- the list can change its order as answers come in: the one you're on stays the one you're on
     if q.on and list[q.item] and list[q.item].name ~= q.on and q.at == q.item then for i, p in ipairs(list) do if p.name == q.on then q.item = i end end end
-    q.item = math.max(1, math.min(q.item, #list))
-    q.on, q.at = list[q.item].name, q.item
-    if q.who then q.who = math.min(q.who, #mates) end
-    local p = list[q.item]
-    local lit = q.pane and not q.who
-    L.image(dl, 'glass/tab_on', x + w - 170 * k, y - 2 * k, 170 * k, 40 * k); L.image(dl, 'glass/row_pick', x + w - 170 * k, y - 2 * k, 170 * k, 40 * k, g.pulse * 0.55)
-    L.text(dl, 'Use these', x + w - 85 * k, y + 6 * k, 23 * k, L.WHITE, 0.5, true)
-    g.hit(x + w - 170 * k, y - 2 * k, 170 * k, 40 * k, function () q.pane = true; W.go(p, q) end)
-    local top, rh = y + 102 * k, 44 * k
-    local first = math.max(1, q.item - W.SHOWN + 1)
-    for i = first, math.min(#list, first + W.SHOWN - 1) do
-        local r, ry = list[i], top + (i - first) * rh
-        L.image(dl, 'glass/row_dark', x, ry, w, rh - 4 * k, 0.55)
-        if i == q.item then L.image(dl, 'glass/row_pick', x, ry, w, rh - 4 * k, lit and g.pulse or 0.4) end
-        g.fit(dl, r.name, x + 14 * k, ry + 7 * k, 24 * k, w - 200 * k, L.WHITE)
-        L.text(dl, ('%d of %d have one'):format(r.count, #mates), x + w - 14 * k, ry + 10 * k, 19 * k, r.count == #mates and L.GOLD or GREY, 1)
-        g.hit(x, ry, w, rh - 4 * k, function () q.pane = true; pick(q, i) end)
+    local n, c = #list, W.COLS
+    local odd, isodd = W.misfits(q), {}
+    for _, m in ipairs(odd) do isodd[m.slot] = true end
+    local fits = W.can_fit(q) and 1 or 0
+    q.item = math.max(1, math.min(q.item, n + #mates + fits + 1))
+    q.on, q.at = list[q.item] and list[q.item].name, q.item
+    -- all at once
+    local top = y + 98 * k
+    if n > 0 then
+        L.text(dl, 'Give everyone their set for', x, top, 22 * k, L.GOLD, 0, true)
+        local rows = math.ceil(n / c)
+        local shown = math.min(rows, W.SHOWN)
+        local t = q.ptop or 0
+        if q.moved ~= q.seen then q.seen = q.moved; if q.item <= n then local r = math.ceil(q.item / c); t = math.max(r - W.SHOWN, math.min(t, r - 1)) end end
+        t = math.max(0, math.min(t, rows - shown)); q.ptop = t
+        local cw, ch = (w - (c - 1) * 8 * k) / c, 42 * k
+        for i = t * c + 1, math.min(n, (t + shown) * c) do
+            local p, col, row = list[i], (i - 1) % c, math.floor((i - 1) / c) - t
+            local bx, by = x + col * (cw + 8 * k), top + 32 * k + row * ch
+            local on = W.fits(q, p)
+            L.image(dl, on and 'glass/tab_on' or 'glass/tab_off', bx, by, cw, ch - 6 * k)
+            if q.pane and q.item == i then L.image(dl, 'glass/row_pick', bx, by, cw, ch - 6 * k, g.pulse) end
+            g.fit(dl, p.count == #mates and p.name or ('%s (%d of %d)'):format(p.name, p.count, #mates), bx + cw / 2, by + 7 * k, 20 * k, cw - 20 * k, on and L.GOLD or L.WHITE, 0.5)
+            g.hit(bx, by, cw, ch - 6 * k, function () q.pane = true; set_part(q, i); W.fill(q, p) end)
+        end
+        if t > 0 then L.image(dl, 'glass/scroll_up', x + w - 30 * k, top + 10 * k, 24 * k, 14 * k) end
+        if t + shown < rows then L.image(dl, 'glass/scroll_down', x + w / 2 - 12 * k, top + 32 * k + shown * ch - 4 * k, 24 * k, 14 * k) end
+        top = top + 32 * k + shown * ch + 18 * k
     end
-    if first > 1 then L.image(dl, 'glass/scroll_up', x + w / 2 - 12 * k, top - 14 * k, 24 * k, 14 * k) end
-    if first + W.SHOWN - 1 < #list then L.image(dl, 'glass/scroll_down', x + w / 2 - 12 * k, top + W.SHOWN * rh - 4 * k, 24 * k, 14 * k) end
-    -- who gets what: each with arrows to go through their sets
-    local by, mh = top + math.min(#list, W.SHOWN) * rh + 16 * k, 38 * k
-    L.text(dl, 'Who gets what', x, by, 22 * k, L.GOLD, 0, true)
-    W.low = by
-    local wtop = q.wtop or 1
-    if q.who then wtop = math.max(q.who - W.MATES + 1, math.min(wtop, q.who)) end
-    wtop = math.max(1, math.min(wtop, math.max(1, #mates - W.MATES + 1))); q.wtop = wtop
-    for i = wtop, math.min(#mates, wtop + W.MATES - 1) do
-        local m, ly = mates[i], by + 32 * k + (i - wtop) * mh
-        local s, c = W.gets(q, p, m), G.mates[m.slot]
-        local own = s and p.sets[m.slot] and s.num ~= p.sets[m.slot].num or not s and p.sets[m.slot] ~= nil or s and not p.sets[m.slot]
-        L.image(dl, 'glass/row_dark', x, ly, w, mh - 4 * k, 0.45)
-        if q.pane and q.who == i then L.image(dl, 'glass/row_pick', x, ly, w, mh - 4 * k, g.pulse) end
-        g.fit(dl, m.name, x + 10 * k, ly + 6 * k, 20 * k, 140 * k, s and L.WHITE or GREY)
-        local ax, bx = x + 158 * k, x + w - 104 * k
-        L.text(dl, '<', ax, ly + 3 * k, 25 * k, L.SOFT, 0.5, true); L.text(dl, '>', bx, ly + 3 * k, 25 * k, L.SOFT, 0.5, true)
-        g.fit(dl, s and s.name or 'stays as it is', (ax + bx) / 2, ly + 6 * k, 20 * k, bx - ax - 36 * k, own and L.YELLOW or s and L.SOFT or GREY, 0.5)
-        if s and c.chosen == s.num then L.text(dl, c.state == 'applying' and 'going on' or c.state == 'pending' and 'not on yet' or 'has it', x + w - 8 * k, ly + 8 * k, 17 * k, GREY, 1) end
-        g.hit(ax - 16 * k, ly, 32 * k, mh - 4 * k, function () q.pane, q.who = true, i; W.change(q, p, m, -1) end)
-        g.hit(ax + 16 * k, ly, bx + 16 * k - ax - 16 * k, mh - 4 * k, function () q.pane, q.who = true, i; W.change(q, p, m, 1) end)
-        g.hit(x, ly, w, mh - 4 * k, function () q.pane, q.who = true, i end)
+    -- each of them
+    W.low = top
+    L.text(dl, 'Or choose for each of them', x, top, 22 * k, L.GOLD, 0, true)
+    local rh = 58 * k
+    for i = 1, math.min(#mates, W.MATES) do
+        local mt, ry = mates[i], top + 32 * k + (i - 1) * rh
+        local s, new = W.gets(q, mt)
+        local lit = q.pane and q.item == n + i
+        L.image(dl, 'glass/row_dark', x, ry, w, rh - 5 * k, 0.55)
+        if lit then L.image(dl, 'glass/row_pick', x, ry, w, rh - 5 * k, g.pulse) end
+        g.fit(dl, mt.name, x + 14 * k, ry + 5 * k, 23 * k, 150 * k, L.WHITE, 0, true)
+        L.text(dl, mt.job, x + 14 * k, ry + 29 * k, 18 * k, GREY)
+        local state = G.mates[mt.slot].state
+        g.fit(dl, s and s.name or 'Built-in rules', x + 176 * k, ry + 5 * k, 22 * k, w - 176 * k - 170 * k, new and L.YELLOW or L.SOFT)
+        local none = isodd[mt.slot] and not new
+        if none then g.fit(dl, ('No %s set for %s'):format(q.purpose, mt.job), x + 176 * k, ry + 29 * k, 18 * k, w - 176 * k - 170 * k, L.YELLOW)
+        else L.text(dl, new and 'new, not used yet' or state == 'applying' and 'going on' or state == 'pending' and 'not on yet' or 'has this now', x + 176 * k, ry + 29 * k, 18 * k, new and L.YELLOW or GREY) end
+        local function go() q.pane = true; set_part(q, n + i); open(q, mt) end
+        knob(g, 'Choose set', x + w - 158 * k, ry + 8 * k, 150 * k, 38 * k, false, false, go)
+        g.hit(x, ry, w, rh - 5 * k, go)
     end
-    if wtop > 1 then L.image(dl, 'glass/scroll_up', x + w - 30 * k, by + 8 * k, 24 * k, 14 * k) end
-    if wtop + W.MATES - 1 < #mates then L.image(dl, 'glass/scroll_down', x + w / 2 - 12 * k, by + 32 * k + W.MATES * mh - 4 * k, 24 * k, 14 * k) end
+    local many = W.changes(q)
+    local by = top + 32 * k + math.min(#mates, W.MATES) * rh + 8 * k
+    knob(g, many == 0 and 'Use these' or many == 1 and 'Use these: 1 change' or ('Use these: %d changes'):format(many), x + w - 300 * k, by, 300 * k, 46 * k, q.pane and q.item == n + #mates + fits + 1, many > 0, function () q.pane = true; set_part(q, n + #mates + fits + 1); W.go(q) end)
+    if fits > 0 then knob(g, 'Change jobs to fit', x, by, 300 * k, 46 * k, q.pane and q.item == n + #mates + 1, true, function () q.pane = true; set_part(q, n + #mates + 1); q.jobs = 1 end)
+    elseif many > 0 then L.text(dl, 'Nothing changes until you press this.', x, by + 12 * k, 19 * k, GREY) end
 end
 return W

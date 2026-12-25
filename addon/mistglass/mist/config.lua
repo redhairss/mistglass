@@ -112,6 +112,13 @@ function tab.hate(o)
     c = slide(o, 'warn', 'Warn me when I am this close to the top', 0.5, 1, false, true) or c
     return toggle(o, 'numbers', 'Show the numbers behind it') or c
 end
+function tab.dyna(o)
+    if not require('mist.dyna').known then imgui.TextUnformatted("Shows inside Dynamis, on a server that runs Mistglass's\nown server file for it.") end
+    local c = toggle(o, 'list', 'List the monsters that add time')
+    c = toggle(o, 'done', 'Keep the ones already down in the list') or c
+    c = toggle(o, 'place', 'Show the map square they start at') or c
+    return toggle(o, 'more', 'Show how much time can still be added') or c
+end
 local RD = require('mist.radio')
 function tab.radio(o)
     if not RD.found then RD.find() end

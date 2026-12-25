@@ -1,10 +1,9 @@
 {
-"version": "0.14.0",
+"version": "0.14.1",
 "notes": [
-"Monster info, under your target: its level, whether it attacks and how it notices you, if it links, what it's weak to, what it resists and what never works on it. This does what the MobDB add-on's window does, so you can turn that one off. Keep its folder, because the monster data is read from there.",
-"Damage: what everyone in your party does in a fight, per second and in all, with pets counted for their owner. `/mist dps reset` starts over. Damage over time can't be counted.",
-"Enmity: who the monster last went for. With the small server file in `server/`, how much it wants each of you, and a warning when you get close to the top.",
-"Squad: in Everyone's gambits you can now change the set each squad mate gets, to any saved set for their job, before you use them."
+"Dynamis: a new piece that shows inside Dynamis. How much time is left, how much can still be added, and every monster that adds time, with its map square and a check mark once it's down. It needs a server that runs the small file `server/mistglass_dynamis.lua`. `/mist dynamis` turns it on or off.",
+"Squad: Everyone's gambits is easier to use. Every squad mate has a Choose set button that lists all of the saved sets for their job. The buttons at the top (Leveling, BCNM and so on) fill in everyone at once, and nothing changes until you press Use these.",
+"Squad: when somebody's job has no set for what you picked, Everyone's gambits says so. On a server that can change your squad's jobs, it also shows the squads that fit, and changes jobs, gambits and gear for you."
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +15,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-6400,
-"12ce8b72bafe3f3329fb633a0bd19439431c5339eb095c6516d3d5adfcf01ec2"
+6634,
+"955494a7779479f120cea9b98202985c18f5f4c9b7edb96614b38681b9768d19"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2232,12 +2231,16 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-17259,
-"206c67185de90ae831b643b3997ca5b291c8ccfc7b9e2f868c48f09764cd355f"
+17721,
+"09d802de469ccbe6169df449b66d743b992c236012490c3ea592034570b21284"
 ],
 "mist/cooldowns.lua": [
 7370,
 "bff4228b6367ebc8ce4532e02193e3ea4aca9b2be76982b035cf5bcae21975e9"
+],
+"mist/dyna.lua": [
+5953,
+"6014971de1099dd8e7c798b2fba2b087991e25eee64037b12547f5aabc091029"
 ],
 "mist/equip.lua": [
 23894,
@@ -2264,8 +2267,8 @@
 "0debb4f9b4a82ef6050a2d3b55989f376b90958840f37576bd4de7c44e2a78c4"
 ],
 "mist/layout.lua": [
-10544,
-"c6eb734b9ed88d0a8cabe8a550fe1d8b11a8f43668183ed9e91e7b79abc35dab"
+10761,
+"f5af1c0d3f672234d447d88aaf975d205f2497e12eccc37467f9323b67a88211"
 ],
 "mist/lib.lua": [
 13011,
@@ -2284,8 +2287,8 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-18464,
-"e5cf28f2a4a6681845eb3bb6e2badc116bce9d8d37f7ed80f4f4baec07e1aa7d"
+18800,
+"fd90cda6c85a8f5c3ccdb37d27a3f833f112d77089d409f7c62e9f24d4e6820a"
 ],
 "mist/menu.lua": [
 20650,
@@ -2336,8 +2339,8 @@
 "313aea5d8a1a10b0b978bb4b3af6fced4bf6d87689f71fcb130c7f1d0f0acb0e"
 ],
 "mist/squad.lua": [
-32622,
-"b81cf57e5779ca5ebce7af4b77441f74f9cd146f99bd408b78a0c528bde8bf2b"
+32744,
+"87a0ba8dabd3ed99c9be4cdb5f54ca6796724e5d52032874d22b807d9806de1a"
 ],
 "mist/squadedit.lua": [
 47040,
@@ -2348,8 +2351,8 @@
 "5901fb4b8e58d02b7561ac22b33eb7fe2d3103cf0f5a0561bb1f804ccfdc0fa8"
 ],
 "mist/squadswap.lua": [
-10379,
-"ae255afcf0585bd6cf96968197b3b952c9a9f0b8f4492fdb915cd8cf143a2943"
+19685,
+"1eb62e618bfbf49b89912e879ad357acc152e0898759a688e5d3efd21342a1e1"
 ],
 "mist/squadview.lua": [
 22299,
@@ -2369,7 +2372,7 @@
 ],
 "mistglass.lua": [
 537,
-"4f330c021e408ff76fe916f006f0353e3145d0c7c4c6bbbfa9ef463e44918901"
+"918da0a2d8b15678cccde2606490bcd39e6fe8574e3dfacf30d2434b976b8cc4"
 ]
 }
 }

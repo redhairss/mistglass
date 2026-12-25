@@ -8,12 +8,19 @@ n=Image.effect_noise((1920,1080),40).filter(ImageFilter.GaussianBlur(1.5));W=Ima
 if BG:W=Image.open(BG).convert('RGBA').resize((1920,1080)).filter(ImageFilter.GaussianBlur(14))
 C={};F={}
 col=lambda c:(lambda c:(c&255,c>>8&255,c>>16&255,c>>24&255))(int(float(c)))
-def over(im,x,y):W.alpha_composite(im,(max(0,x),max(0,y)),(max(0,-x),max(0,-y))) if x<1920 and y<1080 and x>-im.width and y>-im.height else None
+CLIP=None
+def over(im,x,y):
+    if CLIP:
+        a,b,c,e=max(x,CLIP[0]),max(y,CLIP[1]),min(x+im.width,CLIP[2]),min(y+im.height,CLIP[3])
+        if c<=a or e<=b:return
+        im=im.crop((a-x,b-y,c-x,e-y));x,y=a,b
+    W.alpha_composite(im,(max(0,x),max(0,y)),(max(0,-x),max(0,-y))) if x<1920 and y<1080 and x>-im.width and y>-im.height else None
 count={}
 L=open(calls,encoding='utf-8').read().split('\n')
 if 'CUT' in L:L=L[L.index('CUT')+1:]
 for line in filter(None,L):
     p=line.rstrip('\n').split('\t');count[p[0]]=count.get(p[0],0)+1
+    if p[0]=='CLIP':CLIP=[round(float(v)) for v in p[1:5]] if len(p)>4 else None;continue
     if p[0]=='GRAD' and (float(p[3])<=float(p[1]) or float(p[4])<=float(p[2])):print('empty gradient',p[1:5]);continue
     if p[0]=='IMG':
         t=C.setdefault(p[1],None) or C.__setitem__(p[1],Image.open(os.path.join(root,p[1])).convert('RGBA')) or C[p[1]]

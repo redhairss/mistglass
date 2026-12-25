@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1 (25 December 2026)
+
+- Dynamis: a new piece that shows inside Dynamis. How much time is left, how much can still be added, and every monster that adds time, with its map square and a check mark once it's down. It needs a server that runs the small file `server/mistglass_dynamis.lua`. `/mist dynamis` turns it on or off.
+- Squad: Everyone's gambits is easier to use. Every squad mate has a Choose set button that lists all of the saved sets for their job. The buttons at the top (Leveling, BCNM and so on) fill in everyone at once, and nothing changes until you press Use these.
+- Squad: when somebody's job has no set for what you picked, Everyone's gambits says so. On a server that can change your squad's jobs, it also shows the squads that fit, and changes jobs, gambits and gear for you.
+
 ## 0.14.0 (25 December 2026)
 
 - Monster info, under your target: its level, whether it attacks and how it notices you, if it links, what it's weak to, what it resists and what never works on it. This does what the MobDB add-on's window does, so you can turn that one off. Keep its folder, because the monster data is read from there.

@@ -12,6 +12,8 @@ local GL = require('mist.locks')
 local N, RD = require('mist.chain'), require('mist.radio')
 local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 local AC, FO, ME, HA = require('mist.action'), require('mist.foe'), require('mist.meter'), require('mist.hate')
+local DY = require('mist.dyna')
+DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
 HA.on_known = function () if not store.data.enmity.seen then store.data.enmity.seen = true; store:save() end end
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
 PR.on_seen = function () if not store.data.prestige.seen then store.data.prestige.seen = true; store:save() end end
@@ -118,9 +120,9 @@ vana.on('load', function ()
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
 require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
-vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave) end)
+vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
-vana.on('text_in', function (e) if HA.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
+vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -137,6 +139,7 @@ vana.on('present', function ()
     if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); PR.close(); SQ.quiet(); return end
     pcall(SQ.tick, st)
     pcall(HA.tick, st, store.data.enmity.seen, store.data.hate.on or store.data.foe.on)
+    pcall(DY.tick, st, store.data.dynamis.seen, store.data.dyna.on)
     if not U.looked then                         -- (once, a little after you're in)
         U.since = U.since or now
         if now - U.since > 8 then
@@ -216,6 +219,7 @@ vana.on('present', function ()
     piece('chain', N.draw, dl, sw, sh)
     piece('meter', ME.draw, dl, sw, sh)
     piece('hate', HA.draw, dl, sw, sh)
+    piece('dyna', DY.draw, dl, sw, sh)
     if not RD.broken then piece('radio', RD.draw, dl, sw, sh) end
     end
     require('mist.list').tick(st); W.study()
@@ -265,7 +269,7 @@ end)
 vana.on('command', function (e)
     local a = e.command:lower():match('^/mist%s*$') and '' or e.command:lower():match('^/mist%s+(%S+)')
     if not a then return end
-    if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' end
+    if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' elseif a == 'dynamis' then a = 'dyna' end
     if a == '' or a == 'config' then C.open[1] = not C.open[1]; if not C.open[1] then Y.edit = false end
     elseif a == 'edit' or a == 'move' then Y.edit = not Y.edit; C.open[1] = Y.edit or C.open[1]
     elseif a == 'update' then U.start(store.data, say, save)
@@ -282,6 +286,6 @@ vana.on('command', function (e)
         else say('/mist radio play | pause | next | back') end
     elseif a == 'meter' and e.command:lower():match('^/mist%s+%S+%s+reset') then ME.reset(); say('the damage count starts over.')
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | portrait | radio | help (on or off), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | dynamis | portrait | radio | help (on or off), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
     return true
 end)
