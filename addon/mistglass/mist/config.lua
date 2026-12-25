@@ -86,6 +86,26 @@ function tab.chain(o)
     local c = slide(o, 'rows', 'Most weapon skills shown', 0, 10, true)
     return toggle(o, 'burst', 'Show what to Magic Burst with') or c
 end
+local RD = require('mist.radio')
+function tab.radio(o)
+    if not RD.found then RD.find() end
+    local c = slide(o, 'volume', 'Volume', 0, 1, false, true)
+    c = toggle(o, 'auto', 'Start by itself when you log in') or c
+    imgui.TextUnformatted("The game's own music is off while the radio plays.")
+    for _, a in ipairs(vana.addons and vana.addons.loaded and vana.addons.loaded() or {}) do
+        if a.name == 'vanasync' then imgui.TextUnformatted("VanaSync's own add-on is on too. Turn it off in the launcher\n(OPTIONS > Addons) and its browser window stays closed.") end
+    end
+    imgui.Separator()
+    imgui.TextUnformatted(#RD.albums > 0 and 'Albums to shuffle' or 'No songs found.')
+    for _, a in ipairs(RD.albums) do
+        box[1] = o['album_' .. a.id] ~= false
+        if imgui.Checkbox(('%s (%d)##%s'):format(a.name, a.n, a.id), box) then o['album_' .. a.id] = box[1]; c = true end
+    end
+    imgui.Separator()
+    if imgui.Button('Look for songs again') then vana.fs.create_dir(RD.own()); RD.find() end
+    imgui.TextUnformatted('The albums are VanaSync\'s. Your own MP3s: VanaCore\\settings\\addons\\mistglass\\music')
+    return c
+end
 local listed = 0
 function tab.vitals(o)
     local now, c = os.clock(), false

@@ -3,7 +3,7 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
@@ -18,6 +18,7 @@ Y.pieces = {
     cooldowns = { name = 'Cooldowns', w = 300, h = 216, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -30, y = 30, rows = 6, abilities = true, spells = true, trusts = false, flash = true, grow_up = false, least = 0 } },
     chain  = { name = 'Skillchains', w = 430, h = 202, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 146, rows = 4, burst = true } },
     vitals = { name = 'Portrait', w = 600, h = 262, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 14, y = 12, picture = '', zoom = 1, across = 0.5, down = 0.5, flip = false, name = true, job = true, most = true, gil = true } },
+    radio  = { name = 'Radio', w = 360, h = 122, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -350, y = 22, volume = 0.5, auto = false } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()

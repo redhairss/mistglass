@@ -99,7 +99,7 @@ vana.fs.create_dir = function(d) return os.execute('mkdir -p "' .. fix(d) .. '"'
 vana.fs.write = function(f, b) local x = raw_open(fix(f), 'wb'); if not x then return nil, 'no' end x:write(b); x:close(); return true end
 end
 imgui.GetCursorScreenPos = function() return 700, 300 end; imgui.GetWindowDrawList = function() return dl end
-require('mist.main')
+require('mist.main'); require('mist.radio').found = true        -- (its songs are looked for in its own test)
 for _, f in ipairs(h.load) do f() end
 -- a party effects packet, as the server lays it out
 local pk = { string.rep('\0', 4) }
@@ -296,6 +296,13 @@ end
 if arg[2] == 'edit' then TYPED = '/p Careful, there are two more around the corner'; store.data.map.round = true; assert(cmd({ command = '/mist edit' })); skipped = 1; frame(); skipped = 1.7; frame(); return end
 skipped = 1; frame()
 assert(V.party_list and V.target_window and V.status_icons, 'the game windows are not hidden')
+if arg[2] == 'radio' then        -- radio [own]: a song playing
+    local RD = require('mist.radio'); RD.mci = function(c) return c:match('length$') and '231000' or c:match('position$') and '83000' or c:match('mode$') and 'playing' or '' end
+    RD.found, RD.albums = true, { { id = 'A', name = "Straight Outta Vana'diel", n = 1 } }; RD.songs = { a = { id = 'a', path = 'x', title = 'Moogle Frequency', artist = 'J-NULL × NOX', album = "Straight Outta Vana'diel", of = 'A' } }
+    vana.packets.inject = function() end
+    if arg[3] then store.data.scale = 0.68 end
+    RD.play(store.data.radio); skipped = 2; frame(); out('CUT'); frame(); return
+end
 if arg[2] == 'cooldowns' then        -- cooldowns [own]: used skills, at the default places or at 72% with moved pieces
     package.loaded['mist.cooldowns'].fresh()
     vana.gamedata.status_effects = raw_dofile(GD .. 'status_effects.lua'); JOB = 8
@@ -875,6 +882,42 @@ do  -- skillchains
     local V = require('mist.moves')
     if next(vana.gamedata.weapon_skills) then for id, w in pairs(vana.gamedata.weapon_skills) do assert(#(w.skillchains or {}) == 0 or V.WS[id], w.name) end end
     vana.game.abilities = ability; N.forget()
+end
+do  -- the radio: a pretend player, the kit's real album list
+    local RD, d, u8 = require('mist.radio'), store.data, require('mist.lib')
+    local o, ofs, opaths, inj, ld, js, env = d.radio, vana.fs, vana.paths, vana.packets.inject, nil, vana.json, os.getenv
+    local K, V2, orders, mode, bad = os.getenv('XIFOREVER'), {}, {}, 'stopped', {}
+    REALFS(); vana.paths = { game = 'GAME', install = K .. '/VanaCore' }; vana.json = { decode = JSON or function() end }
+    vana.packets.inject = function(incoming, id, b) assert(incoming and id == 0x060 and #b == 8); V2[#V2 + 1] = b:byte(7) end
+    RD.mci = function(c)
+        orders[#orders + 1] = c
+        if c:match('^open') then if bad[c:match('"(.-)"')] then return nil end mode = 'opened'; return '1' end
+        if c:match('^play') or c:match('^resume') then mode = 'playing' elseif c:match('^pause') then mode = 'paused' end
+        return c:match('length$') and '200000' or c:match('position$') and '5000' or c:match('mode$') and mode or ''
+    end
+    RD.found = true; RD.albums = { { id = 'A', name = 'First', n = 3 }, { id = 'B', name = 'Second', n = 2 } }
+    RD.songs = {}; for i = 1, 5 do RD.songs['s' .. i] = { id = 's' .. i, path = 'p' .. i, title = 'Song ' .. i, artist = 'Band', album = i < 4 and 'First' or 'Second', of = i < 4 and 'A' or 'B' } end
+    local function run(sec) for _ = 1, math.ceil(sec / 0.3) do skipped = skipped + 0.3; frame() end end
+    WIN, TYPED = {}, nil; run(1); assert(RD.state == 'stopped' and #V2 == 0, 'silent until asked, and the game keeps its music')
+    cmd({ command = '/mist radio play' }); run(0.3); assert(RD.state == 'playing' and V2[1] == 0, 'the game goes quiet')
+    local n = #V2; run(3); assert(#V2 >= n + 2 and V2[#V2] == 0, 'and is kept quiet')
+    n = #V2; for _, f in ipairs(h.packet_in) do f({ id = 0x05F, data = string.rep('\0', 8) }) end; run(0.3); assert(#V2 > n and V2[#V2] == 0, 'at once when a fight changes the track')
+    cmd({ command = '/mist radio pause' }); run(0.3); assert(RD.state == 'paused' and V2[#V2] == 127, 'paused: the game has its music back'); run(6); n = #V2; run(3); assert(#V2 == n, 'and is left alone after that')
+    cmd({ command = '/mist radio play' }); run(0.3); assert(orders[#orders]:match('mode') and RD.state == 'playing' and V2[#V2] == 0)
+    local heard = { [RD.song().id] = 1 }
+    for _ = 1, 4 do mode = 'stopped'; run(0.6); heard[RD.song().id] = (heard[RD.song().id] or 0) + 1 end
+    for i = 1, 5 do assert(heard['s' .. i] == 1, 'every song once before any comes again') end
+    local last = RD.song().id; mode = 'stopped'; run(0.6); assert(RD.song().id ~= last, 'never the same twice running')
+    local a1 = RD.song().id; cmd({ command = '/mist radio next' }); cmd({ command = '/mist radio back' }); assert(RD.song().id == a1, 'back')
+    o.album_A = false; for _ = 1, 8 do cmd({ command = '/mist radio next' }); assert(RD.song().of == 'B', 'only ticked albums') end
+    bad.p4 = true; for _ = 1, 4 do cmd({ command = '/mist radio next' }); assert(RD.song().id == 's5' and RD.state == 'playing', 'a broken file is passed over') end
+    bad.p5 = true; cmd({ command = '/mist radio next' }); run(0.3); assert(RD.state == 'stopped' and RD.note and V2[#V2] == 127, 'none can play: it stops and says so')
+    o.album_B = false; cmd({ command = '/mist radio play' }); assert(RD.note:find('ticked')); o.album_A, o.album_B, bad = nil, nil, {}
+    cmd({ command = '/mist radio play' }); run(1); local pt = vana.game.party; vana.game.party = function() return nil end
+    run(10); assert(RD.state == 'playing', 'a zone does not stop it'); run(20); assert(RD.state == 'paused', 'logging out does'); vana.game.party = pt; run(1); assert(RD.state == 'playing', 'and it goes on when you are back')
+    cmd({ command = '/mist radio' }); run(0.3); assert(not o.on and RD.state == 'stopped' and V2[#V2] == 127, 'turned off'); cmd({ command = '/mist radio' }); assert(o.on)
+    cmd({ command = '/mist radio play' }); run(0.3); RD.unload(); assert(V2[#V2] == 127, 'unloaded: music back')
+    RD.found = false; vana.packets.inject, vana.fs, vana.paths, vana.json = inj, ofs, opaths, js; RD.songs, RD.albums, RD.round, RD.at, RD.found = {}, {}, {}, 0, true
 end
 do  -- cooldowns
     local CD, d = require('mist.cooldowns'), store.data

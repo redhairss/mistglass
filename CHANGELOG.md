@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 (24 December 2026)
+
+- Radio: a new piece that shuffles the VanaSync albums on your computer, inside the game, with no browser window. Back, play or pause, next, and volume; or `/mist radio play`, `pause`, `next`, `back`.
+- The game's own music goes silent while the radio plays and comes back when you pause it or turn it off.
+- Pick the albums under `/mist` > Radio. Your own MP3s can join in: put them in `VanaCore\settings\addons\mistglass\music`.
+- If you only use VanaSync for its radio, you can turn its add-on off in the launcher, and its browser window stays closed. Its battle, fishing and Mog House music need that add-on.
+
 ## 0.11.0 (24 December 2026)
 
 - Skillchains: a new piece under your target while a skillchain is open on it. It shows what opened it, how long to wait, when to go and how long is left.

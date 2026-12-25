@@ -9,7 +9,7 @@ local PR = require('mist.prestige')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
 local GL = require('mist.locks')
-local N = require('mist.chain')
+local N, RD = require('mist.chain'), require('mist.radio')
 local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
 PR.on_seen = function () if not store.data.prestige.seen then store.data.prestige.seen = true; store:save() end end
@@ -93,6 +93,7 @@ local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes 
     end
 end
 local function save() store:save() end
+RD.changed = save
 W.learned = function (name, title) store.data.learned = store.data.learned or {}; store.data.learned[name] = title; save() end
 P.learned = function (name) store.data.panes = store.data.panes or {}; store.data.panes[name] = true; save() end
 P.keep = function (name) store.data.kept = store.data.kept or {}; store.data.kept[name] = true; if store.data.panes then store.data.panes[name] = nil end; save() end
@@ -109,13 +110,17 @@ vana.on('load', function ()
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
 require('mist.list').events(); PR.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
-vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release() end)
-vana.on('packet_in', H.packet); vana.on('packet_in', N.packet)
+vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload) end)
+vana.on('packet_in', H.packet); vana.on('packet_in', N.packet); vana.on('packet_in', RD.packet)
 vana.on('text_in', function (e) if PR.text_in(e) or GL.text_in(e) then return true end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
     L.pressing()
+    if not RD.broken then                     -- (first: the music goes on behind every screen, and between zones)
+        local ok, why = pcall(RD.tick, store.data.radio, st.on)
+        if not ok then RD.broken = true; pcall(RD.unload); say('the radio stopped: ' .. tostring(why)); vana.log('mistglass radio: ' .. tostring(why)) end
+    end
     if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); A.close('the interface is hidden'); H2.close('the interface is hidden'); return end
     local now = os.clock()
     if now >= next_read then next_read = now + 0.1; read() end
@@ -198,6 +203,7 @@ vana.on('present', function ()
     piece('cast', B.draw_cast, dl, sw, sh)
     piece('cooldowns', D.draw, dl, sw, sh)
     piece('chain', N.draw, dl, sw, sh)
+    if not RD.broken then piece('radio', RD.draw, dl, sw, sh) end
     end
     require('mist.list').tick(st); W.study()
     piece('help', W.draw_help, dl, sw, sh)
@@ -253,7 +259,12 @@ vana.on('command', function (e)
     elseif a == 'later' then U.later()
     elseif a == 'prestige' then if PR.open then PR.close() else PR.show() end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
+    elseif a == 'radio' and e.command:lower():match('^/mist%s+radio%s+%S') then
+        local what, o = e.command:lower():match('^/mist%s+radio%s+(%S+)'), store.data.radio
+        if RD.broken or not o.on then say('the radio is off: /mist radio turns it on.')
+        elseif what == 'play' then RD.play(o) elseif what == 'pause' or what == 'stop' then RD.pause() elseif what == 'next' then RD.go(o, 1) elseif what == 'back' then RD.go(o, -1)
+        else say('/mist radio play | pause | next | back') end
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | portrait | help (on or off), /mist ah (auction house), /mist prestige, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | portrait | radio | help (on or off), /mist ah (auction house), /mist radio play | pause | next | back, /mist prestige, /mist update, /mist reset') end
     return true
 end)

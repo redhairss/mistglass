@@ -4,10 +4,11 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 
 ## What it does
 
-- **HUD**: party list, target, status icons with timers, minimap, chat with tabs, cast bar, XP bar, macro bar, cooldowns, skillchains, and your portrait.
+- **HUD**: party list, target, status icons with timers, minimap, chat with tabs, cast bar, XP bar, macro bar, cooldowns, skillchains, a radio, and your portrait.
 - **Portrait**: you, in the corner: picture, name, jobs, HP, MP, TP and gil. Pick one of eight portraits or use any picture of your own (`/mist` > Portrait). Your picture stays on your computer.
 - **Cooldowns**: every ability and spell you've used that isn't ready yet, soonest first, with its time left. Trusts can be shown too.
 - **Skillchains**: while one is open on your target, a timer, your weapon skills that continue it and what they make, and the elements to burst with.
+- **Radio**: shuffles the VanaSync albums that come with XI: Forever Offline, and your own MP3s, inside the game. The game's own music is silent while it plays. `/mist radio play`, `pause`, `next` or `back`.
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. Drag to turn, wheel to zoom.
 - **Minimap**: your game's own maps, map packs like Remapster included, in a slim ring. Mistglass's engraved maps are a switch away.
@@ -22,7 +23,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.11.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
+1. Download `mistglass-0.12.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -44,7 +45,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 |---|---|
 | `/mist` | Settings |
 | `/mist edit` | Move pieces by dragging, resize them with the wheel |
-| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `portrait`, `help`, `macros`) |
+| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `portrait`, `radio`, `help`, `macros`) |
 | `/mist prestige` | The prestige page (on a server with the Prestige add-on) |
 | `/mist update` | Look for a new version, or install the one it found |
 | `/mist record` | Start or stop writing down the game's window layouts to a file on your PC (`VanaCore\settings\addons\mistglass\recording.txt`), for a problem report. It includes names, items and gil the windows showed |
