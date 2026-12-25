@@ -4,6 +4,8 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 
 ![The HUD in a fight](docs/hud.png)
 
+![The four other skins](docs/skins.png)
+
 | | |
 |---|---|
 | ![Your squad and their gambits](docs/squad.png) | ![The auction house](docs/auction.png) |
