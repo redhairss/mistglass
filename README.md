@@ -30,9 +30,11 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 
 ## What you need
 
-XI: Forever Offline with the VanaCore that comes with its launcher. It was made and tested on XI: Forever Offline 0.5.3 to 0.5.8 (VanaCore 0.9.93), on Linux through Proton. Windows hasn't been tested yet.
+XI: Forever Offline with the VanaCore that comes with its launcher. It was made and tested on XI: Forever Offline 0.5.3 to 0.5.8 (VanaCore 0.9.93), on Linux through Proton. A player has it working on Windows too.
 
-Seeing the game's own menus as well as Mistglass? Your VanaCore is probably too old to hide them: update it, then start the game again.
+Set VanaCore's renderer to DirectX 12 or 11 (`/vana` > Graphics > Renderer, then close the game and the launcher and start again). With DirectX 8 the game's own menus can show behind Mistglass's.
+
+Seeing the game's own menus as well as Mistglass? Check the renderer first. If it's already DirectX 12 or 11, your VanaCore may be too old to hide them: update it, then start the game again.
 
 Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
@@ -42,7 +44,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ### By hand, from GitHub
 
-1. Download `mistglass-0.14.2.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.14.3.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 

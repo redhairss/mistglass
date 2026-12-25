@@ -123,6 +123,10 @@ vana.on('load', function ()
     if claim() then
         say("the game's own windows can't be hidden, so you may see both. Your VanaCore is " .. tostring(vana.version or 'an old version') .. ', which looks too old. Update VanaCore, then start the game again.')
     end
+    local seen, gfx = pcall(function () return vana.graphics.info() end)      -- (seen 2026-12-25: with the game's own Direct3D 8 its menus were drawn behind ours)
+    if seen and type(gfx) == 'table' and gfx.running == 'd3d8' and not gfx.active then
+        say("VanaCore is drawing with DirectX 8, so you may see the game's own menus behind these. To fix it: /vana > Graphics > Renderer, pick DirectX 12 or 11, then close the game and the launcher and start again.")
+    end
     recall(); squad_button()
     if store.data.menu.on then pcall(W.names) end          -- (hidden before the first one opens)
     for _, w in ipairs({ 'menuwind', 'socialme', 'playermo', 'helpwind', 'titlewin' }) do pcall(vana.gameui.watch, w, function () end) end   -- (watched: their words are kept)

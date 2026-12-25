@@ -339,6 +339,21 @@ function P.fail(name, why)
     P.off[name] = true; hide(name, false); vana.log('mistglass pane ' .. name .. ': ' .. tostring(why))
 end
 -- every window that's up, in columns to the right of x, their feet level with the menu's
+-- a list with an item's description under it keeps room for the longest one (the game's go up to eight lines), so the list
+-- stays where it is while you go through it
+local LONGEST, LISTS = 136, { inventor = true, bank = true, shop = true, auclist = true }
+local room = { of = nil, seen = false }
+local function spare(col, k)
+    local list, info
+    for _, u in ipairs(col) do if LISTS[u.name] then list = u elseif u.name == 'iteminfo' then info = u end end
+    if not list then return 0 end
+    local id = list.name .. ':' .. tostring(list.born)
+    if room.of ~= id then room.of, room.seen = id, list.name == 'inventor' or list.name == 'bank' end
+    room.seen = room.seen or info ~= nil
+    if not room.seen then return 0 end
+    local most = LONGEST * 2.3 * k + PAD * 1.6 * k + 50 * k         -- (its title too)
+    return info and math.max(0, most - (info.ph or 0) - (info.gap or 0)) or most      -- (none now: an empty place in the bag)
+end
 function P.draw(dl, x, bottom, k, st, o, titled)
     local cols, sw, sh = { {}, {}, {}, {} }, vana.ui.screen()
     local status = P.up.persona ~= nil
@@ -362,6 +377,7 @@ function P.draw(dl, x, bottom, k, st, o, titled)
             wide, tall = math.max(wide, u.pw), tall + u.ph + u.gap
         end
         if #cols[c] > 0 then
+            tall = tall + spare(cols[c], k)
             if x + wide > sw - 8 then x = math.max(8, sw - wide - 8) end
             local y = math.max(8, math.min(bottom - tall, sh - tall - 10 * k))
             for _, u in ipairs(cols[c]) do

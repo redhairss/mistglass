@@ -1448,4 +1448,41 @@ do  -- a VanaCore that can't hide the game's windows: the player is told, and no
     bad, said = try(old); io.stderr:write('  only some windows: ', tostring(bad), ' | said: ', said, '\n'); assert(not bad and said:find('Update VanaCore', 1, true))
     bad, said = try(real); assert(not bad and not said:find('Update VanaCore', 1, true), said); T.add = add; vana.gameui = real
 end
+do  -- going through your items: the list stays where it is, however long each description is, or with none
+    local L, frame0, seen = require('mist.lib'), require('mist.lib').frame, {}
+    local function info(h) local t = {}; for a, b in pairs(GAME.iteminfo) do t[a] = b end; t.h = h; return t end
+    local function with(windows, small) WIN = windows; local ys; L.frame = function(dl, f, x, y, w, ph, ...) if f == 'glass/frame' then ys[#ys + 1] = { x = x, y = y, w = w, h = ph } end return frame0(dl, f, x, y, w, ph, ...) end
+        for i = 1, 6 do ys = {}; skipped = skipped + 0.1; frame() end; L.frame = frame0; return ys end
+    local d = store.data; local keep = { d.scale, d.menu.ax, d.menu.ay, d.menu.x, d.menu.y }
+    for _, set in ipairs({ { 1, 0, 1, 76, -372 }, { 0.72, 0, 0.5, 20, 63 }, { 0.72, 0, 1, 76, -20 } }) do
+        d.scale, d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = unpack(set)
+        for _, list in ipairs({ 'inventor', 'bank' }) do
+            WIN = {}; for i = 1, 8 do skipped = skipped + 0.1; frame() end
+            local first; local lw = GAME[list] or GAME.inventor; if not GAME[list] then local c = {}; for a, b in pairs(lw) do c[a] = b end; c.name = list; lw = c end
+            for _, h in ipairs({ 56, 136, 72, 0, 104, 88, 136, 56 }) do
+                local ys = with({ [list] = lw, iteminfo = h > 0 and info(h) or nil }); local top
+                for _, f in ipairs(ys) do if math.abs(f.w - (182 * 2.3 + 40) * d.scale) < 3 and math.abs(f.h - (190 * 2.3 + 32) * d.scale) < 60 then top = f.y end; assert(f.y >= 0 and f.y + f.h <= 1080, ('off the screen: %s %d'):format(list, h)) end
+                if not top then for _, f in ipairs(ys) do io.stderr:write(('   frame %.0f,%.0f %.1fx%.1f\n'):format(f.x, f.y, f.w, f.h)) end end
+                assert(top, 'the list is drawn ' .. list .. h .. ' ' .. d.scale); first = first or top; assert(math.abs(first - top) < 0.01, ('%s jumped with a %d high description at %s: %s, %s'):format(list, h, set[1], first, top))
+            end
+        end
+    end
+    d.scale, d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = unpack(keep); WIN = {}; for i = 1, 8 do skipped = skipped + 0.1; frame() end
+end
+do  -- DirectX 8 is told about, the others aren't; a VanaCore without the question is fine too
+    local T, got = require('mist.chat'), {}; local add, g0 = T.add, vana.graphics; T.add = function(m, s) got[#got + 1] = s; return add(m, s) end
+    for _, c in ipairs({ { { running = 'd3d8', active = false }, true }, { { running = 'd3d12', active = true }, false }, { { running = 'd3d11', active = true }, false }, { { running = 'd3d9', active = false }, false }, { nil, false } }) do
+        got = {}; vana.graphics = c[1] and { info = function() return c[1] end } or nil; for _, f in ipairs(h.load) do f() end
+        assert((table.concat(got, ' '):find('DirectX 8', 1, true) ~= nil) == c[2], tostring(c[1] and c[1].running)) end
+    T.add, vana.graphics = add, g0
+end
+do  -- both map switches are on the Minimap tab, and turn the right things
+    local d, cb, tab0, on = store.data, imgui.Checkbox, imgui.BeginTabItem, nil; local seen = {}; local r0, a0 = d.map.real, d.menu.atlas
+    imgui.BeginTabItem = function(n) on = n; return true end
+    local function press(which) imgui.Checkbox = function(l, b) if l:find('^On the minimap') or l:find('^For the full map') then seen[l] = on; if which and l:find(which, 1, true) then b[1] = not b[1]; return true end end return false end; CF_ = require('mist.config'); CF_.open[1] = true; frame() end
+    d.map.real, d.menu.atlas = true, false; press('On the minimap'); assert(d.map.real == false and d.menu.atlas == false); press('For the full map'); assert(d.map.real == false and d.menu.atlas == true)
+    press('On the minimap'); assert(d.map.real == true and d.menu.atlas == true); press(nil); assert(d.map.real == true and d.menu.atlas == true)
+    local n = 0; for _, t in pairs(seen) do n = n + 1; assert(t == 'Minimap', tostring(t)) end; assert(n == 2)
+    imgui.Checkbox, imgui.BeginTabItem, d.map.real, d.menu.atlas = cb, tab0, r0, a0; CF_.open[1] = false; frame()
+end
 io.stderr:write('ALL TESTS PASSED\n')

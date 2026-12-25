@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.3 (25 December 2026)
+
+- Items: the list stays where it is while you go through it. Before, it moved up and down with the length of each item's description. (Thanks to Errol.)
+- If VanaCore draws with DirectX 8, Mistglass says so in the chat and how to change it. With DirectX 8 the game's own menus can show behind Mistglass's.
+- Minimap settings: Mistglass's own maps, for the minimap and for the full map, are now two switches side by side at the top of the Minimap tab.
+
 ## 0.14.2 (25 December 2026)
 
 - If your VanaCore is too old to hide the game's own windows, Mistglass now says so in the chat, with your version, and asks you to update it. Before, you got both sets of windows and no reason why.

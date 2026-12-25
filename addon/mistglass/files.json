@@ -1,7 +1,9 @@
 {
-"version": "0.14.2",
+"version": "0.14.3",
 "notes": [
-"If your VanaCore is too old to hide the game's own windows, Mistglass now says so in the chat, with your version, and asks you to update it. Before, you got both sets of windows and no reason why."
+"Items: the list stays where it is while you go through it. Before, it moved up and down with the length of each item's description. (Thanks to Errol.)",
+"If VanaCore draws with DirectX 8, Mistglass says so in the chat and how to change it. With DirectX 8 the game's own menus can show behind Mistglass's.",
+"Minimap settings: Mistglass's own maps, for the minimap and for the full map, are now two switches side by side at the top of the Minimap tab."
 ],
 "files": {
 "CREDITS.md": [
@@ -13,8 +15,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-6843,
-"361706aec5e9e1b1d1f0fbae1b46d0083f320fe287f4cf66643f0493f6e98227"
+7103,
+"31315807786c6101851e03a8c83bc0724cdb31183fb07ce0e929d10bb8b048f1"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2229,8 +2231,8 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-17721,
-"09d802de469ccbe6169df449b66d743b992c236012490c3ea592034570b21284"
+17997,
+"15daa25e8c57329723d325d73552cc832dfce4fe80340e46ee1909e303a0cbda"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2285,8 +2287,8 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-19465,
-"551dd06b8be632d3b9b15bad7f597e9699384337b4524195088022b92ed7c3fd"
+19942,
+"d03212fd7dfbbc46d5da718462eab0200cd63dac4b4841245a6d688c6902f2cf"
 ],
 "mist/menu.lua": [
 20650,
@@ -2305,8 +2307,8 @@
 "1c664118a708ae0af2bfff36c900286caad4282162ef786935ac7b1047009c27"
 ],
 "mist/panes.lua": [
-24522,
-"d6cbf7adb32002cb01fcac99fbda6d63561776eec388474b40d19f65b8b88432"
+25516,
+"c399eff1a9dbef65d4265a85d725883346d10a9ea3d6c136f4d4634c01171aae"
 ],
 "mist/pi.lua": [
 8542,
@@ -2370,7 +2372,7 @@
 ],
 "mistglass.lua": [
 537,
-"a10d72ad0d4b7a36c4d2c0fb41f76d974e5d99b73edc836ea4a98d6ab5175ad1"
+"aceda745bfdedb6551269f385da98959c0fc67a682b15f41ab9aa1da47dfa7c2"
 ]
 }
 }

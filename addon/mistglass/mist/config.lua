@@ -44,12 +44,18 @@ function tab.status(o)
     c = toggle(o, 'timers', 'Show time left') or c
     return toggle(o, 'right', 'Line up on the right') or c
 end
-function tab.map(o)
-    local c = slide(o, 'range', 'Yalms shown (smaller is closer)', 30, 400, true)
+function tab.map(o, data)
+    imgui.TextUnformatted("Mistglass's own maps (off: the game's, map packs included)")
+    local ours = { small = not o.real, big = data.menu.atlas }
+    local c = toggle(ours, 'small', 'On the minimap', 'Our engraved maps.')
+    imgui.SameLine()
+    c = toggle(ours, 'big', 'For the full map', 'With zoom, and people on it. Wide Scan and markers open the usual map. Needs the Command menu piece on.') or c
+    if c then o.real, data.menu.atlas = not ours.small, ours.big end
+    imgui.Separator()
+    c = slide(o, 'range', 'Yalms shown (smaller is closer)', 30, 400, true) or c
     c = toggle(o, 'enemies', 'Show enemies') or c
     c = toggle(o, 'allies', 'Show party members') or c
     c = toggle(o, 'cone', 'Show the way you face') or c
-    c = toggle(o, 'real', "The game's own maps", 'Map packs included. Off: our engraved ones.') or c
     c = toggle(o, 'round', 'Round, in a metal ring', 'Off: the map fades out at its edges, like FF12.') or c
     c = toggle(o, 'zone', 'Show the zone name') or c
     c = toggle(o, 'place', 'Show your map square', 'Like (G-8), the same as <pos> gives.') or c
@@ -63,9 +69,8 @@ function tab.menu(o)
     c = toggle(o, 'icons', 'Show an icon for each command') or c
     c = toggle(o, 'lists', 'Magic, Abilities, Items and Trust open beside it', "Off: the game's own windows open.") or c
     c = toggle(o, 'equip', 'Equipment screen with your character', "Off: the game's own Equipment window.") or c
-    c = toggle(o, 'map', 'Glass frame around the big map', 'It shows the maps your game has, map packs included.') or c
+    c = toggle(o, 'map', 'Glass frame around the big map', "It shows the maps your game has. Mistglass's own maps are on the Minimap tab.") or c
     c = toggle(o, 'auction', 'Mistglass auction house', 'Search, past prices, bidding and selling in one window. Opens at a counter, or with /mist ah.') or c
-    c = toggle(o, 'atlas', "Mistglass's own maps instead", 'Our engraved maps, with zoom and people on them. Wide Scan and markers open the usual map.') or c
     c = toggle(o, 'panes', 'Items, Status pages, quests and the rest in glass', "Off: they stay the game's own.") or c
     c = toggle(o, 'npc', 'Shops, trades, delivery and NPC choices in glass', "Off: they stay the game's own.") or c
     c = toggle(o, 'editor', 'Macro editor', "Off: the game's own macro window.") or c
@@ -277,7 +282,7 @@ function C.draw(data, sw, sh, save, claim)
                     local a = slide(at, 'x', 'Left / right', 0, math.max(1, math.floor(sw - w)), true)
                     if slide(at, 'y', 'Up / down', 0, math.max(1, math.floor(sh - h)), true) or a then Y.place(data, id, at.x, at.y, sw, sh); changed = true end
                     imgui.Separator()
-                    changed = tab[id](o) or changed
+                    changed = tab[id](o, data) or changed
                     imgui.Separator()
                     if imgui.Button('Reset this piece') then Y.reset(data, id); changed, reclaim = true, true end
                     imgui.PopID()
