@@ -1439,4 +1439,13 @@ do  -- the portrait, its bars and gil
     local LY = require('mist.layout'); local a = { version = 4, status = { ax = 0, ay = 0, x = 34, y = 70 } }; LY.fill(a); assert(a.status.y == 284); a = { version = 4, status = { ax = 0.5, ay = 0, x = -102, y = 70 } }; LY.fill(a); assert(a.status.y == 70 and a.vitals.on)
     os.execute('rm -r "' .. tmp .. '" "' .. src .. '"'); vana.fs = ofs
 end
+do  -- a VanaCore that can't hide the game's windows: the player is told, and nothing breaks
+    local T, real, add, got = require('mist.chat'), vana.gameui, T_add0 or require('mist.chat').add, {}
+    T.add = function(m, s) got[#got + 1] = s; return add(m, s) end; vana.version = '0.8.0.1'
+    local function try(g) got = {}; vana.gameui = g; local bad; for _, f in ipairs(h.load) do local ok, why = pcall(f); if not ok then bad = why end end for i = 1, 30 do skipped = skipped + 0.05; local ok, why = pcall(frame); if not ok then bad = why end end return bad, table.concat(got, ' / ') end
+    local bad, said = try(nil); io.stderr:write('  no window hiding: ', tostring(bad), ' | said: ', said, '\n'); assert(not bad and said:find('0.8.0.1', 1, true) and said:find('Update VanaCore', 1, true))
+    local old = setmetatable({ hide = function(w) if not w:find('_') then error('unknown element ' .. w) end return true end }, { __index = real })
+    bad, said = try(old); io.stderr:write('  only some windows: ', tostring(bad), ' | said: ', said, '\n'); assert(not bad and said:find('Update VanaCore', 1, true))
+    bad, said = try(real); assert(not bad and not said:find('Update VanaCore', 1, true), said); T.add = add; vana.gameui = real
+end
 io.stderr:write('ALL TESTS PASSED\n')

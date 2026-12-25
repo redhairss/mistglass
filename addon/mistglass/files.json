@@ -1,9 +1,7 @@
 {
-"version": "0.14.1",
+"version": "0.14.2",
 "notes": [
-"Dynamis: a new piece that shows inside Dynamis. How much time is left, how much can still be added, and every monster that adds time, with its map square and a check mark once it's down. It needs a server that runs the small file `server/mistglass_dynamis.lua`. `/mist dynamis` turns it on or off.",
-"Squad: Everyone's gambits is easier to use. Every squad mate has a Choose set button that lists all of the saved sets for their job. The buttons at the top (Leveling, BCNM and so on) fill in everyone at once, and nothing changes until you press Use these.",
-"Squad: when somebody's job has no set for what you picked, Everyone's gambits says so. On a server that can change your squad's jobs, it also shows the squads that fit, and changes jobs, gambits and gear for you."
+"If your VanaCore is too old to hide the game's own windows, Mistglass now says so in the chat, with your version, and asks you to update it. Before, you got both sets of windows and no reason why."
 ],
 "files": {
 "CREDITS.md": [
@@ -15,8 +13,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-6634,
-"955494a7779479f120cea9b98202985c18f5f4c9b7edb96614b38681b9768d19"
+6843,
+"361706aec5e9e1b1d1f0fbae1b46d0083f320fe287f4cf66643f0493f6e98227"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2287,8 +2285,8 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-18800,
-"fd90cda6c85a8f5c3ccdb37d27a3f833f112d77089d409f7c62e9f24d4e6820a"
+19465,
+"551dd06b8be632d3b9b15bad7f597e9699384337b4524195088022b92ed7c3fd"
 ],
 "mist/menu.lua": [
 20650,
@@ -2372,7 +2370,7 @@
 ],
 "mistglass.lua": [
 537,
-"918da0a2d8b15678cccde2606490bcd39e6fe8574e3dfacf30d2434b976b8cc4"
+"a10d72ad0d4b7a36c4d2c0fb41f76d974e5d99b73edc836ea4a98d6ab5175ad1"
 ]
 }
 }

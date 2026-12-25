@@ -24,13 +24,20 @@ end
 SQ.on_seen = function () if not store.data.squad.seen then store.data.squad.seen = true; store:save(); squad_button() end end
 local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input', 'logwindo', 'fulllog' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' }, vitals = { 'gaugewin' } }
 
+-- an older VanaCore can't hide the game's windows (or only a few of them): every call says no, instead of stopping us
+local function no_gameui()
+    if vana.gameui == nil then vana.gameui = setmetatable({}, { __index = function () return function () error('this VanaCore has no vana.gameui', 0) end end }) end
+end
 local function claim()       -- the game's own windows: hidden while ours is on, back when it's off or unloaded
+    pcall(no_gameui)
+    local stuck
     for piece, windows in pairs(PIECES) do
         for _, w in ipairs(windows) do 
-            local ok, why = pcall(vana.gameui[store.data[piece].on and 'hide' or 'show'], w)
-            if not ok then vana.log('mistglass: ' .. w .. ': ' .. tostring(why)) end
+            local ok, why = pcall(function () return vana.gameui[store.data[piece].on and 'hide' or 'show'](w) end)
+            if not ok then stuck = stuck or store.data[piece].on; vana.log('mistglass: ' .. w .. ': ' .. tostring(why)) end
         end
     end
+    return stuck
 end
 
 local function say(t) print('Mistglass: ' .. t); T.add(255, 'Mistglass: ' .. t) end   -- (our own prints don't come back to our chat)
@@ -112,7 +119,11 @@ local function recall() for n in pairs(store.data.kept or {}) do P.off[n] = true
 local function reclaim() failed = {}; claim(); squad_button(); Q.close('settings'); A.close('settings'); H2.close('settings'); W.release(); P.release(); X.close('settings') end
 
 vana.on('load', function ()
-    L.fonts(); claim(); recall(); squad_button()
+    L.fonts()
+    if claim() then
+        say("the game's own windows can't be hidden, so you may see both. Your VanaCore is " .. tostring(vana.version or 'an old version') .. ', which looks too old. Update VanaCore, then start the game again.')
+    end
+    recall(); squad_button()
     if store.data.menu.on then pcall(W.names) end          -- (hidden before the first one opens)
     for _, w in ipairs({ 'menuwind', 'socialme', 'playermo', 'helpwind', 'titlewin' }) do pcall(vana.gameui.watch, w, function () end) end   -- (watched: their words are kept)
     pcall(vana.gameui.add, 'config_menu', 'Mistglass', function () C.open[1] = true end)

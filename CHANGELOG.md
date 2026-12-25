@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.2 (25 December 2026)
+
+- If your VanaCore is too old to hide the game's own windows, Mistglass now says so in the chat, with your version, and asks you to update it. Before, you got both sets of windows and no reason why.
+
 ## 0.14.1 (25 December 2026)
 
 - Dynamis: a new piece that shows inside Dynamis. How much time is left, how much can still be added, and every monster that adds time, with its map square and a check mark once it's down. It needs a server that runs the small file `server/mistglass_dynamis.lua`. `/mist dynamis` turns it on or off.
