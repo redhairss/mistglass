@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.13.0 (25 December 2026)
+
+- Squad: a new page for your squad mates, on an XI: Forever Offline server. See who is with you, who is away and when they can be called again, with each one's jobs and EXP. Open it with `/mist squad` or Squad in the main menu.
+- Call or dismiss one squad mate, or everyone.
+- Spend a recruited squad mate's merit points in the game. It asks twice, because spent points are never given back, and it tells you when your squad is using your merits instead.
+- Each mate's stats, gear and spells: HP, MP and TP, attack, accuracy and the rest, every job's level, what they wear, and what they can cast and use.
+- Change a mate's gear: pick a slot, then a piece from what they can wear, and press Apply changes. Pieces in your own inventory that would fit are listed too; giving one to your squad asks twice.
+- A padlock on each of a mate's gear slots. Lock one so auto-equip leaves it alone, or unlock it so auto-equip chooses again.
+- Each mate's gambits: the rule sets saved for its job, what each set does in plain words, and which one is in use. Switch to another set and press Apply changes.
+- Make and change rule sets right there: add, move, switch off or remove rules, and pick what to do, to whom and when from lists of what that mate can use. A set the server keeps as it is becomes a copy of your own. After saving, the page reads the set back to check it.
+- Everyone's gambits: switch everybody who is with you in one press, to Leveling, BCNM or whatever your sets are for. It goes by the end of a set's name: "PLD Tank - Leveling" is for Leveling.
+- Rules a mate can't use right now, or that this server never uses, are marked.
+- Share codes: copy a set as a code, or make a set from one you copied. They're the same codes the Gambits add-on uses, and need its folder to be there.
+
 ## 0.12.0 (24 December 2026)
 
 - Radio: a new piece that shuffles the VanaSync albums on your computer, inside the game, with no browser window. Back, play or pause, next, and volume; or `/mist radio play`, `pause`, `next`, `back`.

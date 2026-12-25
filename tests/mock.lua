@@ -293,6 +293,158 @@ if arg[2] == 'prestige' then         -- prestige [page|name|new]: the Prestige s
     if arg[3] == 'done' then hear(1, '[MG:P]DONE|DRK|5|7700|7700') end
     for i = 1, 12 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
+function ffi_keys() return require('ffi').new('uint8_t[256]') end
+-- a pretend squad server: answers what Mistglass sends, in the real server's words
+function SQUAD_SERVER()
+    local F = { made = {}, sent = {}, out = { [1] = true, [2] = true, [4] = true }, points = 12, str = 1, id = 500, last = nil, full = 0, short = 0, perk = true, eq = { [0] = { 16555, 'ridill' }, [4] = { 12400, 'iron_mask' }, [5] = { 12500, 'cuirass' } }, on = {}, set = { [1] = 107 }, runs = { [1] = 107 } }
+    local M = { { 'Aldric', 'PLD', 70, 'WAR', 35 }, { 'Mirelle', 'WHM', 70, 'BLM', 35 }, { 'Tovan', 'RDM', 70, 'WHM', 35 }, { 'Sable', 'DRK', 70, 'WAR', 35 }, { 'Wren', 'BRD', 70, 'WHM', 35 },
+        { 'Halden', 'BLU', 4, nil, 0 }, { 'Ysolde', 'NIN', 62, 'WAR', 31 }, { 'Corvin', 'RNG', 55, 'NIN', 27 }, { 'Brannoch', 'WAR', 41, 'MNK', 20 }, { 'Ottilie', 'SMN', 33, 'WHM', 16 }, { 'Fenwick', 'THF', 28, 'NIN', 14 } }
+    F.mates = M
+    local function lines()
+        local t = { 'chan|1' }
+        for i, m in ipairs(M) do t[#t + 1] = ('%d|%s|%s|%d|%s|%d|auto|balanced|%d|15'):format(i, m[1], m[2], m[3], m[4] or '-', m[5], F.out[i] and 1 or 0); t[#t + 1] = ('jl|%d|%s:%d'):format(i, m[2], m[3]) end
+        t[#t + 1] = 'vn|7'; t[#t + 1] = 'camp|0|0|0|0'; t[#t + 1] = 'cd|5|250'; t[#t + 1] = 'cap|reapply1,campmove'; t[#t + 1] = 'cap3|foodforget,recruits,recmerits,recrow,panelpage,paneldiff'
+        for i = 1, 5 do t[#t + 1] = ('rec|%d|%s|%s|70|WAR|35|%d'):format(9000 + i, M[i][1], M[i][2], F.out[i] and 1 or 0); t[#t + 1] = ('recslot|%d|%d|r'):format(9000 + i, i) end
+        t[#t + 1] = 'recperks|mixed|supplies,spells' .. (F.perk and ',ownerMerits' or ''); t[#t + 1] = 'recend|5|18'; t[#t + 1] = 'body|new|1'
+        return t
+    end
+    local function tell(s) F.told = (F.told or 0) + 1; local e = { mode = 1, message = s .. '\1271' }; for _, f in ipairs(h.text_in) do f(e) end; F.leaked = F.leaked or ((s:find('^squad') or s:find('^GSQ')) and not e.blocked and s) end
+    local function merits(i)
+        local id, on = 9000 + i, F.out[i]
+        if not on then tell(('squadpanel:recm|%d|%s|0|0|-1|-1|-|0|0'):format(id, M[i][1])); tell(('squadpanel:recmend|%d|0'):format(id)); return end
+        tell(('squadpanel:recm|%d|%s|%d|30|4210|1|%s|70|1'):format(id, M[i][1], F.points, M[i][2]))
+        local n = 0
+        local function it(g, name, c, max, cost) n = n + 1; tell(('squadpanel:recmi|%d|%d|%s|%s|%d|%d|%d'):format(id, 100 + n, g, name, c, max, cost)) end
+        it('hp', 'MAX_HP', 3, 8, 1); it('hp', 'MAX_MP', 0, 8, 1); it('hp', 'MAX_MERIT', 0, 0, 0)
+        it('attributes', 'STR', F.str, 5, 3); for _, a in ipairs({ 'DEX', 'VIT', 'AGI', 'INT', 'MND', 'CHR' }) do it('attributes', a, a == 'VIT' and 5 or 0, 5, a == 'MND' and 15 or 3) end
+        for _, a in ipairs({ 'HAND_TO_HAND', 'DAGGER', 'SWORD', 'GREAT_SWORD', 'AXE', 'GREAT_AXE', 'SCYTHE', 'POLEARM', 'KATANA', 'GREAT_KATANA', 'CLUB', 'STAFF' }) do it('combat', a .. '_SKILL', 0, 8, 1) end
+        it('others', 'SPELL_INTERRUPTION_RATE', 4, 4, 0); it('job1', 'SHIELD_BASH_RECAST', 2, 5, 1); it('job2', 'IRON_WILL', 0, 3, 3)
+        tell(('squadpanel:recmend|%d|%d'):format(id, n))
+    end
+    function F.run(l)
+        F.sent[#F.sent + 1] = l
+        local slot = tonumber(l:match('^!squad %a+ (%d+)'))
+        if l:find('^!squad panel') then
+            local hold, new = tonumber(l:match(' k(%d+)')), lines()
+            if not hold then for _, x in ipairs(new) do tell('squadpanel:' .. x) end tell('squadpanel:end'); return end
+            F.id = F.id + 1
+            if hold == 0 or not F.last or F.last.id ~= hold then
+                F.full = F.full + 1; tell(('squadpanel:full|%d|%d'):format(F.id, #new)); for _, x in ipairs(new) do tell('squadpanel:' .. x) end tell('squadpanel:end')
+            else
+                F.short = F.short + 1; local map, fresh = {}, {}
+                for i, x in ipairs(new) do if x == F.last.lines[i] then map[#map + 1] = tostring(i) else map[#map + 1] = '+1'; fresh[#fresh + 1] = x end end
+                tell(('squadpanel:dlt|%d|%d|%s'):format(hold, F.id, table.concat(map, ','))); for _, x in ipairs(fresh) do tell('squadpanel:d|' .. x) end; tell(('squadpanel:dend|%d|%d'):format(F.id, #fresh))
+            end
+            F.last = { id = F.id, lines = new }
+        elseif l:match('^!squad sheet %d+$') then
+            local function sh(x) tell('squadsheet:' .. x) end
+            sh('slot|' .. slot); sh(('hdr|%s|%s|%d|WAR|35|auto|balanced|Elvaan M|15'):format(M[slot][1], M[slot][2], M[slot][3])); sh('job|' .. M[slot][2] .. '|' .. M[slot][3]); for i, j in ipairs({ 'WAR', 'WHM', 'THF', 'NIN' }) do sh(('job|%s|%d'):format(j, 40 - i * 5)) end
+            if F.out[slot] then
+                sh('vital|HP|1180|1310'); sh('vital|MP|220|402'); sh('vital|TP|1450|3000'); for i, n in ipairs({ 'STR', 'DEX', 'VIT', 'AGI', 'INT', 'MND', 'CHR' }) do sh(('stat|%s|%d'):format(n, 60 + i)) end
+                for i, n in ipairs({ 'Attack', 'Accuracy', 'Defense', 'Evasion', 'Ranged attack', 'Ranged accuracy' }) do sh(('combat|%s|%d'):format(n, 200 + i * 9)) end; sh('haste|gear|1250'); sh('haste|magic|0')
+            else sh('note|Not called right now, so there are no live stats.') end
+            for e = 0, 15 do local x = F.eq[e]; if x then sh(('eq|%d|slot|%s|%d'):format(e, x[2], x[1])) end end
+            sh('lock|' .. (F.lock or 0)); sh('wtype|0|0'); sh('cipher|0|-|1')
+            if F.out[slot] then for i = 1, 27 do sh(('spell|%s|%d'):format(({ 'cure', 'cure_ii', 'cure_iii', 'cure_iv', 'protect_iii', 'shell_ii', 'flash', 'holy' })[i] or 'banish_' .. i, i * 7)) end; for i, a in ipairs({ 'provoke', 'sentinel', 'shield_bash', 'holy_circle', 'rampart' }) do sh(('ability|%s|%d'):format(a, i * 10)) end; sh('lockedspell|reprisal|61|PLD') end
+            sh('end')
+        elseif l:find('^!squad gearlist') then
+            local eq = tonumber(l:match('(%d+)$')); local t = eq == 4 and { { 12401, 60, 'gallant_coronet' }, { 12400, 35, 'iron_mask' }, { 12402, 7, 'bronze_cap' } } or {}
+            if F.cut then for i = 1, 150 do t[i] = { 20000 + i, 40, 'piece_' .. i } end end
+            for _, x in ipairs(t) do tell(('squadpanel:gl|%d|%d|%d|%d|%s'):format(slot, eq, x[1], x[2], x[3])) end; tell(('squadpanel:gle|%d|%d|%d'):format(slot, eq, F.lost and #t + 1 or #t))
+        elseif l:find('^!squad equip') then
+            local id, w = l:match('^!squad equip %d+ (%d+) (%a+)'); if F.refuse then tell('Gallant Coronet cannot be worn by WHM.') else F.saved = tonumber(id); tell(('%s now wears gallant_coronet (%s) as PLD. Dismiss and call them again to apply.'):format(M[slot][1], w)) end
+        elseif l:find('^!squad gearlock') then
+            local w, o = l:match('^!squad gearlock %d+ (%a+) (%a+)$'); assert(w == 'head', w); F.lock = o == 'on' and 16 or 0; tell(('%s (%s): head %s. %s'):format(M[slot][1], M[slot][2], o == 'on' and 'locked' or 'unlocked', o == 'on' and 'Auto-equip leaves it as it is.' or 'Auto-equip chooses it again.'))
+        elseif l:find('^!squad ruleset') then
+            F.set[slot] = tonumber(l:match('(%d+)$')) or 0; tell(('%s (%s) now follows Rule Set %d, X [rh.x]. Call it again to apply (Apply now).'):format(M[slot][1], M[slot][2], F.set[slot]))
+        elseif l:find('^!gsq ') then
+            local kind, id, rest = l:match('^!gsq (%a+) (%d+) ?(.*)$')
+            if F.nogsq then return end
+            local function g(...) tell('GSQ|' .. id .. '|' .. table.concat({ ... }, '|')) end
+            if kind == 'mates' then for i, m in ipairs(M) do local c, r = F.set[i] or 0, F.runs[i] or 0
+                g('mate', i, 9000 + i, m[1], m[2], m[3], m[4] or '-', c, F.out[i] and 1 or 0, m[5], not F.out[i] and 'off' or c ~= r and 'pending' or c > 0 and 'set' or 'job', c ~= r and 'choice' or '-', F.out[i] and r or 0, 0, i == 1 and 2 or 0) end; g('end', #M)
+            elseif kind == 'list' then
+                local sets = rest == 'PLD' and { { 107, 'PLD Tank - Leveling', 14 }, { 207, 'PLD Tank - BCNM', 17 }, { 507, 'PLD Library - EXP', 22 }, { 607, 'PLD Tank - Boss Rush', 16 }, { 707, 'PLD Tank - Dynamis', 15 } } or {}
+                if rest == 'PLD' then for _, n in ipairs({ 1, 2, 3 }) do local x = F.made[n]; if x then g('set', n, 'PLD', #x.rules, 'o', x.rev, 'user.' .. n, x.name) end end end
+                if F.others and rest == 'WHM' then sets = { { 901, 'WHM Healer - Leveling', 9 }, { 902, 'WHM Healer - BCNM', 9 }, { 903, 'WHM Cleave - Leveling', 9 } } end
+                local made = 0; if rest == 'PLD' then for _ in pairs(F.made) do made = made + 1 end end
+                for _, x in ipairs(sets) do g('set', x[1], rest, x[3], x[1] == 107 and '-' or 'o', 'r' .. (F.rev or 1), 'rh.' .. x[1], x[2]) end; g('end', #sets + made)
+            elseif kind == 'catm' then
+                local items = { { 't', 'SELF PARTY PARTY_LOWEST_HPP TANK MELEE CASTER RANGED HEALER TARGET ENEMY_ADD MASTER' },
+                    { 'c', 'ALWAYS:n HPP_LT:r:0:100 HPP_GTE:r:0:100 MPP_LT:r:0:100 MPP_GTE:r:0:100 TP_GTE:r:0:3000 RANDOM:r:1:100 STATUS:e NOT_STATUS:e HAS_TOP_ENMITY:n NOT_HAS_TOP_ENMITY:n SC_AVAILABLE:n MB_AVAILABLE:n JA_READY:j MOD_LT:m ENEMY_FAMILY:y ENEMY_ECOSYSTEM:o PARTY_COUNT:p ENEMY_COUNT:q IMMUNE_TO:i NOT_IMMUNE_TO:i IN_ROLE_TANK:n WEAK_TO:k UNDER_TWO_HOUR:k ENEMY_NAMED:w OUT_OF_COMBAT:n READYING_WS:n HAS_PET:n' },
+                    { 'f', 'CURE PROTECT SHELL FLASH HOLY RAISE BANISH' }, { 'j', 'PROVOKE:5 SENTINEL:30 SHIELD_BASH:15 RAMPART:62 HOLY_CIRCLE:5 COVER:35' }, { 's', 'CURE:5 CURE_II:17 CURE_III:30 PROTECT:10 FLASH:37 HOLY:55' }, { 'u', 'RAISE:50' } }
+                local h, lines, counts = 7, 0, {}
+                for _, k in ipairs(items) do
+                    local n, line = 0, {}
+                    for x in k[2]:gmatch('%S+') do n = n + 1; for b in (k[1] .. ':' .. x .. '\n'):gmatch('.') do h = (h * 31 + b:byte()) % 1000000007 end; line[#line + 1] = x; if #line == 5 then lines = lines + 1; g('cat', lines, k[1], table.concat(line, ',')); line = {} end end
+                    if #line > 0 then lines = lines + 1; g('cat', lines, k[1], table.concat(line, ',')) end; counts[#counts + 1] = n
+                end
+                g('end', lines, table.concat(counts, '.'), F.badcat and 1 or h)
+            elseif kind == 'wsl' then g('wsl', '42:Savage_Blade,40:Vorpal_Blade'); g('end', 1, 2)
+            elseif kind == 'itl' or kind == 'aml' then g('end', 0, 0)
+            elseif kind == 'chk' then local n = tonumber(rest:match('(%d+)$')); if n == 507 then g('chk', 2, 'Flash is not learned'); g('end', 1, 70, 'WAR', 35) else g('end', 0, 70, 'WAR', 35) end
+            elseif kind == 'x' then
+                assert(#l <= 120 and not l:find('[^%w_%-%.,; !]'), l)
+                local seq, total, part = rest:match('^(%d+) (%d+) (%S+)$'); seq, total = tonumber(seq), tonumber(total)
+                if F.lose and F.lose[seq] then F.lose[seq] = nil; return end
+                local d = F.draft; if not d or d.id ~= id then d = { id = id }; F.draft = d end
+                d[seq] = part; g('ack', seq, total); for i = 1, total do if not d[i] then return end end
+                if d.done then g('ok', d.done, F.made[d.done].rev, 'x'); return end
+                local text = {}; for p in (table.concat(d) .. ';'):gmatch('(.-);') do text[#text + 1] = p end
+                local num, rev, job, count, name = text[1]:match('^(%d+),([%w%-]+),(%u+),(%d+),([%w_%-]+)$'); num = tonumber(num); table.remove(text, 1); assert(#text == tonumber(count), 'all rules arrived')
+                if num ~= 0 and F.made[num].rev ~= rev then g('err', 'stale', 'changed'); return end
+                if num == 0 then num = 1; while F.made[num] do num = num + 1 end end
+                F.saves = (F.saves or 0) + 1; F.made[num] = { name = name:gsub('_', ' '), rules = text, rev = 's' .. F.saves }; d.done = num; if not F.mute then g('ok', num, F.made[num].rev, 'x') end
+            elseif kind == 'del' then local n, rev = rest:match('^(%d+) (%w+)$'); n = tonumber(n); assert(F.made[n].rev == rev); F.made[n] = nil; g('ok', n, '-', '-')
+            elseif kind == 'get' then
+                rest = assert(rest:match('^(%d+) h$'), rest)
+                local mine = F.made[tonumber(rest)]
+                local t = { '1,TARGET,NOT_HAS_TOP_ENMITY,,,,j,PROVOKE,', '1,TARGET,NOT_HAS_TOP_ENMITY,,MPP_GTE.S,20,s,FLASH,', '1,PARTY_LOWEST_HPP,HPP_LT,50,,,f,CURE,', '1,SELF,NOT_STATUS,PROTECT,OUT_OF_COMBAT,,f,PROTECT,30,,,,,,,o', '0,MELEE-TANK,STATUS,SLEEP_I,,,h,,', '1,PARTY,ALWAYS,,,,a,14,',
+                    '1,SELF,HPP_LT,40,ENEMY_COUNT.O,AT_LEAST.3.30,j,SENTINEL,,30', '1,SELF,JA_ON_COOLDOWN,PROVOKE,,,j,RAMPART,', '1,TARGET,TP_GTE.S,1000,SC_AVAILABLE.O,,w,BEST,', '?', '1,TARGET,ENEMY_NAMED,GOBLIN_THUG,,,w,SAVAGE_BLADE,', '1,CASTER,MPP_LT,30,,,f,REFRESH,' }
+                if mine then t = mine.rules elseif F.book then t = F.book end
+                if F.dull then t = { '1,TARGET,ALWAYS,,,,r,,' } end
+                g('hdr', rest, 'PLD', 'o', mine and mine.rev or 'r' .. (F.rev or 1), 'rh', mine and mine.name or 'X'); for i, x in ipairs(t) do if x == 'HELD' then g('held', i, 'ENEMY_ADD -> family SLEEPGA') elseif #x > 40 then g('rule', i, '1/2', x:sub(1, 40)); g('rule', i, '2/2', x:sub(41)) else g('rule', i, '1/1', x) end end; g('end', F.lost and 99 or #t)
+            end
+        elseif l:find('^!squad unequip') then F.saved = 0; tell(('%s took off the %s item. Dismiss and call them again to apply.'):format(M[slot][1], l:match('(%a+)$')))
+        elseif l:find('^!squad reapply') then F.runs[slot] = F.set[slot]; F.eq[4] = F.saved ~= 0 and { F.saved, 'gallant_coronet' } or nil
+        elseif l:find('^!squad sheet') then tell(('squadexp:%d|%s|%d|WAR|35|%d|%d|%d'):format(slot, M[slot][2], M[slot][3], M[slot][3], slot == 1 and 0 or 7300 * slot % 40000, slot == 1 and 0 or 41000))
+        elseif l == '!squad call all' then for i = 1, 5 do F.out[i] = true end elseif l == '!squad dismiss all' then F.out = {}
+        elseif l:find('^!squad call') then F.out[slot] = true elseif l:find('^!squad dismiss') then F.out[slot] = nil; tell(M[slot][1] .. ' has been dismissed.')
+        elseif l:find('^!recruit merit') then
+            for i, m in ipairs(M) do if l:find(' ' .. m[1] .. ' ', 1, true) then
+                if l:find('^!recruit merit ') then if l:find(' down ') then F.str = F.str - 1 else F.str = F.str + 1; F.points = F.points - 3 end; tell(('[Recruit] %s: str is now %d. %d merit points left.'):format(m[1], F.str, F.points)) end
+                merits(i)
+            end end
+        end
+    end
+    vana.packets.inject = function(incoming, id, p)
+        if id ~= 0x1F0 then return end
+        assert(incoming == false and #p % 4 == 0 and p:byte(5) == 1 and p:sub(1, 4) == '\0\0\0\0' and p:byte(6) == 0, 'the add-on packet'); F.packets = (F.packets or 0) + 1; F.run(p:sub(9):match('^[^%z]+'))
+    end
+    vana.chat.run = function(l) RAN[#RAN + 1] = l; local c = l:match('^/say (!.+)'); if c then F.run(c) end end
+    return F
+end
+if arg[2] == 'squad' then            -- squad [list|merits|away|perk|none|small|stats|gear|pick|spells|rules|set|edit|rule|cond|swap]: the squad page, against the pretend server
+    place_small(); for id, t in pairs({ [12400] = { 'Iron Mask', 35 }, [12401] = { 'Gallant Coronet', 60, 'DEF:26 HP+12\nEnhances "Shield Bash" effect\nSet: Increases rate of critical hits' }, [12402] = { 'Bronze Cap', 7 }, [12500] = { 'Cuirass', 45 }, [16555] = { 'Ridill', 70 } }) do vana.gamedata.items[id] = { name = t[1], level = t[2], description = t[3], slots = 16, jobs = 128 } end
+    store.data.scale = arg[3] == 'small' and 0.68 or store.data.scale
+    local F, SQ = SQUAD_SERVER(), require('mist.squad')
+    F.perk = arg[3] == 'perk'
+    if arg[3] == 'none' then F.run = function() end end
+    skipped = 1; frame(); assert(cmd({ command = '/mist squad' }))
+    for i = 1, 300 do skipped = skipped + 0.1; frame(); if i == 40 and arg[3] ~= 'none' then
+        if arg[3] == 'away' then SQ.press('down'); SQ.press('down') elseif arg[3] == 'long' then for _ = 1, 9 do SQ.press('down') end elseif arg[3] ~= 'list' then SQ.press('right'); SQ.open.group = 2; SQ.open.item = 4; local v = ({ stats = 2, gear = 3, pick = 3, spells = 4, rules = 5, set = 5, edit = 5, rule = 5, cond = 5 })[arg[3]]; if v then SQ.view(v); SQ.open.item = v == 3 and 7 or 2 end end end end
+    if arg[3] == 'gear' then F.lock = 16 + 1; require('mist.squadview').sheets[1].at = -99; for _ = 1, 90 do skipped = skipped + 0.1; frame() end end
+    if arg[3] == 'set' then SQ.open.item = 4; SQ.press('select'); for _ = 1, 20 do skipped = skipped + 0.1; frame() end end
+    if arg[3] == 'edit' or arg[3] == 'rule' or arg[3] == 'cond' then
+        F.book = { '1,TARGET,NOT_HAS_TOP_ENMITY,,,,j,PROVOKE,', '1,TARGET,NOT_HAS_TOP_ENMITY,,MPP_GTE.S,20,s,FLASH,', '1,PARTY_LOWEST_HPP,HPP_LT,50,,,f,CURE,', '1,MELEE-TANK,NOT_STATUS,PROTECT,OUT_OF_COMBAT,,f,PROTECT,30,,,,,,,o', '0,PARTY,ALWAYS,,,,a,14,', '1,SELF,HPP_LT,40,ENEMY_COUNT.O,AT_LEAST.3.30,j,SENTINEL,,30', '1,SELF,TP_GTE,1000,,,w,BEST,' }
+        F.rev = 9; SQ.open.item = 4; SQ.press('select'); for _ = 1, 90 do skipped = skipped + 0.1; frame() end; SQ.press('right'); SQ.press('select'); for _ = 1, 60 do skipped = skipped + 0.1; frame() end
+        local E = require('mist.squadedit'); if arg[3] ~= 'edit' then E.stack[1].row = 6; SQ.press('select'); for _ = 1, 3 do SQ.press('down') end; if arg[3] == 'cond' then SQ.press('select') end end
+    end
+    if arg[3] == 'swap' then F.others = true; SQ.open.pane, SQ.open.row = false, 14; SQ.press('select'); for _ = 1, 60 do skipped = skipped + 0.1; frame() end end
+    if arg[3] == 'pick' then SQ.open.item = 7; SQ.press('select'); for _ = 1, 20 do skipped = skipped + 0.1; frame() end; SQ.press('down'); SQ.press('down') end
+    if arg[3] == 'merits' then SQ.press('select') end
+    skipped = skipped + 0.1; out('CUT'); frame(); return
+end
 if arg[2] == 'edit' then TYPED = '/p Careful, there are two more around the corner'; store.data.map.round = true; assert(cmd({ command = '/mist edit' })); skipped = 1; frame(); skipped = 1.7; frame(); return end
 skipped = 1; frame()
 assert(V.party_list and V.target_window and V.status_icons, 'the game windows are not hidden')
@@ -826,6 +978,139 @@ do -- prestige: the server's lines kept out of the chat, asked only once it answ
     assert(PR.duration(59) == 'under a minute' and PR.duration(3 * 3600 + 12 * 60) == '3h 12m')
     cmd({ command = '/mist prestige' }); frame(); PR.close()
     T.add = add
+end
+do -- squad: nothing asked until it's opened, the lines kept out of the chat, calls, merits and the keys
+    local SQ, D = require('mist.squad'), store.data
+    local ran0, inj0, got, add = vana.chat.run, vana.packets.inject, {}, T.add; T.add = function(m, s) got[#got + 1] = s; return add(m, s) end
+    local F = SQUAD_SERVER(); RAN = {}
+    local function wait(s) for _ = 1, s * 10 do skipped = skipped + 0.1; frame() end end
+    local function key(c) skipped = skipped + 0.2; frame(); local took; for _, f in ipairs(h.key_data) do took = f({ key = c, down = true }) or took end; for _, f in ipairs(h.key_data) do f({ key = c, down = false }) end; frame(); return took end
+    local function sent(p) local n = 0; for _, l in ipairs(F.sent) do if l:find(p, 1, true) then n = n + 1 end end return n end
+    wait(30); assert(#F.sent == 0, 'asks nothing by itself'); assert(not key(0x01), 'Escape is the game\'s while the page is shut')
+    local added; local add0 = vana.gameui.add; vana.gameui.add = function(m, l, f) if m == 'main_menu' then added = { l, f } end end
+    assert(cmd({ command = '/mist squad' }) and SQ.open); wait(3)
+    assert(SQ.answered and #SQ.mates == 11 and D.squad.seen, 'the squad is read'); assert(added and added[1] == 'Squad', 'a button in the main menu')
+    assert(F.sent[1] == '!squad panel' and #RAN == 1 and SQ.channel, 'one chat line, then the packet'); wait(30)
+    assert(F.packets > 5 and #RAN == 1 and F.full >= 1 and F.short >= 1, 'whole once, then the changes'); assert(not F.leaked, 'kept out of the log: ' .. tostring(F.leaked)); assert(#got == 0, 'and out of our chat')
+    local m = SQ.mates; assert(m[1].out and not m[3].out and SQ.status(m[7]) == 'On a venture' and SQ.status(m[5]):find('^Ready in %d:%d%d$') and SQ.status(m[3]) == 'Away', 'who is where')
+    assert(SQ.exp[2].cur == 14600 and SQ.exp[1].need == 0 and m[1].rec.id == 9001 and not m[6].rec, 'EXP and recruits'); assert(not SQ.merits_count(), 'the perk is known')
+    -- call and dismiss, and the new state seen
+    key(0xD0); key(0xD0); assert(SQ.open.row == 3); key(0x1C); assert(SQ.open.pane and SQ.open.item == 1); key(0x1C); wait(4); assert(sent('!squad call 3') == 1 and SQ.mates[3].out, 'called')
+    key(0x1C); wait(4); assert(sent('!squad dismiss 3') == 1 and not SQ.mates[3].out, 'dismissed'); assert(SQ.note.text == 'Tovan has been dismissed.', SQ.note.text)
+    assert(SQ.is_answer('Your party has room for 1 more, so Wren stays home.') and not SQ.is_answer('Tovan : call me later') and not SQ.is_answer('(Tovan) your party is great') and not SQ.is_answer('Tovan readies Red Lotus Blade.') and not SQ.is_answer('Wren uses Provoke.'))
+    assert(key(0x01) and SQ.open and not SQ.open.pane, 'Escape goes back first')
+    -- a merit: the first press only asks, the second spends; one at a time
+    key(0xC8); key(0xC8); assert(SQ.open.row == 1); wait(2); assert(SQ.sheets[9001].points == 12 and #SQ.sheets[9001].items == 24, 'its merits, without the ones this world has not')
+    key(0xCD); key(0xD0); key(0xD0); key(0xCD); assert(SQ.GROUPS[SQ.open.group][1] == 'attributes'); key(0xD0); assert(SQ.open.item == 4)
+    key(0x1C); wait(1); assert(sent('!recruit merit Aldric') == 0, 'one press spends nothing'); wait(5); key(0x1C); assert(sent('!recruit merit Aldric') == 0, 'nor a late second one')
+    key(0x1C); wait(2); assert(sent('!recruit merit Aldric 104 panel') == 1 and SQ.sheets[9001].points == 9 and SQ.sheets[9001].items[3].count == 2, 'spent'); assert(SQ.note.text:find('str is now 2', 1, true), SQ.note.text)
+    for _ = 1, 5 do key(0xD0) end; assert(SQ.open.item == 9); key(0x1C); key(0x1C); wait(1); assert(sent('!recruit merit ') == 1 and SQ.note.text:find('costs 15', 1, true), 'too dear: ' .. SQ.note.text)
+    SQ.open.item = 6; key(0x1C); key(0x1C); wait(1); assert(sent('!recruit merit ') == 1 and SQ.note.text == 'At its maximum.', 'full')
+    -- the other views: nothing asked before one is up; stats, gear and the list for a slot
+    local V = require('mist.squadview')
+    assert(not next(V.sheets), 'no long sheet for merits'); SQ.open.item = 2; key(0xCD); assert(SQ.open.view == 2); wait(2)
+    local sh = V.sheets[1]; assert(sh and sh.live and sh.vital.HP[2] == 1310 and sh.stat[1][2] == 61 and sh.combat[3][1] == 'Defense' and #sh.jobs == 5 and #sh.spells == 27 and sh.spells[4][1] == 'Cure IV' and #sh.locked == 1, 'the sheet')
+    key(0xCD); assert(SQ.open.view == 3); key(0xD0); assert(SQ.open.item == 3); for _ = 1, 4 do key(0xD0) end; assert(V.SLOTS[SQ.open.item - 2][3] == 'Head'); key(0xCD); assert(V.SLOTS[SQ.open.item - 2][3] == 'Left ear'); key(0xCB)
+    vana.gamedata.items[31000] = { name = 'Squad Helm', level = 20, slots = 16, jobs = 128, races = 510 }; vana.gamedata.items[31003] = { name = 'Mithran Helm', level = 20, slots = 16, jobs = 128, races = 128 }; vana.gamedata.items[31001] = { name = 'Mage Hat', level = 20, slots = 16, jobs = 8, races = 510 }; vana.gamedata.items[31002] = { name = 'Late Helm', level = 75, slots = 16, jobs = 128, races = 510 }
+    local con = vana.game.container; vana.game.container = function(b) if b == 0 then return { capacity = 6, [5] = { id = 31003, flags = 0 }, [1] = { id = 31000, flags = 0 }, [2] = { id = 31001, flags = 0 }, [3] = { id = 31002, flags = 0 }, [4] = { id = 12402, flags = 0 } } end return con(b) end
+    F.lost = true; key(0x1C); wait(1); assert(SQ.open.pick and not V.rows(SQ.mates[1], 4), 'a list with a line lost waits'); F.lost = nil; wait(8); local rows = V.rows(SQ.mates[1], 4)
+    assert(#rows == 6 and rows[1].id == -1 and rows[2].id == 0 and rows[3].id == 12401 and rows[6].id == 31000 and rows[6].give, 'the list, and only what fits from the bags')
+    key(0xD0); key(0xD0); key(0x1C); wait(1); assert(sent('!squad equip 1 12401 head') == 1 and not SQ.open.pick); local it, waits = V.worn(SQ.mates[1], 4); assert(it.id == 12401 and waits and V.pending(SQ.mates[1]), 'waits for the next call')
+    SQ.open.item = 1; key(0x1C); wait(3); assert(sent('!squad reapply 1') == 1 and sent('!squad dismiss 1') == 0 and not V.pending(SQ.mates[1])); wait(8); it, waits = V.worn(SQ.mates[1], 4); assert(it.id == 12401 and not waits, 'on')
+    -- refused: nothing pretends to be on; giving asks twice; taking off
+    F.refuse = true; SQ.open.item = 7; key(0x1C); wait(1); SQ.open.pick.row = 5; key(0x1C); wait(1); assert(V.worn(SQ.mates[1], 4).id == 12401 and SQ.note.text:find('cannot be worn', 1, true), SQ.note.text); F.refuse = nil
+    key(0x1C); wait(1); SQ.open.pick.row = 6; key(0x1C); wait(1); assert(sent('!squad give') == 0 and SQ.note.text:find('for good', 1, true)); key(0x1C); wait(2); assert(sent('!squad give 31000') == 1 and sent('!squad equip 1 31000 head') == 1, 'given, then worn')
+    key(0x1C); wait(1); key(0xD0); key(0x1C); wait(1); assert(sent('!squad unequip 1 head') == 1 and V.worn(SQ.mates[1], 4) == nil, 'taken off')
+    F.cut = true; key(0x1C); wait(1); assert(#V.rows(SQ.mates[1], 4) == 152, 'a cut list offers nothing from the bags'); assert(key(0x01) and not SQ.open.pick and SQ.open.pane, 'back to the gear'); F.cut = nil; vana.game.container = con
+    SQ.open.item = 2; key(0xCD); assert(SQ.open.view == 4); key(0xD0); for _ = 1, 40 do key(0xD0) end; assert(SQ.open.scroll > 0 and SQ.open.scroll < 20, 'stops at the end')
+    -- the padlocks: shown from the server's mask, locked and freed from here; a freed slot asks for a new call
+    SQ.view(3); SQ.open.item = 1; if V.pending(SQ.mates[1]) then key(0x1C); wait(3) end; assert(not V.locked(SQ.mates[1], 4) and not SQ.pending(SQ.mates[1])); SQ.open.item = 7; key(0x1C); wait(1); key(0x1C); wait(1); assert(sent('!squad gearlock 1 head on') == 1 and V.locked(SQ.mates[1], 4) and not V.locked(SQ.mates[1], 5) and not V.pending(SQ.mates[1]), 'locked')
+    V.sheets[1].lock = 0; V.sheets[1].at = -99; wait(10); assert(V.locked(SQ.mates[1], 4), 'as the server has it'); V.lock(SQ.mates[1], 5); wait(1); assert(sent('!squad gearlock 1 head off') == 1 and not V.locked(SQ.mates[1], 4) and V.pending(SQ.mates[1]) and SQ.note.text:find('unlocked', 1, true), 'freed')
+    SQ.open.item = 1; key(0x1C); wait(2); assert(sent('!squad reapply 1') >= 2 and not V.pending(SQ.mates[1]))
+    -- gambits: the sets of its job, a set in words, another one chosen, then put on
+    local R = require('mist.squadrules'); assert(sent('!gsq') == 0, 'no gambits asked for before the view'); SQ.view(5); wait(3); assert(R.count(SQ.mates[1]) == 8 and R.mates[1].chosen == 107 and not SQ.pending(SQ.mates[1]), 'the sets')
+    F.lost = true; key(0xD0); key(0xD0); key(0xD0); assert(SQ.open.item == 5); key(0x1C); wait(3); assert(SQ.open.pick.set.num == 207 and not R.rules[207], 'a set with a line lost waits'); F.lost = nil; wait(8); local r = R.rules[207]; assert(r and #r == 12)
+    assert(r[1].act == 'Provoke' and r[1].who == 'the enemy' and r[1].when == 'Doesn\'t have the enemy\'s attention', r[1].when); assert(r[2].when == 'Doesn\'t have the enemy\'s attention and own MP at least 20%', r[2].when); assert(r[3].act == 'Best Cure' and r[3].when == 'HP below 50%')
+    assert(not r[5].on and r[5].who == 'a melee fighter (not tanks)' and r[6].act == 'Cure ailments: Sleep, Silence, Paralysis', r[6].act); assert(r[7].when == 'HP below 40% or at least 3 enemies above 30% HP, from level 30', r[7].when); assert(r[8].when == 'Provoke is on cooldown' and r[9].act == 'Best weapon skill' and r[10].odd and r[11].when == 'The enemy is Goblin Thug', r[11].when)
+    for _ = 1, 40 do key(0xD0) end; assert(SQ.open.pick.scroll > 0 and SQ.open.pick.scroll < 12); key(0x1C); wait(4); assert(sent('!squad ruleset 1 207') == 1 and not SQ.open.pick and R.mates[1].state == 'pending' and SQ.pending(SQ.mates[1]), 'chosen, not on yet'); local again = sent('!squad reapply 1')
+    SQ.open.item = 1; key(0x1C); wait(1); assert(sent('!squad reapply 1') == again + 1 and not SQ.pending(SQ.mates[1])); wait(9); assert(R.mates[1].state == 'set' and R.mates[1].live == 207, 'running')
+    SQ.open.item = 3; key(0x1C); wait(1); key(0x1C); wait(4); assert(sent('!squad ruleset 1 off') == 1 and R.mates[1].chosen == 0); SQ.open.item = 1; key(0x1C); wait(9)
+    -- a set changed in the other add-on is read again; what it lacks is said
+    F.dull, F.rev = true, 2; wait(62); SQ.open.item = 5; key(0x1C); wait(9); assert(#R.rules[207] == 1 and #R.warnings('PLD', R.rules[207]) == 2 and #R.warnings('WHM', R.rules[207]) == 1 and #R.warnings('BLM', R.rules[207]) == 0, 'warnings'); assert(#R.warnings('PLD', r) == 0, 'none for a set it can\'t fully read')
+    key(0x01); F.dull = nil
+    do -- making and changing sets
+        local E = require('mist.squadedit')
+        local function row() local p = E.stack[#E.stack]; return p.rows()[p.row] end
+        local function to(t) for _ = 1, 140 do if row().t:find(t, 1, true) then return end key(0xD0) end error('no row ' .. t .. ' in ' .. E.stack[#E.stack].title) end
+        local function pick(t) to(t); key(0x1C); wait(0.5) end
+        local function kinds(v) local p = E.stack[#E.stack]; for i, r in ipairs(p.rows()) do if r.t == v then p.row = i; return end end error('no ' .. v .. ' in ' .. p.title) end
+        F.book = { '1,TARGET,NOT_HAS_TOP_ENMITY,,,,j,PROVOKE,', 'HELD', '1,PARTY_LOWEST_HPP,HPP_LT,50,,,f,CURE,,,r3', '1,MELEE-TANK,NOT_STATUS,PROTECT,OUT_OF_COMBAT,,f,PROTECT,30,,,NOT_STATUS,SHELL,,,wo' }; F.rev = 5; wait(62)
+        -- a hand-written set: only a copy, without what the server never uses
+        SQ.open.item = 4; key(0x1C); wait(9); assert(SQ.open.pick.set.num == 107 and not SQ.open.pick.set.own and #R.rules[107] == 4 and R.rules[107][2].held and R.rules[107][2].act == 'Sleepga', 'held'); UI.typed = nil
+        key(0xCD); key(0x1C); wait(4); assert(SQ.open.pick.edit and E.draft.num == 0 and #E.draft.rules == 3 and E.draft.name == 'PLD Tank - Leveling 2', E.draft and E.draft.name); assert(E.cats[1] and E.dirty())
+        -- a value turned, a rule moved, switched, one added and one removed
+        E.stack[1].row = 4; key(0x1C); assert(E.stack[2].title == 'Rule' or E.stack[2].title == 'Rule 2 of 3'); frame(); kinds('When'); key(0x1C); kinds('Value'); key(0xCD); key(0xCD); assert(E.draft.rules[2].conds[1].arg == '60'); key(0x01); assert(#E.stack == 2)
+        pick('Add a condition'); pick('Buffs and ailments'); pick('Has no ...'); pick('Regen'); assert(#E.stack == 2 and E.write(E.draft.rules[2]) == '1,PARTY_LOWEST_HPP,HPP_LT,60,NOT_STATUS,REGEN,f,CURE,', E.write(E.draft.rules[2]))
+        kinds('Place in the list'); key(0xCB); assert(E.draft.rules[1].name == 'CURE'); kinds('Switched'); key(0xCD); assert(not E.draft.rules[1].on); kinds('Out of combat too'); key(0xCD); assert(E.write(E.draft.rules[1]) == '0,PARTY_LOWEST_HPP,HPP_LT,60,NOT_STATUS,REGEN,f,CURE,,,,,,,,o'); key(0x01)
+        pick('Add a rule'); pick('Best spell of a kind'); pick('Flash'); assert(#E.draft.rules == 4 and #E.stack == 2 and E.write(E.draft.rules[4]) == '1,TARGET,NOT_HAS_TOP_ENMITY,,,,f,FLASH,', E.write(E.draft.rules[4])); key(0x01)
+        pick('Add a rule'); pick('Weapon skill'); pick('Savage Blade'); assert(E.write(E.draft.rules[5]) == '1,SELF,TP_GTE,1000,,,w,SAVAGE_BLADE,'); pick('Remove this rule'); assert(#E.draft.rules == 5); key(0x1C); wait(0.5); assert(#E.draft.rules == 4 and #E.stack == 1)
+        -- the name is typed; what it can't hold is left out
+        E.stack[1].row = 2; UI.typed = 'My tank; set!'; key(0x1C); frame(); assert(E.draft.name == 'My tank set' and not E.type, E.draft.name); wait(1)
+        -- saved in parts, a lost one sent again, the answer read back
+        E.stack[1].row = 1; F.lose = { [2] = true }; local n = sent('!gsq x'); key(0x1C); wait(4); assert(E.saving and not F.made[1], 'waits for the lost part'); wait(12); assert(F.made[1] and #F.made[1].rules == 4 and F.made[1].name == 'My tank set' and sent('!gsq x') == n + 4, sent('!gsq x') - n)
+        assert(not E.saving and not E.draft and SQ.open.pick.set.num == 1 and SQ.open.pick.set.own); assert(SQ.note.text:find('checked', 1, true), SQ.note.text); assert(not F.made[107], 'the first one is as it was')
+        key(0x1C); wait(4); assert(sent('!squad ruleset 1 1') >= 1 and not SQ.open.pick)
+        -- the server's own set changed meanwhile: nothing is lost here
+        local function open(num) for i, r in ipairs(R.rows(SQ.mates[1])) do if r.num == num then SQ.open.item = 2 + i end end; key(0x1C); wait(9); assert(SQ.open.pick.set.num == num) end
+        wait(62); open(1); if #R.rules[1] ~= 4 then error('four') end; key(0x1C); wait(4); assert(SQ.open.pick.edit and E.draft.num == 1 and not E.dirty(), 'your own, in use: straight to the editor'); E.stack[1].row = 3; key(0x1C); frame(); kinds('Wait between uses'); key(0xCD); key(0x01); assert(E.dirty())
+        F.made[1].rev = 'zz'; E.stack[1].row = 1; key(0x1C); wait(3); assert(SQ.note.text:find('somewhere else', 1, true) and E.draft and E.dirty() and not E.saving, SQ.note.text); F.made[1].rev = E.draft.rev
+        -- left with changes: kept, and picked up again
+        key(0x01); assert(not SQ.open.pick and E.draft); local rows = R.rows(SQ.mates[1]); assert(rows[#rows - 2].name == 'Keep editing: My tank set'); SQ.open.item = #rows; key(0x1C); wait(1); assert(SQ.open.pick.edit and E.draft.rules[1].retry == '5')
+        -- no answer at all: the changes stay; the same save again isn't a second one
+        F.mute = true; E.stack[1].row = 1; key(0x1C); wait(60); assert(not E.saving and E.draft and E.dirty() and SQ.note.text:find('didn\'t answer', 1, true), SQ.note.text); F.mute = nil; E.draft.rev = F.made[1].rev; key(0x1C); wait(4); assert(not E.draft and F.made[1].rules[1]:find(',5,', 1, true) and not F.made[2])
+        -- share codes, there and back
+        if os.getenv('XIFOREVER') then
+            local clip; E.coder_path = os.getenv('XIFOREVER') .. '/Ashita/addons/Gambits/share_code.lua'; vana.system = vana.system or {}; vana.system.set_clipboard = function(t) clip = t; return true end; vana.system.clipboard = function() return clip end
+            key(0x1C); wait(4); if not SQ.open.pick.edit then key(0xCD); key(0x1C); wait(3) end; pick('Copy a share code'); assert(clip and clip:find('^GS'), SQ.note.text); key(0x01); wait(1); assert(not E.draft); rows = R.rows(SQ.mates[1]); SQ.open.item = 2 + #rows; key(0x1C); wait(1)
+            assert(E.draft and E.draft.num == 0 and #E.draft.rules == 4 and E.draft.name == 'My tank set 2', SQ.note.text); for i, x in ipairs(E.draft.rules) do assert(E.write(x) == F.made[1].rules[i], E.write(x)) end; clip = clip:sub(1, -4) .. 'zzz'
+            pick('Close without saving'); assert(E.draft); key(0x1C); wait(1); assert(not E.draft); SQ.open.item = 2 + #rows; key(0x1C); wait(1); assert(not E.draft and SQ.note.text:find('can\'t be used', 1, true), SQ.note.text)
+        end
+        -- a new one from nothing, never saved empty; deleting asks twice
+        rows = R.rows(SQ.mates[1]); SQ.open.item = 1 + #rows; key(0x1C); wait(1); assert(E.draft.num == 0 and #E.draft.rules == 0); pick('Save as a new set'); assert(SQ.note.text:find('at least one', 1, true) and not E.saving); pick('Close without saving'); if E.draft then key(0x1C) end; wait(1); assert(not E.draft)
+        open(1); key(0x1C); wait(3); if not SQ.open.pick.edit then key(0xCD); key(0x1C); wait(3) end; pick('Delete this set'); assert(F.made[1]); key(0x1C); wait(4); assert(not F.made[1] and not E.draft and not SQ.open.pick and SQ.note.text:find('deleted', 1, true))
+        -- a list that came damaged isn't used
+        E.cats = {}; F.badcat = true; open(207); key(0xCD); key(0x1C); wait(6); assert(not E.cats[1] and E.draft); frame(); key(0x01); F.badcat = nil; E.forget(); SQ.open.pick = nil; F.book, F.rev = nil, 2; F.set[1] = 0; F.runs[1] = 0
+    end
+    R.forget(); F.nogsq = true; wait(60); assert(R.tries >= 3); local asked = sent('!gsq'); wait(30); assert(sent('!gsq') == asked, 'a server without gambits is left alone'); F.nogsq = nil; SQ.view(1); SQ.open.item = 3
+    F.leaked = F.leaked; assert(not F.leaked, F.leaked)
+    do -- everyone's gambits at once
+        local W = require('mist.squadswap'); R.forget(); F.others = true; F.set, F.runs = { [1] = 107, [2] = 903 }, { [1] = 107, [2] = 903 }
+        assert(W.purpose('PLD Tank - Leveling') == 'Leveling' and W.purpose('PLD Tank - Leveling 2') == 'Leveling' and W.purpose('BRD Songs and Sleep - Dynamis') == 'Dynamis' and not W.purpose('My tank'))
+        key(0x01); if not SQ.open then cmd({ command = '/mist squad' }); wait(2) end; if SQ.open.pane then key(0x01) end
+        F.out = { [1] = true, [2] = true, [5] = true }; SQ.ask_panel(); wait(3); SQ.open.row = 14; key(0x1C); assert(SQ.open.pane); wait(9)
+        assert(W.ready()); local l = W.list(); local by = {}; for _, p in ipairs(l) do by[p.name] = p end
+        assert(l[1].name == 'BCNM' and by.BCNM.count == 2 and by.Leveling.count == 2 and by.Leveling.sets[2].num == 903 and not by.Leveling.sets[5] and by.Dynamis.count == 1, 'grouped')
+        assert(by.BCNM.sets[1].num == 207 and by.BCNM.sets[2].num == 902); local a, b = sent('!squad ruleset'), sent('!squad reapply')
+        SQ.open.item = 1; key(0x1C); wait(8); assert(sent('!squad ruleset 1 207') >= 1 and sent('!squad ruleset 2 902') == 1 and sent('!squad ruleset') == a + 2 and sent('!squad reapply') == b + 2 and sent('!squad ruleset 5') == 0, 'both changed, the other left alone')
+        local at; for i, x in ipairs(F.sent) do if x == '!squad ruleset 2 902' then at = i elseif x == '!squad reapply 2' then assert(at and at < i, 'chosen before it is called again') end end; assert(F.runs[1] == 207 and F.runs[2] == 902)
+        wait(16); assert(R.mates[1].state == 'set'); key(0x1C); wait(3); assert(sent('!squad ruleset') == a + 2 and SQ.note.text:find('already', 1, true), SQ.note.text); key(0xCB); assert(not SQ.open.pane); F.others = nil
+    end
+    -- everyone home: twice too
+    key(0x01); if not SQ.open then cmd({ command = '/mist squad' }); wait(2) end; SQ.open.row, SQ.open.pane = 13, false; key(0x1C); wait(1); assert(sent('dismiss all') == 0); key(0x1C); wait(4); assert(sent('dismiss all') == 1 and not SQ.mates[1].out)
+    -- the mouse: outside closes it
+    UI.over, UI.click = 'Mistglass squad page', { 5, 5 }; frame(); UI.over, UI.click = nil, nil; assert(not SQ.open, 'a click outside'); local n = #F.sent; wait(20); assert(#F.sent == n, 'quiet once shut')
+    -- another add-on's lines are read but left for it; plain chat is untouched
+    for _, g in ipairs(got) do assert(not g:find('squad%a+:'), g) end; got = {}; local e = { mode = 1, message = 'squadpanel:camp|0|0|0|0' }; for _, f in ipairs(h.text_in) do f(e) end; assert(not e.blocked and #got == 0); e = { mode = 1, message = 'Tovan : my squad is great' }; for _, f in ipairs(h.text_in) do f(e) end; assert(not e.blocked and #got >= 1)
+    -- an answer with a line lost is not believed; a broken map neither
+    assert(SQ.rebuild({ 'a', 'b', 'c' }, '1-2,+1', { 'x' })[3] == 'x' and SQ.rebuild({ 'a' }, '1-2', {}) == nil and SQ.rebuild({ 'a' }, '+1', {}) == nil and SQ.rebuild({ 'a' }, '1', { 'x' }) == nil)
+    local before = #SQ.mates; hear(1, 'squadpanel:full|9|5'); hear(1, 'squadpanel:1|Aldric|PLD|70|-|0|auto|balanced|1|15'); hear(1, 'squadpanel:end'); assert(#SQ.mates == before, 'half an answer')
+    cmd({ command = '/mist squad' }); wait(1); local raw = ffi_keys(); raw[0x01] = 0x80; for _, f in ipairs(h.key_data) do f({ key = 0x01, down = true }) end; assert(not SQ.open)
+    for _, f in ipairs(h.key_state) do f({ data_raw = raw }) end; assert(raw[0x01] == 0, 'the Escape that shut it never reaches the game'); for _, f in ipairs(h.key_data) do f({ key = 0x01, down = false }) end
+    raw[0x01] = 0x80; for _, f in ipairs(h.key_state) do f({ data_raw = raw }) end; assert(raw[0x01] == 0x80, 'the next one does')
+    -- one page at a time; a server that never answers
+    cmd({ command = '/mist squad' }); hear(1, '[MG:P]OPEN'); SQ.close(); require('mist.prestige').close()
+    SQ.forget(); F.run = function() end; vana.chat.run = function() end; cmd({ command = '/mist squad' }); wait(14); key(0x1C); assert(SQ.open and not SQ.answered); key(0x01); assert(not SQ.open, 'Escape closes it')
+    T.add, vana.chat.run, vana.packets.inject, vana.gameui.add = add, ran0, inj0, add0
 end
 do -- our own items (in the game's files, not VanaCore's tables), like the Bulwark of Forever (a made-up id: the real
    -- item list above has already been asked about every real one)

@@ -5,7 +5,7 @@ local S, Q = require('mist.list'), require('mist.equip')
 local P, X = require('mist.panes'), require('mist.macros')
 local U, A, R = require('mist.update'), require('mist.atlas'), require('mist.record')
 local H2 = require('mist.auction')
-local PR = require('mist.prestige')
+local PR, SQ = require('mist.prestige'), require('mist.squad')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
 local GL = require('mist.locks')
@@ -13,6 +13,11 @@ local N, RD = require('mist.chain'), require('mist.radio')
 local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
 PR.on_seen = function () if not store.data.prestige.seen then store.data.prestige.seen = true; store:save() end end
+local function squad_button()                      -- a way in from the main menu, once a server with squads is known
+    local o = store.data.squad
+    pcall(o.seen and o.button and vana.gameui.add or vana.gameui.remove, 'main_menu', o.seen and o.button and 'Squad' or nil, o.seen and o.button and function () PR.close(); SQ.show() end or nil)
+end
+SQ.on_seen = function () if not store.data.squad.seen then store.data.squad.seen = true; store:save(); squad_button() end end
 local PIECES = { party = { 'party_list' }, target = { 'target_window' }, status = { 'status_icons' }, chat = { 'chat_log', 'chat_input', 'logwindo', 'fulllog' }, help = { 'helpwind', 'titlewin' }, macros = { 'macro_bar' }, vitals = { 'gaugewin' } }
 
 local function claim()       -- the game's own windows: hidden while ours is on, back when it's off or unloaded
@@ -99,20 +104,20 @@ P.learned = function (name) store.data.panes = store.data.panes or {}; store.dat
 P.keep = function (name) store.data.kept = store.data.kept or {}; store.data.kept[name] = true; if store.data.panes then store.data.panes[name] = nil end; save() end
 C.check = function () U.check(store.data, say, true) end
 local function recall() for n in pairs(store.data.kept or {}) do P.off[n] = true end for n in pairs(store.data.panes or {}) do if not W.CHILDREN[n] then P.extra[n] = true end end for n, t in pairs(store.data.learned or {}) do if not W.CHILDREN[n] then W.CHILDREN[n] = t end end end
-local function reclaim() failed = {}; claim(); Q.close('settings'); A.close('settings'); H2.close('settings'); W.release(); P.release(); X.close('settings') end
+local function reclaim() failed = {}; claim(); squad_button(); Q.close('settings'); A.close('settings'); H2.close('settings'); W.release(); P.release(); X.close('settings') end
 
 vana.on('load', function ()
-    L.fonts(); claim(); recall()
+    L.fonts(); claim(); recall(); squad_button()
     if store.data.menu.on then pcall(W.names) end          -- (hidden before the first one opens)
     for _, w in ipairs({ 'menuwind', 'socialme', 'playermo', 'helpwind', 'titlewin' }) do pcall(vana.gameui.watch, w, function () end) end   -- (watched: their words are kept)
     pcall(vana.gameui.add, 'config_menu', 'Mistglass', function () C.open[1] = true end)
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-require('mist.list').events(); PR.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
+require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
 vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', N.packet); vana.on('packet_in', RD.packet)
-vana.on('text_in', function (e) if PR.text_in(e) or GL.text_in(e) then return true end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
+vana.on('text_in', function (e) if PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -126,7 +131,8 @@ vana.on('present', function ()
     if now >= next_read then next_read = now + 0.1; read() end
     pcall(PR.tick, st, store.data.prestige.seen)
     GL.known = GL.known or store.data.autogear.seen
-    if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); PR.close(); return end
+    if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); PR.close(); SQ.quiet(); return end
+    pcall(SQ.tick, st)
     if not U.looked then                         -- (once, a little after you're in)
         U.since = U.since or now
         if now - U.since > 8 then
@@ -239,6 +245,8 @@ vana.on('present', function ()
     if not Y.edit then
         local okp, whyp = pcall(PR.draw, dl, st, sw, sh, store.data.scale)
         if not okp then L.a = 1; PR.close(); vana.log('mistglass prestige: ' .. tostring(whyp)) end
+        okp, whyp = pcall(SQ.draw, dl, st, sw, sh, store.data.scale)
+        if not okp then L.a = 1; SQ.close(); say('the squad page stopped: ' .. tostring(whyp)); vana.log('mistglass squad: ' .. tostring(whyp)) end
     end
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
     R.draw(dl, sw, sh)
@@ -257,7 +265,8 @@ vana.on('command', function (e)
     elseif a == 'record' then if R.on then R.stop(say) else R.start(say) end
     elseif a == 'ah' or a == 'auction' then if H2.open then H2.close('command') elseif H2.on then H2.show() else say('the auction house window is turned off in /mist, under Command menu.') end
     elseif a == 'later' then U.later()
-    elseif a == 'prestige' then if PR.open then PR.close() else PR.show() end
+    elseif a == 'prestige' then if PR.open then PR.close() else SQ.close(); PR.show() end
+    elseif a == 'squad' then if SQ.open then SQ.close() else PR.close(); SQ.show() end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif a == 'radio' and e.command:lower():match('^/mist%s+radio%s+%S') then
         local what, o = e.command:lower():match('^/mist%s+radio%s+(%S+)'), store.data.radio
@@ -265,6 +274,6 @@ vana.on('command', function (e)
         elseif what == 'play' then RD.play(o) elseif what == 'pause' or what == 'stop' then RD.pause() elseif what == 'next' then RD.go(o, 1) elseif what == 'back' then RD.go(o, -1)
         else say('/mist radio play | pause | next | back') end
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | portrait | radio | help (on or off), /mist ah (auction house), /mist radio play | pause | next | back, /mist prestige, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | portrait | radio | help (on or off), /mist ah (auction house), /mist radio play | pause | next | back, /mist prestige, /mist squad, /mist update, /mist reset') end
     return true
 end)

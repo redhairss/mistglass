@@ -1,10 +1,11 @@
 {
-"version": "0.12.0",
+"version": "0.13.0",
 "notes": [
-"Radio: a new piece that shuffles the VanaSync albums on your computer, inside the game, with no browser window. Back, play or pause, next, and volume; or `/mist radio play`, `pause`, `next`, `back`.",
-"The game's own music goes silent while the radio plays and comes back when you pause it or turn it off.",
-"Pick the albums under `/mist` > Radio. Your own MP3s can join in: put them in `VanaCore\\settings\\addons\\mistglass\\music`.",
-"If you only use VanaSync for its radio, you can turn its add-on off in the launcher, and its browser window stays closed. Its battle, fishing and Mog House music need that add-on."
+"Squad: a new page for your squad mates, on an XI: Forever Offline server. See who is with you, who is away and when they can be called again, with each one's jobs and EXP. Open it with `/mist squad` or Squad in the main menu.",
+"Call or dismiss one squad mate, or everyone.",
+"Spend a recruited squad mate's merit points in the game. It asks twice, because spent points are never given back, and it tells you when your squad is using your merits instead.",
+"Each mate's stats, gear and spells: HP, MP and TP, attack, accuracy and the rest, every job's level, what they wear, and what they can cast and use.",
+"Change a mate's gear: pick a slot, then a piece from what they can wear, and press Apply changes. Pieces in your own inventory that would fit are listed too; giving one to your squad asks twice."
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-5184,
-"dcf4422f94b4f291b4e2791b5fafe3e994d58976f10d0c17b82186e615b34cda"
+5583,
+"f849823feba39ca289c81f639b177963f18b31f991801121c790418993f26fed"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2228,8 +2229,8 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-15285,
-"8be6e3dd6b918556b1902253cde738303a93e41b58dfbbb1a5a950c6a2825d6c"
+15505,
+"9bbc1b7e0b97a9fdd0769791c54cdc01663575e07bf98ea366af49a09149f916"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2248,12 +2249,12 @@
 "b0e499e4d4e7c6098bcc0e8d96682d47f271f29e17c7d99f3304e38ed64e5665"
 ],
 "mist/keys.lua": [
-3639,
-"d965201c7c559132d5e9e8dd2ab365b91df6731fc8f8980fefbafa52381de22a"
+4091,
+"0debb4f9b4a82ef6050a2d3b55989f376b90958840f37576bd4de7c44e2a78c4"
 ],
 "mist/layout.lua": [
-9241,
-"83003b71cfa8778e9b365f85adf273efadb08fad4c435d80a8ab74e435e13e8a"
+9282,
+"e4601c0d6c0fb41fba242229c48e86c819026eb46fc1735673251c44ba8369ad"
 ],
 "mist/lib.lua": [
 12750,
@@ -2272,8 +2273,8 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-16659,
-"d8006db874d638c9c9629897031c2dca1062fb5c6e29bc732d1987f229c4d070"
+17638,
+"73218117016aab6b490b52c58ff901fd6eb738e58f798f3102bdfdbf30be8a7a"
 ],
 "mist/menu.lua": [
 20650,
@@ -2319,6 +2320,26 @@
 15617,
 "313aea5d8a1a10b0b978bb4b3af6fced4bf6d87689f71fcb130c7f1d0f0acb0e"
 ],
+"mist/squad.lua": [
+32438,
+"97760bccdf256ce7b2310bee9782930da9bcdbf46ada92b9efd0f5e06eaf0322"
+],
+"mist/squadedit.lua": [
+47040,
+"91127bf1c0b62bb737880fa31dc327453dd0a7fcb26bae354695d62d7b1b3528"
+],
+"mist/squadrules.lua": [
+24711,
+"5901fb4b8e58d02b7561ac22b33eb7fe2d3103cf0f5a0561bb1f804ccfdc0fa8"
+],
+"mist/squadswap.lua": [
+5688,
+"0bf4618171d79df96a06c4e2480b6d811cd79bb90795a785763b20921a2ca8a3"
+],
+"mist/squadview.lua": [
+22299,
+"876c66997437793aaff47c401e1831c9c63da598fa261c86a8bd8a9c0dc6e97c"
+],
 "mist/statuses.lua": [
 5037,
 "45e2fb73268b1b6959e828cfaf5150a33b2f7a50e523c83e6481023dc6d96b7e"
@@ -2333,7 +2354,7 @@
 ],
 "mistglass.lua": [
 537,
-"777aed75f6ef06e754eeb8583375e81079b6253f3db4b73dcf50a8d487dbb6ab"
+"27f386973d0987b05a52d8470c4cf63e40060e29287fbabc27bf3a7a98f423bb"
 ]
 }
 }
