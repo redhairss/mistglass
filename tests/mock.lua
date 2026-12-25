@@ -304,6 +304,30 @@ if arg[2] == 'cooldowns' then        -- cooldowns [own]: used skills, at the def
     RECAST = { abilities = { [5] = 60 * 30, [1] = 60 * 300, [0] = 60 * 7200, [87] = 60 * 25 }, spells = { [252] = 60 * 45 } }; skipped = 1; frame(); skipped = 24; RECAST = { abilities = { [5] = 60 * 7, [1] = 60 * 277, [0] = 60 * 7177, [87] = 60 }, spells = { [252] = 60 * 22 } }; frame()
     skipped = 25.2; RECAST = { abilities = { [5] = 60 * 5.8, [1] = 60 * 275.8, [0] = 60 * 7175 }, spells = { [252] = 60 * 21 } }; frame(); out('CUT'); frame(); return
 end
+-- a landed move, as the server packs it (0x028)
+function ACTION(kind, id, target, msg, chain)
+    local b = {}
+    local function put(v, n) for i = 0, n - 1 do b[#b + 1] = math.floor(v / 2 ^ i) % 2 end end
+    put(0, 40); put(103, 32); put(1, 6); put(0, 4); put(kind, 4); put(id, 32); put(0, 32); put(target, 32); put(2, 4)
+    for i = 1, 2 do
+        put(0, 27); put(321, 17); put(i == 1 and msg or 0, 10); put(0, 31); put(i == 1 and chain and 1 or 0, 1)
+        if i == 1 and chain then put(5, 6); put(1, 4); put(99, 17); put(chain, 10) end
+        put(i == 1 and 1 or 0, 1); if i == 1 then put(3, 34) end
+    end
+    put(0, 64); local s = {}
+    for i = 1, #b - 7, 8 do local v = 0; for j = 0, 7 do v = v + b[i + j] * 2 ^ j end s[#s + 1] = string.char(v) end
+    for _, f in ipairs(h.packet_in) do f({ id = 0x028, data = table.concat(s) }) end
+end
+MOB = 0x1000000 + 77
+local target0 = vana.game.target; vana.game.target = function() local t = target0(); t.id = MOB; return t end
+if arg[2] == 'chain' then            -- chain [own|open|last]: a skillchain on the target
+    local d = store.data
+    vana.game.abilities = function() return bits(224, { 32, 34, 35, 37, 38, 40, 41, 42 }) end
+    if arg[3] == 'own' then d.scale = 0.68; d.target.y = 190; d.chain = nil; package.loaded['mist.layout'].fill(d); d.status.ax, d.status.x, d.status.y = 0.5, 28, 70; d.help.x, d.help.y = 0, 190 end
+    ACTION(3, 42, MOB, 185); skipped = 2.4
+    if arg[3] ~= 'open' then skipped = 5; ACTION(3, arg[3] == 'last' and 168 or 40, MOB, 185, arg[3] == 'last' and 288 or 293); skipped = 9.2 end
+    frame(); out('CUT'); frame(); return
+end
 if arg[2] == 'portrait' then         -- portrait [own|low]: the corner, at the default places or at 72% with moved pieces
     local d = store.data; JOB = 8; REALFS(); PF.refresh(); vana.gamedata.jobs[1] = { short = 'WAR' }
     if arg[3] then d.scale = 0.72; d.map.x, d.map.y, d.map.scale = -124, 50, 1.05; d.party.x, d.party.y = -20, -186; d.target.y = 180; d.chat.x, d.chat.y = 30, -11; d.status.ax, d.status.x, d.status.y = 0.5, -102, 70; d.help.x, d.help.y = 0, 100 end
@@ -817,6 +841,40 @@ do -- our own items (in the game's files, not VanaCore's tables), like the Bulwa
     local found = false; for _, r in ipairs(list) do if r.id == 64997 then found = true end end
     assert(found, 'the Bulwark is offered for the off hand')
     vana.log, vana.game.item = oldlog, oldgame
+end
+do  -- skillchains
+    local N, d = require('mist.chain'), store.data
+    local Y = require('mist.layout')
+    local ability = vana.game.abilities
+    vana.game.abilities = function() return bits(224, { 32, 40, 41, 42 }) end          -- Fast, Vorpal, Swift and Savage Blade
+    WIN, TYPED = {}, nil; N.forget(); d.chain.on = true
+    local function after(s) skipped = skipped + s; frame() end
+    local function names() local l = {}; for _, r in ipairs(N.rows) do l[#l + 1] = r.name .. '>' .. N.PROPS[r.made] end return table.concat(l, ',') end
+    after(1); assert(not N.shown, 'nothing open')
+    ACTION(3, 40, MOB, 188); after(0.1); assert(not N.shown, 'a miss opens nothing')
+    ACTION(3, 40, 105, 185); after(0.1); assert(not N.on[105], 'a player is not a monster')
+    ACTION(1, 40, MOB, 185); after(0.1); assert(not N.shown, 'a plain hit is not a move')
+    ACTION(3, 168, MOB, 185); after(0.1); assert(N.shown and N.shown.name == 'Hexa Strike' and N.shown.links == 0)      -- Fusion
+    assert(names() == 'Savage Blade>Light,Swift Blade>Gravitation', names())
+    after(9.7); assert(N.shown, 'open for ten seconds'); after(0.3); assert(not N.shown, 'and closed')
+    ACTION(3, 168, MOB, 185); after(4); ACTION(3, 42, MOB, 185, 288); after(0.1)        -- Savage Blade on it: Light
+    assert(N.shown.made == 13 and N.shown.open == 9 and N.shown.links == 1 and names() == '', 'Light, for nine seconds')
+    after(4); ACTION(3, 10, MOB, 185, 288); after(0.1); assert(N.shown.made == 15 and N.shown.open == 8 and N.shown.links == 2, 'Light on Light')
+    after(8); assert(not N.shown)
+    ACTION(11, 1030, MOB, 110); after(0.1); assert(N.shown.props[1] == 6, "a Trust's move opens too"); N.forget()
+    ACTION(13, 598, MOB, 317); after(0.1); assert(N.shown.name == 'Predator Claws' and N.shown.props[1] == 12, "an avatar's move, by its name")
+    ACTION(4, 540, MOB, 2, 386); after(0.1); assert(N.shown.made == 14, 'one that heals, made with a spell'); ACTION(4, 144, MOB, 2); after(0.1); assert(N.shown.made == 14, 'a plain spell changes nothing')
+    ACTION(3, 40, MOB + 1, 185); after(0.1); assert(N.shown.made == 14 and N.on[MOB + 1], "another monster's is its own")
+    for _, f in ipairs(h.packet_in) do f({ id = 0x028, data = 'short' }) end
+    assert(cmd({ command = '/mist skillchains' }) and not d.chain.on); assert(cmd({ command = '/mist chain' }) and d.chain.on)
+    d.chain.rows = 1; ACTION(3, 168, MOB, 185); after(0.1); Y.edit = true; after(0.1); N.forget(); after(0.1); assert(#N.rows == 2, 'an example while moving things'); Y.edit = false; d.chain.rows = 4
+    -- it starts under the target, wherever that was put; a place of its own is kept
+    local s = Y.defaults(); s.version, s.scale, s.target.y, s.chain = 5, 0.68, 190, nil; Y.fill(s); assert(s.chain.y == 265 and s.chain.ax == 0.5 and s.chain.rows == 4 and s.chain.on, s.chain.y)
+    s.chain.y = 500; Y.fill(s); assert(s.chain.y == 500)
+    -- every weapon skill the game names has the server's properties
+    local V = require('mist.moves')
+    if next(vana.gamedata.weapon_skills) then for id, w in pairs(vana.gamedata.weapon_skills) do assert(#(w.skillchains or {}) == 0 or V.WS[id], w.name) end end
+    vana.game.abilities = ability; N.forget()
 end
 do  -- cooldowns
     local CD, d = require('mist.cooldowns'), store.data

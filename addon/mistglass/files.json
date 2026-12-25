@@ -1,10 +1,10 @@
 {
-"version": "0.10.0",
+"version": "0.11.0",
 "notes": [
-"Portrait: the top left corner now has your portrait, name, jobs, and HP, MP and TP bars, in place of the game's small HP window.",
-"Use your own picture: `/mist` > Portrait > Use my own picture. PNG, JPG or BMP, with zoom and position. It stays on your computer; other players don't see it. Eight ready-made portraits are included.",
-"Your gil, under the TP bar.",
-"Status icons nobody had moved now sit below the portrait. `/mist edit` moves everything, and `/mist portrait` turns the portrait off and brings the game's own window back."
+"Skillchains: a new piece under your target while a skillchain is open on it. It shows what opened it, how long to wait, when to go and how long is left.",
+"Your own weapon skills that continue the chain are listed with what each one makes, the biggest first. They're grey until you have 1000 TP.",
+"After a skillchain: its level and the elements to Magic Burst with.",
+"Everybody's weapon skills count, squad mates and Trusts included. Move it with `/mist edit`, turn it off with `/mist skillchains`; more under `/mist` > Skillchains."
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-4780,
-"4e446f7a6de1f93f23f34cdb8f21daccdc45fa64f8d083fe2ff365025ad0ae49"
+4958,
+"a478c041bc3bcc9a7c9e3357df495e43adf0f7af35da00c25ffa6b46d3e8fe92"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2219,13 +2219,17 @@
 6540,
 "1c99d8fe20ed174448a2431d29099c6d1dbae4570398cb87c4de18cfaa43faac"
 ],
+"mist/chain.lua": [
+10743,
+"a16a3bd2955a51cd40e682cdccba5e1c74a890a6e06ea87cea3a4630b019fd8f"
+],
 "mist/chat.lua": [
 13045,
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-13883,
-"8893b21bdf56efba11f864b363f1086bf234ca52eeb5420e08f146a40205b1fd"
+14127,
+"91f023c7663823ce6e7c309d6fcdce386c91c94dd2699f3a570b707b032b1fe4"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2248,8 +2252,8 @@
 "d965201c7c559132d5e9e8dd2ab365b91df6731fc8f8980fefbafa52381de22a"
 ],
 "mist/layout.lua": [
-8538,
-"b8932f49783f2cfb9860642aa49c38a405fcd738f9adf03fb356f322bf4d4209"
+9078,
+"f52d20d467e25ab14bd231c46f64afb4a3055f0c7392bdce81f240f129fc6332"
 ],
 "mist/lib.lua": [
 12750,
@@ -2268,8 +2272,8 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-15421,
-"bc9eb2cb22ab5e1e53c0c2582581853efe22edc0b26dd7f1da2f6498c7bdeb1c"
+15602,
+"e894afc59e22a03eab72e04d86bc708ad6e40cb70fee2bcde8aced9917651cae"
 ],
 "mist/menu.lua": [
 20650,
@@ -2278,6 +2282,10 @@
 "mist/minimap.lua": [
 5563,
 "40be81306d4ebe67087246b5e973f00d0956a27ef8ef71e5126cd165fc786730"
+],
+"mist/moves.lua": [
+20291,
+"1c664118a708ae0af2bfff36c900286caad4282162ef786935ac7b1047009c27"
 ],
 "mist/panes.lua": [
 24522,
@@ -2321,7 +2329,7 @@
 ],
 "mistglass.lua": [
 537,
-"5ba07efaebf0b409ab335d460df5a60e7414ee42cae7a8b60794e235debfb153"
+"dfec984b9e91edefd7e934d8d0f9a862d22b0c5abcbfe6b143f260c323d95d16"
 ]
 }
 }

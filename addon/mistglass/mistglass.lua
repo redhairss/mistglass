@@ -1,7 +1,7 @@
 -- Mistglass: a textured blue glass interface for FFXI on VanaCore. GPL-3.0, see README.md.
 addon.name    = 'mistglass'
 addon.author  = 'Mistglass contributors'
-addon.version = '0.10.0'
+addon.version = '0.11.0'
 addon.desc    = 'A textured blue glass interface: party, target, status icons, minimap, chat, menus, cast and XP bars.'
 
 if rawget(_G, 'vana') == nil then

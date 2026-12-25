@@ -81,6 +81,11 @@ function tab.cooldowns(o)
     c = toggle(o, 'flash', 'Say "Ready" for a moment') or c
     return toggle(o, 'grow_up', 'Fill from the bottom up') or c
 end
+function tab.chain(o)
+    imgui.TextUnformatted('Shows while a skillchain is open on your target.')
+    local c = slide(o, 'rows', 'Most weapon skills shown', 0, 10, true)
+    return toggle(o, 'burst', 'Show what to Magic Burst with') or c
+end
 local listed = 0
 function tab.vitals(o)
     local now, c = os.clock(), false

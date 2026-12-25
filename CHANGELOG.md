@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 (24 December 2026)
+
+- Skillchains: a new piece under your target while a skillchain is open on it. It shows what opened it, how long to wait, when to go and how long is left.
+- Your own weapon skills that continue the chain are listed with what each one makes, the biggest first. They're grey until you have 1000 TP.
+- After a skillchain: its level and the elements to Magic Burst with.
+- Everybody's weapon skills count, squad mates and Trusts included. Move it with `/mist edit`, turn it off with `/mist skillchains`; more under `/mist` > Skillchains.
+
 ## 0.10.0 (24 December 2026)
 
 - Portrait: the top left corner now has your portrait, name, jobs, and HP, MP and TP bars, in place of the game's small HP window.

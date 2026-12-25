@@ -9,6 +9,7 @@ local PR = require('mist.prestige')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
 local GL = require('mist.locks')
+local N = require('mist.chain')
 local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
 PR.on_seen = function () if not store.data.prestige.seen then store.data.prestige.seen = true; store:save() end end
@@ -109,7 +110,7 @@ vana.on('load', function ()
 end)
 require('mist.list').events(); PR.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
 vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release() end)
-vana.on('packet_in', H.packet)
+vana.on('packet_in', H.packet); vana.on('packet_in', N.packet)
 vana.on('text_in', function (e) if PR.text_in(e) or GL.text_in(e) then return true end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
@@ -196,6 +197,7 @@ vana.on('present', function ()
     piece('xp', B.draw_xp, dl, sw, sh)
     piece('cast', B.draw_cast, dl, sw, sh)
     piece('cooldowns', D.draw, dl, sw, sh)
+    piece('chain', N.draw, dl, sw, sh)
     end
     require('mist.list').tick(st); W.study()
     piece('help', W.draw_help, dl, sw, sh)
@@ -242,7 +244,7 @@ end)
 vana.on('command', function (e)
     local a = e.command:lower():match('^/mist%s*$') and '' or e.command:lower():match('^/mist%s+(%S+)')
     if not a then return end
-    if a == 'portrait' then a = 'vitals' end
+    if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' end
     if a == '' or a == 'config' then C.open[1] = not C.open[1]; if not C.open[1] then Y.edit = false end
     elseif a == 'edit' or a == 'move' then Y.edit = not Y.edit; C.open[1] = Y.edit or C.open[1]
     elseif a == 'update' then U.start(store.data, say, save)
@@ -252,6 +254,6 @@ vana.on('command', function (e)
     elseif a == 'prestige' then if PR.open then PR.close() else PR.show() end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | portrait | help (on or off), /mist ah (auction house), /mist prestige, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | portrait | help (on or off), /mist ah (auction house), /mist prestige, /mist update, /mist reset') end
     return true
 end)
