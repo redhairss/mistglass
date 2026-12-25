@@ -1485,4 +1485,34 @@ do  -- both map switches are on the Minimap tab, and turn the right things
     local n = 0; for _, t in pairs(seen) do n = n + 1; assert(t == 'Minimap', tostring(t)) end; assert(n == 2)
     imgui.Checkbox, imgui.BeginTabItem, d.map.real, d.menu.atlas = cb, tab0, r0, a0; CF_.open[1] = false; frame()
 end
+do  -- skins: every picture there and the size of the glass one, the switch, the command, and words that can be read on paper
+    local K, L, d = require('mist.skins'), require('mist.lib'), store.data
+    local function size(p) local f = assert(raw_open(dir .. '/art/' .. p .. '.png', 'rb'), p); local s = f:read(24); f:close(); return s:sub(17, 24) end
+    local PIECES = { 'cast', 'crest', 'divider', 'frame', 'frame_dark', 'gauge_frame', 'input', 'panel', 'plaque', 'ring', 'row_dark', 'row_me', 'row_pick', 'select', 'tab_off', 'tab_on', 'vitals', 'xp' }
+    assert(d.skin == 'glass' and K.id == 'glass' and #K.order == 5)
+    for i = 2, 5 do for _, n in ipairs(PIECES) do local a, b = size('skins/' .. K.order[i] .. '/' .. n), size('glass/' .. n)
+        if n ~= 'divider' and n ~= 'crest' then assert(a == b, K.order[i] .. ' ' .. n) end end end
+    local white = { L.WHITE[1], L.WHITE[2], L.WHITE[3] }
+    local function seen() local got, o = {}, out; out = function(k, p) if k == 'IMG' then got[tostring(p)] = true end end; for _ = 1, 3 do skipped = skipped + 0.1; frame() end; out = o; local s, g = false, false
+        for p in pairs(got) do if p:find('art/skins/' .. K.id .. '/', 1, true) then s = true elseif p:find('art/skins/', 1, true) then error('another skin: ' .. p) elseif p:find('glass/ring', 1, true) or p:find('glass/vitals', 1, true) or p:find('glass/frame', 1, true) then g = true end end return s, g end
+    WIN = {}; for _, w in ipairs({ { 'dynamis', 'dynamis' }, { 'Shadow Lord', 'shadow' }, { 'BASTOK', 'bastok' }, { 'old parchment', 'parchment' }, { 'parch', 'parchment' } }) do
+        cmd({ command = '/mist skin ' .. w[1] }); assert(d.skin == w[2], w[1]); local s, g = seen(); assert(K.id == w[2] and s and not g, w[1] .. ' is drawn, and none of the glass') end
+    cmd({ command = '/mist skin pink' }); assert(d.skin == 'parchment'); cmd({ command = '/mist skin' }); assert(d.skin == 'parchment', 'only tells')
+    -- ink: 3 to 1 at least against the paper, for words of any colour the add-on uses; greys paler than whites
+    local function lum(c) local t = {}; for i = 1, 3 do t[i] = c[i] <= 0.03928 and c[i] / 12.92 or ((c[i] + 0.055) / 1.055) ^ 2.4 end return 0.2126 * t[1] + 0.7152 * t[2] + 0.0722 * t[3] end
+    local sheet = lum({ 0.80, 0.70, 0.52 })
+    for _, c in ipairs({ L.WHITE, L.SOFT, L.GOLD, L.RED, L.YELLOW, { 0.42, 0.93, 0.95 }, { 0.50, 1, 0.62 }, { 0.75, 0.66, 1 }, { 1, 0.6, 1 }, { 0.45, 0.70, 1 }, { 1, 0.78, 0.68 }, { 0.6, 0.95, 0.5 } }) do local r = (sheet + 0.05) / (lum(K.ink(c)) + 0.05); assert(r >= 3, ('%.2f %.2f %.2f: %.1f'):format(c[1], c[2], c[3], r)) end
+    assert(lum(K.ink(L.GREY)) > lum(K.ink(L.WHITE)))
+    -- on paper ink, on leather and over the world light words
+    K.use('parchment'); local col; local ol = L.outline; local T0 = getmetatable(dl) or dl; L.outline = 0
+    local at = dl.AddText; dl.AddText = function(_, _, c) col = c end
+    local function word(x, y) L.text(dl, 'A', x, y, 20, L.WHITE); return bit.band(col, 255) < 128 end
+    assert(not word(500, 500)); L.frame(dl, 'glass/frame', 400, 400, 300, 300, 0.155, 0.16, 46); assert(word(500, 500) and not word(100, 100))
+    L.image(dl, 'glass/tab_on', 480, 480, 100, 40); assert(not word(500, 490)); L.image(dl, 'glass/row_pick', 480, 480, 100, 40, 0.5); assert(not word(500, 490) and word(450, 600), 'a lit button is still leather')
+    K.use('parchment'); assert(not word(500, 500), 'each frame starts empty'); K.use('shadow'); L.frame(dl, 'glass/frame', 400, 400, 300, 300, 0.155, 0.16, 46); assert(not word(500, 500))
+    dl.AddText, L.outline = at, ol
+    -- one that isn't there any more is the glass; back to the glass, all as before
+    d.skin = 'gone'; frame(); assert(K.id == 'glass'); d.skin = 'bastok'; frame(); d.skin = 'glass'; seen(); assert(K.id == 'glass' and L.WHITE[1] == white[1] and L.WHITE[3] == white[3] and not L.paper and not L.skin)
+    local CF = require('mist.config'); CF.open[1] = true; UI.press = { ['Shadow Lord##skin'] = true }; frame(); UI.press = {}; assert(d.skin == 'shadow', 'the button'); d.skin = 'glass'; frame(); CF.open[1] = false
+end
 io.stderr:write('ALL TESTS PASSED\n')

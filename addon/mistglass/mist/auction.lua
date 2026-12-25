@@ -382,7 +382,7 @@ end
 local function bar(dl, x, y, w, h, on, k) L.three(dl, 'glass/select', x, y - 3 * k, w, h + 6 * k, 0.11, 1.38, on and 0.92 + 0.08 * math.sin(os.clock() * 4) or 0.45) end
 local FLAGS = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256
 local function field(dl, q, id, b, hint, x, y, w, h, k, over, click, lit)
-    dl:AddRectFilled({ x, y }, { x + w, y + h }, L.rgba(0.01, 0.06, 0.13, 0.72), 6 * k)
+    L.well(dl, x, y, w, h, false, 0.72, 6 * k)
     dl:AddRect({ x, y }, { x + w, y + h }, (q.typing == id or lit) and L.rgba(1, 0.86, 0.45, 0.95) or L.rgba(0.45, 0.78, 0.92, over and 0.8 or 0.4), 6 * k)
     if over and click then q.typing, q.focus = id, true end
     if q.typing ~= id then
@@ -460,7 +460,7 @@ local function card(dl, q, x, y, w, h, k, mouse)
     L.three(dl, 'glass/line_gold', px, cy, pw, 4 * k, 0.1, 6); cy = cy + 14 * k
     local function button(what, t, bx, bw, on)
         local hot = at(bx, cy, bw, 42 * k)
-        if on then bar(dl, bx - 8 * k, cy, bw + 16 * k, 42 * k, true, k) else dl:AddRectFilled({ bx, cy }, { bx + bw, cy + 42 * k }, L.rgba(0.10, 0.40, 0.60, hot and 0.55 or 0.28), 6 * k) end
+        if on then bar(dl, bx - 8 * k, cy, bw + 16 * k, 42 * k, true, k) else L.well(dl, bx, cy, bw, 42 * k, false, hot and 0.85 or 0.6, 6 * k) end
         L.text(dl, t, bx + bw / 2, cy + 7 * k, 27 * k, q.wait and L.GREY or L.WHITE, 0.5)
         if hot and click then q.side = 'card'; press(q, what); return true end
     end
@@ -471,7 +471,7 @@ local function card(dl, q, x, y, w, h, k, mouse)
                 local bw = pw / 2 - 5 * k
                 local bx, on = px + (n - 1) * (pw / 2 + 5 * k), q.stack == (n == 2)
                 local hot = at(bx, cy, bw, 38 * k)
-                dl:AddRectFilled({ bx, cy }, { bx + bw, cy + 38 * k }, on and L.rgba(0.10, 0.46, 0.66, 0.85) or L.rgba(0.01, 0.06, 0.13, hot and 0.4 or 0.62), 6 * k)
+                L.well(dl, bx, cy, bw, 38 * k, on, on and 0.85 or hot and 0.4 or 0.62, 6 * k)
                 if on then dl:AddRect({ bx, cy }, { bx + bw, cy + 38 * k }, L.rgba(1, 0.86, 0.45, focus and row(q) == 'kind' and 1 or 0.45), 6 * k) end
                 L.text(dl, t, bx + bw / 2, cy + 6 * k, 25 * k, on and L.WHITE or L.SOFT, 0.5)
                 if hot and click and not on then press(q, 'kind') end
@@ -578,7 +578,7 @@ function A.draw(dl, st, sw, sh, scale)
         for _, c in ipairs({ { 'instock', 'For sale now' }, { 'usable', 'I can wear it' }, { 'sort', 'Sort: ' .. ({ name = 'name', level = 'level', up = 'how many' })[q.sort] } }) do
             local on, cwid = q[c[1]] == true, L.width(c[2], 23 * k) + 28 * k
             local hot = over and mx >= tx and mx < tx + cwid and my >= y + 82 * k and my < y + 114 * k
-            dl:AddRectFilled({ tx, y + 82 * k }, { tx + cwid, y + 114 * k }, on and L.rgba(0.10, 0.46, 0.66, 0.85) or L.rgba(0.01, 0.06, 0.13, hot and 0.35 or 0.6), 6 * k)
+            L.well(dl, tx, y + 82 * k, cwid, 32 * k, on, on and 0.85 or hot and 0.35 or 0.6, 6 * k)
             L.text(dl, c[2], tx + 14 * k, y + 86 * k, 23 * k, on and L.WHITE or L.SOFT)
             if hot and click then if c[1] == 'sort' then q.sort = ({ name = 'level', level = 'up', up = 'name' })[q.sort] else q[c[1]] = not on end q.at, q.first = 1, 1; gather(q) end
             tx = tx + cwid + 10 * k

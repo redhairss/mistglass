@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 (25 December 2026)
+
+- New: skins. Dynamis, Bastok, Shadow Lord and Old Parchment change the frames, bars, panels and text colours. Blue glass is still the one you start with.
+- Pick one with the buttons at the top of `/mist`, or type `/mist skin` and a name. It changes right away.
+- Your own place, size and settings for every piece stay as they are. Icons and the engraved maps look the same in every skin.
+
 ## 0.14.3 (25 December 2026)
 
 - Items: the list stays where it is while you go through it. Before, it moved up and down with the length of each item's description. (Thanks to Errol.)

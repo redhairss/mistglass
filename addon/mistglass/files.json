@@ -1,9 +1,9 @@
 {
-"version": "0.14.3",
+"version": "0.15.0",
 "notes": [
-"Items: the list stays where it is while you go through it. Before, it moved up and down with the length of each item's description. (Thanks to Errol.)",
-"If VanaCore draws with DirectX 8, Mistglass says so in the chat and how to change it. With DirectX 8 the game's own menus can show behind Mistglass's.",
-"Minimap settings: Mistglass's own maps, for the minimap and for the full map, are now two switches side by side at the top of the Minimap tab."
+"New: skins. Dynamis, Bastok, Shadow Lord and Old Parchment change the frames, bars, panels and text colours. Blue glass is still the one you start with.",
+"Pick one with the buttons at the top of `/mist`, or type `/mist skin` and a name. It changes right away.",
+"Your own place, size and settings for every piece stay as they are. Icons and the engraved maps look the same in every skin."
 ],
 "files": {
 "CREDITS.md": [
@@ -15,8 +15,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-7103,
-"31315807786c6101851e03a8c83bc0724cdb31183fb07ce0e929d10bb8b048f1"
+7243,
+"3008a164c432714c1366fe3b6edb88a8d1eede0dc5987b05a8dc1e1c14eeac21"
 ],
 "art/glass/cast.png": [
 67774,
@@ -357,6 +357,294 @@
 "art/portraits/wizard.png": [
 85741,
 "7d10e59311cbf7b74b4f2a482c516705b491f94746349a91e09bcaa89f6c3bc8"
+],
+"art/skins/bastok/cast.png": [
+35592,
+"2ca4c2f488d13a01ae357961018da7f699b61d94a53ab4005ed24c0da76d3a74"
+],
+"art/skins/bastok/crest.png": [
+14627,
+"471784a63225d8c1a17e3f228b4cb0b527c5a208aeff1e5118629ec68b26fa47"
+],
+"art/skins/bastok/divider.png": [
+12905,
+"dadf05711b7182609a39488234e21cdcb6be3b6dbed8f099503aacec957b38f6"
+],
+"art/skins/bastok/frame.png": [
+171797,
+"7c08504e35bb8f526bafed3ddeef31b5e90cae502cbd8ff4e88b7c9c98f98fd0"
+],
+"art/skins/bastok/frame_dark.png": [
+108545,
+"2b75e5c4b9b56a32eabe6260f517ac8ace2e84a9982efb5865011caf2a71c415"
+],
+"art/skins/bastok/gauge_frame.png": [
+32292,
+"94ddf2d7bae01b38551e6239df6ab56640c93cd262fec32bda2de3a0780738c0"
+],
+"art/skins/bastok/input.png": [
+9646,
+"659fa411f95315cdc836179660d21dba53cb9d7776956816b175549a5d0d9774"
+],
+"art/skins/bastok/panel.png": [
+67200,
+"3be8426e39c43da916d076abea4f53f2b8324b86ba2ca3ffbeaf220011acde8e"
+],
+"art/skins/bastok/plaque.png": [
+30257,
+"eae7839c35819c95cbf6ca5a1e368bd1cfc77e25c729e486dba40edd854592a3"
+],
+"art/skins/bastok/ring.png": [
+131256,
+"af4038cdeb5c82cddacfcb9fba48ddadaf4dcf95ee74109a9a080798a010ebde"
+],
+"art/skins/bastok/row_dark.png": [
+22051,
+"69378e9a36b7e13155dcc522db660ba69fb923e0be1f6c12fbe094b6e4a6b911"
+],
+"art/skins/bastok/row_me.png": [
+26127,
+"9547bb71607f1da31772553255060c3d890f887d5a90391559f07390a36c9dd3"
+],
+"art/skins/bastok/row_pick.png": [
+28949,
+"abce3b6e668f64f1043c903a8f484f0d46de89ef349c342d50c2e1012b66dd3f"
+],
+"art/skins/bastok/select.png": [
+17372,
+"fac9fa750f11a9ad8633110e8ef71d3447e98269711e70850288a9aec01eba9a"
+],
+"art/skins/bastok/tab_off.png": [
+3696,
+"c40bc754e72626b96e124c88f51d6b15d2fe5ca81af5008301692066037052e5"
+],
+"art/skins/bastok/tab_on.png": [
+3855,
+"cd9a6117cfbfc5370a3804a1dafe6b7dc25ad917234a21504a98860bafd2c555"
+],
+"art/skins/bastok/vitals.png": [
+177949,
+"a436c9c9cb75cd1d03455ca98add82d40b923a67603c6db5be9ba6188003dee4"
+],
+"art/skins/bastok/xp.png": [
+38114,
+"f0474012f5680838aebf6f412919f1b53420797e1cd915450714a998b10983f6"
+],
+"art/skins/dynamis/cast.png": [
+32912,
+"9d2c1ccbde73935b6e6e719e9b3fab8e9e010cb4ce88244b90af892517aa0597"
+],
+"art/skins/dynamis/crest.png": [
+16509,
+"a0c10d8260a8581a42751cc9b7c73a2b623c8662fc3c75e22ec757ed12d19799"
+],
+"art/skins/dynamis/divider.png": [
+14339,
+"41e5da8af27e0757b81995c1ef298152ca4440e7ab531f5294f01071eca03114"
+],
+"art/skins/dynamis/frame.png": [
+192637,
+"80842b8944b6aac2b11e919fb130dc35b40522b44890a4f9548565d58a96fa47"
+],
+"art/skins/dynamis/frame_dark.png": [
+118392,
+"09c265fe0d50398a7d5ae1419b6c77d37e4716e8921d328ccae66fb4b74aad4a"
+],
+"art/skins/dynamis/gauge_frame.png": [
+34025,
+"280868b49b6058ad958ee8478290aeb1520e2df9c08aa4f6bf00ca1de1a91474"
+],
+"art/skins/dynamis/input.png": [
+8879,
+"a6774edd976a624a384b4b2a917435e7533bf2fd252792df8f1cbd4514c20f33"
+],
+"art/skins/dynamis/panel.png": [
+97065,
+"d6280feaf0febcb4d80efd1e69c0506abe086c9b09252865a73d4f3c1398c3b6"
+],
+"art/skins/dynamis/plaque.png": [
+35562,
+"a0a0c567f8e5473fdb9f46734a467d0c487f16c297f2fd38ae959d4fdbf64261"
+],
+"art/skins/dynamis/ring.png": [
+105174,
+"a56d174b073e09f253721c98489502a4ba223e64894518712aff8fd0ec34327a"
+],
+"art/skins/dynamis/row_dark.png": [
+19933,
+"f1c945e63988aa9f787141103382031730c2735aac7fbc81e93b6eb1b5008687"
+],
+"art/skins/dynamis/row_me.png": [
+28376,
+"4d937510c22a00fe830c606391eb3f16427744d09193d8538f698115c5f9325d"
+],
+"art/skins/dynamis/row_pick.png": [
+31265,
+"ebffd8eec405c7137d95e474052591ea079e34b4b7713f8fe25871558a4c293d"
+],
+"art/skins/dynamis/select.png": [
+20484,
+"36b52b353493b1cb4166aa776775cce30500b1b2fac42548aea2c422d95e5fb7"
+],
+"art/skins/dynamis/tab_off.png": [
+3373,
+"6f34b60f488ee48ea46b9ae30a1b04d46bf09c8bd313353344ca1abac04cab7d"
+],
+"art/skins/dynamis/tab_on.png": [
+4088,
+"1a8364a6d13a0ff9a88d7f4acec213accfd2f26541bf277dee6f0f88685ebd12"
+],
+"art/skins/dynamis/vitals.png": [
+166514,
+"984485dbccc3e05f43394095bd35fe1948b7c944a5aa2361ec57d5e1805199fa"
+],
+"art/skins/dynamis/xp.png": [
+42537,
+"8cda9748237a64862594c8ff9048c35e4f79bcca2582c828e97ad3c6b6bfa86b"
+],
+"art/skins/parchment/cast.png": [
+33286,
+"d248e5f2b9c99fca3359685328b7e43aaa027e4ec02a46d2be01ec1ad832f7a1"
+],
+"art/skins/parchment/crest.png": [
+8659,
+"a4643bbe07ccc279d8379c23e09f287d95fbefb94e92de9dbcfb3257a1287eab"
+],
+"art/skins/parchment/divider.png": [
+9621,
+"2f9e889d610295a4ddf563f43661f25005d673b31345b464ac36c03cfd8270fa"
+],
+"art/skins/parchment/frame.png": [
+284815,
+"d75b9e83bcce38aab63f80f96e1fab955b5b2fa588039b0f20c6b9922a05c6b1"
+],
+"art/skins/parchment/frame_dark.png": [
+192721,
+"961d55f745dbbf56b1ce04460a2d9f350459738bba8cea12646290a5bec07375"
+],
+"art/skins/parchment/gauge_frame.png": [
+30915,
+"2f8c403b9aed35495b9029907c4b5de3729d2c8d36843cc3879d2a973fc34388"
+],
+"art/skins/parchment/input.png": [
+9003,
+"b6b8dd954c409678e82949e86e1cd8b7b298abe9734da9de93ed21f4010ca0b8"
+],
+"art/skins/parchment/panel.png": [
+184592,
+"19b1dbc26cbbf8b6e2c7febb8e1e1c8f9796f9b12825c16a3055306fdd97e106"
+],
+"art/skins/parchment/plaque.png": [
+39170,
+"07507e221251ba4facd3f3ecd5ba9174145fa6051fcb3ff9658dffa729c7634c"
+],
+"art/skins/parchment/ring.png": [
+118501,
+"cb7368445037fe2e43f683935ba4803ba7e468bca1dc56d304f06f8a63ab4d16"
+],
+"art/skins/parchment/row_dark.png": [
+20435,
+"e646a5938b854f36d4c5f1bab1c81af6c44073f277babee55b469e3abb98b058"
+],
+"art/skins/parchment/row_me.png": [
+11525,
+"64ee021585268be4b03d4ce65a0cb00064e731bc4f93ef95ca1e750831edcbe0"
+],
+"art/skins/parchment/row_pick.png": [
+13679,
+"44b465cd6813738a7b71a950ea9bdf79934c09b7cb4901271467090137203f0f"
+],
+"art/skins/parchment/select.png": [
+9682,
+"65849480dfd43b9995e2d22ea122d7f5c5d9463657c9a2ae538e41858a899445"
+],
+"art/skins/parchment/tab_off.png": [
+2881,
+"b0d1f0cf788a1eb939b8437cfca1582a066a1baae4f94f0a09565e94ea1eb508"
+],
+"art/skins/parchment/tab_on.png": [
+3418,
+"2034029efed1fe930864bf3c9143894e040d762f57486b607f217b1d7a4c06d1"
+],
+"art/skins/parchment/vitals.png": [
+161391,
+"8f7a9888134c4baa067db1d72d10ce092ebe5f5aeba4ba2da3c7835163a8f138"
+],
+"art/skins/parchment/xp.png": [
+35849,
+"97f4ec765a68f6da7ddc1052a394040bad17956edb76026b45528e1c377ab84b"
+],
+"art/skins/shadow/cast.png": [
+33865,
+"5342322166854454e6b3a64fa093d94ffbb365a203d647c276a82ebe6af4499d"
+],
+"art/skins/shadow/crest.png": [
+15451,
+"9c31e93dd19d2774e7f5294e1ad9b135aaeca68046f2b355585a9bb49a3e62fc"
+],
+"art/skins/shadow/divider.png": [
+13600,
+"78becc2b4c1c8e64f0ba34bbabbe3a7d9a79e259d00af6e06e71b2c9f777db84"
+],
+"art/skins/shadow/frame.png": [
+203653,
+"fcf80c6a0faf1a9bb2e07be43e007373de6cb5ddeccb6a65b497e7ba42cf25ee"
+],
+"art/skins/shadow/frame_dark.png": [
+130778,
+"cbc08bac190f535f91e6ab67c3152a3481cfe2742f196a0d6793442f5e5befd5"
+],
+"art/skins/shadow/gauge_frame.png": [
+31500,
+"266be93d6a737d2392d11fe9e0fa26acc8b60ce5aa0996684cff9a36a4a11ada"
+],
+"art/skins/shadow/input.png": [
+8164,
+"5fe4d70c14200d74d7191e6162bff04239b86b73bf0dd135e4a87cd7a2d2d358"
+],
+"art/skins/shadow/panel.png": [
+118217,
+"d982bd4abb621e42081c07b9529a2e09fa7d107eef8271f8b28d1974527bff51"
+],
+"art/skins/shadow/plaque.png": [
+38713,
+"c9398c00a12a703b8726ae542c176f92771c049e57f8fe7aa35a5a299e4f3458"
+],
+"art/skins/shadow/ring.png": [
+103885,
+"0ddff9db258b0ee163ac581373f9d5d244290f3727e7a3bd11017ba83cdecbf3"
+],
+"art/skins/shadow/row_dark.png": [
+18105,
+"7980c3e5db68431ccdc493f0d7f4cd15ccb741610f6f09d13d6f2e6e9ec0a033"
+],
+"art/skins/shadow/row_me.png": [
+21724,
+"3de0cc458472871beae5d088e489a7284af28a5a1044be8777f9b1318faff95c"
+],
+"art/skins/shadow/row_pick.png": [
+24345,
+"34ef9ba1c622bb08b45c6ea2cdcf666014860c934c3087b55c85657393468c2e"
+],
+"art/skins/shadow/select.png": [
+16758,
+"d98675b8f97b56daa5461caafa41b28aeb283ee193bd73943c6482d278aeac95"
+],
+"art/skins/shadow/tab_off.png": [
+3278,
+"787cd6d7bf1772eb8852b7e613ae6f4db2b823ea6c12a98d04eca7e389fe84ff"
+],
+"art/skins/shadow/tab_on.png": [
+3439,
+"69ed52358d073dfb80732ec989d00b32a96de3beebaf86609f59f3e3deab5e50"
+],
+"art/skins/shadow/vitals.png": [
+160665,
+"e6e3e08d88e4edb7383363dedb75e376b75f5f0164434f6895a8c10c71a92835"
+],
+"art/skins/shadow/xp.png": [
+42220,
+"c54d6b9ddece0ab7b27f3f5a1dd249379adf6a7e19a70c43f0ae1287251664bd"
 ],
 "art/status/accuracy.png": [
 21581,
@@ -2215,8 +2503,8 @@
 "ef98e0f2436f5aca991aa007ea2105fb0b7bca60463ad7d5a5624d01af6a4e52"
 ],
 "mist/auction.lua": [
-39883,
-"a2f3225eed0223df5d4807aa1f5ef97bd233a775d615cf87fec5037389ece078"
+39654,
+"0c02b498b9c3c67835ebf04248dccc008701a0f7da4b874e5ef782ea69bfe800"
 ],
 "mist/bars.lua": [
 6540,
@@ -2231,8 +2519,8 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-17997,
-"15daa25e8c57329723d325d73552cc832dfce4fe80340e46ee1909e303a0cbda"
+18405,
+"5da2c8df8f4ce37fb1d843f75f482441a02e048ddd3619850fabe4e0f1734010"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2267,28 +2555,28 @@
 "0debb4f9b4a82ef6050a2d3b55989f376b90958840f37576bd4de7c44e2a78c4"
 ],
 "mist/layout.lua": [
-10761,
-"f5af1c0d3f672234d447d88aaf975d205f2497e12eccc37467f9323b67a88211"
+10777,
+"3b55863428d84be72214b5a634c1e15ece0b00d557be5dfc1342d30cbcf8bc80"
 ],
 "mist/lib.lua": [
-13011,
-"eebb7283844b4de9ed37e63823488a3d6c450f0401703288c475326b1c28885b"
+14015,
+"1febd712f7212e7f3e5309c49d12ebe10b01eecbcef93a55c10b517edc8bf507"
 ],
 "mist/list.lua": [
 19778,
 "50711f64038cb6e199037faa606c0526e507b8d8a7961f7a1c3d09fde36ba6a0"
 ],
 "mist/locks.lua": [
-2939,
-"46befde15b044d5b5822ad757de8c0b8e01a24e62039701b60a965bba8557752"
+3049,
+"e2e11f4b02dc39beeb43680531e3e95974d488d027b7dc87482761523ba611fc"
 ],
 "mist/macros.lua": [
-29583,
-"c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
+29470,
+"743c0b381d0dcc77d5ab8f550497b5779acb1d6fba1bee3080fbdbe91331d8dd"
 ],
 "mist/main.lua": [
-19942,
-"d03212fd7dfbbc46d5da718462eab0200cd63dac4b4841245a6d688c6902f2cf"
+20439,
+"84c487df555398cb6b6927fda2a95a5c9cd0510b3b037ba40c5b1f542e191bdc"
 ],
 "mist/menu.lua": [
 20650,
@@ -2329,6 +2617,10 @@
 "mist/record.lua": [
 5413,
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
+],
+"mist/skins.lua": [
+4809,
+"0f83abeff55dbd80a6dcfed8a43e33c5b1abb52f9e82dddbaac93f67fd70dbb8"
 ],
 "mist/sky.lua": [
 4318,
@@ -2372,7 +2664,7 @@
 ],
 "mistglass.lua": [
 537,
-"aceda745bfdedb6551269f385da98959c0fc67a682b15f41ab9aa1da47dfa7c2"
+"1f4420cfdb46ae7cc2300c3302598d05567194c30a3f258a2074eed815ff9612"
 ]
 }
 }

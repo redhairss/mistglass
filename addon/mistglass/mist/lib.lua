@@ -1,6 +1,6 @@
 -- Drawing: textures, stretchable panels, text. Everything is drawn in screen pixels.
 local ffi, d3d, imgui = require('ffi'), require('d3d8'), require('imgui')
-local L = { tex = {}, a = 1, outline = 1 }
+local L = { tex = {}, a = 1, outline = 1, edge = { 0.02, 0.09, 0.23 }, glow = { 0.05, 0.26, 0.52 } }
 local root = (addon.path:gsub('[\\/]+$', '')) .. '\\'
 L.root = root
 
@@ -22,7 +22,9 @@ end
 function L.get(name)
     local t = L.tex[name]
     if t == nil then
-        local ok, r = pcall(L.load, 'art\\' .. name:gsub('/', '\\') .. '.png')
+        local ok, r
+        if L.skin and name:sub(1, 6) == 'glass/' then ok, r = pcall(L.load, 'art\\skins\\' .. L.skin .. '\\' .. name:sub(7) .. '.png') end
+        if not (ok and r) then ok, r = pcall(L.load, 'art\\' .. name:gsub('/', '\\') .. '.png') end
         t = ok and r or false
         L.tex[name] = t
         if not t then print('Mistglass: missing picture ' .. name) end
@@ -30,16 +32,25 @@ function L.get(name)
     return t
 end
 
+-- another skin: its pictures are read as they're needed. The ones before are kept until the next change: this frame may still draw them
+function L.reskin()
+    L.before = {}
+    for name, t in pairs(L.tex) do if name:sub(1, 6) == 'glass/' then L.before[name] = t end end
+    for name in pairs(L.before) do L.tex[name] = nil end
+end
+
 local function byte(v) return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5) end
 function L.rgba(r, g, b, a) return byte((a or 1) * L.a) * 0x1000000 + byte(b) * 0x10000 + byte(g) * 0x100 + byte(r) end
 function L.image(dl, name, x, y, w, h, a, r, g, b)
     local t = L.get(name)
+    if L.laid then L.laid(name, x, y, w, h, a) end
     if t then dl:AddImage(t.ptr, { x, y }, { x + w, y + h }, { 0, 0 }, { 1, 1 }, L.rgba(r or 1, g or 1, b or 1, a)) end
 end
 -- a panel stretched from its middle, its corners kept: u, v = how much of the picture a corner is; c = its size here
 function L.panel(dl, name, x, y, w, h, u, v, c, a)
     local t = L.get(name)
     if not t then return end
+    if L.laid then L.laid(name, x, y, w, h, a) end
     local cx, cy = math.min(c, w / 2), math.min(c, h / 2)
     local X, Y = { x, x + cx, x + w - cx, x + w }, { y, y + cy, y + h - cy, y + h }
     local U, V = { 0, u, 1 - u, 1 }, { 0, v, 1 - v, 1 }
@@ -57,6 +68,7 @@ end
 function L.frame(dl, name, x, y, w, h, u, v, c, gem, a)
     local t = L.get(name)
     if not t then return end
+    if L.laid then L.laid(name, x, y, w, h, a) end
     c = math.min(c, w / 3, h / 2.2)
     local X, U = { x, x + c, x + w - c, x + w }, { 0, u, 1 - u, 1 }
     if gem then
@@ -89,6 +101,7 @@ end
 function L.three(dl, name, x, y, w, h, u, ratio, a)
     local t = L.get(name)
     if not t then return end
+    if L.laid then L.laid(name, x, y, w, h, a) end
     local c, col = math.min(h * ratio, w / 2), L.rgba(1, 1, 1, a)
     dl:AddImage(t.ptr, { x, y }, { x + c, y + h }, { 0, 0 }, { u, 1 }, col)
     if w > c * 2 then dl:AddImage(t.ptr, { x + c, y }, { x + w - c, y + h }, { u, 0 }, { 1 - u, 1 }, col) end
@@ -219,13 +232,15 @@ function L.text(dl, s, x, y, size, col, align, bold, a, light)
     local pushed = f and pcall(imgui.PushFont, f, size)
     local w = imgui.CalcTextSize(s)
     x = math.floor(x - w * (align or 0) + 0.5); y = math.floor(y + 0.5)
-    if L.outline > 0 then
+    local inked = L.paper and L.paper(x + w / 2, y + size / 2)
+    if inked then col = L.ink(col)                       -- (on paper: no edge)
+    elseif L.outline > 0 then
         local o, k = math.max(1, size / 22), L.outline * (a or 1)
         if not light then
-            local glow = L.rgba(0.05, 0.26, 0.52, 0.34 * k)
+            local glow = L.rgba(L.glow[1], L.glow[2], L.glow[3], 0.34 * k)
             for _, d in ipairs(GLOW) do dl:AddText({ x + d[1] * o, y + d[2] * o }, glow, s) end
         end
-        local edge = L.rgba(0.02, 0.09, 0.23, (light and 0.8 or 0.72) * k)
+        local edge = L.rgba(L.edge[1], L.edge[2], L.edge[3], (light and 0.8 or 0.72) * k)
         for i = light and 1 or 1, light and 4 or 8 do dl:AddText({ x + EDGE[i][1] * o, y + EDGE[i][2] * o }, edge, s) end
     end
     dl:AddText({ x, y }, L.rgba(col[1], col[2], col[3], a), s)
@@ -236,6 +251,7 @@ end
 function L.part(dl, name, x, y, w, h, part, a, r, g, b)
     local t = L.get(name)
     part = math.max(0, math.min(1, part))
+    if L.laid then L.laid(name, x, y, w, h, a) end
     if t and part > 0 then dl:AddImage(t.ptr, { x, y }, { x + w * part, y + h }, { 0, 0 }, { part, 1 }, L.rgba(r or 1, g or 1, b or 1, a)) end
 end
 -- a value that glides to where it's going

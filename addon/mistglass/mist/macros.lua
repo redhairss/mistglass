@@ -320,7 +320,7 @@ end
 -- drawing ---------------------------------------------------------------------------------------------------------------------
 local function fit(s, size, w) if L.width(s, size) <= w then return s end while #s > 1 and L.width(s .. '..', size) > w do s = s:sub(1, -2); while #s > 1 and s:byte(-1) >= 128 and s:byte(-1) < 192 do s = s:sub(1, -2) end end return s .. '..' end
 local function cell(dl, x, y, w, h, on, lit, k)
-    dl:AddRectFilled({ x, y }, { x + w, y + h }, on and L.rgba(0.10, 0.46, 0.66, 0.85) or L.rgba(0.01, 0.06, 0.13, lit and 0.40 or 0.62), 6 * k)
+    L.well(dl, x, y, w, h, on, on and 0.85 or lit and 0.40 or 0.62, 6 * k)
     dl:AddRect({ x, y }, { x + w, y + h }, on and L.rgba(1, 0.86, 0.45, 0.95) or L.rgba(0.45, 0.78, 0.92, lit and 0.7 or 0.28), 6 * k)
 end
 local INPUT = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256
@@ -429,7 +429,7 @@ function X.draw(dl, x, bottom, k, st, o)
         local px, py, w2, rh = x + 670 * k, ey + 4 * k, 420 * k, 36 * k
         local n = math.min(8, #p.rows)
         p.first = math.max(1, math.min(#p.rows - n + 1, math.max(p.at - n + 1, math.min(p.first, p.at))))
-        dl:AddRectFilled({ px, py }, { px + w2, py + 40 * k + n * rh }, L.rgba(0.01, 0.05, 0.12, 0.82), 8 * k)
+        L.well(dl, px, py, w2, 40 * k + n * rh, false, 0.82, 8 * k)
         dl:AddRect({ px, py }, { px + w2, py + 40 * k + n * rh }, L.rgba(1, 0.86, 0.45, 0.8), 8 * k)
         L.text(dl, p.title, px + w2 / 2, py + 5 * k, 26 * k, L.GOLD, 0.5)
         for i = p.first, p.first + n - 1 do

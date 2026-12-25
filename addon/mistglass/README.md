@@ -4,6 +4,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 
 ## What it does
 
+- **Skins**: blue glass, Dynamis, Bastok, Shadow Lord and Old Parchment. Pick one at the top of `/mist`, or type `/mist skin` and its name.
 - **HUD**: party list, target, status icons with timers, minimap, chat with tabs, cast bar, XP bar, macro bar, cooldowns, skillchains, monster info, damage, enmity, a radio, and your portrait.
 - **Portrait**: you, in the corner: picture, name, jobs, HP, MP, TP and gil. Pick one of eight portraits or use any picture of your own (`/mist` > Portrait). Your picture stays on your computer.
 - **Cooldowns**: every ability and spell you've used that isn't ready yet, soonest first, with its time left. Trusts can be shown too.
@@ -31,7 +32,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.14.3.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
+1. Download `mistglass-0.15.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 

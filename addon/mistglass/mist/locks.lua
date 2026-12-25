@@ -42,6 +42,7 @@ end
 -- a small padlock around a centre: gold and shut, or dim with its bow raised
 function A.draw(dl, cx, cy, size, shut, bright)
     local c = shut and L.rgba(1.0, 0.82, 0.34, 1) or L.rgba(0.62, 0.72, 0.86, bright and 0.95 or 0.42)
+    if not shut and L.paper and L.paper(cx, cy) then c = L.rgba(0.42, 0.31, 0.20, bright and 0.95 or 0.6) end
     local w, t = size * 0.62, math.max(1.5, size * 0.10)
     local top, up = cy - size * 0.04, shut and 0 or size * 0.13
     local bx, by = w * 0.32, top - size * 0.36 - up

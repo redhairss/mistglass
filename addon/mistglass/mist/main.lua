@@ -4,7 +4,7 @@ local L, H, M, Y, C, T = require('mist.lib'), require('mist.hud'), require('mist
 local S, Q = require('mist.list'), require('mist.equip')
 local P, X = require('mist.panes'), require('mist.macros')
 local U, A, R = require('mist.update'), require('mist.atlas'), require('mist.record')
-local H2 = require('mist.auction')
+local H2, K = require('mist.auction'), require('mist.skins')
 local PR, SQ = require('mist.prestige'), require('mist.squad')
 local store = vana.settings.register({ defaults = Y.defaults() })
 Y.fill(store.data)
@@ -141,6 +141,7 @@ vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(
 vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
+    K.use(store.data.skin)
     L.pressing()
     if not RD.broken then                     -- (first: the music goes on behind every screen, and between zones)
         local ok, why = pcall(RD.tick, store.data.radio, st.on)
@@ -292,6 +293,11 @@ vana.on('command', function (e)
     elseif a == 'ah' or a == 'auction' then if H2.open then H2.close('command') elseif H2.on then H2.show() else say('the auction house window is turned off in /mist, under Command menu.') end
     elseif a == 'later' then U.later()
     elseif a == 'prestige' then if PR.open then PR.close() else SQ.close(); PR.show() end
+    elseif a == 'skin' then
+        local want = e.command:match('^%S+%s+%S+%s+(.-)%s*$')
+        local id = K.find(want)
+        if id then store.data.skin = id; save(); say('skin: ' .. K.names[id] .. '.')
+        else local t = {}; for i, s in ipairs(K.order) do t[i] = K.names[s] end; say((want and want ~= '' and "there's no skin called " .. want .. '. ' or '') .. 'Skins: ' .. table.concat(t, ', ') .. '. Type /mist skin and a name.') end
     elseif a == 'squad' then if SQ.open then SQ.close() else PR.close(); SQ.show() end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif a == 'radio' and e.command:lower():match('^/mist%s+radio%s+%S') then

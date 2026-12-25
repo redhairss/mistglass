@@ -1,6 +1,6 @@
 -- The settings window: /mist, or Config > Mistglass in the game's own menu.
 local imgui, Y, chat = require('imgui'), require('mist.layout'), require('mist.chat')
-local L, F = require('mist.lib'), require('mist.portrait')
+local L, F, K = require('mist.lib'), require('mist.portrait'), require('mist.skins')
 local C = { open = { false } }
 local tab, box = {}, {}
 
@@ -243,6 +243,12 @@ function C.draw(data, sw, sh, save, claim)
         imgui.TextUnformatted(Y.edit and 'Drag a box to move it, mouse wheel to resize.' or 'Drag pieces around the screen.')
         if imgui.BeginTabBar('pieces') then
             if imgui.BeginTabItem('General') then
+                imgui.TextUnformatted('Skin: ' .. (K.names[data.skin] or 'Blue glass'))
+                for i, id in ipairs(K.order) do
+                    if i > 1 then imgui.SameLine() end
+                    if imgui.Button((id == data.skin and '> ' or '') .. K.names[id] .. '##skin') then data.skin = id; changed = true end
+                end
+                imgui.Separator()
                 changed = slide(data, 'scale', 'Size of everything', 0.5, 2, false, true) or changed
                 changed = slide(data, 'outline', 'Text outline', 0, 1, false, true) or changed
                 changed = toggle(data, 'snap', 'Snap to a grid while moving') or changed
