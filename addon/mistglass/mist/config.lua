@@ -86,6 +86,32 @@ function tab.chain(o)
     local c = slide(o, 'rows', 'Most weapon skills shown', 0, 10, true)
     return toggle(o, 'burst', 'Show what to Magic Burst with') or c
 end
+function tab.foe(o)
+    local c = toggle(o, 'traits', 'Show whether it attacks, how it notices you, and links')
+    c = toggle(o, 'weak', 'Show what it is weak to') or c
+    c = toggle(o, 'strong', 'Show what it resists') or c
+    c = toggle(o, 'immune', 'Show what never works on it') or c
+    c = toggle(o, 'numbers', 'Show how much, in percent') or c
+    imgui.TextUnformatted(require('mist.foe').ever and "This replaces the MobDB add-on: you can turn that one off.\nKeep its folder, because the monster data is read from there."
+        or "The monster data comes from the MobDB add-on's folder.\nIt has to be in your addons folder, but it doesn't have to be on.")
+    return c
+end
+function tab.meter(o)
+    imgui.TextUnformatted("Your party's damage. A pet's goes to its owner.\nPoison, Dia and other damage over time can't be seen by the game.")
+    local c = slide(o, 'rows', 'Most people shown', 1, 18, true)
+    c = toggle(o, 'each', 'Start over with each fight', 'Off: everything adds up until you press Start over.') or c
+    c = toggle(o, 'total', "Show everybody's total") or c
+    c = toggle(o, 'accuracy', 'Show how often they hit', 'Swings and shots only.') or c
+    c = slide(o, 'stay', 'Hide after (seconds, 0 = never)', 0, 300, true) or c
+    if imgui.Button('Start over') then require('mist.meter').reset() end
+    return c
+end
+function tab.hate(o)
+    if not require('mist.hate').on then imgui.TextUnformatted("This server doesn't tell the numbers, so only who the\nmonster last went for is shown.") end
+    local c = slide(o, 'rows', 'Most people shown', 1, 8, true)
+    c = slide(o, 'warn', 'Warn me when I am this close to the top', 0.5, 1, false, true) or c
+    return toggle(o, 'numbers', 'Show the numbers behind it') or c
+end
 local RD = require('mist.radio')
 function tab.radio(o)
     if not RD.found then RD.find() end

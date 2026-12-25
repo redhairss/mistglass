@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0 (25 December 2026)
+
+- Monster info, under your target: its level, whether it attacks and how it notices you, if it links, what it's weak to, what it resists and what never works on it. This does what the MobDB add-on's window does, so you can turn that one off. Keep its folder, because the monster data is read from there.
+- Damage: what everyone in your party does in a fight, per second and in all, with pets counted for their owner. `/mist dps reset` starts over. Damage over time can't be counted.
+- Enmity: who the monster last went for. With the small server file in `server/`, how much it wants each of you, and a warning when you get close to the top.
+- Squad: in Everyone's gambits you can now change the set each squad mate gets, to any saved set for their job, before you use them.
+
 ## 0.13.1 (25 December 2026)
 
 - Radio: the songs come in a new order each time you start the game. Before, the shuffle gave the same order every time.

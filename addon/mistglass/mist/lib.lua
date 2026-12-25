@@ -204,6 +204,12 @@ function L.width(s, size, bold)
     if pushed then imgui.PopFont() end
     return w
 end
+-- words shortened to the room there is
+function L.cut(s, size, room, bold)
+    if L.width(s, size, bold) <= room then return s end
+    while #s > 3 and L.width(s .. '..', size, bold) > room do s = s:sub(1, -2) end
+    return (s:gsub('[ ,]+$', '')) .. '..'
+end
 -- letters with a navy edge and a soft blue glow; align 0 left, 0.5 middle, 1 right; light = fewer passes (chat). Returns the width.
 local EDGE = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 }, { 0, -1.3 }, { 0, 1.3 }, { -1.3, 0 }, { 1.3, 0 } }
 local GLOW = { { -2.3, 0 }, { 2.3, 0 }, { 0, -2.3 }, { 0, 2.6 } }

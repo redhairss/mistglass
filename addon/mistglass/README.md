@@ -4,10 +4,13 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 
 ## What it does
 
-- **HUD**: party list, target, status icons with timers, minimap, chat with tabs, cast bar, XP bar, macro bar, cooldowns, skillchains, a radio, and your portrait.
+- **HUD**: party list, target, status icons with timers, minimap, chat with tabs, cast bar, XP bar, macro bar, cooldowns, skillchains, monster info, damage, enmity, a radio, and your portrait.
 - **Portrait**: you, in the corner: picture, name, jobs, HP, MP, TP and gil. Pick one of eight portraits or use any picture of your own (`/mist` > Portrait). Your picture stays on your computer.
 - **Cooldowns**: every ability and spell you've used that isn't ready yet, soonest first, with its time left. Trusts can be shown too.
 - **Skillchains**: while one is open on your target, a timer, your weapon skills that continue it and what they make, and the elements to burst with.
+- **Monster info**: your target's level, whether it attacks and how it notices you, what it's weak to, what it resists and what never works on it. The data is read from the [MobDB](https://github.com/ThornyFFXI/mobdb) add-on's folder (by Thorny, MIT): keep that folder, but the add-on itself can be off.
+- **Damage**: what everyone in your party does in a fight, per second and in all. A pet's damage goes to its owner. Poison, Dia and other damage over time can't be counted, because the game never tells.
+- **Enmity**: who the monster last went for. On a server that also runs `server/mistglass_enmity.lua` from the repository, how much it wants each of you, with a warning when you get close to the top.
 - **Radio**: shuffles the VanaSync albums that come with XI: Forever Offline, and your own MP3s, inside the game. The game's own music is silent while it plays. `/mist radio play`, `pause`, `next` or `back`.
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. Drag to turn, wheel to zoom.
@@ -23,7 +26,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.13.1.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
+1. Download `mistglass-0.14.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -45,7 +48,8 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 |---|---|
 | `/mist` | Settings |
 | `/mist edit` | Move pieces by dragging, resize them with the wheel |
-| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `portrait`, `radio`, `help`, `macros`) |
+| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `portrait`, `radio`, `help`, `macros`) |
+| `/mist dps reset` | Start the damage count over |
 | `/mist prestige` | The prestige page (on a server with the Prestige add-on) |
 | `/mist squad` | The squad page (on an XI: Forever Offline server) |
 | `/mist update` | Look for a new version, or install the one it found |

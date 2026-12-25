@@ -479,6 +479,32 @@ function ACTION(kind, id, target, msg, chain)
 end
 MOB = 0x1000000 + 77
 local target0 = vana.game.target; vana.game.target = function() local t = target0(); t.id = MOB; return t end
+-- one action, as the server packs it: HIT(who, kind, { { target, { damage, message, extra damage, its message, back damage, its message }, ... } })
+function HIT(who, kind, targets, id)
+    local b = {}
+    local function put(v, n) for i = 0, n - 1 do b[#b + 1] = math.floor(v / 2 ^ i) % 2 end end
+    put(0, 40); put(who, 32); put(#targets, 6); put(0, 4); put(kind, 4); put(id or 0, 32); put(0, 32)
+    for _, t in ipairs(targets) do
+        put(t[1], 32); put(#t - 1, 4)
+        for i = 2, #t do local r = t[i]
+            put(0, 27); put(r[1], 17); put(r[2], 10); put(0, 31)
+            put(r[3] and 1 or 0, 1); if r[3] then put(5, 6); put(1, 4); put(r[3], 17); put(r[4], 10) end
+            put(r[5] and 1 or 0, 1); if r[5] then put(5, 6); put(1, 4); put(r[5], 14); put(r[6], 10) end
+        end
+    end
+    put(0, 64); local s = {}
+    for i = 1, #b - 7, 8 do local v = 0; for j = 0, 7 do v = v + b[i + j] * 2 ^ j end s[#s + 1] = string.char(v) end
+    for _, f in ipairs(h.packet_in) do f({ id = 0x028, data = table.concat(s) }) end
+end
+MOBS = { zone = 107, data = { Indices = { [20] = { Name = 'Goblin Smithy', Aggro = true, Link = true, Sight = true, MinLevel = 34, MaxLevel = 37, Immunities = 0x2004, Modifiers = { Slashing = 1, Piercing = 0.5, H2H = 1.125, Impact = 1.25, Fire = 1, Ice = 1.15, Wind = 1, Earth = 1, Lightning = 1.3, Water = 0.875, Light = 1, Dark = 0.5 } } }, Names = {} } }
+if arg[2] == 'fight' then            -- fight [own|new]: monster info, damage and enmity in the middle of one (own: a smaller layout)
+    local d, F = store.data, require('mist.foe'); F.zone, F.data, F.ever = MOBS.zone, MOBS.data, true
+    if arg[3] == 'own' then d.scale = 0.68; d.target.y = 130; d.foe = nil; d.chain = { on = true, ax = 0.5, ay = 0, x = 0, y = 200 }; package.loaded['mist.layout'].fill(d); d.status.ax, d.status.x, d.status.y = 0.5, 24, 20; d.map.x, d.map.y, d.map.scale = -124, 50, 1.05; d.party.x, d.party.y = -20, -186; d.chat.x, d.chat.y = 30, -11; d.menu.x, d.menu.y, d.menu.ay = 20, 63, 0.5; d.help.x, d.help.y = 0, 200 end
+    skipped = 2; frame()
+    for i = 1, 24 do skipped = skipped + 1.5; HIT(101, 1, { { MOB, { 90 + i, i % 5 == 0 and 67 or i % 7 == 0 and 15 or 1 } } }); if i % 2 == 0 then HIT(102, 1, { { MOB, { 71, 1 } } }) end; if i % 6 == 0 then HIT(103, 4, { { MOB, { 310, 2 } } }) end; if i == 20 then HIT(104, 3, { { MOB, { 640, 185, 320, 293 } } }, 168) end; frame() end
+    hear(1, '[MG:E]' .. MOB .. '|36|102|102:9120,101:8230,103:2900,104:1450'); ACTION(3, 168, MOB, 185)
+    skipped = skipped + 0.5; frame(); skipped = skipped + 0.5; frame(); out('CUT'); frame(); return
+end
 if arg[2] == 'chain' then            -- chain [own|open|last]: a skillchain on the target
     local d = store.data
     vana.game.abilities = function() return bits(224, { 32, 34, 35, 37, 38, 40, 41, 42 }) end
@@ -1093,7 +1119,20 @@ do -- squad: nothing asked until it's opened, the lines kept out of the chat, ca
         assert(by.BCNM.sets[1].num == 207 and by.BCNM.sets[2].num == 902); local a, b = sent('!squad ruleset'), sent('!squad reapply')
         SQ.open.item = 1; key(0x1C); wait(8); assert(sent('!squad ruleset 1 207') >= 1 and sent('!squad ruleset 2 902') == 1 and sent('!squad ruleset') == a + 2 and sent('!squad reapply') == b + 2 and sent('!squad ruleset 5') == 0, 'both changed, the other left alone')
         local at; for i, x in ipairs(F.sent) do if x == '!squad ruleset 2 902' then at = i elseif x == '!squad reapply 2' then assert(at and at < i, 'chosen before it is called again') end end; assert(F.runs[1] == 207 and F.runs[2] == 902)
-        wait(16); assert(R.mates[1].state == 'set'); key(0x1C); wait(3); assert(sent('!squad ruleset') == a + 2 and SQ.note.text:find('already', 1, true), SQ.note.text); key(0xCB); assert(not SQ.open.pane); F.others = nil
+        wait(16); assert(R.mates[1].state == 'set'); key(0x1C); wait(3); assert(sent('!squad ruleset') == a + 2 and SQ.note.text:find('already', 1, true), SQ.note.text)
+        -- one person's set can be any of their job's: right, then left and right on them
+        local q, p = SQ.open, W.list()[SQ.open.item]; local m1 = SQ.mates[1]; local all = W.choices(p, m1); assert(all[1].num == 207 and all[#all] == false and #all == #R.sets.PLD + 1, #all)
+        key(0xCD); assert(q.who == 1); key(0xCD); wait(0.2); local s1 = W.gets(q, p, m1); assert(s1 and s1.num ~= 207, 'another one'); key(0xCB); wait(0.2); assert(W.gets(q, p, m1).num == 207 and q.pane); key(0xCB); wait(0.2); assert(W.gets(q, p, m1) == nil, 'stays as it is'); key(0xCD); key(0xCD)
+        a = sent('!squad ruleset'); key(0x1C); local said = SQ.note.text; wait(8); assert(sent('!squad ruleset') == a + 1 and sent('!squad ruleset 1 ' .. s1.num) >= 1 and F.runs[1] == s1.num and F.runs[2] == 902 and said:find('Your picks', 1, true), said)
+        key(0x01); wait(0.2); assert(SQ.open and SQ.open.pane and not q.who, 'back to the list first'); key(0xD0); assert(W.gets(q, W.list()[q.item], m1) == W.list()[q.item].sets[1], 'another purpose starts clean')
+        -- the mouse: every purpose, the arrows, the button
+        local function at(px, py) UI.over, UI.click = 'Mistglass squad page', { px, py }; frame(); UI.over, UI.click = nil, nil; wait(0.3) end
+        local K0 = math.max(0.72, math.min(1.15, store.data.scale * 1.2)); K0 = math.min(K0, 1920 / 1420, 1080 / 960); local X0, Y0 = (1920 - 1340 * K0) / 2 + 642 * K0, (1080 - 800 * K0) / 2 + 6 * K0 + 34 * K0
+        for i = 1, math.min(#W.list(), W.SHOWN) do q.item, q.who = 1, nil; at(X0 + 60 * K0, Y0 + (102 + (i - 1) * 44 + 15) * K0); assert(q.item == i and q.pane, 'click ' .. i) end
+        q.item, q.own = 1, nil; frame(); local was = W.gets(q, W.list()[1], m1); at(X0 + (658 - 104) * K0, W.low + (32 + 15) * K0); assert(q.who == 1 and W.gets(q, W.list()[1], m1) ~= was, 'the arrow')
+        q.own = nil; a = sent('!squad ruleset'); at(X0 + (658 - 85) * K0, Y0 + 15 * K0); wait(8); assert(sent('!squad ruleset') > a, 'Use these')
+        q.who = nil; q.item = 1; W.wheel(q, 1, false); assert(q.item == 2); W.wheel(q, -1, false); assert(q.item == 1)
+        wait(16); key(0xCB); assert(not SQ.open.pane); F.others = nil
     end
     -- everyone home: twice too
     key(0x01); if not SQ.open then cmd({ command = '/mist squad' }); wait(2) end; SQ.open.row, SQ.open.pane = 13, false; key(0x1C); wait(1); assert(sent('dismiss all') == 0); key(0x1C); wait(4); assert(sent('dismiss all') == 1 and not SQ.mates[1].out)
@@ -1133,6 +1172,57 @@ do -- our own items (in the game's files, not VanaCore's tables), like the Bulwa
     local found = false; for _, r in ipairs(list) do if r.id == 64997 then found = true end end
     assert(found, 'the Bulwark is offered for the off hand')
     vana.log, vana.game.item = oldlog, oldgame
+end
+do  -- monster info, damage and enmity
+    local F, M, H, A, d = require('mist.foe'), require('mist.meter'), require('mist.hate'), require('mist.action'), store.data
+    local Y = require('mist.layout')
+    local function after(s) skipped = skipped + s; frame() end
+    WIN, TYPED = {}, nil; M.reset(); after(1)
+    -- the packet reader: everything in its place, and a cut one is nothing
+    local got; A.hear(function (a) got = a end); HIT(101, 1, { { MOB, { 100, 1, 12, 163 }, { 0, 15 } }, { MOB + 1, { 131071, 67, nil, nil, 9, 44 } } }, 7)
+    assert(got.actor == 101 and got.kind == 1 and got.id == 7 and #got.targets == 2 and got.targets[1][1].n == 100 and got.targets[1][1].extra.n == 12 and got.targets[1][2].msg == 15 and got.targets[2].id == MOB + 1 and got.targets[2][1].n == 131071 and got.targets[2][1].back.n == 9)
+    assert(A.read('short') == nil)
+    -- damage: 112 + 131071 from that; the spikes hurt us, not them
+    local l, total = M.list(); assert(#l == 1 and total == 131183 and l[1].name == 'Adventurer' and l[1].hits == 2 and l[1].misses == 1 and l[1].crits == 1)
+    M.reset(); HIT(101, 1, { { MOB, { 100, 1 } } }); after(10); HIT(102, 3, { { MOB, { 500, 185, 250, 293 } } }, 168); local t2, _; l, total, t2 = M.list()
+    assert(#l == 2 and l[1].id == 102 and l[1].dmg == 750 and total == 850 and math.abs(t2 - 10) < 0.2 and math.abs(l[1].dps - 75) < 2, 'the skillchain is whoever closed it')
+    HIT(900, 1, { { MOB, { 999, 1 } } }); HIT(101, 4, { { 103, { 400, 7 } } }); HIT(103, 4, { { MOB, { 50, 236 } } }); HIT(MOB, 1, { { 102, { 60, 1 } } }); l, total = M.list(); assert(total == 850, 'strangers, cures, effects and their hits on us do not count')
+    HIT(MOB, 1, { { 101, { 0, 1, nil, nil, 40, 33 } } }); l, total = M.list(); assert(total == 890, 'a counter does')
+    -- a pet's goes to its owner
+    local ge = vana.game.entity; vana.game.entity = function (i) if i == 0x402 then return { x = 1, y = 1, pet_index = 0x710 } elseif i == 0x710 then return { id = 0x1000000 + 0x710, name = 'Carbuncle' } end return ge(i) end; after(1)
+    HIT(0x1000000 + 0x710, 13, { { MOB, { 60, 317 } } }, 598); l, total = M.list(); assert(total == 950 and l[1].dmg == 810 and #l == 2); HIT(MOB, 1, { { 0x1000000 + 0x710, { 60, 1 } } }); assert(select(2, M.list()) == 950)
+    HIT(101, 4, { { 0x1000000 + 0x710, { 70, 2 } } }); assert(select(2, M.list()) == 950, 'hitting our own pet is not damage'); vana.game.entity = ge; after(1)
+    -- the next fight starts over, or not
+    after(20); HIT(101, 1, { { MOB, { 30, 1 } } }); assert(select(2, M.list()) == 30); d.meter.each = false; after(20); HIT(101, 1, { { MOB, { 30, 1 } } }); l, total, t2 = M.list(); assert(total == 60 and t2 < 2, 'the walk between is not fighting'); d.meter.each = true
+    after(1); assert(#M.rows == 1); after(31); assert(#M.rows == 0, 'hidden a while after'); d.meter.stay = 0; after(1); assert(#M.rows == 1); d.meter.stay = 30
+    assert(cmd({ command = '/mist dps reset' }) and #(M.list()) == 0 and d.meter.on); assert(cmd({ command = '/mist dps' }) and not d.meter.on); cmd({ command = '/mist damage' }); assert(d.meter.on)
+    assert(M.short(950) == '950' and M.short(12345) == '12,345' and M.short(1234567) == '1.23m')
+    -- enmity: nothing is ever said to a server that hasn't spoken
+    local n0 = #RAN; H.known, H.on, d.enmity.seen = nil, nil, false; after(10); assert(#RAN == n0, 'silent')
+    local e = { mode = 1, message = '[MG:E]hello' }; for _, f in ipairs(h.text_in) do f(e) end; assert(e.blocked and d.enmity.seen); after(0.2); assert(RAN[#RAN] == '/say !mghate on', tostring(RAN[#RAN]))
+    hear(1, '[MG:E]ok'); n0 = #RAN; after(20); assert(#RAN == n0, 'asked once')
+    after(0.1); hear(1, '[MG:E]' .. MOB .. '|36|102|101:800,102:1000,777:50'); after(0.1)
+    assert(#H.rows == 3 and H.rows[1].name == 'Aldric' and H.rows[2].n == 800 and H.rows[3].name == 'Someone else' and H.level(MOB, 20) == 36)
+    after(6); assert(#H.rows == 0, 'old numbers go'); HIT(MOB, 1, { { 103, { 60, 1 } } }); after(0.1); assert(#H.rows == 1 and H.rows[1].name == 'Mirelle', 'without numbers: who it went for')
+    e = { mode = 1, message = 'Tovan : [MG:E]hello' }; for _, f in ipairs(h.text_in) do f(e) end; assert(not e.blocked, 'said by a person')
+    d.hate.on, d.foe.on = false, false; after(0.2); assert(RAN[#RAN] == '/say !mghate off'); hear(1, '[MG:E]off'); d.hate.on, d.foe.on = true, true; after(7); assert(RAN[#RAN] == '/say !mghate on'); H.on, H.known, d.enmity.seen = nil, nil, false
+    -- monster info
+    F.zone, F.data = MOBS.zone, MOBS.data; H.levels = {}; after(0.1); local r = F.shown
+    assert(r.level == 'Lv 34-37' and r.traits == 'Attacks on sight, links' and #r.weak == 4 and r.weak[1].icon == 'thunder' and r.weak[2].word == 'Blunt' and #r.strong == 3 and r.strong[3].icon == 'water' and r.immune == 'Bind, Petrify', r.traits)
+    local function le(v, n) local s = ''; for _ = 1, n do s = s .. string.char(v % 256); v = math.floor(v / 256) end return s end
+    for _, f in ipairs(h.packet_in) do f({ id = 0x029, data = '\0\0\0\0' .. le(1, 4) .. le(MOB, 4) .. le(35, 4) .. le(65, 4) .. le(0x401, 2) .. le(20, 2) .. le(174, 2) .. '\0\0' }) end; after(0.1); assert(F.shown.level == 'Lv 35', 'from /check: ' .. F.shown.level)
+    for _, f in ipairs(h.packet_in) do f({ id = 0x0F4, data = '\0\0\0\0' .. le(20, 2) .. string.char(37, 0) .. string.rep('\0', 20) }) end; after(0.1); assert(F.shown.level == 'Lv 37', 'from a wide scan')
+    F.data = nil; after(0.1); assert(F.shown and not F.shown.traits); H.levels = {}; after(0.1); assert(not F.shown, 'nothing known, nothing shown'); Y.edit = true; after(0.1); assert(F.shown and #M.list() == 0); Y.edit = false
+    -- the real data files, where the game is
+    local kit = os.getenv('XIFOREVER')
+    if kit then F.dirs = { kit .. '/Ashita/addons/mobdb/data/' }; local n = 0
+        for z = 1, 298 do F.zone = nil; local m = F.find(z, nil, 'x'); for _, l in pairs({ F.data and F.data.Names, F.data and F.data.Indices }) do for _, m2 in pairs(l) do F.read(m2); n = n + 1 end end end
+        assert(n > 10000, n); io.stderr:write('  monsters read: ' .. n .. '\n'); assert(F.find(107, 450).Name == 'Land Crab') end
+    F.zone, F.data = MOBS.zone, { Indices = {}, Names = {} }
+    -- an older layout: under the target, skillchains make room; one that was moved stays
+    local s = Y.defaults(); s.version, s.scale, s.target.y, s.foe, s.chain.y = 5, 0.68, 130, nil, 200; Y.fill(s); assert(s.foe.y == 201 and s.chain.y == 295 and s.foe.on, s.foe.y .. ' ' .. s.chain.y)
+    s = Y.defaults(); s.foe, s.chain.y = nil, 600; Y.fill(s); assert(s.chain.y == 600)
+    M.reset(); H.after = {}
 end
 do  -- skillchains
     local N, d = require('mist.chain'), store.data

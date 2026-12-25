@@ -59,49 +59,26 @@ function N.land(target, name, props, said, now)
     for id, o in pairs(N.on) do if now > o.at + 30 then N.on[id] = nil end end
 end
 
-function N.packet(e)
-    if e.id ~= 0x028 then return end
-    local d, pos = e.data, 40
-    local last = #d * 8
-    local function take(n)
-        if pos + n > last then error('short') end
-        local v, m = 0, 1
-        while n > 0 do                            -- (lowest bit first)
-            local o = pos % 8
-            local c = math.min(n, 8 - o)
-            v = v + bit.band(bit.rshift(d:byte(floor(pos / 8) + 1), o), 2 ^ c - 1) * m
-            m, pos, n = m * 2 ^ c, pos + c, n - c
+function N.action(a)
+    if a.kind ~= 3 and a.kind ~= 4 and a.kind ~= 11 and a.kind ~= 13 then return end
+    local id = a.id % 65536
+    for _, t in ipairs(a.targets) do
+        local hit, said = false, nil
+        for _, r in ipairs(t) do
+            if LANDED[r.msg] then hit = true end
+            said = r.extra and SAID[r.extra.msg] or said
         end
-        return v
+        if t.id >= 0x1000000 and (said or hit) then            -- (a monster: players' numbers are lower)
+            local name, props = move(a.kind, id)
+            if a.kind == 4 then                   -- (a spell only counts when it made one: blue magic, mostly)
+                local sp = vana.gamedata.spells and vana.gamedata.spells[id]
+                name, props = sp and sp.name, nil
+            end
+            N.land(t.id, name, props, said, os.clock())
+        end
     end
-    pcall(function ()
-        pos = pos + 32                            -- who
-        local targets = take(6); pos = pos + 4
-        local kind, id = take(4), take(32)
-        pos = pos + 32
-        if kind ~= 3 and kind ~= 4 and kind ~= 11 and kind ~= 13 then return end
-        id = id % 65536
-        for _ = 1, targets do
-            local target, hits = take(32), take(4)
-            local hit, said = false, nil
-            for _ = 1, hits do
-                pos = pos + 44
-                if LANDED[take(10)] then hit = true end
-                pos = pos + 31
-                if take(1) == 1 then pos = pos + 27; said = SAID[take(10)] or said end
-                if take(1) == 1 then pos = pos + 34 end
-            end
-            if target >= 0x1000000 and (said or hit) then      -- (a monster: players' numbers are lower)
-                local name, props = move(kind, id)
-                if kind == 4 then                 -- (a spell only counts when it made one: blue magic, mostly)
-                    local sp = vana.gamedata.spells and vana.gamedata.spells[id]
-                    name, props = sp and sp.name, nil
-                end
-                N.land(target, name, props, said, os.clock())
-            end
-        end
-    end)
 end
+require('mist.action').hear(N.action)
 
 -- your weapon skills that go on from it, the biggest first
 local bits_at, mine, mine_bits = 0, {}, nil

@@ -273,12 +273,12 @@ local function press(what)
     if not q or os.clock() - q.made < 0.25 then return end           -- (the press that opened it)
     local n = #S.mates
     if what == 'back' and q.pick and not q.pick.edit then q.pick = nil; return end
-    if what == 'back' and not (q.pick and S.mates[q.row]) then if q.pane then q.pane = false else S.close() end return end
+    if what == 'back' and not (q.pick and S.mates[q.row]) and not (q.pane and q.who and q.row == #S.mates + 3) then if q.pane then q.pane = false else S.close() end return end
     if not S.answered then return end
     if not q.pane then
         if what == 'up' then q.row = (q.row - 2) % (n + 3) + 1; q.moved, q.scroll, q.pick = os.clock(), 0, nil
         elseif what == 'down' then q.row = q.row % (n + 3) + 1; q.moved, q.scroll, q.pick = os.clock(), 0, nil
-        elseif q.row == n + 3 then if what == 'select' or what == 'right' then q.pane, q.item = true, 1 end
+        elseif q.row == n + 3 then if what == 'select' or what == 'right' then q.pane, q.item, q.who = true, 1, nil end
         elseif q.row > n then if what == 'select' then S.all(q.row == n + 1) end
         elseif what == 'right' or what == 'select' then q.pane, q.item, q.itop = true, 1, 1 end
         return
@@ -397,7 +397,7 @@ function S.draw(dl, st, sw, sh, scale)
         local off = S.is_sure('dismiss all')
         button('Call everyone', lx, by, 180 * k, q.row == n + 1, false, function () q.row, q.pane = n + 1, false; S.all(true) end)
         button(off and 'Again: dismiss' or 'Dismiss everyone', lx + 190 * k, by, 180 * k, q.row == n + 2, off, function () q.row, q.pane = n + 2, false; S.all(false) end)
-        button('Everyone\'s gambits', lx + 380 * k, by, 180 * k, q.row == n + 3, false, function () q.row, q.pane, q.item, q.pick = n + 3, true, 1, nil end)
+        button('Everyone\'s gambits', lx + 380 * k, by, 180 * k, q.row == n + 3, false, function () q.row, q.pane, q.item, q.pick, q.who = n + 3, true, 1, nil, nil end)
         dl:AddRectFilled({ x + 616 * k, y + 40 * k }, { x + 618 * k, y + h - 40 * k }, L.rgba(0.55, 0.74, 0.95, 0.35), 0)
 
         -- the chosen one
@@ -483,12 +483,13 @@ function S.draw(dl, st, sw, sh, scale)
     -- what the server said last, or how it works
     local note = S.note and now - S.note.at < 7 and S.note.text
     L.image(dl, 'glass/row_dark', x + w * 0.08, y + h + 14 * k, w * 0.84, 40 * k, 0.85)
-    fit(dl, note or 'Directions: move.   Confirm: choose.   Cancel: back.' .. (q.row == #S.mates + 3 and '   Best between fights: they leave and come back.' or q.view == 1 and '   Spending a merit point takes two presses, and it is never given back.' or q.pick and q.pick.edit and '   Left and right: change a value.' or ''), sw / 2, y + h + 21 * k, 23 * k, w * 0.8, note and L.YELLOW or L.WHITE, 0.5)
+    fit(dl, note or 'Directions: move.   Confirm: choose.   Cancel: back.' .. (q.row == #S.mates + 3 and '   Right: change one person\'s set.   Best between fights: they leave and come back.' or q.view == 1 and '   Spending a merit point takes two presses, and it is never given back.' or q.pick and q.pick.edit and '   Left and right: change a value.' or ''), sw / 2, y + h + 21 * k, 23 * k, w * 0.8, note and L.YELLOW or L.WHITE, 0.5)
     local _, click, wheel, mx, my = L.mouse('squad page', 0, 0, sw, sh)
     if E.type then click, wheel = false, 0 end      -- (a click elsewhere only ends the typing)
     if wheel ~= 0 and S.answered then
         local step = wheel > 0 and -1 or 1
         if mx < x + 616 * k then q.row = math.max(1, math.min(math.max(1, n), q.row + step)); q.pane, q.moved = false, now
+        elseif q.row == n + 3 then W.wheel(q, step, my > (W.low or sh))
         elseif q.view > 1 then if S.mates[q.row] then V.wheel(S.mates[q.row], q, step) end
         elseif q.pane and q.item >= 3 then q.item = math.max(3, q.item + step) end
     end

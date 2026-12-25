@@ -1,7 +1,10 @@
 {
-"version": "0.13.1",
+"version": "0.14.0",
 "notes": [
-"Radio: the songs come in a new order each time you start the game. Before, the shuffle gave the same order every time."
+"Monster info, under your target: its level, whether it attacks and how it notices you, if it links, what it's weak to, what it resists and what never works on it. This does what the MobDB add-on's window does, so you can turn that one off. Keep its folder, because the monster data is read from there.",
+"Damage: what everyone in your party does in a fight, per second and in all, with pets counted for their owner. `/mist dps reset` starts over. Damage over time can't be counted.",
+"Enmity: who the monster last went for. With the small server file in `server/`, how much it wants each of you, and a warning when you get close to the top.",
+"Squad: in Everyone's gambits you can now change the set each squad mate gets, to any saved set for their job, before you use them."
 ],
 "files": {
 "CREDITS.md": [
@@ -13,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-5583,
-"56d507831f595955bf5247e67637c7ed160e275ec5319ba33218f81a52d0eec3"
+6400,
+"12ce8b72bafe3f3329fb633a0bd19439431c5339eb095c6516d3d5adfcf01ec2"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2200,6 +2203,10 @@
 12908,
 "81fa9ab02dbce56c9bf692ec72f6cda2be8c2645a860a586e6e155c8c77212ee"
 ],
+"mist/action.lua": [
+3370,
+"3584bd9772733e845699f692bec51df9d0174b734fc3c31fb30909894f81eebc"
+],
 "mist/ahnet.lua": [
 8549,
 "373fca8e48dc3aa07feea8eb3f9b24a14c5866a38a637b614a0cd52fc0ebad1d"
@@ -2217,16 +2224,16 @@
 "1c99d8fe20ed174448a2431d29099c6d1dbae4570398cb87c4de18cfaa43faac"
 ],
 "mist/chain.lua": [
-10743,
-"a16a3bd2955a51cd40e682cdccba5e1c74a890a6e06ea87cea3a4630b019fd8f"
+9844,
+"dd4098c9da7621342d5ba14ffcdbd85a2f30d556cd9bc8076d65e22b7c151ecd"
 ],
 "mist/chat.lua": [
 13045,
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-15505,
-"9bbc1b7e0b97a9fdd0769791c54cdc01663575e07bf98ea366af49a09149f916"
+17259,
+"206c67185de90ae831b643b3997ca5b291c8ccfc7b9e2f868c48f09764cd355f"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2236,9 +2243,17 @@
 23894,
 "5e8fcfbac590679fe9064d099207c4afcf970515c008dfb3112003ba2840d60e"
 ],
+"mist/foe.lua": [
+6440,
+"68dc2f1f6b8a91b452f898f6caa23cd0a796f07bef16c0a20851fe7196ce2e22"
+],
 "mist/gamemap.lua": [
 7057,
 "c4d2b93f892a20cfa0f74a2f382d15bc7617eb842366caf8a0c172bdc41c39d9"
+],
+"mist/hate.lua": [
+6484,
+"5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
 ],
 "mist/hud.lua": [
 11066,
@@ -2249,12 +2264,12 @@
 "0debb4f9b4a82ef6050a2d3b55989f376b90958840f37576bd4de7c44e2a78c4"
 ],
 "mist/layout.lua": [
-9282,
-"e4601c0d6c0fb41fba242229c48e86c819026eb46fc1735673251c44ba8369ad"
+10544,
+"c6eb734b9ed88d0a8cabe8a550fe1d8b11a8f43668183ed9e91e7b79abc35dab"
 ],
 "mist/lib.lua": [
-12750,
-"fcc56be4bcce12d5e84e54cd2837743e6ebfc98adf807c149618ffe73a33e45c"
+13011,
+"eebb7283844b4de9ed37e63823488a3d6c450f0401703288c475326b1c28885b"
 ],
 "mist/list.lua": [
 19778,
@@ -2269,12 +2284,16 @@
 "c623a46d7b889211d829dbd201a4f1061887359d05078ee161daaf72a8cc91f0"
 ],
 "mist/main.lua": [
-17638,
-"73218117016aab6b490b52c58ff901fd6eb738e58f798f3102bdfdbf30be8a7a"
+18464,
+"e5cf28f2a4a6681845eb3bb6e2badc116bce9d8d37f7ed80f4f4baec07e1aa7d"
 ],
 "mist/menu.lua": [
 20650,
 "cd0ef314ec36971b1a21cad8d8987037f9b09eda9324b960087f909d18f52b73"
+],
+"mist/meter.lua": [
+5625,
+"60cb89e51a928fd6749718d739dab118fb1e9dfef37f79e779311bc5b8798e9f"
 ],
 "mist/minimap.lua": [
 5563,
@@ -2317,8 +2336,8 @@
 "313aea5d8a1a10b0b978bb4b3af6fced4bf6d87689f71fcb130c7f1d0f0acb0e"
 ],
 "mist/squad.lua": [
-32438,
-"97760bccdf256ce7b2310bee9782930da9bcdbf46ada92b9efd0f5e06eaf0322"
+32622,
+"b81cf57e5779ca5ebce7af4b77441f74f9cd146f99bd408b78a0c528bde8bf2b"
 ],
 "mist/squadedit.lua": [
 47040,
@@ -2329,8 +2348,8 @@
 "5901fb4b8e58d02b7561ac22b33eb7fe2d3103cf0f5a0561bb1f804ccfdc0fa8"
 ],
 "mist/squadswap.lua": [
-5688,
-"0bf4618171d79df96a06c4e2480b6d811cd79bb90795a785763b20921a2ca8a3"
+10379,
+"ae255afcf0585bd6cf96968197b3b952c9a9f0b8f4492fdb915cd8cf143a2943"
 ],
 "mist/squadview.lua": [
 22299,
@@ -2350,7 +2369,7 @@
 ],
 "mistglass.lua": [
 537,
-"e3f3f0576f3bbedea09e758aeced9cff3eb6e8c7db527dfc093af8844ae0b2fa"
+"4f330c021e408ff76fe916f006f0353e3145d0c7c4c6bbbfa9ef463e44918901"
 ]
 }
 }
