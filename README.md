@@ -38,6 +38,10 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
+**The easiest way:** install Mistglass from the XI: Forever Offline add-ons page.
+
+### By hand, from GitHub
+
 1. Download `mistglass-0.14.2.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
