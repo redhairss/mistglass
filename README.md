@@ -2,11 +2,12 @@
 
 A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need), inspired by the look of Final Fantasy XII. It redraws the HUD and almost every menu, and everything can be moved.
 
-![The HUD and command menu](docs/hud.png)
+![The HUD in a fight](docs/hud.png)
 
 | | |
 |---|---|
-| ![Status pages](docs/status.png) | ![The item bag](docs/items.png) |
+| ![Your squad and their gambits](docs/squad.png) | ![The auction house](docs/auction.png) |
+| ![Mistglass's own full map](docs/map.png) | ![The item bag](docs/items.png) |
 | ![The macro editor](docs/macros.png) | ![Magic beside the command menu](docs/magic.png) |
 
 *Previews drawn by the add-on's own test tools, with made-up characters.*
@@ -39,10 +40,6 @@ Seeing the game's own menus as well as Mistglass? Check the renderer first. If i
 Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
-
-**The easiest way:** install Mistglass from the XI: Forever Offline add-ons page.
-
-### By hand, from GitHub
 
 1. Download `mistglass-0.14.3.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
