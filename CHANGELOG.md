@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 (25 December 2026)
+
+- Radio: the songs come in a new order each time you start the game. Before, the shuffle gave the same order every time.
+
 ## 0.13.0 (25 December 2026)
 
 - Squad: a new page for your squad mates, on an XI: Forever Offline server. See who is with you, who is away and when they can be called again, with each one's jobs and EXP. Open it with `/mist squad` or Squad in the main menu.

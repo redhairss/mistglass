@@ -93,8 +93,11 @@ local function pool(o)
     table.sort(t)
     return t
 end
+local seeded
 local function shuffle(o, last)
     local t = pool(o)
+    -- (Lua's random numbers begin the same way every time the game starts, and so did the songs)
+    if not seeded then seeded = true; math.randomseed(os.time() + math.floor(os.clock() * 1000) % 1000 / 1000); for _ = 1, 10 do math.random() end end
     for i = #t, 2, -1 do local j = math.random(i); t[i], t[j] = t[j], t[i] end
     if #t > 1 and t[1] == last then t[1], t[2] = t[2], t[1] end
     return t

@@ -1180,6 +1180,18 @@ do  -- the radio: a pretend player, the kit's real album list
         if c:match('^play') or c:match('^resume') then mode = 'playing' elseif c:match('^pause') then mode = 'paused' end
         return c:match('length$') and '200000' or c:match('position$') and '5000' or c:match('mode$') and mode or ''
     end
+    do  -- a fresh start of the game gives another order each time; every song still comes once
+        local time, seen, kinds, firsts = os.time, {}, 0, {}
+        for day = 1, 12 do
+            math.randomseed(0); os.time = function() return 1798000000 + day * 7 end
+            local F = assert(loadfile(arg[1] .. '/mist/radio.lua'))(); F.mci, F.found, F.songs = RD.mci, true, {}
+            for i = 1, 30 do F.songs['x' .. i] = { id = 'x' .. i, path = 'x' .. i, title = 'x', artist = '', album = '', of = 'A' } end
+            local list, once = {}, {}; for _ = 1, 30 do F.go(o, 1); local id = F.song().id; assert(not once[id], 'every song once'); once[id] = true; list[#list + 1] = id end
+            local key = table.concat(list, ' '); if not seen[key] then seen[key] = true; kinds = kinds + 1 end; firsts[list[1]] = true
+        end
+        os.time = time; local n = 0; for _ in pairs(firsts) do n = n + 1 end
+        assert(kinds == 12 and n >= 6, 'the same order again: ' .. kinds .. ' orders, ' .. n .. ' first songs'); orders, mode = {}, 'stopped'
+    end
     RD.found = true; RD.albums = { { id = 'A', name = 'First', n = 3 }, { id = 'B', name = 'Second', n = 2 } }
     RD.songs = {}; for i = 1, 5 do RD.songs['s' .. i] = { id = 's' .. i, path = 'p' .. i, title = 'Song ' .. i, artist = 'Band', album = i < 4 and 'First' or 'Second', of = i < 4 and 'A' or 'B' } end
     local function run(sec) for _ = 1, math.ceil(sec / 0.3) do skipped = skipped + 0.3; frame() end end

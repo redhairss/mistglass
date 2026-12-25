@@ -1,11 +1,7 @@
 {
-"version": "0.13.0",
+"version": "0.13.1",
 "notes": [
-"Squad: a new page for your squad mates, on an XI: Forever Offline server. See who is with you, who is away and when they can be called again, with each one's jobs and EXP. Open it with `/mist squad` or Squad in the main menu.",
-"Call or dismiss one squad mate, or everyone.",
-"Spend a recruited squad mate's merit points in the game. It asks twice, because spent points are never given back, and it tells you when your squad is using your merits instead.",
-"Each mate's stats, gear and spells: HP, MP and TP, attack, accuracy and the rest, every job's level, what they wear, and what they can cast and use.",
-"Change a mate's gear: pick a slot, then a piece from what they can wear, and press Apply changes. Pieces in your own inventory that would fit are listed too; giving one to your squad asks twice."
+"Radio: the songs come in a new order each time you start the game. Before, the shuffle gave the same order every time."
 ],
 "files": {
 "CREDITS.md": [
@@ -18,7 +14,7 @@
 ],
 "README.md": [
 5583,
-"f849823feba39ca289c81f639b177963f18b31f991801121c790418993f26fed"
+"56d507831f595955bf5247e67637c7ed160e275ec5319ba33218f81a52d0eec3"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2305,8 +2301,8 @@
 "51f83ab2a336784c5fb8fb10aff3941957ec35d3923905795a4ab91df1157d33"
 ],
 "mist/radio.lua": [
-13470,
-"f25bc576890247be3c9f9a88410dc7d28b3ffab38b2e3c541d0283ffad9c7661"
+13732,
+"0293b746807efef30d69ea0b6e7e562e33930ca219fe0399433f6d72b846a4aa"
 ],
 "mist/record.lua": [
 5413,
@@ -2354,7 +2350,7 @@
 ],
 "mistglass.lua": [
 537,
-"27f386973d0987b05a52d8470c4cf63e40060e29287fbabc27bf3a7a98f423bb"
+"e3f3f0576f3bbedea09e758aeced9cff3eb6e8c7db527dfc093af8844ae0b2fa"
 ]
 }
 }
