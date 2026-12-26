@@ -397,7 +397,7 @@ local function field(dl, q, id, b, hint, x, y, w, h, k, over, click, lit)
     if imgui.Begin('Mistglass auction ' .. id, { true }, FLAGS) then
         if q.focus then q.focus, q.live = nil, nil; imgui.SetKeyboardFocusHere() end
         imgui.PushItemWidth(w - 12 * k)
-        done = imgui.InputText('##mist' .. id, b, id == 'price' and 12 or 40, 32)
+        done = L.typed('##mist' .. id, b, id == 'price' and 12 or 40)
         imgui.PopItemWidth()
         if imgui.IsItemActive() then q.live = true elseif q.live then done = true end
     end

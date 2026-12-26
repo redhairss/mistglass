@@ -12,6 +12,7 @@ local function bound(name, x)                     -- the game's own Confirm or C
     if x then return (n >= 12 and n <= 15) and n or name == 'cancel' and 13 or 12 end
     return 48 + ((n >= 0 and n < 32) and n or name == 'cancel' and 2 or 1)
 end
+K.bound, K.chatting = bound, chatting
 -- up(): is it open; act(what): a press, and again while it's held; only: what it takes (the rest stays the game's)
 function K.new(up, act, only)
     local me, held, down, last = {}, nil, {}, {}

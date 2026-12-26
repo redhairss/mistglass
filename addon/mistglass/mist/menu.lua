@@ -6,7 +6,7 @@ local P, X = require('mist.panes'), require('mist.macros')
 local M = { up = {}, hid = {}, lost = {}, said = {}, told = {} }
 M.WINDOWS = { 'menuwind', 'socialme', 'playermo' }
 -- the menus those open that are plain lists of buttons: drawn against the main menu's right side. Others found while playing are added.
-M.CHILDREN = { mgcmenu = 'Magic', cmbmenu = 'Synthesis', mcrmenu = 'Macros', configwi = 'Config', commenu = 'Communication', missionm = 'Missions', statcom2 = 'Status', searchma = 'Search', region = 'Region Info', mogcont = 'Storage', bazaar = 'Bazaar', prty3 = 'Party',
+M.CHILDREN = { mgcmenu = 'Magic', cmbmenu = 'Synthesis', mcrmenu = 'Macros', mcres20 = 'Equipment Sets', mcresmn = 'Equipment Set', iuse = 'Item', sortyn = 'Sort', configwi = 'Config', commenu = 'Communication', missionm = 'Missions', statcom2 = 'Status', searchma = 'Search', region = 'Region Info', mogcont = 'Storage', bazaar = 'Bazaar', prty3 = 'Party',
     shopmain = 'Shop', auc1 = 'Auction House', auc2 = 'Auction House', aucweapo = 'Weapons', shopbuy = 'Buy This?', shopsell = 'Sell This?', mogpost = 'Delivery Box', storage = 'Storage', myroom = 'Moogle' }
 local COMPLEX = { equip = true, inventor = true, itmsort2 = true, magic = true, joblevel = true, comyn = true, persona = true, iteminfo = true, money = true }
 
@@ -53,8 +53,42 @@ local function nice(t)
     t = t:gsub('^Mouse.Cam%.$', 'Mouse / Camera'):gsub('^Add.ons$', 'Add-ons')
     return (t:gsub('(%l)(%u)', '%1 %2'))
 end
+-- the equipment sets' list draws its names as pictures. The set under the cursor is told in words, its number in the title and
+-- its name in the help line; the others' names come from the game's own files (es0.dat to es9.dat, twenty in each).
+local sets = { base = 0, files = {}, live = {} }
+local function words_of(name) local ok, w = pcall(vana.gameui.window, name); local t = ''; for _, l in ipairs(ok and w and w.lines or {}) do t = t .. utf8(l.text) end return t end
+local function set_name(n)
+    local page, now = math.floor((n - 1) / 20), os.clock()
+    local f = sets.files[page]
+    if not f or now - f.at > 1 then
+        f = { at = now }; sets.files[page] = f
+        local id = ((vana.game.party() or {}).members or {})[1]
+        id = id and id.id or 0
+        local h = id ~= 0 and (vana.paths.game or '') ~= '' and io.open(('%s\\USER\\%x\\es%d.dat'):format(vana.paths.game, id, page), 'rb')
+        local d = h and h:read('*a')
+        if h then h:close() end
+        if d and #d == 1624 then for i = 0, 19 do f[i] = utf8(d:sub(25 + i * 80, 40 + i * 80):match('^[^%z]*')) end end
+    end
+    local s = sets.live[n] or f[(n - 1) % 20]
+    return s and s ~= '' and s or ('Set%03d'):format(n)
+end
+function M.sets(w)
+    local n, at, now = tonumber(words_of('titlewin'):match('#%s*(%d+)')), tonumber(w.cursor) or 1, os.clock()
+    if not sets.seen or now - sets.seen > 0.5 then sets.live, sets.files = {}, {} end      -- (opened again: names can have changed)
+    sets.seen = now
+    if n and at >= 1 and at <= 20 and (n - at) % 20 == 0 then                -- (a moment behind the cursor otherwise)
+        sets.base = n - at
+        local s = words_of('helpwind')
+        if sets.last == n .. s and s ~= '' and #s <= 16 then sets.live[n] = s end      -- (the same twice: both lines have caught up)
+        sets.last = n .. s
+    end
+    local out = {}
+    for _, r in ipairs(w.rows or {}) do if r.id <= 20 then out[#out + 1] = { id = r.id, text = ('%d  %s'):format(sets.base + r.id, set_name(sets.base + r.id)), x = r.x, y = r.y, w = r.w, cursor = r.id == w.cursor, disabled = r.disabled } end end
+    return out
+end
 -- the window's rows in the order they stand on the screen, as { id, text, cursor, disabled }
 function M.rows(w)
+    if w.name == 'mcres20' then return M.sets(w) end
     local out, lines = {}, {}
     for _, l in ipairs(w.lines or {}) do local t = utf8(l.text); if t ~= '' then lines[#lines + 1] = { t = t, x = l.x, y = l.y, mid = l.y + (l.h or 0) / 2, used = false } end end
     table.sort(lines, function (a, b) return a.x < b.x end)
@@ -240,9 +274,18 @@ end
 local function copy(m) local t = { name = m.name, title = m.title, rows = {} }; for i, r in ipairs(m.rows) do t.rows[i] = { id = r.id, text = r.text, cursor = r.cursor, disabled = r.disabled } end; return t end
 M.GAP = 6                                         -- between a menu and what it opened: they stand side by side
 
+local LATE = { iuse = true, sortyn = true }
+function M.draw_late(dl, x, y, bottom, k, o)
+    local m = M.late
+    if not m then return end
+    local widest, sw = 0, vana.ui.screen()
+    for _, r in ipairs(m.rows) do widest = math.max(widest, L.width(r.text, 31 * k)) end
+    local cw = math.max(290 * k, math.min(520 * k, widest + 124 * k))
+    panel(dl, m, math.max(8, math.min(x, sw - cw - 12 * k)), y, bottom, cw, k, o)
+end
 function M.draw(dl, x, y, k, st, o, w, h, editing)
     M.children_on = o.children ~= false
-    M.edge, M.picked = nil, nil                    -- where the next window stands, and what was chosen to open it
+    M.edge, M.picked, M.late = nil, nil, nil       -- where the next window stands, and what was chosen to open it
     local waits = P.focused or X.open ~= nil
     local function chosen(m) for _, r in ipairs(m.rows) do if r.cursor then return r.text end end end
     M.read()
@@ -274,6 +317,11 @@ function M.draw(dl, x, y, k, st, o, w, h, editing)
     if child or others then M.root_at = now end
     if not main and not child and M.root and now - (M.root_at or 0) > 0.3 then M.root = nil end
     local bottom = y + h
+    if child and LATE[child.name] and (P.up.inventor or P.up.bank) then      -- what to do with an item: right of the bag, which stays where it is
+        M.edge, M.late = x, child
+        if M.root then panel(dl, M.root, x, y, bottom, w, k, o, editing, true); M.edge, M.picked = x + w + M.GAP * k, chosen(M.root) end
+        return
+    end
     if child then
         local widest = 0
         for _, r in ipairs(child.rows) do widest = math.max(widest, L.width(r.text, 31 * k)) end

@@ -1,9 +1,11 @@
 {
-"version": "0.15.0",
+"version": "0.15.1",
 "notes": [
-"New: skins. Dynamis, Bastok, Shadow Lord and Old Parchment change the frames, bars, panels and text colours. Blue glass is still the one you start with.",
-"Pick one with the buttons at the top of `/mist`, or type `/mist skin` and a name. It changes right away.",
-"Your own place, size and settings for every piece stay as they are. Icons and the engraved maps look the same in every skin."
+"Fixed: typing a macro's name or line stopped after one letter. The auction house search and the squad's text boxes had the same fault.",
+"Fixed: while the macro editor is open, keys and pad buttons no longer reach the game, so you don't walk off and no menu moves behind it. The sticks still work.",
+"Fixed: Craft Skills and Profile are now as tall as their text.",
+"Changed: using an item opens its box to the right of your bag, so the list stays where it is.",
+"Changed: the list of equipment sets and what you can do with one are in Mistglass style. Picking the gear for a set is still the game's own window, and nothing of Mistglass covers it now."
 ],
 "files": {
 "CREDITS.md": [
@@ -16,7 +18,7 @@
 ],
 "README.md": [
 7243,
-"3008a164c432714c1366fe3b6edb88a8d1eede0dc5987b05a8dc1e1c14eeac21"
+"959095d562fe18846ab6404657c067847417fc5faad6d2cb699291409c907ac5"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2503,8 +2505,8 @@
 "ef98e0f2436f5aca991aa007ea2105fb0b7bca60463ad7d5a5624d01af6a4e52"
 ],
 "mist/auction.lua": [
-39654,
-"0c02b498b9c3c67835ebf04248dccc008701a0f7da4b874e5ef782ea69bfe800"
+39642,
+"9cb4c7558ca83b6e8a2d1a8fa8d4ead31e96e64d310dee564a54e6eedc5a396d"
 ],
 "mist/bars.lua": [
 6540,
@@ -2551,16 +2553,16 @@
 "b0e499e4d4e7c6098bcc0e8d96682d47f271f29e17c7d99f3304e38ed64e5665"
 ],
 "mist/keys.lua": [
-4091,
-"0debb4f9b4a82ef6050a2d3b55989f376b90958840f37576bd4de7c44e2a78c4"
+4129,
+"ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
 10777,
 "3b55863428d84be72214b5a634c1e15ece0b00d557be5dfc1342d30cbcf8bc80"
 ],
 "mist/lib.lua": [
-14015,
-"1febd712f7212e7f3e5309c49d12ebe10b01eecbcef93a55c10b517edc8bf507"
+14360,
+"d0711aac6ec7fc5e6afd57c8bdca863ca4018b9dd9923721788b8b8e0785e2a8"
 ],
 "mist/list.lua": [
 19778,
@@ -2571,16 +2573,16 @@
 "e2e11f4b02dc39beeb43680531e3e95974d488d027b7dc87482761523ba611fc"
 ],
 "mist/macros.lua": [
-29470,
-"743c0b381d0dcc77d5ab8f550497b5779acb1d6fba1bee3080fbdbe91331d8dd"
+30979,
+"0d8bd821d23e78f37ca299e41429ff4ef04e050fe244c2deb582ff0227069b06"
 ],
 "mist/main.lua": [
-20439,
-"84c487df555398cb6b6927fda2a95a5c9cd0510b3b037ba40c5b1f542e191bdc"
+21493,
+"8a4fb1c16166280e84f2eef287b6630711d1605aa75db6762334d94b960604fe"
 ],
 "mist/menu.lua": [
-20650,
-"cd0ef314ec36971b1a21cad8d8987037f9b09eda9324b960087f909d18f52b73"
+23690,
+"870aa26e095fa2bfc505e961ac80c6e56aee62e7c62210a7611401836748f364"
 ],
 "mist/meter.lua": [
 5625,
@@ -2595,8 +2597,8 @@
 "1c664118a708ae0af2bfff36c900286caad4282162ef786935ac7b1047009c27"
 ],
 "mist/panes.lua": [
-25516,
-"c399eff1a9dbef65d4265a85d725883346d10a9ea3d6c136f4d4634c01171aae"
+25848,
+"afa69f1cf30c4d11fb570cd7ae25a0c3f17487f6966873eda6c4db02e70c0e29"
 ],
 "mist/pi.lua": [
 8542,
@@ -2635,8 +2637,8 @@
 "87a0ba8dabd3ed99c9be4cdb5f54ca6796724e5d52032874d22b807d9806de1a"
 ],
 "mist/squadedit.lua": [
-47040,
-"91127bf1c0b62bb737880fa31dc327453dd0a7fcb26bae354695d62d7b1b3528"
+47028,
+"d1c23f421ab4e369f69fa38c464a7a5f654ae77fc1e701a99f2ddf51b5ebedf3"
 ],
 "mist/squadrules.lua": [
 24711,
@@ -2664,7 +2666,7 @@
 ],
 "mistglass.lua": [
 537,
-"1f4420cfdb46ae7cc2300c3302598d05567194c30a3f258a2074eed815ff9612"
+"1ffe228bda0d9db2b9c9eac6501f7261a16ac9de008b469cdb289dd3cfaeff81"
 ]
 }
 }

@@ -90,6 +90,13 @@ local function read()
 end
 
 local failed = {}
+-- windows of the game's that are left to it (their pictures can't be read, or their cursor can't): nothing of ours stands on them
+local OWN = { 'mcresed', 'faqsub' }
+local function room()
+    st.room = nil
+    if not store.data.menu.on or Y.edit then return end
+    for _, n in ipairs(OWN) do local ok, w = pcall(vana.gameui.window, n); if ok and w and not w.closing and (w.w or 0) > 0 then st.room = { x = w.x - 10, y = w.y - 14, w = w.w + 20, h = w.h + 24 } end end
+end
 local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes the others down
     local o = store.data[name]
     if not o.on or failed[name] then return end
@@ -99,6 +106,11 @@ local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes 
         if x < vx + vw and x + w > vx and y < vy + vh and y + h > vy then
             if vx + vw / 2 < sw / 2 then x = vx + vw + 6 * k elseif vy + vh / 2 < sh / 2 then y = vy + vh else y = vy - h end
         end
+    end
+    local r = st.room
+    if r and x < r.x + r.w and x + w > r.x and y < r.y + r.h and y + h > r.y then
+        if name ~= 'help' then return end
+        y = r.y + r.h + h < sh and r.y + r.h or math.max(0, r.y - h)          -- (the help line: under it)
     end
     L.a = o.alpha
     local ok, why = pcall(fn, dl, x, y, k, st, o, w, h, Y.edit)
@@ -134,7 +146,7 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events()
+require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events()
 vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
 vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
@@ -205,6 +217,7 @@ vana.on('present', function ()
         return
     end
     -- the game's big maps fill the screen: our pieces make room, and glass goes round the edge
+    room()
     local chart
     if store.data.menu.map and store.data.menu.on and not Y.edit then
         for _, n in ipairs({ 'mapframe', 'cnqframe' }) do local ok, w = pcall(vana.gameui.window, n); if ok and w and not w.closing then chart = w end end
@@ -250,11 +263,14 @@ vana.on('present', function ()
         P.read()
     end)
     if not fine2 then P.broken = true; vana.log('mistglass panes: ' .. tostring(why2)); pcall(P.release) end
-    piece('menu', W.draw, dl, sw, sh)
+    if st.room then W.edge, W.picked, W.late = nil, nil, nil else piece('menu', W.draw, dl, sw, sh) end
     if mo.on then
         local x, y, _, h, k = Y.box(store.data, 'menu', sw, sh)
         L.a = mo.alpha
-        fine2, why2 = pcall(P.draw, dl, W.edge or x, y + h, k, st, mo, W.picked)
+        P.right = nil
+        local side = st.room and math.max(x, st.room.x + st.room.w + 10 * k) or W.edge or x
+        fine2, why2 = pcall(P.draw, dl, side, y + h, k, st, mo, W.picked)
+        if fine2 and W.late then L.a = mo.alpha; fine2, why2 = pcall(W.draw_late, dl, P.right or side, y, y + h, k, mo) end
         if not fine2 then P.broken = true; pcall(P.release); say('the glass windows stopped: ' .. tostring(why2)); vana.log('mistglass panes: ' .. tostring(why2)) end
         L.a = mo.alpha
         fine2, why2 = pcall(X.draw, dl, W.edge or x, y + h, k, st, mo)

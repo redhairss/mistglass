@@ -530,7 +530,7 @@ local function box(x, y, w, h)
     if imgui.Begin('Mistglass squad line', { true }, INPUT) then
         if t.focus then t.focus = nil; imgui.SetKeyboardFocusHere() end
         imgui.PushItemWidth(w)
-        done = imgui.InputText('##mistsquad', t.box, t.most, 32)
+        done = L.typed('##mistsquad', t.box, t.most)
         imgui.PopItemWidth()
         if t.live and not imgui.IsItemActive() and not done then done = true end
         if imgui.IsItemActive() then t.live = true end

@@ -7,13 +7,13 @@ local WHITE = { 1, 1, 1 }
 P.KNOWN = {
     persona = { 1, 1 }, level = { 1, 2 }, profile = { 2, 5 }, btlskill = { 2, 5 }, joblevel = { 2, 5 },
     inventor = { 1, 1, 'Items' }, bank = { 1, 1, 'Storage' }, money = { 1, 3 }, iteminfo = { 1, 4 }, itmsort2 = { 2, 1, 'Sort' }, itmsortw = { 2, 1, 'Sort' },
-    link6 = { 1, 1 }, link5 = { 1, 2, 'Linkshell' }, quest00 = { 1, 2 }, evitem = { 1, 2 }, faqsub = { 1, 2, 'Help Desk' }, comyn = { 3, 1 }, conquer1 = { 1, 1 }, conq6sta = { 1, 2 }, conq3pts = { 1, 3 }, mgcskill = { 2, 5 }, trdskill = { 2, 5 }, miss00 = { 1, 2 },
+    link6 = { 1, 1 }, link5 = { 1, 2, 'Linkshell' }, quest00 = { 1, 2 }, evitem = { 1, 2 }, comyn = { 3, 1 }, conquer1 = { 1, 1 }, conq6sta = { 1, 2 }, conq3pts = { 1, 3 }, mgcskill = { 2, 5 }, trdskill = { 2, 5 }, miss00 = { 1, 2 },
 }
 -- windows other people and shops open: only with 'npc' on
 P.NPC = { query = { 4, 1 }, gmtell = { 4, 1 }, shop = { 1, 1, 'Shop' }, auclist = { 1, 1, 'Auction House' }, itemctrl = { 2, 5 }, moneyctr = { 2, 5 }, handover = { 1, 0 }, trade = { 1, -1 }, gift = { 1, 0 }, post1 = { 1, 1 }, post2 = { 1, 2 }, delivery = { 1, 1 }, comment = { 1, 2 }, jobcselu = { 1, 2 }, merit1 = { 1, 1 }, merit2 = { 1, 2 }, merit3 = { 2, 2 }, raid1 = { 1, 1 }, raid2 = { 1, 2 } }
 -- never drawn by us: things that aren't menus, the maps, and what another part of Mistglass draws
 local NOT = { '^netstat', '^targetwi', '^gaugewin', '^casttime', '^subwindo', '^map', '^cnq', '^conq', '^scan', '^mcr', '^prty', '^party', '^log', '^fulllog', '^buff$', '^chat', '^input', '^inline', '^helpwind', '^titlewin', '^menuwind',
-    '^socialme', '^playermo', '^equip', '^magic', '^mgc', '^magsel', '^abi', '^query', '^status', '^compass', '^string', '^delivery', '^post', '^shop', '^trade', '^loot', '^auc', '^gift', '^inspect', '^ut_', '^vc' }
+    '^socialme', '^playermo', '^equip', '^magic', '^mgc', '^magsel', '^abi', '^query', '^status', '^compass', '^string', '^delivery', '^post', '^shop', '^trade', '^loot', '^auc', '^gift', '^faq', '^inspect', '^ut_', '^vc' }
 local function hide(name, on)
     if (P.hid[name] or false) == on then return end
     if pcall(vana.gameui[on and 'hide' or 'show'], name) then P.hid[name] = on or nil end
@@ -218,6 +218,11 @@ local function measure(u, k)
         for i, r in ipairs(w.rows or {}) do rows[i] = { id = r.id, text = r.text, x = r.x, y = r.y, w = w.x + w.w - r.x - 8, h = r.h, drawn = r.drawn, disabled = r.disabled } end
         w.rows = rows
     end
+    if #(w.rows or {}) == 0 then                                    -- (a page of words can be longer than the game says its window is: craft skills, the profile)
+        local foot = 0
+        for _, t in ipairs(u.words) do foot = math.max(foot, t.y + (t.h or 14)) end
+        if foot + 6 > w.y + w.h then w.h = foot + 6 - w.y end
+    end
     u.head = head
     local s = math.min(2.3 * k / (w.scale or 1), (sh - 150 * k) / math.max(1, w.h - head))
     u.s = s
@@ -388,6 +393,7 @@ function P.draw(dl, x, bottom, k, st, o, titled)
             x = x + wide + 6 * k
         end
     end
+    P.right = x
     for i, u in ipairs(cols[4]) do cols[3][#cols[3] + 1] = u; u.low = true end
     for _, u in ipairs(cols[3]) do                                  -- a question: in the middle, over everything; what you're asked by someone lower, under them
         local a = L.a

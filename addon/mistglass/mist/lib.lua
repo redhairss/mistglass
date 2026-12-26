@@ -115,6 +115,12 @@ function L.shadow(dl, x, y, w, h, k)             -- a soft shadow under a panel
 end
 -- a bare window over our drawing, so the mouse can use it: hover, click, wheel, mouse x, y
 local FLAGS = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256 + 4096 + 8192 + 65536 + 131072   -- it never takes the keyboard
+-- a line to type in: true once Enter is pressed (64 is "Enter ends it" in this ImGui; it was 32, which now means something
+-- else, so a box shut after every letter)
+function L.typed(id, box, most)
+    local done = imgui.InputText(id, box, most, 64)
+    return done and (not imgui.IsKeyPressed or imgui.IsKeyPressed(525)) and true or false
+end
 function L.mouse(name, x, y, w, h)
     imgui.SetNextWindowPos({ x, y }, 1); imgui.SetNextWindowSize({ w, h }, 1)
     imgui.PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 })

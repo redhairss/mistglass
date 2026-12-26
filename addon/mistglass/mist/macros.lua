@@ -1,6 +1,6 @@
 -- The macro editor: books, pages, the twenty macros of a page and what each one says, with a picker that writes the line for
 -- you. Macros are read and set by the game's own functions; every page is copied away before the first change, and read back after it.
-local L, S = require('mist.lib'), require('mist.list')
+local L, S, K = require('mist.lib'), require('mist.list'), require('mist.keys')
 local imgui, bit, ffi = require('imgui'), require('bit'), require('ffi')
 local X = { open = nil, wrote = {} }
 local KEYS = { '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' }
@@ -238,6 +238,26 @@ local function choose(q)
     else put(q, r[2]) end
 end
 
+-- While the editor is up the keyboard and the pad's buttons are its own: the game gets none of them, so nobody walks off
+-- while a macro is typed and no menu moves behind it. (Escape and the pad's Cancel are mist/list.lua's.)
+local keys
+local function ours() return X.open ~= nil and not K.chatting() end
+function X.events()
+    keys = K.new(function () return X.open ~= nil end, function (what)
+        local q, now = X.open, os.clock()
+        if not q then return end
+        X.keyed = now
+        if what == 'select' and (now - q.made < 0.15 or now - (q.typed_at or -9) < 0.2) then return end      -- (the press that opened it, or ended the typing)
+        X.act(what)
+    end, { up = true, down = true, left = true, right = true, select = true })
+    vana.on('key_data', function (e) if e.down and e.key ~= 0x01 and ours() then return true end end)
+    vana.on('key_state', function (e)
+        if ours() then pcall(function () local all = ffi.cast('uint8_t*', e.data_raw); for i = 0, 255 do if i ~= 1 then all[i] = 0 end end end) end
+    end)
+    vana.on('dinput_button', function (e) if X.open and (e.button or 0) >= 48 and (e.state or 0) >= 128 and e.button ~= K.bound('cancel') then return true end end)
+    vana.on('xinput_button', function (e) if X.open and (e.button or 99) <= 15 and (e.state or 0) ~= 0 and e.button ~= K.bound('cancel', true) then return true end end)
+end
+
 -- opening, keys --------------------------------------------------------------------------------------------------------------
 function X.close(why)
     local q = X.open
@@ -245,6 +265,7 @@ function X.close(why)
     if q.type then typed(q, true) end
     if why ~= 'error' then pcall(keep, q) end
     X.open, S.modal = nil, nil
+    if keys then keys.clear() end
     for _, id in ipairs(q.ids) do pcall(vana.gameui.off, id) end
     vana.log('mistglass macros: closed, ' .. (why or 'cancel'))
 end
@@ -301,7 +322,7 @@ function X.show()
     load(q); books(q)
     X.open, S.modal = q, q
     for _, what in ipairs({ 'up', 'down', 'left', 'right', 'select' }) do
-        local ok, id = pcall(vana.gameui.catch, 'mcrmenu', L.side(what), function () if X.open == q and os.clock() - q.made > 0.05 then X.act(what) end end)
+        local ok, id = pcall(vana.gameui.catch, 'mcrmenu', L.side(what), function () if X.open == q and os.clock() - q.made > 0.05 and os.clock() - (X.keyed or -9) > 0.15 then X.act(what) end end)
         if ok and id then q.ids[#q.ids + 1] = id end
     end
     vana.log(('mistglass macros: open, book %s page %s'):format(tostring(q.book), tostring(q.page)))
@@ -333,13 +354,13 @@ local function input(q, x, y, w, h, k)                          -- the text box 
     if imgui.Begin('Mistglass macro line', { true }, INPUT) then
         if t.focus then t.focus = nil; imgui.SetKeyboardFocusHere() end
         imgui.PushItemWidth(w)
-        done = imgui.InputText('##mistmacro', t.box, q.row == 1 and 9 or 61, 32)       -- (Enter ends it)
+        done = L.typed('##mistmacro', t.box, q.row == 1 and 9 or 61)
         imgui.PopItemWidth()
         if t.live and not imgui.IsItemActive() and not done then done = true end        -- (a click elsewhere keeps what was typed)
         if imgui.IsItemActive() then t.live = true end
     end
     imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(1)
-    if done then local row = q.row; typed(q, true); if row < 7 then q.row = row + 1 end end
+    if done then local row = q.row; typed(q, true); q.typed_at = os.clock(); if row < 7 then q.row = row + 1 end end
 end
 function X.help()
     local q = X.open
@@ -354,6 +375,7 @@ end
 function X.draw(dl, x, bottom, k, st, o)
     X.st = st
     X.check()
+    if keys then keys.tick() end
     local q = X.open
     if not q then return end
     local now = os.clock()

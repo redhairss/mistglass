@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.1 (25 December 2026)
+
+Found by Errol, thank you!
+
+- Fixed: typing a macro's name or line stopped after one letter. The auction house search and the squad's text boxes had the same fault.
+- Fixed: while the macro editor is open, keys and pad buttons no longer reach the game, so you don't walk off and no menu moves behind it. The sticks still work.
+- Fixed: Craft Skills and Profile are now as tall as their text.
+- Changed: using an item opens its box to the right of your bag, so the list stays where it is.
+- Changed: the list of equipment sets and what you can do with one are in Mistglass style. Picking the gear for a set is still the game's own window, and nothing of Mistglass covers it now.
+- Changed: Help Desk is the game's own window again, because its cursor couldn't be followed.
+
 ## 0.15.0 (25 December 2026)
 
 - New: skins. Dynamis, Bastok, Shadow Lord and Old Parchment change the frames, bars, panels and text colours. Blue glass is still the one you start with.

@@ -36,7 +36,7 @@ local imgui = { GetForegroundDrawList = function() return dl end,
     GetBackgroundDrawList = function() return dl end, AddFontFromFileTTF = function(f) return fix(f) end,
     PushFont = function(f, s) FONT, size = f, s end, PopFont = function() end, CalcTextSize = function(s) local w = 0; for i = 1, #s do w = w + (WIDTHS[s:byte(i)] or 0.47) end return w * size * 0.84, size end }
 for _, n in ipairs({ 'SetKeyboardFocusHere', 'PushItemWidth', 'PopItemWidth' }) do imgui[n] = function() end end
-imgui.InputText = function(_, b) if UI.typed then b[1] = UI.typed; UI.typed = nil; return true end return false end
+imgui.InputText = function(_, b, _, flags) if UI.letter then b[1] = b[1] .. UI.letter; UI.letter = nil; return bit.band(flags, 64) == 0 end if UI.typed then b[1] = UI.typed; UI.typed = nil; return true end return false end
 package.loaded.imgui, package.loaded.d3d8, package.loaded.common = imgui, {}, true
 for _, n in ipairs({ 'SetNextWindowPos', 'SetNextWindowSize', 'SameLine', 'TextUnformatted', 'Separator', 'PushID', 'PopID', 'OpenPopup', 'EndPopup', 'CloseCurrentPopup' }) do imgui[n] = function() end end
 ImGuiStyleVar_WindowPadding, ImGuiStyleVar_WindowRounding, ImGuiStyleVar_FrameRounding = 2, 3, 12
@@ -161,6 +161,19 @@ vana.fs = { exists = function(p) return FILES[p] ~= nil end, create_dir = functi
     list = function(d) local t = {}; for p in pairs(FILES) do local n = p:match('^GAME\\USER\\65\\([^\\]+)$'); if n and d == 'GAME\\USER\\65' then t[#t + 1] = n end end; return t end }
 do local was = io.open; io.open = function(p, m) if FILES[p] then return { read = function() return FILES[p] end, close = function() end } end return was(p, m) end end
 local GAME = raw_dofile('tests/windows.lua')
+do -- Errol's list, 2026-12-25: the craft skills as the game sends them, the item box, the equipment sets
+    local function rows(n, x, y, texts, off) local t = {}; for i = 1, n do t[i] = { id = i, text = texts and texts[i] or '', x = x, y = y + (i - 1) * 16, w = 88, h = 16, drawn = true, disabled = off == i } end return t end
+    local function lines(texts, x, y) local t = {}; for i, s in ipairs(texts) do t[i] = { text = s, x = x, y = y + (i - 1) * 16, w = #s * 6.5, h = 14 } end return t end
+    local craft = { { text = 'Craft Skills', x = 138, y = 51, w = 78, h = 14 } }
+    for i, s in ipairs({ 'Fishing', 'Woodworking', 'Smithing', 'Goldsmithing', 'Clothcraft', 'Leathercraft', 'Bonecraft', 'Alchemy', 'Cooking' }) do local y = 53 + i * 14; craft[#craft + 1] = { text = s, x = 140, y = y, w = #s * 6.5, h = 14 }; craft[#craft + 1] = { text = 'Amateur', x = 240, y = y + 1, w = 45, h = 14 }; craft[#craft + 1] = { text = '(0)', x = 357, y = y, w = 18, h = 14 } end
+    GAME.trdskill = { name = 'trdskill', x = 130, y = 48, w = 252, h = 92, scale = 1, cursor = -1, count = 0, focused = false, drawn = true, rows = {}, pictures = {}, lines = craft }
+    GAME.iuse = { name = 'iuse', x = 1792, y = 48, w = 112, h = 42, scale = 1, cursor = 1, count = 3, focused = true, drawn = true, pictures = {}, rows = rows(2, 1808, 54, { 'Use', 'Drop' }, 2), lines = lines({ 'Use', 'Drop' }, 1813, 55) }
+    GAME.mcres20 = { name = 'mcres20', x = 1792, y = 48, w = 112, h = 330, scale = 1, cursor = 4, count = 23, focused = true, drawn = true, pictures = {}, lines = {}, rows = rows(23, 1808, 54) }
+    local M9 = { 'Edit', 'ChangeName', 'Copy', 'Paste', 'Delete', 'UseCurrent', 'Equip', 'Style Lock' }
+    GAME.mcresmn = { name = 'mcresmn', x = 1697, y = 103, w = 112, h = 138, scale = 1, cursor = 1, count = 9, focused = true, drawn = true, pictures = {}, rows = rows(8, 1713, 109, M9, 4), lines = lines(M9, 1718, 110) }
+    GAME.mcresed = { name = 'mcresed', x = 16, y = 48, w = 182, h = 190, scale = 1, cursor = 1, count = 16, focused = true, drawn = true, rows = rows(16, 40, 59), lines = {}, pictures = {} }
+    function SETLINE(n, s) WIN.titlewin = { name = 'titlewin', drawn = true, rows = {}, lines = { { text = 'Equipment Set (#' .. n .. ')', x = 20, y = 24 } } }; WIN.helpwind = { name = 'helpwind', drawn = true, rows = {}, lines = { { text = s, x = 136, y = 24 } } } end
+end
 local function place_small() local d = store.data; d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63 end
 local MAIN = { 'Status', 'Equipment', 'Magic', 'Items', 'Synthesis', 'Abilities', 'Party', 'Trade', 'Search', 'Linkshell', 'RegionInfo', 'Map' }
 if arg[2] == 'pane' then             -- pane <main row> <window> [window...]: those windows of the game, up together
@@ -169,6 +182,10 @@ if arg[2] == 'pane' then             -- pane <main row> <window> [window...]: th
     vana.game.container = function(b) return b == 0 and bag or nil end; L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
     win('menuwind', MAIN, tonumber(arg[3])); skipped = 1; frame(); WIN = {}; for i = 4, #arg do WIN[arg[i]] = assert(GAME[arg[i]], arg[i]) end
     for i = 1, 40 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'errol' then            -- errol <window> [window...]: the same with the main menu waiting behind
+    JOB = 8; place_small(); win('menuwind', MAIN, 4); skipped = 1; frame(); WIN = {}; for i = 3, #arg do WIN[arg[i]] = assert(GAME[arg[i]], arg[i]); if arg[i] == 'mcres20' then SETLINE(4, 'Dynamis') end end
+    if WIN.iuse then WIN.inventor.focused = false end; for i = 1, 40 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
 if arg[2] == 'macros' then
     JOB = 8; place_small(); win('menuwind', MAIN, 6); skipped = 1; frame(); WIN = { mcrmenu = GAME.mcrmenu }; frame(); skipped = 1.5; frame(); FIRE('mcrmenu', 'select', 1); skipped = 1.8; frame()
@@ -1514,5 +1531,47 @@ do  -- skins: every picture there and the size of the glass one, the switch, the
     -- one that isn't there any more is the glass; back to the glass, all as before
     d.skin = 'gone'; frame(); assert(K.id == 'glass'); d.skin = 'bastok'; frame(); d.skin = 'glass'; seen(); assert(K.id == 'glass' and L.WHITE[1] == white[1] and L.WHITE[3] == white[3] and not L.paper and not L.skin)
     local CF = require('mist.config'); CF.open[1] = true; UI.press = { ['Shadow Lord##skin'] = true }; frame(); UI.press = {}; assert(d.skin == 'shadow', 'the button'); d.skin = 'glass'; frame(); CF.open[1] = false
+end
+do -- Errol's list: typing, whose keys they are, the item box, words past a window's foot, and the equipment sets
+    local X, P, W2, L, ffi = require('mist.macros'), require('mist.panes'), require('mist.menu'), require('mist.lib'), require('ffi')
+    local function wait(s) for _ = 1, 4 do skipped = skipped + (s or 0.4) / 4; frame() end end
+    local function hit(ev, e) local took; for _, f in ipairs(h[ev]) do took = f(e) or took end return took end
+    JOB = 8; TYPED = nil; WIN = {}; wait(1); WIN = { mcrmenu = GAME.mcrmenu }; wait()
+    assert(not hit('key_data', { key = 0x11, down = true }), 'W is the game\'s'); hit('key_data', { key = 0x11, down = false })
+    FIRE('mcrmenu', 'select', 1); wait(); local q = X.open; assert(q)
+    -- a name, letter by letter: the box stays until Enter
+    q.at = 5; X.act('select'); assert(q.zone == 'edit'); X.act('select'); assert(q.type); frame()
+    for _, c in ipairs({ 'N', 'u', 'k', 'e' }) do UI.letter = c; frame(); assert(q.type, 'still typing after ' .. c) end
+    assert(q.type.box[1] == 'Nuke'); UI.typed = 'Nuke'; frame(); assert(not q.type and q.draft.name == 'Nuke' and q.row == 2)
+    assert(hit('key_data', { key = 0x1C, down = true }) and not q.pick, 'the Enter that ended it opens nothing'); hit('key_data', { key = 0x1C, down = false })
+    -- nothing gets to the game: letters, arrows, space, the pad's cross and buttons
+    wait(); for _, k in ipairs({ 0x11, 0x1E, 0x39, 0x35, 0xC8, 0xD0, 0x48, 0x1D }) do assert(hit('key_data', { key = k, down = true }), ('key %X'):format(k)); hit('key_data', { key = k, down = false }) end
+    local raw = ffi.new('uint8_t[256]'); raw[0x11], raw[0xC8], raw[0x1D] = 0x80, 0x80, 0x80; hit('key_state', { data_raw = raw }); assert(raw[0x11] == 0 and raw[0xC8] == 0 and raw[0x1D] == 0)
+    wait(); q.row = 2; assert(hit('dinput_button', { button = 32, state = 18000 }) and q.row == 3, 'the cross moves ours'); hit('dinput_button', { button = 32, state = -1 }); FIRE('mcrmenu', 'down', 1); assert(q.row == 3, 'one press counts once')
+    assert(hit('dinput_button', { button = 48, state = 128 }) and hit('xinput_button', { button = 15, state = 1 })); hit('dinput_button', { button = 48, state = 0 }); hit('xinput_button', { button = 15, state = 0 })
+    assert(not hit('dinput_button', { button = 0, state = 900 }), 'the sticks are left alone')
+    TYPED = 'x'; assert(not hit('key_data', { key = 0x11, down = true }), 'a chat line that was open keeps its keys'); hit('key_data', { key = 0x11, down = false }); TYPED = nil
+    q.draft, q.zone = nil, 'grid'; X.close(); wait(); assert(not hit('key_data', { key = 0x11, down = true }) and not hit('dinput_button', { button = 48, state = 128 }), 'given back'); hit('key_data', { key = 0x11, down = false }); hit('dinput_button', { button = 48, state = 0 })
+    -- the other two boxes use the same line
+    local box = { 'a' }; UI.letter = 'b'; assert(not L.typed('##t', box, 9) and box[1] == 'ab'); UI.typed = 'abc'; assert(L.typed('##t', box, 9))
+    -- where a word or a picture is drawn
+    local function drawn() local t, o = {}, out; out = function(k, a1, b1, c1, d1, e1, s) if k == 'TXT' then t[tostring(s)] = { x = tonumber(c1), y = tonumber(d1) } elseif k == 'IMG' and tostring(a1):find('portrait') then t.portrait = true end end; frame(); out = o; return t end
+    local function open(...) WIN = {}; wait(1); main_menu(); wait(); WIN = {}; for _, n in ipairs({ ... }) do WIN[n] = GAME[n] end; wait(0.6) end
+    -- the item box: right of the bag, and the bag doesn't move
+    local bag = GAME.inventor.focused; GAME.inventor.focused = true; open('inventor'); local name; for _, l in ipairs(P.words(GAME.inventor)) do if not l.num and #l.t > 4 then name = l.t end end
+    local before = drawn()[name]; assert(before, name); GAME.inventor.focused = false; WIN.iuse = GAME.iuse; wait(0.6); local t = drawn(); assert(t.Use and t.Drop and t[name], 'both there')
+    assert(math.abs(t[name].x - before.x) < 1 and math.abs(t[name].y - before.y) < 1, 'the bag stayed'); assert(t.Use.x > before.x + 200 and t.Use.x < 1920, 'the box is right of it'); GAME.inventor.focused = bag
+    -- craft skills: the last line stands inside the frame
+    open('trdskill'); local u = P.up.trdskill; assert(u and u.w.h >= 145, 'as tall as its words'); t = drawn(); assert(t.Cooking and t.Fishing); local foot = t.Cooking.y - t.Fishing.y; assert(u.ph > foot + 40, u.ph .. ' ' .. foot)
+    -- the equipment sets' list, by name; what to do with one
+    FILES['GAME\\USER\\65\\es1.dat'] = ('\1'):rep(24) .. (function() local s = ''; for i = 21, 40 do local n = i == 23 and 'Tank' or ('Set%03d'):format(i); s = s .. n .. ('\0'):rep(80 - #n) end return s end)()
+    open('mcres20'); SETLINE(4, 'Dynamis'); wait(); t = drawn(); assert(V.mcres20 and t['4  Dynamis'] and t['1  Set001'] and not W2.lost.mcres20, 'the first twenty')
+    SETLINE(24, 'Set024'); wait(); t = drawn(); assert(t['23  Tank'] and t['24  Set024'] and not t['4  Dynamis'], 'the next page')
+    SETLINE(25, 'Set025'); wait(); assert(drawn()['24  Set024'], 'a title a moment ahead changes nothing')
+    open('mcresmn'); t = drawn(); assert(t['Change Name'] and t['Use Current'] and V.mcresmn)
+    -- the two windows that stay the game's: seen, and nothing of ours over them
+    for _, n in ipairs({ 'mcresed', 'faqsub' }) do WIN = {}; wait(1); local d = store.data.vitals; local ax, ay, vx, vy, on = d.ax, d.ay, d.x, d.y, d.on; d.ax, d.ay, d.x, d.y, d.on = 0, 0, 20, 20, true; assert(drawn().Adventurer, 'the portrait is up')
+        local had = drawn()['HP']; WIN = { [n] = GAME[n] }; wait(); t = drawn(); assert(not V[n], n .. ' is not hidden'); assert(had and not (t['HP'] and t['HP'].x < 400 and t['HP'].y < 240), n .. ': the portrait makes room'); WIN = {}; wait(); assert(drawn()['HP'], 'and comes back'); d.ax, d.ay, d.x, d.y, d.on = ax, ay, vx, vy, on end
+    WIN = {}; wait(1); JOB = nil
 end
 io.stderr:write('ALL TESTS PASSED\n')
