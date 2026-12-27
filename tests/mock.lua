@@ -176,6 +176,7 @@ do -- Errol's list, 2026-12-25: the craft skills as the game sends them, the ite
 end
 local function place_small() local d = store.data; d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63 end
 local MAIN = { 'Status', 'Equipment', 'Magic', 'Items', 'Synthesis', 'Abilities', 'Party', 'Trade', 'Search', 'Linkshell', 'RegionInfo', 'Map' }
+if os.getenv('MIST_SKIN') then store.data.skin = os.getenv('MIST_SKIN'); if store.data.radio then store.data.radio.on = false end end
 if arg[2] == 'pane' then             -- pane <main row> <window> [window...]: those windows of the game, up together
     JOB = 8; place_small(); local bag = {}
     for i, n in ipairs({ 'Shall Shell', 'Blind', 'Harvester', 'Rikonodo', 'Holy Bolt', 'Brass Grip +1', 'Empress Hairpin', "Deimos's Cuirass", 'Magna Gauntlets', 'Magna M Chausses' }) do vana.gamedata.items[900 + i] = { name = n }; bag[i] = { id = 900 + i, count = 1 } end
@@ -232,7 +233,7 @@ if arg[2] == 'equip' then
 end
 if arg[2] == 'lists' then
     JOB = 8; local d = store.data
-    d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63
+    d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63 if os.getenv('MIST_SKIN') then d.status.ax, d.status.x, d.status.y = 0, 745, 18; if d.help then d.help.on = false end end
     win('playermo', { 'Attack', 'Magic', 'Abilities', 'Items', 'Trade', 'Check' }, arg[3] == 'magic' and 2 or 3); skipped = 1; frame()
     local id = arg[3] == 'magic' and 2 or 3; FIRE('playermo', 'select', id); frame()
     if arg[3] ~= 'magic' then FIRE('playermo', 'select', id); FIRE('playermo', 'down', id) end
@@ -1555,13 +1556,32 @@ do  -- skins: every picture there and the size of the glass one, the switch, the
     local K, L, d = require('mist.skins'), require('mist.lib'), store.data
     local function size(p) local f = assert(raw_open(dir .. '/art/' .. p .. '.png', 'rb'), p); local s = f:read(24); f:close(); return s:sub(17, 24) end
     local PIECES = { 'cast', 'crest', 'divider', 'frame', 'frame_dark', 'gauge_frame', 'input', 'panel', 'plaque', 'ring', 'row_dark', 'row_me', 'row_pick', 'select', 'tab_off', 'tab_on', 'vitals', 'xp' }
-    assert(d.skin == 'glass' and K.id == 'glass' and #K.order == 5)
+    assert(d.skin == 'glass' and K.id == 'glass' and #K.order == 9)
     for i = 2, 5 do for _, n in ipairs(PIECES) do local a, b = size('skins/' .. K.order[i] .. '/' .. n), size('glass/' .. n)
         if n ~= 'divider' and n ~= 'crest' then assert(a == b, K.order[i] .. ' ' .. n) end end end
+    -- the painted ones: every picture there, as big as its line says, its place and bands inside it, and mirrored where the middle can go
+    local FANCY = require('mist.fancy')
+    local function wh(p) local z = size(p); local function be(i) local a, b, c, e = z:byte(i, i + 3); return ((a * 256 + b) * 256 + c) * 256 + e end return be(1), be(5) end
+    for i = 6, 9 do local id = K.order[i]; local set = assert(FANCY[id], id); for _, n in ipairs(PIECES) do size('skins/' .. id .. '/' .. n) end
+        for _, n in ipairs({ 'frame', 'frame_dark', 'plaque', 'ring', 'vitals', 'gauge_frame', 'xp', 'cast', 'select' }) do local q = assert(set[n], id .. ' ' .. n)
+            local w, h = wh('skins/' .. id .. '/' .. n); assert(w == q.w and h == q.h, id .. ' ' .. n .. ' size'); assert(q.box[3] > q.box[1] and q.box[4] > q.box[2])
+            local last = 0; for _, b in ipairs(q.x or {}) do assert(b[1] >= last and b[2] > b[1] and b[2] <= w, id .. ' ' .. n .. ' across'); last = b[2] end
+            for _, b in ipairs(q.y or {}) do assert(b[1] > q.box[2] and b[2] > b[1] and b[2] < q.box[4], id .. ' ' .. n .. ' down') end
+            if q.mid and q.x and #q.x == 2 then assert(math.abs(q.x[1][1] + q.x[2][2] - w) < 1.5 and math.abs(q.x[1][2] + q.x[2][1] - w) < 1.5, id .. ' ' .. n .. ' mirrored') end end end
+    -- filling a place: no gap, no overlap, the window's edge where it was asked for; narrow, wide, low and tall
+    do  local ai, got, get = dl.AddImage, {}, L.get; dl.AddImage = function(_, _, p, q, u, v) got[#got + 1] = { p[1], p[2], q[1], q[2], u[1], v[1], u[2], v[2] } end; L.get = function() return { ptr = 1 } end
+        for i = 6, 9 do K.use(K.order[i]); for _, n in ipairs({ 'frame', 'frame_dark' }) do for _, d2 in ipairs({ { 900, 700 }, { 250, 300 }, { 330, 90 }, { 1800, 1000 }, { 600, 60 } }) do
+            got = {}; L.frame(dl, 'glass/' .. n, 100, 200, d2[1], d2[2], 0.155, 0.16, 46); assert(#got > 0 and #got < 90, #got)
+            local q, row, area, X0, Y0, X1, Y1 = L.shaped('glass/' .. n), {}, 0, 1e9, 1e9, -1e9, -1e9
+            for _, g in ipairs(got) do assert(g[3] > g[1] and g[4] > g[2]); for j = 5, 8 do assert(g[j] >= -1e-6 and g[j] <= 1 + 1e-6) end
+                area = area + (g[3] - g[1]) * (g[4] - g[2]); X0, Y0, X1, Y1 = math.min(X0, g[1]), math.min(Y0, g[2]), math.max(X1, g[3]), math.max(Y1, g[4]) end
+            assert(math.abs(area - (X1 - X0) * (Y1 - Y0)) < area * 1e-4, K.id .. ' ' .. n .. ' has a gap')
+            local left, right = 100 - X0, X1 - (100 + d2[1]); assert(math.abs(left / q.box[1] - right / (q.w - q.box[3])) < 0.02, K.id .. ' ' .. n .. ' sits even') end end end
+        dl.AddImage, L.get = ai, get; K.use('glass') end
     local white = { L.WHITE[1], L.WHITE[2], L.WHITE[3] }
     local function seen() local got, o = {}, out; out = function(k, p) if k == 'IMG' then got[tostring(p)] = true end end; for _ = 1, 3 do skipped = skipped + 0.1; frame() end; out = o; local s, g = false, false
         for p in pairs(got) do if p:find('art/skins/' .. K.id .. '/', 1, true) then s = true elseif p:find('art/skins/', 1, true) then error('another skin: ' .. p) elseif p:find('glass/ring', 1, true) or p:find('glass/vitals', 1, true) or p:find('glass/frame', 1, true) then g = true end end return s, g end
-    WIN = {}; for _, w in ipairs({ { 'dynamis', 'dynamis' }, { 'Shadow Lord', 'shadow' }, { 'BASTOK', 'bastok' }, { 'old parchment', 'parchment' }, { 'parch', 'parchment' } }) do
+    WIN = {}; for _, w in ipairs({ { 'dynamis', 'dynamis' }, { 'Shadow Lord', 'shadow' }, { 'BASTOK', 'bastok' }, { 'old parchment', 'parchment' }, { 'parch', 'parchment' }, { 'wyrmking', 'wyrm' }, { 'Sky Temple', 'sky' }, { 'cathedral', 'cathedral' }, { 'star tree', 'startree' }, { 'parchment', 'parchment' } }) do
         cmd({ command = '/mist skin ' .. w[1] }); assert(d.skin == w[2], w[1]); local s, g = seen(); assert(K.id == w[2] and s and not g, w[1] .. ' is drawn, and none of the glass') end
     cmd({ command = '/mist skin pink' }); assert(d.skin == 'parchment'); cmd({ command = '/mist skin' }); assert(d.skin == 'parchment', 'only tells')
     -- ink: 3 to 1 at least against the paper, for words of any colour the add-on uses; greys paler than whites

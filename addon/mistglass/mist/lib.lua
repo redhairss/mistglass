@@ -39,11 +39,72 @@ function L.reskin()
     for name in pairs(L.before) do L.tex[name] = nil end
 end
 
+-- A fancy skin's picture has its own shape: parts of it stand out past the place it's drawn at. Its line in mist\\fancy.lua says
+-- w, h = the picture; box = where in it that place is; x, y = the bands that repeat to fill a wide or tall one (every other
+-- one turned round, so they join); mid = what is between two bands is left out where there's no room for it (both sides mirror each
+-- other, so they join too); u = its size for a corner's size; without bands the box is fitted to the place.
+function L.shaped(name) return L.fancy and L.fancy[name:sub(7)] end
+local function spans(at, long, p0, p1, bands, s, less)       -- -> { screen from, to, picture from, to }...
+    local out, fixed = {}, p1 - p0
+    for _, b in ipairs(bands) do fixed = fixed - (b[2] - b[1]) end
+    fixed = fixed - (less or 0)
+    local each = (long - fixed * s) / #bands           -- (what is left is shared out)
+    return function(first, last)
+        local pos, from = at - (p0 - first) * s, first
+        for nth, b in ipairs(bands) do
+            local e = pos + (nth > 1 and less and 0 or b[1] - from) * s
+            if e > pos then out[#out + 1] = { pos, e, from, b[1] } end
+            local n = math.max(1, math.min(7, math.floor(each / ((b[2] - b[1]) * s) + 0.5)))
+            if n % 2 == 0 then n = n - 1 end
+            for i = 1, n do
+                local a, z = b[1], b[2]
+                if i % 2 == 0 then a, z = z, a end
+                out[#out + 1] = { e + each * (i - 1) / n, e + each * i / n, a, z }
+            end
+            pos, from = e + each, b[2]
+        end
+        out[#out + 1] = { pos, pos + (last - from) * s, from, last }
+        return out
+    end
+end
+function L.shape(dl, name, q, x, y, w, h, s, a, r, g, b, hollow)
+    local t = L.get(name)
+    if not t then return end
+    local col, B = L.rgba(r or 1, g or 1, b or 1, a), q.box
+    if not (q.x or q.y) then
+        local sx, sy = w / (B[3] - B[1]), h / (B[4] - B[2])
+        dl:AddImage(t.ptr, { x - B[1] * sx, y - B[2] * sy }, { x + (q.w - B[1]) * sx, y + (q.h - B[2]) * sy }, { 0, 0 }, { 1, 1 }, col)
+        return
+    end
+    local function fixed(p0, p1, bands) local f = p1 - p0; for _, c in ipairs(bands or {}) do f = f - (c[2] - c[1]) end return f end
+    local fx, fy = q.x and fixed(B[1], B[3], q.x), fixed(B[2], B[4], q.y)
+    if not q.x then s = w / (B[3] - B[1]); fx = w * 0.96 / s end       -- (one that is always as wide as its place)
+    local less = q.x and q.mid and #q.x == 2 and w * 0.96 < fx * s and q.x[2][1] - q.x[1][2] or nil
+    fx = fx - (less or 0)
+    s = math.min(s, w * 0.96 / fx, q.y and h * 0.96 / fy or s)
+    local wide = w / (B[3] - B[1])
+    local X = q.x and spans(x, w, B[1], B[3], q.x, s, less)(0, q.w) or { { x - B[1] * wide, x + (q.w - B[1]) * wide, 0, q.w } }
+    local sy = q.y and s or h / (B[4] - B[2])
+    local Y = q.y and spans(y, h, B[2], B[4], q.y, s)(0, q.h) or { { y - B[2] * sy, y + (q.h - B[2]) * sy, 0, q.h } }
+    local function mid(i, j) return i > 1 and i < #X and j > 1 and j < #Y end
+    if #X > 2 and #Y > 2 and not hollow then                          -- the panel itself, in one piece
+        local c, l, m, f = B[1] + (B[3] - B[1]) / 2, #X, #Y, q.y[1]
+        dl:AddImage(t.ptr, { X[2][1], Y[2][1] }, { X[l - 1][2], Y[m - 1][2] }, { (c - 2) / q.w, f[1] / q.h }, { (c + 2) / q.w, f[2] / q.h }, col)
+    end
+    for i, u in ipairs(X) do for j, v in ipairs(Y) do
+        if u[2] - u[1] > 0.01 and v[2] - v[1] > 0.01 and not mid(i, j) then
+            dl:AddImage(t.ptr, { u[1], v[1] }, { u[2], v[2] }, { u[3] / q.w, v[3] / q.h }, { u[4] / q.w, v[4] / q.h }, col)
+        end
+    end end
+end
+
 local function byte(v) return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5) end
 function L.rgba(r, g, b, a) return byte((a or 1) * L.a) * 0x1000000 + byte(b) * 0x10000 + byte(g) * 0x100 + byte(r) end
 function L.image(dl, name, x, y, w, h, a, r, g, b)
     local t = L.get(name)
     if L.laid then L.laid(name, x, y, w, h, a) end
+    local q = L.shaped(name)
+    if q then return L.shape(dl, name, q, x, y, w, h, h / (q.box[4] - q.box[2]), a, r, g, b) end
     if t then dl:AddImage(t.ptr, { x, y }, { x + w, y + h }, { 0, 0 }, { 1, 1 }, L.rgba(r or 1, g or 1, b or 1, a)) end
 end
 -- a panel stretched from its middle, its corners kept: u, v = how much of the picture a corner is; c = its size here
@@ -69,6 +130,8 @@ function L.frame(dl, name, x, y, w, h, u, v, c, gem, a)
     local t = L.get(name)
     if not t then return end
     if L.laid then L.laid(name, x, y, w, h, a) end
+    local q = L.shaped(name)
+    if q then return L.shape(dl, name, q, x, y, w, h, c * q.u, a) end
     c = math.min(c, w / 3, h / 2.2)
     local X, U = { x, x + c, x + w - c, x + w }, { 0, u, 1 - u, 1 }
     if gem then
@@ -85,6 +148,8 @@ end
 function L.border(dl, name, x, y, w, h, u, v, c, gem)
     local t = L.get(name)
     if not t then return end
+    local q = L.shaped(name)
+    if q then return L.shape(dl, name, q, x, y, w, h, c * q.u, 1, 1, 1, 1, true) end
     local m = 0.30
     local col, d = L.rgba(1, 1, 1), c * m
     local g = c * gem / u
@@ -102,6 +167,8 @@ function L.three(dl, name, x, y, w, h, u, ratio, a)
     local t = L.get(name)
     if not t then return end
     if L.laid then L.laid(name, x, y, w, h, a) end
+    local q = L.shaped(name)
+    if q then return L.shape(dl, name, q, x, y, w, h, h / (q.box[4] - q.box[2]), a) end
     local c, col = math.min(h * ratio, w / 2), L.rgba(1, 1, 1, a)
     dl:AddImage(t.ptr, { x, y }, { x + c, y + h }, { 0, 0 }, { u, 1 }, col)
     if w > c * 2 then dl:AddImage(t.ptr, { x + c, y }, { x + w - c, y + h }, { u, 0 }, { 1 - u, 1 }, col) end

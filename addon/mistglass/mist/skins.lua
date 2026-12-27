@@ -2,8 +2,10 @@
 -- What a skin has no picture of stays the blue glass's own.
 local L = require('mist.lib')
 local K = { id = 'glass' }
-K.order = { 'glass', 'dynamis', 'bastok', 'shadow', 'parchment' }
-K.names = { glass = 'Blue glass', dynamis = 'Dynamis', bastok = 'Bastok', shadow = 'Shadow Lord', parchment = 'Old Parchment' }
+K.order = { 'glass', 'dynamis', 'bastok', 'shadow', 'parchment', 'wyrm', 'sky', 'cathedral', 'startree' }
+K.names = { glass = 'Blue glass', dynamis = 'Dynamis', bastok = 'Bastok', shadow = 'Shadow Lord', parchment = 'Old Parchment',
+    wyrm = 'Wyrmking', sky = 'Sky Temple', cathedral = 'Sunken Cathedral', startree = 'Star Tree' }
+local SHAPES = require('mist.fancy')       -- the painted ones, whose pictures have shapes of their own
 -- words (white, soft, gold), their edge and glow; well = a box to type or choose in, on = the one that's on, row = a faint row
 local LOOK = {
     glass     = { { 0.95, 0.98, 1.0 }, { 0.74, 0.87, 0.97 }, { 1.0, 0.86, 0.45 }, edge = { 0.02, 0.09, 0.23 }, glow = { 0.05, 0.26, 0.52 }, well = { 0.01, 0.06, 0.13 }, on = { 0.10, 0.46, 0.66 } },
@@ -11,6 +13,10 @@ local LOOK = {
     bastok    = { { 1.0, 0.97, 0.92 }, { 0.91, 0.83, 0.72 }, { 1.0, 0.82, 0.42 }, edge = { 0.09, 0.05, 0.02 }, glow = { 0.24, 0.12, 0.03 }, well = { 0.05, 0.04, 0.03 }, on = { 0.62, 0.28, 0.08 } },
     shadow    = { { 0.97, 0.96, 0.96 }, { 0.83, 0.80, 0.81 }, { 1.0, 0.83, 0.46 }, edge = { 0.05, 0.02, 0.02 }, glow = { 0.26, 0.03, 0.03 }, well = { 0.03, 0.02, 0.03 }, on = { 0.52, 0.08, 0.07 } },
     parchment = { { 1.0, 0.97, 0.90 }, { 0.90, 0.83, 0.70 }, { 1.0, 0.86, 0.50 }, edge = { 0.12, 0.07, 0.03 }, glow = { 0.16, 0.09, 0.04 }, well = { 0.58, 0.42, 0.24 }, on = { 0.72, 0.48, 0.22 }, ink = true },
+    wyrm      = { { 1.0, 0.97, 0.93 }, { 0.87, 0.81, 0.75 }, { 1.0, 0.80, 0.42 }, edge = { 0.05, 0.03, 0.03 }, glow = { 0.30, 0.10, 0.02 }, well = { 0.03, 0.03, 0.05 }, on = { 0.62, 0.24, 0.06 } },
+    sky       = { { 1.0, 0.99, 0.95 }, { 0.84, 0.90, 0.92 }, { 1.0, 0.87, 0.52 }, edge = { 0.02, 0.07, 0.11 }, glow = { 0.05, 0.28, 0.36 }, well = { 0.02, 0.07, 0.11 }, on = { 0.10, 0.48, 0.56 } },
+    cathedral = { { 0.98, 0.97, 1.0 }, { 0.83, 0.82, 0.88 }, { 1.0, 0.84, 0.48 }, edge = { 0.04, 0.03, 0.06 }, glow = { 0.10, 0.12, 0.38 }, well = { 0.03, 0.03, 0.05 }, on = { 0.16, 0.30, 0.68 } },
+    startree  = { { 0.98, 1.0, 0.94 }, { 0.80, 0.90, 0.78 }, { 1.0, 0.88, 0.48 }, edge = { 0.02, 0.06, 0.04 }, glow = { 0.04, 0.24, 0.16 }, well = { 0.02, 0.05, 0.04 }, on = { 0.12, 0.46, 0.32 } },
 }
 -- on paper, words are ink: which of a light skin's pictures are paper, and which are not (what isn't here changes nothing)
 local PAPER = { frame = true, frame_dark = true, panel = true, select = true, row_me = true, row_pick = true, row_dark = true, input = true, plaque = false, tab_on = false, tab_off = false }
@@ -57,6 +63,7 @@ function K.use(id)
     for i, c in ipairs({ L.WHITE, L.SOFT, L.GOLD }) do for j = 1, 3 do c[j] = l[i][j] end end
     L.edge, L.glow, L.skin = l.edge, l.glow, id ~= 'glass' and id or nil
     L.laid, L.paper, L.ink = l.ink and laid or nil, l.ink and paper or nil, l.ink and K.ink or nil
+    L.fancy = SHAPES[id]
     L.reskin()
 end
 -- a box to type or choose in; on = the one that's chosen, a = how strong

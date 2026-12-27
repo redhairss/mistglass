@@ -1,9 +1,8 @@
 {
-"version": "0.16.2",
+"version": "0.17.0",
 "notes": [
-"Faster: a spell, ability or weapon skill you pick from the Mistglass lists goes off right away when it's for your target or yourself. Before, it waited for the menu to close first. Where you still choose somebody, it waits as before.",
-"New: banners for Boss Rush, a server add-on of mine that isn't out yet. They show the next boss, the blessing that was picked, what to do about a boss's tricks (\"Stun it now!\") and the names of its special moves, right above your target bar. On any other server you won't see them. They can be turned off in `/mist`.",
-"The VanaCore log has a \"mistglass timing\" line for each pick, to help find out where a delay comes from."
+"New: four painted skins with shapes of their own. Wyrmking (a dragon round the minimap, horns, claws, spikes), Sky Temple (marble columns, wings, golden suns), Sunken Cathedral (spires and stained glass) and Star Tree (branches, flowers, mushrooms and a tree on the party window). Pick one at the top of `/mist`, or type `/mist skin` and its name.",
+"Their horns, wings and spires stand out past the windows. The portrait and the minimap move a little when they would leave the screen."
 ],
 "files": {
 "CREDITS.md": [
@@ -15,8 +14,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-7243,
-"f34b3593adfba9eca8e70a6de172ebedebe5deec8a92f21024f0e9bf7a6c6298"
+7317,
+"640586ff21eafe843923ba24d95b7fdb6fc99843c7f5a643bbb1baf7f94e2b4d"
 ],
 "art/glass/cast.png": [
 67774,
@@ -430,6 +429,78 @@
 38114,
 "f0474012f5680838aebf6f412919f1b53420797e1cd915450714a998b10983f6"
 ],
+"art/skins/cathedral/cast.png": [
+89538,
+"3138dc4fe267a49172fa0f5e27a0c749885fd7d7a1298523b28b5b66a6e49ec3"
+],
+"art/skins/cathedral/crest.png": [
+90458,
+"e4e12a2fa93f38355fd96446258ae86205b31b2a435ef283af506fe2b9577ac0"
+],
+"art/skins/cathedral/divider.png": [
+402,
+"9e39a8be235d8e4b36493924c09e0f685f76caa62fbbc64af23fbb6746307af8"
+],
+"art/skins/cathedral/frame.png": [
+323303,
+"f489c57fb89fef007c70b2f09c4e6129273a54b808e98b246374fd9074b8719e"
+],
+"art/skins/cathedral/frame_dark.png": [
+587381,
+"cd9ed0be76fb66377f41f64b41f12cbc5e928474069ec7461b456debb9ebed36"
+],
+"art/skins/cathedral/gauge_frame.png": [
+143918,
+"c498c79b76953dab2e41b599059fb7eb89b440dfb963adca4170f0e6805778d7"
+],
+"art/skins/cathedral/input.png": [
+305,
+"50beef4abe5589e8d40fa5a092068cd0979635fc7c93baaf1e7254ab70a423e3"
+],
+"art/skins/cathedral/panel.png": [
+1436,
+"a1a2aa79a22988e2c8b9d61f1dc92a0db6047d2fe1f02d2fbb9519ff502decba"
+],
+"art/skins/cathedral/plaque.png": [
+337842,
+"963dc4c89d9c48daffb5f85d6125a20c148d5f8daffda919870899e13db7acc9"
+],
+"art/skins/cathedral/ring.png": [
+890383,
+"1de85969571ea7c6e872eea377b6aaebc49e7a6b99b819ba8be2001b8209109d"
+],
+"art/skins/cathedral/row_dark.png": [
+564,
+"fae2029ad67c3b7998e1f34e2e3b106d1e1df306271950559c7844dabd7ce32c"
+],
+"art/skins/cathedral/row_me.png": [
+582,
+"2968df4b6767aac66352d9570e5e6f9cb4c3e1e50c276aaa42be569645275939"
+],
+"art/skins/cathedral/row_pick.png": [
+571,
+"8b92f69b7c25ed553db90d1a44675828373e943836039b214dae6c2e0c3affb9"
+],
+"art/skins/cathedral/select.png": [
+487,
+"401a4e8d87669367e4d79d1841c184c27663f273962d08f4e7a80051fb3d20e8"
+],
+"art/skins/cathedral/tab_off.png": [
+743,
+"45ce869be2a403b9074f7861058e06503a4f94e2adbc7576b4bc65df6e819b2c"
+],
+"art/skins/cathedral/tab_on.png": [
+904,
+"32e0102ad21d0fc510b476cc7dc8c468b83569a64650e247ea5923bea77afa8d"
+],
+"art/skins/cathedral/vitals.png": [
+675929,
+"c676afc1e5ee02894f59884cfe60ec9cf4352a9855cd0228feff5e34c66c0269"
+],
+"art/skins/cathedral/xp.png": [
+291441,
+"4e4eaca387694869440edfbcf52d77e34be08250855207215c3ad1e3e25b0205"
+],
 "art/skins/dynamis/cast.png": [
 32912,
 "9d2c1ccbde73935b6e6e719e9b3fab8e9e010cb4ce88244b90af892517aa0597"
@@ -645,6 +716,222 @@
 "art/skins/shadow/xp.png": [
 42220,
 "c54d6b9ddece0ab7b27f3f5a1dd249379adf6a7e19a70c43f0ae1287251664bd"
+],
+"art/skins/sky/cast.png": [
+88323,
+"9fbc6cd2a59c23a56e15c7a6b4224b035e0482a251822c00e06d58f4c3328e3f"
+],
+"art/skins/sky/crest.png": [
+54947,
+"ba26aa52de72ebafccd12b1b90952d95dfcd77b100f76e6ce8672323cc169afb"
+],
+"art/skins/sky/divider.png": [
+400,
+"3c7b06748d3340dcc96a8ec058a6f0154336976e4ee8195a2425c2a3551a50a6"
+],
+"art/skins/sky/frame.png": [
+250500,
+"c1ad80b1c07a622dbd6acf1cff9c0599ff1917aed1c46f010ddcc6cb489af7b4"
+],
+"art/skins/sky/frame_dark.png": [
+571566,
+"bea5cf71e8aa073a985a1d69a8d3aaac929878cd02fa2e99da20bb8b1949698f"
+],
+"art/skins/sky/gauge_frame.png": [
+157874,
+"e275d524153d9d898fb19908b0560d5431a70810c8eae51c07dc910a942915c7"
+],
+"art/skins/sky/input.png": [
+307,
+"1072bc62d845f8fddeaa3aa53ebc1e31d7849e80cbed6083bec20f8dfe767e63"
+],
+"art/skins/sky/panel.png": [
+1475,
+"0cb50285da6e2bfc51ad3b3f338e43d4369863b9e7186c94ca918b47639d134b"
+],
+"art/skins/sky/plaque.png": [
+184394,
+"ac58226a449b07cecafb68424e7e583b0167f46b0c2848698986bb7c4c3b5ebd"
+],
+"art/skins/sky/ring.png": [
+701216,
+"56ebe561c28250b309e272204644a2a025e4b33d56423a281ce221aaa9745314"
+],
+"art/skins/sky/row_dark.png": [
+574,
+"3a5aab3955869b07abf84ca3f97a5126e5ce6da1a6a206cf0a2ad1a7dc0b5d72"
+],
+"art/skins/sky/row_me.png": [
+590,
+"bc5422092ece4fbe2de63a732e03c5159144ce750ae2aae67cc870254aaeb524"
+],
+"art/skins/sky/row_pick.png": [
+579,
+"1a36fb837908bfb2eaf0de8396486c68af1d3020c4735e4b2dadb02bdb43ee39"
+],
+"art/skins/sky/select.png": [
+491,
+"54227698e4f61e36a5c7e3a41797e10c7d8fccc1d4ef9034f866e39e3ac9f11a"
+],
+"art/skins/sky/tab_off.png": [
+781,
+"45c27bc6329080d450781b20af7dcc0e000d9d1f5d858ddaa51c07fbffeeb3f3"
+],
+"art/skins/sky/tab_on.png": [
+892,
+"dfbe021cf874c2e0599a9a9c60aac8f659af4e1a09fe27f1ce556fefe6792ec3"
+],
+"art/skins/sky/vitals.png": [
+683675,
+"e4e00dc45bf9bfc9add5d8958eaec1869246f189b95a334f85f63a4d33a049a3"
+],
+"art/skins/sky/xp.png": [
+293084,
+"52b6c4535172cafe3bfbe97d57e59a5750d6670515dc45d243f98f36db5bcf4d"
+],
+"art/skins/startree/cast.png": [
+114237,
+"5456f0f132594fa3d33881467895a2adbb109df24e59073693ac47588593fddd"
+],
+"art/skins/startree/crest.png": [
+78042,
+"5b631258fb078963ba7baa8afa309e9c6ea9c668e8a748dfcb1afa296b6085f4"
+],
+"art/skins/startree/divider.png": [
+400,
+"3bde597d8a7f2d51e18d19473a251bde2bb49b9ee159ba2395092e5cb7b4d96e"
+],
+"art/skins/startree/frame.png": [
+242253,
+"93de36e33d66bdc2987e165ff1dc2e1360f3aa04b34824a6999f5e133fec5b36"
+],
+"art/skins/startree/frame_dark.png": [
+521879,
+"50e73d0ee3f1821a32e050e1a193d8d139ba132bbc826512cd1acdc9d838b95f"
+],
+"art/skins/startree/gauge_frame.png": [
+190244,
+"834db5924df2c008a92d4e8fc3f28d20313735235e33e49dde4bb8cef8db8e72"
+],
+"art/skins/startree/input.png": [
+312,
+"bbe879a325bb33b2270761c42b7248cdb4a99d7702d39b01c7ca924d726f9745"
+],
+"art/skins/startree/panel.png": [
+1449,
+"5c72083bf68838aea96d85c77c37306fd8019c4fbd1eb00e0aa8f28637e50206"
+],
+"art/skins/startree/plaque.png": [
+254460,
+"68ddd85195c60093ca724872027a597f93a27e20af7f0ac3c70ea30fa2e20db0"
+],
+"art/skins/startree/ring.png": [
+635850,
+"ceb5fb9218afd9d4c3df3720e2a56b071ea9088dbff20f5a6683e15788477b31"
+],
+"art/skins/startree/row_dark.png": [
+606,
+"f69ab51918134cb1f9fd2c2d8f3b7a1bcda5a3c4275e9c4d105a4c4eceb38910"
+],
+"art/skins/startree/row_me.png": [
+585,
+"2254bb80adbbe82adcb66f10654aaf98f6220a77fbf22a65eaa1c187ab65e399"
+],
+"art/skins/startree/row_pick.png": [
+574,
+"caf68f04bb9ad1f059b93147938344ede46a88db8e99f588de1237186763a25e"
+],
+"art/skins/startree/select.png": [
+497,
+"dfbac8da84232c2f136420cbda1b89bff5b58b3b563d4cdc267948958433c82a"
+],
+"art/skins/startree/tab_off.png": [
+758,
+"9019bcec7af383380cec3612bee5b02a6913e7c37615f4a08e0d7fa3571f0c7a"
+],
+"art/skins/startree/tab_on.png": [
+862,
+"55c3c2aaf2764e714bca31648d353d1c82dc470ea43daf4491eddf8e62a3b273"
+],
+"art/skins/startree/vitals.png": [
+505095,
+"421f1c2fb5eb09818f6975533816c4dc048db9f95cb39b834621674a905e9049"
+],
+"art/skins/startree/xp.png": [
+239126,
+"fc57f3e9b9f4ddc1111936435db0cac96a9a0f8040f0b2cb46bfe4404899ee57"
+],
+"art/skins/wyrm/cast.png": [
+112624,
+"ef96dfa7518c751c5bef252762c292deb51e501e3659acb908ecbc3f172fdc1a"
+],
+"art/skins/wyrm/crest.png": [
+73964,
+"1a4d7f5c9efd3aeee15a5e12202a7a4a5d83e2dd5154044d085359274ffe6207"
+],
+"art/skins/wyrm/divider.png": [
+400,
+"e6d26b63b064e4b81f88b681527e5f3e5571f81853a55de115d975eae54e0f95"
+],
+"art/skins/wyrm/frame.png": [
+355299,
+"95725f143923e01a5cbeda5e4da22d39f1201f65ea875e1824b06236e2f30aa7"
+],
+"art/skins/wyrm/frame_dark.png": [
+501814,
+"04db9f4b9628589670abfd8e433a4aa482089cc2e7892a445203eeee4c4b05c5"
+],
+"art/skins/wyrm/gauge_frame.png": [
+180688,
+"cb0106e7131be4d1462cf49b07946088af4b90215c77146075e69b47f16c9be6"
+],
+"art/skins/wyrm/input.png": [
+312,
+"67cce1a7073403c5f3fa28f8e695d4fee4af4c9b6239707048b72a0fcaebee1a"
+],
+"art/skins/wyrm/panel.png": [
+1443,
+"fb77814472759926ac3ff8ddb1dc348c954c6d1d50ece999c00ec4a7af098c17"
+],
+"art/skins/wyrm/plaque.png": [
+193813,
+"acc00bf14805334a7e269a5cc4b2b7867a1ab120a5ef69c89df216067d36b44d"
+],
+"art/skins/wyrm/ring.png": [
+666218,
+"ddd8774efd4a27c16f9d282a5ea96d8fcfdd01f260159e0a0e5124014410201b"
+],
+"art/skins/wyrm/row_dark.png": [
+585,
+"fca7408e7ff8de248715fac95a2aff9dbf72008b3272b4a1b66b95d940cb5164"
+],
+"art/skins/wyrm/row_me.png": [
+547,
+"b984d29edb7e979b076bd9c95d20dbe93a6f3090568edabcabba1fab3a579b6a"
+],
+"art/skins/wyrm/row_pick.png": [
+536,
+"ecff3245961ce9abd944c7517b22f334bac9e0d5cfdacce9e3e86013f429aae4"
+],
+"art/skins/wyrm/select.png": [
+510,
+"117306029d5d9c418f7d75cdeb6d88f54d0fcc0d4cd69a7d08369e061a48b8b6"
+],
+"art/skins/wyrm/tab_off.png": [
+750,
+"119a8f2a36880c7ff9f45a96cd13319f6779a268fa140115184001958ebea565"
+],
+"art/skins/wyrm/tab_on.png": [
+868,
+"9a809952f50075f70dcd123a481725361d8998cfd77f50a14c35f6e0b3eef748"
+],
+"art/skins/wyrm/vitals.png": [
+651624,
+"29f368567d337c3f3d05284cef1b6ed857b0839c3a5f528c8201dc01a3b4a5d7"
+],
+"art/skins/wyrm/xp.png": [
+248268,
+"4b90d2c005265e4b0533a530aaa2d295695558eb4e26ddea163ad64e8a7a3f12"
 ],
 "art/status/accuracy.png": [
 21581,
@@ -2507,8 +2794,8 @@
 "9cb4c7558ca83b6e8a2d1a8fa8d4ead31e96e64d310dee564a54e6eedc5a396d"
 ],
 "mist/bars.lua": [
-6540,
-"1c99d8fe20ed174448a2431d29099c6d1dbae4570398cb87c4de18cfaa43faac"
+6701,
+"581e8b14be7866c9d41ecf996ae72cb8a92f6a2de2e4a3f26522e1ff5426ed35"
 ],
 "mist/chain.lua": [
 9844,
@@ -2533,6 +2820,10 @@
 "mist/equip.lua": [
 23894,
 "5e8fcfbac590679fe9064d099207c4afcf970515c008dfb3112003ba2840d60e"
+],
+"mist/fancy.lua": [
+4860,
+"fefaf80b117b7eeb0fdda4008a6cdabf09ff70d34ec5ef97ba7abaae41f506c0"
 ],
 "mist/foe.lua": [
 6440,
@@ -2559,8 +2850,8 @@
 "964f46b87e1d37657afd75ed0805a6b7fc791e9bd6df243b875a85f959a57928"
 ],
 "mist/lib.lua": [
-14360,
-"d0711aac6ec7fc5e6afd57c8bdca863ca4018b9dd9923721788b8b8e0785e2a8"
+18441,
+"4304af9f78991fceed64cff30ba3c9aba52e2150d9a48e77657dd9be58537de0"
 ],
 "mist/list.lua": [
 20821,
@@ -2587,8 +2878,8 @@
 "60cb89e51a928fd6749718d739dab118fb1e9dfef37f79e779311bc5b8798e9f"
 ],
 "mist/minimap.lua": [
-5563,
-"40be81306d4ebe67087246b5e973f00d0956a27ef8ef71e5126cd165fc786730"
+6019,
+"78f79b8d16cecf65a76548e6714b8edfe0170791cc977f1c95207338c67a4ff1"
 ],
 "mist/moves.lua": [
 20291,
@@ -2623,8 +2914,8 @@
 "0bb90bd74c57ce84f25b42ee6e30f069d0f23d8a150068bf8d8d94cdd0c9c063"
 ],
 "mist/skins.lua": [
-4809,
-"0f83abeff55dbd80a6dcfed8a43e33c5b1abb52f9e82dddbaac93f67fd70dbb8"
+5869,
+"9cc66e8da4bdaf23211fd6cb40e4b53ac7aab03956f50de8603cb3afebdc24db"
 ],
 "mist/sky.lua": [
 4318,
@@ -2663,12 +2954,12 @@
 "f4c02c4e588a1456cbc0686e663973bb95b68f6aea9191a7b9fa910b4c5d29f7"
 ],
 "mist/vitals.lua": [
-5793,
-"44be7e688e080a9a35f4989dfd15580a50b4874043c212283651293b625bacbd"
+5970,
+"05eb45037b540578ebc8d46c222fa4271b997ad8a1a6faa68f0daec6c49b41de"
 ],
 "mistglass.lua": [
 537,
-"d6d50cbf9ff4b6bb5bd9d302216ab1b2629bd6157cef7f19321e811e7bacd232"
+"9d11483a22e868c011a6905d112b2a7a05489e851f6e9ebcfb1abb7852cd25a1"
 ]
 }
 }

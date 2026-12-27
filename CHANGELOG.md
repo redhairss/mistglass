@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0 (26 December 2026)
+
+- New: four painted skins with shapes of their own. Wyrmking (a dragon round the minimap, horns, claws, spikes), Sky Temple (marble columns, wings, golden suns), Sunken Cathedral (spires and stained glass) and Star Tree (branches, flowers, mushrooms and a tree on the party window). Pick one at the top of `/mist`, or type `/mist skin` and its name.
+- Their horns, wings and spires stand out past the windows. The portrait and the minimap move a little when they would leave the screen.
+
 ## 0.16.2 (26 December 2026)
 
 - Faster: a spell, ability or weapon skill you pick from the Mistglass lists goes off right away when it's for your target or yourself. Before, it waited for the menu to close first. Where you still choose somebody, it waits as before.

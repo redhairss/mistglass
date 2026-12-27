@@ -94,6 +94,8 @@ function B.draw_xp(dl, x, y, k, st, o, w, h)
     if bh > 40 * k then bh = 40 * k end
     local by = y + h - bh
     local ix, iw, iy, ih = x + w * 0.058, w * 0.884, by + bh * 0.39, bh * 0.24
+    local q = L.shaped('glass/xp')
+    if q then iy, ih = iy - ih * (q.tall - 1) / 2, ih * q.tall end     -- (a painted one has a taller slot)
     L.image(dl, 'glass/shade', x + w * 0.02, y - 4 * k, w * 0.96, h + 10 * k, 0.75)
     dl:AddRectFilled({ ix, iy }, { ix + iw, iy + ih }, L.rgba(0.01, 0.04, 0.10, 0.92), 0)
     local part = math.max(0, math.min(1, L.ease('xp', cur / need, 4)))
@@ -104,7 +106,7 @@ function B.draw_xp(dl, x, y, k, st, o, w, h)
     L.image(dl, 'glass/xp', x, by, w, bh)
     if o.text then
         local job = vana.gamedata.jobs[p.main_job]
-        local ty, size = y - 1 * k, 24 * k
+        local ty, size = y - (q and q.lift or 1) * k, 24 * k
         L.text(dl, ('Lv %d  %s'):format(p.main_job_level, job and job.name or ''), ix, ty, size, L.WHITE)
         local right = limit and ('Merits %d / %d     %s / %s'):format(p.merit_points or 0, p.merit_points_max or 0, commas(cur), commas(need))
             or ('%s / %s'):format(commas(cur), commas(need))

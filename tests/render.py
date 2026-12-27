@@ -26,7 +26,10 @@ for line in filter(None,L):
         t=C.setdefault(p[1],None) or C.__setitem__(p[1],Image.open(os.path.join(root,p[1])).convert('RGBA')) or C[p[1]]
         x0,y0,x1,y1,u0,v0,u1,v1=map(float,p[2:10]);X0,Y0,X1,Y1=map(round,(x0,y0,x1,y1))
         if X1<=X0 or Y1<=Y0:continue
+        fx,fy=u0>u1,v0>v1;u0,u1=sorted((u0,u1));v0,v1=sorted((v0,v1))
         im=t.resize((X1-X0,Y1-Y0),Image.BILINEAR if (u1-u0)<.99 else Image.LANCZOS,box=(max(0,u0*t.width),max(0,v0*t.height),min(t.width,u1*t.width),min(t.height,v1*t.height)))
+        if fx:im=im.transpose(Image.FLIP_LEFT_RIGHT)
+        if fy:im=im.transpose(Image.FLIP_TOP_BOTTOM)
         r,g,b,a=col(p[10]);im=ImageChops.multiply(im,Image.new('RGBA',im.size,(r,g,b,a)));over(im,X0,Y0)
     else:
         if p[0]=='TXT':

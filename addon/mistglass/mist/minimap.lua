@@ -44,6 +44,14 @@ function M.draw(dl, bx, by, k, st, opt)
     end
     local range = opt.range
     local half = 150 * k
+    local q = opt.round and L.shaped('glass/ring')
+    if q then                                      -- (wings, spires and so on stay on the screen)
+        local r = half * 0.93 * 1.10
+        local sw = vana.ui.screen()
+        by = math.max(by, r - 26 * k - half + q.over[2] * 2 * r + 2 * k)
+        bx = math.min(bx, sw - half - r - q.over[3] * 2 * r - 2 * k)
+        bx = math.max(bx, r - half + q.over[1] * 2 * r + 2 * k)
+    end
     local cx, cy = bx + half, by + 26 * k + half
     if opt.round then half = half * 0.93; dl:AddCircleFilled({ cx, cy }, half * 1.01, L.rgba(0.02, 0.07, 0.15, 0.72), 64) end
     local ppy = half / range                       -- screen pixels per yalm
@@ -102,6 +110,6 @@ function M.draw(dl, bx, by, k, st, opt)
     L.image(dl, 'ui/map_player', cx - 13 * k, cy - 13 * k, 26 * k, 26 * k)
     if opt.round then local r = half * 1.10; L.image(dl, 'glass/ring', cx - r, cy - r, r * 2, r * 2) end
     L.image(dl, 'ui/compass_n', cx - 13 * k, cy - (opt.round and half * 1.03 or half) - (opt.round and 13 or 24) * k, 26 * k, 26 * k)
-    require('mist.sky').draw(dl, cx, by + 330 * k, k, st, opt, not G.broken and G.square(st.zone, me.x, me.y) or nil)
+    require('mist.sky').draw(dl, cx, by + (q and q.label or 330) * k, k, st, opt, not G.broken and G.square(st.zone, me.x, me.y) or nil)
 end
 return M

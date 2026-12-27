@@ -29,6 +29,8 @@ function V.draw(dl, x, y, k, st, o)
     if not m then return end
     V.read()
     local W, H, now = V.W * k, PH * k, os.clock()
+    local q = L.shaped('glass/vitals')
+    if q then x, y = math.max(x, q.over[1] * W + 2 * k), math.max(y, q.over[2] * H + 2 * k) end   -- (horns and wings stay on the screen)
     if last and m.hp < last then hurt = now end
     last = m.hp
     local dead, low = m.hp <= 0, m.hpp <= 25
