@@ -50,6 +50,7 @@ A.BACK = set(33, 44, 132, 536)                    -- (counters, spikes and retal
 
 -- pieces ask to hear each one: fn(action)
 local ears = {}
+A.ears = ears
 function A.hear(fn) ears[#ears + 1] = fn end
 function A.packet(e)
     if e.id ~= 0x028 then return end

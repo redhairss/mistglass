@@ -1,6 +1,7 @@
 -- Magic, Abilities and Items in glass, beside the command menu. The game's menu stays up behind it and keeps getting the
 -- keys and the pad: we catch what it's told (up, down, select), so every key and button the player has set works here.
 local L = require('mist.lib')
+local A = require('mist.action')
 local S = { open = nil, kinds = {}, ids = {}, memory = {} }
 local bit = require('bit')
 local KIND = { magic = 'magic', abilities = 'abilities', items = 'items', trust = 'trust' }
@@ -139,8 +140,12 @@ function S.choose()
         return
     end
     local host = o.host
-    S.pending = { line = ('%s "%s" %s'):format(r.cmd, r.name, aim(r.targets, last_st)), host = host, at = os.clock() }
-    S.close(); S.acted = os.clock()               -- the command menu closes (S.tick), then it's done, as the game does it
+    local on = aim(r.targets, last_st)
+    S.pending = { name = r.name, line = ('%s "%s" %s'):format(r.cmd, r.name, on), host = host, at = os.clock() }
+    S.close(); S.acted = os.clock()
+    -- on the enemy you're on, or on yourself: done at once, while the command menu closes. Where you still pick somebody, the
+    -- menu closes first (S.tick), because its cancel key would call off the picking.
+    if on == '<t>' or on == '<me>' then S.send(S.pending) end
 end
 function S.show(kind, host, row)
     S.close()
@@ -211,7 +216,21 @@ function S.release()
     for _, t in ipairs(S.old or {}) do off(t.ids) end
     S.ids, S.sig, S.kinds, S.pending, S.old = {}, nil, {}, nil, {}
 end
--- a chosen spell or ability goes off once the command menu is gone
+function S.send(p)
+    p.sent = os.clock()
+    S.timing = { name = p.name, at = p.at, sent = p.sent }
+    vana.chat.run(p.line)
+end
+-- for the log: how long from the press until it was sent, and until the server answered that you do something
+local MINE = { [3] = true, [6] = true, [7] = true, [8] = true, [14] = true, [15] = true }
+A.hear(function (a)
+    local t, me = S.timing, last_st.party and last_st.party.members[1] and last_st.party.members[1].id
+    if not t or not me or a.actor ~= me or not MINE[a.kind] then return end
+    S.timing = nil
+    local now = os.clock()
+    if now - t.at < 8 then vana.log(('mistglass timing: %s sent after %d ms, begun after %d ms'):format(t.name, (t.sent - t.at) * 1000, (now - t.at) * 1000)) end
+end)
+-- the command menu is told to close; a spell or ability that waits for that goes off once it's gone
 function S.tick(st)
     last_st = st
     local p = S.pending
@@ -226,7 +245,7 @@ function S.tick(st)
         return
     end
     S.pending, S.acted = nil, os.clock()
-    vana.chat.run(p.line)
+    if not p.sent then S.send(p) end
 end
 -- the cancel key and button step back one list; the game hears them again once they're let go
 local held = {}

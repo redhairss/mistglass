@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.2 (26 December 2026)
+
+- Faster: a spell, ability or weapon skill you pick from the Mistglass lists goes off right away when it's for your target or yourself. Before, it waited for the menu to close first. Where you still choose somebody, it waits as before.
+- New: banners for Boss Rush, a server add-on of mine that isn't out yet. They show the next boss, the blessing that was picked, what to do about a boss's tricks ("Stun it now!") and the names of its special moves, right above your target bar. On any other server you won't see them. They can be turned off in `/mist`.
+- The VanaCore log has a "mistglass timing" line for each pick, to help find out where a delay comes from.
+
 ## 0.15.1 (25 December 2026)
 
 Found by Errol, thank you!

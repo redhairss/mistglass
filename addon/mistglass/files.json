@@ -1,11 +1,9 @@
 {
-"version": "0.15.1",
+"version": "0.16.2",
 "notes": [
-"Fixed: typing a macro's name or line stopped after one letter. The auction house search and the squad's text boxes had the same fault.",
-"Fixed: while the macro editor is open, keys and pad buttons no longer reach the game, so you don't walk off and no menu moves behind it. The sticks still work.",
-"Fixed: Craft Skills and Profile are now as tall as their text.",
-"Changed: using an item opens its box to the right of your bag, so the list stays where it is.",
-"Changed: the list of equipment sets and what you can do with one are in Mistglass style. Picking the gear for a set is still the game's own window, and nothing of Mistglass covers it now."
+"Faster: a spell, ability or weapon skill you pick from the Mistglass lists goes off right away when it's for your target or yourself. Before, it waited for the menu to close first. Where you still choose somebody, it waits as before.",
+"New: banners for Boss Rush, a server add-on of mine that isn't out yet. They show the next boss, the blessing that was picked, what to do about a boss's tricks (\"Stun it now!\") and the names of its special moves, right above your target bar. On any other server you won't see them. They can be turned off in `/mist`.",
+"The VanaCore log has a \"mistglass timing\" line for each pick, to help find out where a delay comes from."
 ],
 "files": {
 "CREDITS.md": [
@@ -18,7 +16,7 @@
 ],
 "README.md": [
 7243,
-"959095d562fe18846ab6404657c067847417fc5faad6d2cb699291409c907ac5"
+"f34b3593adfba9eca8e70a6de172ebedebe5deec8a92f21024f0e9bf7a6c6298"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2493,8 +2491,8 @@
 "81fa9ab02dbce56c9bf692ec72f6cda2be8c2645a860a586e6e155c8c77212ee"
 ],
 "mist/action.lua": [
-3370,
-"3584bd9772733e845699f692bec51df9d0174b734fc3c31fb30909894f81eebc"
+3384,
+"f8cddcc674048a02b5739ec2d23246ae2d8e97f8509efe93a62e46783318853a"
 ],
 "mist/ahnet.lua": [
 8549,
@@ -2521,8 +2519,8 @@
 "938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
 ],
 "mist/config.lua": [
-18405,
-"5da2c8df8f4ce37fb1d843f75f482441a02e048ddd3619850fabe4e0f1734010"
+18623,
+"44371ce61e08f62c46208b0c4c332c42a875e6b145978c0a0f81f4a0dcc83f6e"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2557,16 +2555,16 @@
 "ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
-10777,
-"3b55863428d84be72214b5a634c1e15ece0b00d557be5dfc1342d30cbcf8bc80"
+10799,
+"964f46b87e1d37657afd75ed0805a6b7fc791e9bd6df243b875a85f959a57928"
 ],
 "mist/lib.lua": [
 14360,
 "d0711aac6ec7fc5e6afd57c8bdca863ca4018b9dd9923721788b8b8e0785e2a8"
 ],
 "mist/list.lua": [
-19778,
-"50711f64038cb6e199037faa606c0526e507b8d8a7961f7a1c3d09fde36ba6a0"
+20821,
+"ba666791325f09173291f2159304bc25b2f6ab9aafe8782359472da6b3055d3c"
 ],
 "mist/locks.lua": [
 3049,
@@ -2577,8 +2575,8 @@
 "0d8bd821d23e78f37ca299e41429ff4ef04e050fe244c2deb582ff0227069b06"
 ],
 "mist/main.lua": [
-21493,
-"8a4fb1c16166280e84f2eef287b6630711d1605aa75db6762334d94b960604fe"
+21719,
+"7edfef3e3f450d39740191c3b60150ea88df410d5b7223dfae449c83ca97312f"
 ],
 "mist/menu.lua": [
 23690,
@@ -2619,6 +2617,10 @@
 "mist/record.lua": [
 5413,
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
+],
+"mist/rush.lua": [
+6927,
+"0bb90bd74c57ce84f25b42ee6e30f069d0f23d8a150068bf8d8d94cdd0c9c063"
 ],
 "mist/skins.lua": [
 4809,
@@ -2666,7 +2668,7 @@
 ],
 "mistglass.lua": [
 537,
-"1ffe228bda0d9db2b9c9eac6501f7261a16ac9de008b469cdb289dd3cfaeff81"
+"d6d50cbf9ff4b6bb5bd9d302216ab1b2629bd6157cef7f19321e811e7bacd232"
 ]
 }
 }

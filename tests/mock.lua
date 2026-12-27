@@ -295,6 +295,18 @@ if arg[2] == 'update' then           -- update [working|failed]: the new version
     U.state, U.shown, U.note, U.part = arg[3] or 'found', true, arg[3] == 'failed' and 'a file could not be fetched' or 'Fetching 3 of 7', 0.45
     for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'rush' then             -- rush [next|blessing|last]: Boss Rush's banners
+    place_small(); if arg[4] == 'mine' then local d = store.data; d.scale = 0.68; d.target.y, d.foe.y, d.chain.y = 130, 180, 270; d.status.ax, d.status.x, d.status.y = 0.5, 24, 20 end
+    skipped = 1; frame()
+    hear(1, '[Boss Rush] Rest: everyone is healed. Duke Malvorath comes in 25 seconds.')
+    if arg[3] == 'blessing' then hear(1, '[Boss Rush] Blessing: Tailwind! Until the run is over: Haste +3%, Fast Cast +3%.') end
+    if arg[3] == 'stun' or arg[3] == 'magic' then hear(1, '[Boss Rush] Boss 5 of 5: Duke Malvorath! It waits for your first hit.') end
+    if arg[3] == 'stun' then hear(1, '[Boss Rush] Duke Malvorath winds up for something big! Stun it or hit it hard within 8 seconds.'); hear(110, 'Duke Malvorath readies Bloodrake.') end
+    if arg[3] == 'move' then hear(1, '[Boss Rush] Boss 5 of 5: Duke Malvorath! It waits for your first hit.'); hear(110, 'Duke Malvorath readies Bloodrake.') end
+    if arg[3] == 'magic' then hear(1, '[Boss Rush] Duke Malvorath is guarded! Physical damage is halved for 15 seconds. Magic goes through.') end
+    if arg[3] == 'last' then hear(1, '[Boss Rush] Only Quillon is left, at 19% HP, and fights harder!') end
+    for i = 1, 12 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
 if arg[2] == 'prestige' then         -- prestige [page|name|new]: the Prestige server add-on's lines, from its real settings
     place_small(); skipped = 1; frame()
     local S2 = raw_dofile(os.getenv('PRESTIGE_SETTINGS') or '../xi-prestige/mod/files/prestige/lua/prestige_settings.lua')
@@ -633,8 +645,20 @@ FIRE('playermo', 'select', 2); to('Drain')
 local refuse, real_press = 2, vana.gameui.press
 vana.gameui.press = function(w, r, e) if e == 'cancel' then if refuse > 0 then refuse = refuse - 1; return false, "isn't taking keys now" end; WIN[w].closing = true end; return real_press(w, r, e) end
 do local hit = {}; for n = #CATCH, 1, -1 do local c = CATCH[n]; if c and c.w == 'playermo' and c.e == 'select' and (c.i == nil or c.i == 2) then hit[#hit + 1] = c.f end end; assert(#hit >= 2); for _, f in ipairs(hit) do f({ item = 2 }) end end
-assert(not S.open and S.pending, 'used, and stays closed'); for i = 1, 2 do skipped = skipped + 0.02; frame(); assert(S.pending and not WIN.playermo.closing and #RAN == 1, 'refused: asked again') end
+assert(not S.open and S.pending and #RAN == 2, 'on your target: sent at once, and the list stays closed'); for i = 1, 2 do skipped = skipped + 0.02; frame(); assert(S.pending and not WIN.playermo.closing and #RAN == 2, 'refused: asked again, sent once') end
 skipped = skipped + 0.02; frame(); assert(WIN.playermo.closing, 'told to close'); frame(); vana.gameui.press = real_press; assert(not S.pending); WIN.playermo.closing = nil; skipped = skipped + 0.3; frame(); assert(RAN[2] == '/ma "Drain" <t>', tostring(RAN[2]))
+-- where you pick somebody, nothing is said before the menu is gone; and each pick is timed once, by our own action only
+do
+    local n, logs, real = #RAN, {}, vana.log; vana.log = function (l) logs[#logs + 1] = tostring(l) end
+    local function timed() local c = 0; for _, l in ipairs(logs) do if l:find('mistglass timing: ', 1, true) then c = c + 1 end end return c end
+    S.pending = { name = 'Cure', line = '/ma "Cure" <stpc>', host = 'playermo', at = os.clock() }
+    for i = 1, 3 do skipped = skipped + 0.02; frame(); assert(#RAN == n and S.pending, 'waits for the menu') end
+    WIN.playermo.closing = true; frame(); assert(#RAN == n + 1 and RAN[#RAN] == '/ma "Cure" <stpc>' and not S.pending and S.timing, 'then it goes'); frame(); assert(#RAN == n + 1, 'once')
+    WIN.playermo.closing = nil; S.pending = { name = 'Cure', line = '/ma "Cure" <stpc>', host = 'playermo', at = os.clock(), sent = os.clock() }; skipped = skipped + 1.6; frame(); assert(#RAN == n + 1 and not S.pending, 'sent already: only waited out')
+    local me = party.members[1].id; assert(me and me ~= 0, 'who we are'); S.timing = { name = 'Cure', at = os.clock(), sent = os.clock() }
+    local ears = require('mist.action').ears; for _, f in ipairs(ears) do pcall(f, { actor = me + 1, kind = 8, targets = {} }); pcall(f, { actor = me, kind = 1, targets = {} }) end; assert(timed() == 0 and S.timing, 'not somebody else, not a swing')
+    for _, f in ipairs(ears) do pcall(f, { actor = me, kind = 8, targets = {} }) end; assert(timed() == 1 and not S.timing, 'timed once'); vana.log = real; skipped = skipped + 0.3; frame()
+end
 -- items; the menu moved to any corner keeps its list on the screen; the menu gone takes the list with it
 WIN.playermo.lines[1].text = 'Items'; frame(); FIRE('playermo', 'select', 1); assert(names() == 'Potion,Warp Ring' and S.open.cats[1].rows[1].count == 5, names())
 for _, c in ipairs({ { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } }) do D.menu.ax, D.menu.ay, D.menu.x, D.menu.y = c[1], c[2], 0, 0; local seen; out = function(k, t, a, b, e, f) if k == 'IMG' and tostring(t):find('glass/frame') then seen = { a, b, e, f } end end; skipped = skipped + 1; frame(); assert(S.open and seen, 'drawn'); assert(seen[1] >= -45 and seen[2] >= 0 and seen[3] <= 1965 and seen[4] <= 1081, table.concat(seen, ' ')) end
@@ -1011,6 +1035,31 @@ do
     local kk = D.scale; local w, h = 700 * kk, (164 + 32) * kk      -- the buttons
     UI.over, UI.click = 'Mistglass update', { 960, 1080 * 0.27 + h - 50 * kk }; frame(); assert(not U.shown, 'Later'); U.shown = true
     UI.click = { 960 - w / 2 + 60 * kk, UI.click[2] }; frame(); assert(U.state == 'working', 'Update now'); UI.over, UI.click = nil, nil; run(); assert(U.state == 'done')
+end
+do -- Boss Rush: banners from its own chat lines, which stay in the log
+    local BR, said = require('mist.rush'), {}
+    local function seen() said = {}; out = function(k, a, b, c, d, e, t) if k == 'TXT' then said[tostring(t)] = true end end; frame(); out = function() end end
+    local function wait(n) skipped = skipped + n end
+    local e = { mode = 1, message = '[Boss Rush] Rest: everyone is healed. Duke Malvorath comes in 25 seconds.' }
+    for _, f in ipairs(h.text_in) do f(e) end; assert(not e.blocked, 'the line stays in the log')
+    wait(1.5); seen(); assert(said['Next: Duke Malvorath'] and said['in 24 seconds'], 'the next boss')
+    hear(1, '[Boss Rush] Blessing: Tailwind! Until the run is over: Haste +3%, Fast Cast +3%.'); wait(1); seen(); assert(said['Blessing: Tailwind'] and said['Haste +3%, Fast Cast +3%'], 'the blessing')
+    wait(7); seen(); assert(not said['Blessing: Tailwind'] and not said['Next: Duke Malvorath'], 'out of the way')
+    wait(12); seen(); assert(said['Next: Duke Malvorath'], 'again for the last seconds')
+    hear(1, "[Boss Rush] Boss 5 of 5: Duke Malvorath! It waits for your first hit."); wait(1); seen(); assert(said['Duke Malvorath'] and said['Boss 5 of 5'], 'here it is'); assert(not BR.coming)
+    hear(1, '[Boss Rush] Boss 3 of 5: Raven Company, a rival squad! They wait for your first hit.'); wait(1); seen(); assert(said['Raven Company'] and said['Boss 3 of 5'])
+    hear(1, '[Boss Rush] Not over yet: Quillon is still standing, at 19% HP.'); wait(1); seen(); assert(said['Quillon is still standing'] and said['19% HP left'], 'the last one')
+    -- its tricks: what to do, with the seconds; the moves by the game's own line, of the boss only
+    hear(1, '[Boss Rush] Boss 5 of 5: Duke Malvorath! It waits for your first hit.'); hear(110, 'Goblin Smithy readies Bomb Toss.'); assert(not BR.move, 'only the boss')
+    hear(1, '[Boss Rush] Duke Malvorath winds up for something big! Stun it or hit it hard within 8 seconds.'); hear(110, 'The Duke Malvorath readies Bloodrake.'); wait(1.5); seen()
+    assert(said['Stun it now!  7'] and said['Duke Malvorath:  Bloodrake'], 'what to do')
+    hear(1, '[Boss Rush] The wind-up is broken!'); wait(0.5); seen(); assert(said['Wind-up broken!'] and not said['Stun it now!  7'], 'done'); hear(110, 'Duke Malvorath readies Heliovoid.'); wait(3.2); seen(); assert(said['Heliovoid'] and said['Duke Malvorath'], 'a move alone'); wait(5); seen(); assert(not BR.act and not BR.move and not said['Wind-up broken!'], 'gone')
+    for _, l in ipairs({ 'X is guarded! Physical damage is halved for 15 seconds. Magic goes through.|Use magic!', 'X begins to pray! Silence it, stun it or hit it hard within 9 seconds.|Stun or silence it!  9', 'X is warded! Magic damage is halved for 20 seconds. Weapons go through.|Use weapons!', 'X attacks in a flurry for 12 seconds!|Heal the tank!', 'Sable slips past your tank and goes for Bob! A stun stops it.|Stun the thief!  8', 'Mirelle casts a cure! Stun or silence stops it.|Stop the cure!', 'X is worn out and slows down. Go!|It is tired: attack!', 'The guard cracks! X takes 25% more physical damage for 12 seconds.|Weapons now!' }) do
+        local line, want = l:match('^(.-)|(.+)$'); hear(1, '[Boss Rush] ' .. line); wait(0.2); seen(); assert(said[want], want) end
+    BR.act = nil; for _, l in ipairs({ 'Stun it now! (Duke Malvorath)', 'Next: Duke Malvorath, in 25 seconds.', 'Blessing picked, Vigor: Max HP +5%.', 'Quillon is still standing!' }) do local was = BR.big; hear(14, '[Boss Rush] ' .. l); assert(not BR.act and BR.big == was, 'no second banner: ' .. l) end
+    hear(1, '[Boss Rush] See this run again with !bossrush report.'); assert(not BR.fight and not BR.act, 'over')
+    wait(9); hear(1, 'Bob : [Boss Rush] Boss 1 of 5: Nobody! It waits'); wait(1); seen(); assert(not said['Nobody'] and not BR.big, 'only the server itself')
+    store.data.rush.on = false; hear(1, '[Boss Rush] Boss 1 of 5: Zu\'Vho Ironback! It waits for your first hit.'); wait(1); seen(); assert(not said["Zu'Vho Ironback"], 'turned off'); store.data.rush.on = true; wait(9); frame()
 end
 do -- prestige: the server's lines kept out of the chat, asked only once it answers, the page and its keys
     local PR, D = require('mist.prestige'), store.data
