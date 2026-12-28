@@ -732,6 +732,36 @@ do
     local ears = require('mist.action').ears; for _, f in ipairs(ears) do pcall(f, { actor = me + 1, kind = 8, targets = {} }); pcall(f, { actor = me, kind = 1, targets = {} }) end; assert(timed() == 0 and S.timing, 'not somebody else, not a swing')
     for _, f in ipairs(ears) do pcall(f, { actor = me, kind = 8, targets = {} }) end; assert(timed() == 1 and not S.timing, 'timed once'); vana.log = real; skipped = skipped + 0.3; frame()
 end
+-- the command menu opens where you were: only after something was used, for a while, on the same target, and it never chooses
+do
+    local real, was, box, tgt = vana.gameui.press, WIN.playermo, vana.game.container, vana.game.target
+    local at, moves, on = nil, {}, 7
+    vana.game.target = function () local t = tgt() or {}; local q = {}; for k, v in pairs(t) do q[k] = v end; q.active, q.index = on ~= nil, on; return q end
+    vana.gameui.press = function (w, r, e) if w == 'playermo' and e == 'down' then moves[#moves + 1] = r; WIN.playermo.cursor = r + 1; return true end return real(w, r, e) end
+    local bag = { { id = 4112, count = 1 }, { id = 4116, count = 5 }, { id = 4128, count = 2 } }
+    local I = {}; for _, b in ipairs(bag) do I[b.id] = vana.gamedata.items[b.id]; vana.gamedata.items[b.id] = { name = 'Thing ' .. b.id, category = 'usable', targets = 1 } end
+    vana.game.container = function (n) return n == 0 and bag or nil end
+    local ROWS = { 'Chat', 'Magic', 'Abilities', 'Items', 'Check' }                 -- (the fifth is greyed out)
+    local function shut() WIN.playermo = nil; for _ = 1, 3 do skipped = skipped + 0.1; frame() end end
+    local function open(rows) moves = {}; win('playermo', rows or ROWS, 1); for _ = 1, 3 do skipped = skipped + 0.05; frame() end end
+    local function use(n) FIRE('playermo', 'select', 4); assert(S.open and S.open.kind == 'items', 'the items'); if n then S.open.at = n end; local id = S.open.cats[1].rows[S.open.at].id; FIRE('playermo', 'select', 4); assert(not S.open); shut(); shut(); return id end
+    S.used = nil; shut(); open(); assert(#moves == 0, 'nothing used yet: the first row'); for _ = 1, 4 do skipped = skipped + 0.1; frame() end
+    local before = #RAN; assert(use(2) == 4116); assert(#RAN == before + 1)
+    open(); assert(#moves == 1 and moves[1] == 3 and WIN.playermo.cursor == 4 and not S.open and #RAN == before + 1, 'back on Items, nothing chosen'); frame(); assert(#moves == 1, 'once')
+    assert(use() == 4116, 'and on the same item'); open({ 'Attack', 'Magic', 'Items', 'Trade' }); assert(moves[1] == 2, 'found by its name'); shut()
+    open(); shut(); on = 8; open(); assert(#moves == 0, 'another target: the first row'); shut(); on = 7
+    open(); assert(#moves == 1); shut(); skipped = skipped + 31; open(); assert(#moves == 0, 'too long ago'); shut()
+    open(); use(2); win('playermo', ROWS, 3); moves = {}; for _ = 1, 3 do skipped = skipped + 0.05; frame() end; assert(#moves == 0, 'moved by yourself: left alone'); shut()
+    D.menu.again = false; open(); assert(#moves == 0, 'switched off'); D.menu.again = true; shut()
+    -- refused at first ("isn't taking keys now"): asked again the next frame
+    local no, fine = 2, vana.gameui.press; vana.gameui.press = function (w, r, e) if e == 'down' and no > 0 then no = no - 1; return false, "isn't taking keys now" end return fine(w, r, e) end
+    open(); assert(no == 0 and #moves == 1, 'asked again'); vana.gameui.press = fine; shut()
+    -- the last one of a stack used up: the list stays where it was
+    open(); use(2); table.remove(bag, 2); open(); FIRE('playermo', 'select', 4); assert(S.open.at == 2, 'what stands there now: ' .. S.open.at); S.close(); bag[1], bag[2] = nil, nil; S.places.itemsitems = 9; FIRE('playermo', 'select', 4); S.close(); shut()
+    for id in pairs({ [4112] = 1, [4116] = 1, [4128] = 1 }) do vana.gamedata.items[id] = I[id] end
+    vana.gameui.press, vana.game.container, vana.game.target = real, box, tgt; S.used, S.memory.itemsitems = nil, nil; WIN.playermo = was; for _ = 1, 4 do skipped = skipped + 0.1; frame() end
+    print('remembered place: all fine')
+end
 -- items; the menu moved to any corner keeps its list on the screen; the menu gone takes the list with it
 WIN.playermo.lines[1].text = 'Items'; frame(); FIRE('playermo', 'select', 1); assert(names() == 'Potion,Warp Ring' and S.open.cats[1].rows[1].count == 5, names())
 for _, c in ipairs({ { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } }) do D.menu.ax, D.menu.ay, D.menu.x, D.menu.y = c[1], c[2], 0, 0; local seen; out = function(k, t, a, b, e, f) if k == 'IMG' and tostring(t):find('glass/frame') then seen = { a, b, e, f } end end; skipped = skipped + 1; frame(); assert(S.open and seen, 'drawn'); assert(seen[1] >= -45 and seen[2] >= 0 and seen[3] <= 1965 and seen[4] <= 1081, table.concat(seen, ' ')) end

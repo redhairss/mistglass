@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.1 (28 December 2026)
+
+- Fixed: after you used an item, spell or ability, the command menu went back to its first row (Chat) every time. It now opens where you were, so using many items in a row is just pressing confirm. It lasts half a minute, on the same target: a new enemy still starts on Attack
+- Fixed: when you used the last of a stack, the item list jumped to the top. It now stays where it was
+- You can turn it off in `/mist` > Menus and shops: "Remember your place"
+
 ## 0.26.0 (28 December 2026)
 
 - New: a cross hotbar for controllers, like FFXIV's. Hold L2 or R2 and press the D-pad or a button. Both together give eight more. Turn it on with `/mist crossbar`

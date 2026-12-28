@@ -1,11 +1,9 @@
 {
-"version": "0.26.0",
+"version": "0.26.1",
 "notes": [
-"New: a cross hotbar for controllers, like FFXIV's. Hold L2 or R2 and press the D-pad or a button. Both together give eight more. Turn it on with `/mist crossbar`",
-"New: up to four sets. While you hold L2 or R2, press L1 or R1 to switch",
-"New: fill it with only the controller. Press an empty box and pick a spell, ability, item, macro or command. To change one, hold L2 or R2, press Create (Share, Back), then the box",
-"New: it has a frame in every skin, and the side you hold glows in the skin's color",
-"New: saved setups work for it too: `/mist crossbar save Raid` and `/mist crossbar load Raid`, or in its settings"
+"Fixed: after you used an item, spell or ability, the command menu went back to its first row (Chat) every time. It now opens where you were, so using many items in a row is just pressing confirm. It lasts half a minute, on the same target: a new enemy still starts on Attack",
+"Fixed: when you used the last of a stack, the item list jumped to the top. It now stays where it was",
+"You can turn it off in `/mist` > Menus and shops: \"Remember your place\""
 ],
 "files": {
 "CREDITS.md": [
@@ -18,7 +16,7 @@
 ],
 "README.md": [
 11729,
-"b640a653cccd62b93d7b91ddbd2160ef5b452a715071586f336f83e61e77aa98"
+"895ace445c8f39c2deaf8068bdb476ca4cdbfd8873f283aa4e410f1d1c40dd3b"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3005,8 +3003,8 @@
 "8abeaafdd3ae282930b1f156af24f58cb209467a70f2f185d2d3e5d0f1414317"
 ],
 "mist/config.lua": [
-53217,
-"1727bbf2bc4daf8424915b638265cb5fa9ca9693616a3b85fd89debe09541a9a"
+53393,
+"7c115b38e7adcd94f676df3ae353aabd989086270c2e81aa6bc047d733ef437f"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3057,16 +3055,16 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-23696,
-"6a1ec824c0783629220eedba7c70c5b4dbf12d1099c678b21b1b866061e4b6e8"
+23710,
+"1ad6cea4d7cbd5866eb70466d3f0686ccc3d7a06bdb16d28e6dacb24d7735dd3"
 ],
 "mist/lib.lua": [
 21005,
 "4fdf8fe988e3f814b2a29cf9dcdfb26a7d38b6c2268c447d1a12bb1cc116e2c7"
 ],
 "mist/list.lua": [
-20952,
-"e974afd6ad3bad15d7b2ab17eb48b2b48711fd225dff79b7c33a006f9b0c5781"
+22865,
+"79935ffafb9f7f41dfd323202b7631e3ec9322574e3d3b86f0369c6b13eb2512"
 ],
 "mist/locks.lua": [
 3049,
@@ -3089,8 +3087,8 @@
 "052fe6a27acc6ea5d4f9a74284e9b1b48a0875612300f42150802d2f1f13aabd"
 ],
 "mist/menu.lua": [
-24064,
-"c5b91841c8bfc92ac16a9c645431f3104c4d699ea8063a77a9ceae656ff2817f"
+24085,
+"26e76e03b66eb2e20e8c3585784e41c66c27267b0b77df0b9d93f5f3be1634ef"
 ],
 "mist/meter.lua": [
 5625,
@@ -3202,7 +3200,7 @@
 ],
 "mistglass.lua": [
 537,
-"012e74d2cd687cf72846773e69b7425c03e8f609cc0802a9eea915a56011d1d3"
+"de6f196cfd026ce21a7c1a9b0eb7c545cb46f19e32efaa0929918073eb06df12"
 ]
 }
 }

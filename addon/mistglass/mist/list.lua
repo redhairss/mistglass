@@ -2,7 +2,7 @@
 -- keys and the pad: we catch what it's told (up, down, select), so every key and button the player has set works here.
 local L = require('mist.lib')
 local A = require('mist.action')
-local S = { open = nil, kinds = {}, ids = {}, memory = {} }
+local S = { open = nil, kinds = {}, ids = {}, memory = {}, places = {} }
 local bit = require('bit')
 local K = require('mist.keys')
 local KIND = { magic = 'magic', abilities = 'abilities', items = 'items', trust = 'trust' }
@@ -105,12 +105,18 @@ local function state(r, st, recast)
 end
 local last_st = {}
 local function rows() local o = S.open; return o.cat and o.cats[o.cat].rows or o.cats end
-local function remember() local o = S.open; if o and rows()[o.at] then S.memory[o.kind .. (o.cat and o.cats[o.cat].key or '')] = rows()[o.at].id or rows()[o.at].key end end
+local function remember()
+    local o = S.open
+    local r = o and rows()[o.at]
+    if r then local key = o.kind .. (o.cat and o.cats[o.cat].key or ''); S.memory[key], S.places[key] = r.id or r.key, o.at end
+end
 local function recall()
     local o = S.open
-    local want = S.memory[o.kind .. (o.cat and o.cats[o.cat].key or '')]
+    local key = o.kind .. (o.cat and o.cats[o.cat].key or '')
+    local want, found = S.memory[key], false
     o.at, o.born = 1, os.clock()
-    for i, r in ipairs(rows()) do if want ~= nil and (r.id or r.key) == want then o.at = i end end
+    for i, r in ipairs(rows()) do if want ~= nil and (r.id or r.key) == want then o.at, found = i, true end end
+    if want ~= nil and not found and o.kind == 'items' then o.at = math.max(1, math.min(#rows(), S.places[key] or 1)) end   -- (the last one used up: what stands there now)
 end
 local function off(list) for _, id in ipairs(list) do pcall(vana.gameui.off, id) end end
 function S.close(why)
@@ -130,6 +136,31 @@ function S.move(n, stop)
     if c == 0 then return end
     if stop then o.at = math.max(1, math.min(c, o.at + n)) else o.at = (o.at - 1 + n) % c + 1 end
 end
+-- The game opens its command menu on the first row every time. After something was used from a list, the menu's cursor goes back
+-- to that list's row: on the row before it, then the game's own "down", so nothing is chosen. Only for a while and on the
+-- same target, and never once you've moved the cursor yourself: for a new enemy the first row is Attack, as always.
+local function target() local ok, t = pcall(vana.game.target); return ok and t and t.active and t.index or 0 end   -- (asked now: what we have can be a moment old)
+local AGAIN = 30
+local menu_up, going
+function S.again(m, o)
+    local now, up = os.clock(), m and m.name == 'playermo'
+    if not up then menu_up, going = false, nil; return end
+    if not menu_up then
+        menu_up = true
+        local u = S.used
+        going = o.again ~= false and o.lists and u and u.host == m.name and now - u.at < AGAIN and u.target == target() and { kind = u.kind, at = now } or nil
+    end
+    if not going or S.pending then return end
+    local cur, to
+    for i, r in ipairs(m.rows) do
+        if r.cursor then cur = i end
+        if KIND[r.text:lower()] == going.kind and not r.disabled then to = i end
+    end
+    if cur ~= 1 or S.open or now - going.at > 0.5 then going = nil; return end       -- (there already, or moved by the player)
+    if not to or to < 2 or not m.focused then return end                             -- (its words can come a moment later)
+    local ok, took = pcall(vana.gameui.press, m.name, m.rows[to - 1].id, L.side('down'))
+    if ok and took then going = nil end
+end
 function S.choose()
     local o = S.open
     local r = o and rows()[o.at]
@@ -143,6 +174,7 @@ function S.choose()
     local host = o.host
     local on = aim(r.targets, last_st)
     S.pending = { name = r.name, line = ('%s "%s" %s'):format(r.cmd, r.name, on), host = host, at = os.clock() }
+    S.used = { kind = o.kind, host = host, at = os.clock(), target = target() }
     S.close(); S.acted = os.clock()
     -- on the enemy you're on, or on yourself: done at once, while the command menu closes. Where you still pick somebody, the
     -- menu closes first (S.tick), because its cancel key would call off the picking.

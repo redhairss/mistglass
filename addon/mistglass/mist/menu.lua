@@ -307,6 +307,7 @@ function M.draw(dl, x, y, k, st, o, w, h, editing)
         main.title = main.name == 'playermo' and (job and job.name or 'Commands') or 'Menu'
         if main.focused and not child then M.root, M.root_at = copy(main), now end
     end
+    S.again(main, o)
     S.follow(main, o)
     -- the main menu closes or waits while what it opened is up: it's kept on the left as it was left
     local others = false
