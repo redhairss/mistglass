@@ -12,7 +12,7 @@ local GL = require('mist.locks')
 local N, RD = require('mist.chain'), require('mist.radio')
 local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 local AC, FO, ME, HA = require('mist.action'), require('mist.foe'), require('mist.meter'), require('mist.hate')
-local DY, BR = require('mist.dyna'), require('mist.rush')
+local DY, BR, LO = require('mist.dyna'), require('mist.rush'), require('mist.loot')
 DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
 HA.on_known = function () if not store.data.enmity.seen then store.data.enmity.seen = true; store:save() end end
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
@@ -91,11 +91,11 @@ end
 
 local failed = {}
 -- windows of the game's that are left to it (their pictures can't be read, or their cursor can't): nothing of ours stands on them
-local OWN = { 'mcresed', 'faqsub' }
+local OWN = { 'mcresed', 'faqsub', 'stringdl' }
 local function room()
     st.room = nil
     if not store.data.menu.on or Y.edit then return end
-    for _, n in ipairs(OWN) do local ok, w = pcall(vana.gameui.window, n); if ok and w and not w.closing and (w.w or 0) > 0 then st.room = { x = w.x - 10, y = w.y - 14, w = w.w + 20, h = w.h + 24 } end end
+    for _, n in ipairs(OWN) do local ok, w = pcall(vana.gameui.window, n); if ok and w and not w.closing and (w.w or 0) > 0 then st.room = { x = w.x - 10, y = w.y - 14, w = w.w + 20, h = w.h + 24, menu = n == 'stringdl' } end end       -- (who a parcel goes to is typed into the game's own box; its menu stays)
 end
 local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes the others down
     local o = store.data[name]
@@ -107,7 +107,7 @@ local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes 
             if vx + vw / 2 < sw / 2 then x = vx + vw + 6 * k elseif vy + vh / 2 < sh / 2 then y = vy + vh else y = vy - h end
         end
     end
-    local r = st.room
+    local r = not (name == 'menu' and st.room and st.room.menu) and st.room
     if r and x < r.x + r.w and x + w > r.x and y < r.y + r.h and y + h > r.y then
         if name ~= 'help' then return end
         y = r.y + r.h + h < sh and r.y + r.h or math.max(0, r.y - h)          -- (the help line: under it)
@@ -149,7 +149,7 @@ end)
 require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events()
 vana.on('unload', function () X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
-vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
+vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -240,7 +240,10 @@ vana.on('present', function ()
     piece('party', H.party, dl, sw, sh)
     piece('target', H.target, dl, sw, sh)
     piece('status', H.status, dl, sw, sh)
+    T.other = store.data.chat2.on and store.data.chat2.split and not failed.chat2 and store.data.chat2 or nil
+    Y.beside(store.data)
     piece('chat', T.draw, dl, sw, sh)
+    piece('chat2', T.draw2, dl, sw, sh)
     piece('xp', B.draw_xp, dl, sw, sh)
     piece('cast', B.draw_cast, dl, sw, sh)
     piece('cooldowns', D.draw, dl, sw, sh)
@@ -249,6 +252,7 @@ vana.on('present', function ()
     piece('meter', ME.draw, dl, sw, sh)
     piece('hate', HA.draw, dl, sw, sh)
     piece('dyna', DY.draw, dl, sw, sh)
+    piece('loot', LO.draw, dl, sw, sh)
     if not RD.broken then piece('radio', RD.draw, dl, sw, sh) end
     end
     require('mist.list').tick(st); W.study()
@@ -324,7 +328,13 @@ vana.on('command', function (e)
         elseif what == 'play' then RD.play(o) elseif what == 'pause' or what == 'stop' then RD.pause() elseif what == 'next' then RD.go(o, 1) elseif what == 'back' then RD.go(o, -1)
         else say('/mist radio play | pause | next | back') end
     elseif a == 'meter' and e.command:lower():match('^/mist%s+%S+%s+reset') then ME.reset(); say('the damage count starts over.')
+    elseif a == 'split' then
+        local what, o = e.command:lower():match('^/mist%s+split%s+(%S+)'), store.data.chat2
+        what = ({ ls = 'linkshell', tell = 'tells' })[what] or what
+        if what == 'off' or (not what and o.on) then o.on = false; reclaim(); save(); say('one chat window again.')
+        elseif not what or T.split(o, what) then o.on = true; reclaim(); save(); say('second chat window: ' .. T.name2(o) .. '. /mist edit moves it, /mist split off puts it away.')
+        else say('/mist split battle | linkshell | party | tells | off. More choices in /mist, under Second chat.') end
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | dynamis | portrait | radio | help (on or off), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | dynamis | portrait | radio | loot | help (on or off), /mist split battle | linkshell | party | tells | off (a second chat window), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
     return true
 end)

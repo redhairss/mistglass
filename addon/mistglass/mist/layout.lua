@@ -3,7 +3,7 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
@@ -23,6 +23,9 @@ Y.pieces = {
     meter  = { name = 'Damage', w = 340, h = 248, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -350, y = 12, rows = 6, each = true, total = true, accuracy = false, stay = 30 } },
     hate   = { name = 'Enmity', w = 340, h = 180, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -350, y = -220, rows = 4, numbers = false, warn = 0.8 } },
     dyna   = { name = 'Dynamis', w = 330, h = 330, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 430, y = 440, list = true, done = true, place = true, more = true } },
+    loot   = { name = 'Loot', w = 460, h = 230, d = { on = true, scale = 1.35, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -315, rows = 5, stay = 5, items = true, gil = true, others = false, grow_up = true } },
+    chat2  = { name = 'Second chat', w = 640, h = 220, d = chat.defaults2({ on = false, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -364, width = 640, height = 220, size = 24,
+        glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true, split = true, placed = false }) },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
@@ -69,6 +72,19 @@ function Y.fill(data)                         -- settings saved by an older vers
             if type(data[k]) ~= 'table' then data[k] = {} end
             for a, b in pairs(v) do if type(data[k][a]) ~= type(b) then data[k][a] = b end end
         elseif type(data[k]) ~= type(v) then data[k] = v end
+    end
+end
+-- the second chat's first place: against the first one, wherever that is
+function Y.beside(data)
+    local a, b = data.chat, data.chat2
+    if not b.on or b.placed then return end
+    local s = data.scale * a.scale
+    b.placed, b.scale, b.width, b.size, b.ax, b.x = true, a.scale, a.width, a.size, a.ax, a.x
+    b.ay = a.ay == 0 and 0 or 1
+    if a.ay == 0 then b.y = math.floor(a.y + a.height * s + 12)
+    else
+        local foot = a.ay == 1 and a.y or -math.floor((1080 - a.height * s) / 2 - a.y)
+        b.y = math.floor(foot - a.height * s - 12)
     end
 end
 function Y.reset(data, id)

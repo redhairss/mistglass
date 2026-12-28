@@ -1,7 +1,7 @@
 -- Windows made of item slots (trades with people and NPCs, the delivery box) and the amount pickers, in glass.
 -- Those windows only show pictures, so which item is where comes from what the game and server say about each slot.
 local L = require('mist.lib')
-local Z = { ids = { trade = {}, gift = {}, handover = {}, post1 = {}, delivery = {} }, from = {} }
+local Z = { ids = { trade = {}, gift = {}, handover = {}, post1 = {}, delivery = {} }, from = {}, gil = { post1 = {}, delivery = {} } }
 Z.IS = { trade = 'slots', gift = 'slots', handover = 'slots', post1 = 'slots', delivery = 'slots', post2 = 'post', itemctrl = 'amount', moneyctr = 'amount' }
 local TITLE = { trade = 'You Give', gift = 'You Receive', handover = 'Trade', post1 = 'Received', delivery = 'To Send', post2 = 'Parcel', itemctrl = 'How Many?', moneyctr = 'How Much?' }
 local PLACES = { [0] = 'ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions', 'ten millions', 'hundred millions' }
@@ -21,6 +21,7 @@ function Z.packet_in(e)
         local name = box == 1 and 'post1' or box == 2 and 'delivery'
         if name and slot <= 7 then
             Z.ids[name][slot + 1] = real(u16(d, 48)); Z.know(Z.ids[name][slot + 1])
+            Z.gil[name][slot + 1] = u16(d, 48) == 65535 and u32(d, 56) > 0 and u32(d, 56) or nil      -- (money, such as what the auction house sends)
             if name == 'post1' then Z.from[slot + 1] = (d:sub(21, 36):match('^[^%z]*')) end
         end
     elseif e.id == 0x03C then                                     -- a shop's stock: its names are known from now on
@@ -207,7 +208,11 @@ function Z.draw(dl, u, x, y, pw, ph, k, mouse)
             local info = id and L.itemdata(id)
             local one = not (info and (info.stack or 1) > 1)        -- (what doesn't stack has no number on it, there or not)
             local there = count ~= '' or one and (u.name == 'handover' and Z.put[r.id] or (post or u.name ~= 'handover') and id)
-            if post and id or there then
+            local money = post and Z.gil[u.name][r.id]
+            if money then
+                L.image(dl, 'ui/gil', cx + 14 * k, cy + 14 * k, z - 28 * k, z - 28 * k)
+                if on then says = commas(money) .. ' gil' end
+            elseif post and id or there then
                 if not (id and L.item(dl, id, cx + 5 * k, cy + 5 * k, z - 10 * k)) then L.image(dl, 'menu/items', cx + 12 * k, cy + 12 * k, z - 24 * k, z - 24 * k, 0.6) end
                 if count ~= '' and count ~= '1' then L.text(dl, count, cx + z - 5 * k, cy + z - 27 * k, 24 * k, L.WHITE, 1, true) end
                 if on then local i = id and L.itemdata(id); says = i and i.name or 'Something from your bag' end

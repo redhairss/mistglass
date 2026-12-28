@@ -1,0 +1,107 @@
+-- What you get, shown for a moment near the middle of the screen: items, gil and key items, with their pictures.
+-- The game says each in a chat line; the same thing again while it's still up adds to its number.
+local L = require('mist.lib')
+local P = require('mist.panes')
+local O = { rows = {} }
+O.ROW = 46
+local SAMPLE = { { id = 4099, name = 'Earth Crystal', n = 3 }, { gil = true, n = 1250 }, { id = 13566, name = 'Defending Ring', n = 1 } }
+local function clean(s)
+    s = s:gsub('\239[\31-\40]', ''):gsub('[\30\31].', ''):gsub('\127.', ''):gsub('[%c]', '')
+    local ok, u = pcall(vana.encoding.from_shift_jis, s)
+    return ((ok and type(u) == 'string') and u or s):gsub('^%s*%[%d+:%d+:?%d*%]', ''):gsub('^%s+', ''):gsub('%s+$', '')
+end
+local function plain(s) return (s:gsub('(%W)', '%%%1')) end
+local function title(s) return (s:gsub('^%l', string.upper):gsub(' (%l)', function (c) return ' ' .. c:upper() end):gsub(' Of ', ' of '):gsub(' The ', ' the ')) end
+-- what a line says you got: { gil = true, n = }, { key = true, name = } or { name =, n = }; who = whose it is, when not yours
+function O.read(s, me)
+    s = clean(s)
+    local who, what = s:match('^Obtained:? (.+)$'), nil
+    if who then what, who = who, nil
+    else
+        who, what = s:match('^(%S+) obtains? (.+)$')
+        if not who then return nil end
+        if who == 'You' or who == me then who = nil end
+    end
+    what = what:gsub('[%.!]+$', '')
+    local key = what:match('^the key item:? (.+)$') or what:match('^key item:? (.+)$')
+    if key then return { key = true, name = title(key), n = 1, who = who } end
+    local sum = what:match('^([%d,]+) gil$')
+    if sum then return { gil = true, n = tonumber((sum:gsub(',', ''))), who = who } end
+    what = what:gsub(' from .+$', '')
+    local n, rest = what:match('^(%d+) (.+)$')
+    if not n then rest = what:gsub('^[Aa]n? ', ''):gsub('^[Tt]he ', '') end
+    if not rest or rest == '' then return nil end
+    return { name = rest, n = tonumber(n) or 1, who = who }
+end
+function O.text_in(e, me, o)
+    if e.blocked or type(e.message) ~= 'string' or #e.message > 512 or not e.message:find('btain') then return end
+    local mode = (e.mode or 0) % 256
+    if mode >= 1 and mode <= 15 then return end                     -- (somebody talking)
+    local g = O.read(e.message, me)
+    if not g then return end
+    local now = os.clock()
+    if O.heard and O.heard.s == clean(e.message) and O.heard.mode ~= mode and now - O.heard.at < 1 then return end      -- (the game's own copy for its log)
+    O.heard = { s = clean(e.message), mode = mode, at = now }
+    if g.who and not o.others or g.gil and not o.gil or not g.gil and not o.items then return end
+    if not g.gil and not g.key then O.want = true end
+    for _, r in ipairs(O.rows) do
+        if not r.leaving and r.gil == g.gil and r.key == g.key and r.name == g.name and r.who == g.who then r.n = r.n + g.n; r.at, r.hit = now, now; return end
+    end
+    g.at, g.born, g.hit = now, now, now
+    O.rows[#O.rows + 1] = g
+    while #O.rows > 20 do table.remove(O.rows, 1) end
+end
+local function find(r)                                             -- its number, once its name is known
+    if r.id or r.gil or r.key then return end
+    if r.tried and os.clock() - r.tried < 0.25 then return end
+    r.tried = os.clock()
+    r.id = P.number(r.name)
+    local i = r.id and L.itemdata(r.id)
+    if i then
+        r.shown = i.name
+        for _, f in ipairs(i.flag_names or {}) do if f == 'rare' then r.rare = true end end
+    end
+end
+local function commas(n) return (tostring(math.floor(n)):reverse():gsub('(%d%d%d)', '%1,'):reverse():gsub('^,', '')) end
+function O.draw(dl, x, y, k, st, o, w, h, editing)
+    local now, stay = os.clock(), o.stay
+    for i = #O.rows, 1, -1 do if now - O.rows[i].at > stay + 0.5 then table.remove(O.rows, i) end end
+    local list = O.rows
+    if #list == 0 then
+        if not editing then P.names_wanted = false; return end
+        list = SAMPLE
+    end
+    local rh, base = O.ROW * k, L.a
+    local most = math.max(1, math.min(#list, o.rows))
+    local waiting = false
+    for n = 0, most - 1 do                                         -- the newest at the bottom (or the top)
+        local r = list[#list - n]
+        find(r)
+        waiting = waiting or not (r.id or r.gil or r.key)
+        local age, left = now - (r.born or 0), r.at and stay + 0.5 - (now - r.at) or 9
+        local a = math.min(1, age / 0.15, math.max(0, left / 0.5))
+        r.leaving = left < 0.5
+        local ry = o.grow_up and y + h - (n + 1) * rh or y + n * rh
+        local text = r.gil and commas(r.n) .. ' gil' or r.shown or title(r.name)
+        if r.who then text = r.who .. ': ' .. text end
+        local many = not r.gil and r.n > 1 and 'x' .. r.n or nil
+        local size, inner = 27 * k, w - 74 * k - (many and L.width(many, 25 * k) + 14 * k or 0)
+        local wide = L.width(text, size)
+        if wide > inner then size = math.max(16 * k, size * inner / wide); wide = math.min(inner, L.width(text, size)) end
+        local bw = wide + (many and L.width(many, 25 * k) + 14 * k or 0) + 74 * k
+        local bx = x + (w - bw) / 2 + (1 - math.min(1, age / 0.15)) * 20 * k
+        L.a = base * a
+        L.image(dl, 'glass/row_dark', bx - 26 * k, ry + 1 * k, bw + 52 * k, rh - 3 * k, 0.95)
+        local fresh = r.hit and math.max(0, 1 - (now - r.hit) / 0.5) or 0
+        if fresh > 0 then L.image(dl, 'glass/row_pick', bx - 26 * k, ry + 1 * k, bw + 52 * k, rh - 3 * k, 0.7 * fresh) end
+        local z = 36 * k
+        if r.gil then L.image(dl, 'ui/gil', bx + 14 * k, ry + (rh - 28 * k) / 2, 28 * k, 28 * k)
+        elseif r.key then L.image(dl, 'menu/keyitems', bx + 10 * k, ry + (rh - z) / 2, z, z)
+        elseif not (r.id and L.item(dl, r.id, bx + 10 * k, ry + (rh - z) / 2, z)) then L.image(dl, 'menu/items', bx + 10 * k, ry + (rh - z) / 2, z, z, 0.7) end
+        L.text(dl, text, bx + 56 * k, ry + rh / 2 - size * 0.6, size, (r.key or r.rare) and L.GOLD or L.WHITE, 0, true)
+        if many then L.text(dl, many, bx + 56 * k + wide + 12 * k, ry + rh / 2 - 15 * k, 25 * k, L.GOLD, 0, true) end
+        L.a = base
+    end
+    P.names_wanted = waiting
+end
+return O

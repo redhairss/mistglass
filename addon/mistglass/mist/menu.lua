@@ -7,7 +7,9 @@ local M = { up = {}, hid = {}, lost = {}, said = {}, told = {} }
 M.WINDOWS = { 'menuwind', 'socialme', 'playermo' }
 -- the menus those open that are plain lists of buttons: drawn against the main menu's right side. Others found while playing are added.
 M.CHILDREN = { mgcmenu = 'Magic', cmbmenu = 'Synthesis', mcrmenu = 'Macros', mcres20 = 'Equipment Sets', mcresmn = 'Equipment Set', iuse = 'Item', sortyn = 'Sort', configwi = 'Config', commenu = 'Communication', missionm = 'Missions', statcom2 = 'Status', searchma = 'Search', region = 'Region Info', mogcont = 'Storage', bazaar = 'Bazaar', prty3 = 'Party',
-    shopmain = 'Shop', auc1 = 'Auction House', auc2 = 'Auction House', aucweapo = 'Weapons', shopbuy = 'Buy This?', shopsell = 'Sell This?', mogpost = 'Delivery Box', storage = 'Storage', myroom = 'Moogle' }
+    shopmain = 'Shop', auc1 = 'Auction House', auc2 = 'Auction House', aucweapo = 'Weapons', shopbuy = 'Buy This?', shopsell = 'Sell This?', mogpost = 'Delivery Box', storage = 'Storage', myroom = 'Moogle',
+    mogext = 'Moogle', storage2 = 'Storage', itmstora = 'Storage', plnt1 = 'Gardening', plnt2 = 'Gardening', plnt3 = 'Gardening', plnt4 = 'Gardening', plnt5 = 'Gardening', plnt6 = 'Gardening',
+    rmlo1 = 'Layout', rmlo2 = 'Layout', rmlo3 = 'Layout', rmlo4 = 'Layout', rmpost = 'Layout' }
 local COMPLEX = { equip = true, inventor = true, itmsort2 = true, magic = true, joblevel = true, comyn = true, persona = true, iteminfo = true, money = true }
 
 local ICONS = { { 'equip', 'equipment' }, { 'status', 'status' }, { 'magic', 'magic' }, { 'key item', 'keyitems' }, { 'item', 'items' }, { 'abilit', 'abilities' },

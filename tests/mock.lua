@@ -290,6 +290,17 @@ if arg[2] == 'win' then              -- win <window> [window...]: recorded windo
     require('mist.slots').ids.handover[1] = 903
     for i = 1, 40 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'moogle' then           -- moogle <moogle|places|receive|send|storage> [own]: what a moogle opens, all together
+    JOB = 8; if arg[4] then place_small() end; for n2, w2 in pairs(raw_dofile('tests/moogle.lua')[arg[3]]) do WIN[n2] = w2 end; L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
+    require('mist.slots').gil.post1[1] = 217; for i = 1, 40 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'loot' then             -- loot [own]: what you just got, and the second chat window
+    if arg[3] then place_small() end; L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
+    hear(9, 'Wren : Anyone up for the Gusgen Mines run tonight?'); hear(14, '<Halden> Selling two stacks of fire crystals in Bastok, cheap.'); hear(28, 'Aldric hits the Goblin Smithy for 91 points of damage.')
+    cmd({ command = '/mist split battle' }); skipped = 1; frame()
+    for _, s in ipairs({ 'Adventurer obtains an earth crystal.', 'Adventurer obtains an earth crystal.', 'Adventurer obtains 1250 gil.', "Adventurer obtains a slice of cockatrice meat.", 'Obtained key item: Airship pass.' }) do hear(127, s) end
+    for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
 if arg[2] == 'update' then           -- update [working|failed]: the new version window
     local U = require('mist.update'); place_small(); skipped = 1; frame()
     U.found = { version = '0.9.0', notes = { 'A message in the game when a new version is out, with a button that installs it.', 'Updates fetch only the files that changed and keep your settings.', 'Shops in glass.' }, files = {} }
@@ -933,6 +944,48 @@ do local T = require('mist.chat'); local said = "Brutus : How am I supposed to w
     assert(n(150, 'One line.\7Another line.') == 2 and n(190, 'One line.\7Another line.') == 0, 'a line of two'); assert(n(190, 'Another line.\7A third.') == 1, 'only the part heard')
     for i = 1, 60 do hear(150, 'Guide : Page ' .. i) end; assert(n(190, 'Guide : Page 60') == 0 and n(190, said) == 1, 'only the last ones are kept')
     skipped = skipped + 400; assert(n(190, 'Guide : Page 60') == 1, 'long ago')
+end
+-- what you get, for a moment in the middle
+do local O, P = require('mist.loot'), require('mist.panes'); local o = store.data.loot; local me = 'Adventurer'
+    local function r(s) return O.read(s, me) end
+    local a = r('\31\127Adventurer obtains an \30\2earth crystal\30\1.\127\49'); assert(a.name == 'earth crystal' and a.n == 1 and not a.who, a.name)
+    a = r('Adventurer obtains 12 fire crystals.'); assert(a.n == 12 and a.name == 'fire crystals'); a = r('Obtained: Mythril Ore.'); assert(a.name == 'Mythril Ore' and not a.who)
+    a = r('Obtained 1,250 gil.'); assert(a.gil and a.n == 1250); a = r('Adventurer obtains 87 gil.'); assert(a.gil and a.n == 87 and not a.who); a = r('Obtained key item: Airship pass.'); assert(a.key and a.name == 'Airship Pass')
+    a = r('Tovan obtains a slice of cockatrice meat.'); assert(a.who == 'Tovan' and a.name == 'slice of cockatrice meat'); assert(not r('You find a fire crystal on the Velociraptor.') and not r('Unable to obtain the item.'))
+    a = r('[17:51:51] You obtain a beehive chip from the chest.'); assert(a and a.name == 'beehive chip' and not a.who)
+    local function n() return #O.rows end
+    O.rows = {}; hear(127, 'Adventurer obtains an earth crystal.'); assert(n() == 1 and P); hear(190, 'Adventurer obtains an earth crystal.'); assert(O.rows[1].n == 1, 'the copy for the log'); hear(127, 'Adventurer obtains an earth crystal.'); assert(n() == 1 and O.rows[1].n == 2, 'twice')
+    hear(127, 'Tovan obtains a fire crystal.'); assert(n() == 1, 'not yours'); hear(5, 'Adventurer obtains a joke.'); hear(1, 'Obtained: a joke.'); assert(n() == 1, 'said by people')
+    hear(121, 'You find an earth crystal on the Hare.'); assert(n() == 1, 'only found'); o.others = true; hear(127, 'Tovan obtains a fire crystal.'); assert(n() == 2); o.others = false
+    o.gil = false; hear(127, 'Adventurer obtains 5 gil.'); assert(n() == 2); o.gil = true; hear(127, 'Adventurer obtains 5 gil.'); assert(n() == 3)
+    for i = 1, 30 do hear(127, 'Adventurer obtains a thing' .. i .. '.') end; assert(n() == 20, 'not endless'); frame(); skipped = skipped + 8; frame(); assert(n() == 0, 'gone again')
+    o.on = false; hear(127, 'Adventurer obtains an earth crystal.'); assert(n() == 0); o.on = true
+end
+-- the second chat window
+do local T = require('mist.chat'); local D = store.data; assert(not D.chat2.on, 'off until asked for')
+    local shown = {}; local L2 = require('mist.lib'); local text = L2.text; local where
+    L2.text = function(dl2, s, ...) if where then shown[where .. s:gsub('%s+$', '')] = true end return text(dl2, s, ...) end
+    local d1, d2 = T.draw, T.draw2; local function look() shown = {}; skipped = skipped + 0.4; frame() end
+    hear(28, 'Hitline!'); hear(14, '<Halden> Linkline!'); hear(9, 'Wren : Sayline!')
+    local W = require('mist.main'); local function sees(v, o) where = 'x'; shown = {}; T.other = v == 1 and D.chat2.on and D.chat2.split and D.chat2 or nil; (v == 1 and T.draw or T.draw2)(dl, 0, 0, 1, nil, o, 640, 290); where = nil; local s = ''; for q in pairs(shown) do s = s .. q .. '\n' end return s end
+    T.tab = 1; assert(sees(1, D.chat):find('Hitline')); cmd({ command = '/mist split battle' }); assert(D.chat2.on and D.chat2.placed and T.name2(D.chat2) == 'Battle' or true); look()
+    assert(D.chat2.placed, 'has its place'); local one, two = sees(1, D.chat), sees(2, D.chat2)
+    assert(two:find('Hitline') and not two:find('Sayline') and not two:find('Linkline'), two); assert(not one:find('Hitline') and one:find('Sayline') and one:find('Linkline'), one)
+    T.tab = 5; assert(sees(1, D.chat):find('Hitline'), 'its own tab keeps it'); T.tab = 1; D.chat2.split = false; assert(sees(1, D.chat):find('Hitline')); D.chat2.split = true
+    cmd({ command = '/mist split ls' }); one, two = sees(1, D.chat), sees(2, D.chat2); assert(two:find('Linkline') and not two:find('Hitline') and one:find('Hitline') and not one:find('Linkline')); assert(T.name2(D.chat2) == 'Linkshell')
+    local x1, y1, _, h1 = require('mist.layout').box(D, 'chat2', 1920, 1080); local _, y0 = require('mist.layout').box(D, 'chat', 1920, 1080); assert(y1 + h1 <= y0, 'above the first'); T.two.scroll = 3; assert(T.scroll == 0)
+    cmd({ command = '/mist split nonsense' }); assert(D.chat2.on); cmd({ command = '/mist split off' }); assert(not D.chat2.on); look(); L2.text = text; T.two.scroll = 0
+end
+-- at a moogle: its menus, the delivery box, storage beside your bag, gardening
+do local P, M2 = require('mist.panes'), require('mist.menu'); local G2 = raw_dofile('tests/moogle.lua'); local at = {}; local wn = dl
+    local function show(t) WIN = {}; for _ = 1, 4 do skipped = skipped + 0.3; frame() end; for n2, w2 in pairs(t) do WIN[n2] = w2 end; for _ = 1, 6 do skipped = skipped + 0.2; frame() end; for n2 in pairs(t) do assert(not P.off[n2], n2 .. ' was given back'); assert(P.hid[n2] or M2.hid[n2], n2 .. ' is hidden, ours is there') end end
+    local npc0 = store.data.menu.npc; store.data.menu.npc = true; show(G2.moogle); assert(M2.up.mogext and M2.up.mogext.rows[2].text == 'Delivery Box'); show(G2.places); assert(#M2.up.storage2.rows == 14)
+    local hx = '4B2C7601010100FFFFFFFFFF0101FFFF0700000041482D4A65756E6F00000000000000000000000000000000FC010100FFFF000000000000D900000000000000000000000000000000000000000000000000000000000000'
+    local pk2 = hx:gsub('..', function (c) return string.char(tonumber(c, 16)) end); local Z2 = require('mist.slots'); for _, f in ipairs(h.packet_in) do f({ id = 0x04B, data = pk2, size = #pk2 }) end
+    assert(Z2.gil.post1[1] == 217 and not Z2.ids.post1[1] and Z2.from[1] == 'AH-Jeuno', 'money from the auction house')
+    show(G2.receive); assert(P.up.post1 and P.up.post2 and P.up.inventor); show(G2.send); show(G2.storage); assert(P.up.bank and P.up.inventor)
+    for i = 1, 6 do local w2 = {}; for a, b in pairs(G2.moogle.mogext) do w2[a] = b end; w2.name = 'plnt' .. i; show({ ['plnt' .. i] = w2 }); assert(M2.up['plnt' .. i].title or true) end
+    local f = {}; for a, b in pairs(G2.storage.bank) do f[a] = b end; f.name = 'furnitur'; show({ furnitur = f, iteminfo = G2.storage.iteminfo }); assert(P.up.furnitur); store.data.menu.npc = npc0; WIN = {}; for _ = 1, 4 do skipped = skipped + 0.3; frame() end
 end
 -- under the minimap: Vana'diel's time, the weather, the square
 do

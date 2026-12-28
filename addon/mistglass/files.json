@@ -1,7 +1,11 @@
 {
-"version": "0.17.1",
+"version": "0.18.0",
 "notes": [
-"Fixed: something an NPC said could show up two or three times in the chat. It shows once now, and talking to the same NPC again still shows the line again."
+"New: a loot pop-up. Items, gil and key items you get show for a few seconds in the lower middle of the screen, so you don't have to read the chat. The same item again adds to its number. `/mist loot` turns it off.",
+"New: a second chat window, to keep battle, linkshell, party or tells apart from the rest. Type `/mist split battle` (or `linkshell`, `party`, `tells`), and `/mist split off` for one window again. Any other mix can be picked in `/mist`.",
+"New: the Mog House moogle's menu and its list of storage places are in Mistglass style, and your storage and your bag stand side by side.",
+"Fixed: gil in the delivery box, such as what the auction house sends, said \"Empty\". It shows how much it is now.",
+"The gardening and furniture layout menus are in Mistglass style too, but nobody has tried those in the game yet. Tell me if one looks wrong."
 ],
 "files": {
 "CREDITS.md": [
@@ -13,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-7317,
-"3b19434aa0ca37560e0157955de7c4f84ce7ffc8d9070d340c33727c17b8c5a6"
+7909,
+"cebd6d7fadba6ad7632beed5a7cc856059e81b1ad5dca8395d9fd6931dda65ed"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2801,12 +2805,12 @@
 "dd4098c9da7621342d5ba14ffcdbd85a2f30d556cd9bc8076d65e22b7c151ecd"
 ],
 "mist/chat.lua": [
-13770,
-"c80cb2f47861eb457571a593462f2be6d0fddd8e91900c5c0e238569e540fe39"
+15995,
+"5626818a40cc790aa5f8cbcb6193855f40dc593805f78eac4ec0d2a0b0425209"
 ],
 "mist/config.lua": [
-18623,
-"44371ce61e08f62c46208b0c4c332c42a875e6b145978c0a0f81f4a0dcc83f6e"
+20318,
+"6d15a38a65d5cc8b99add933e77bf8708c8c6d7915700810a451ecb257708a7d"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2845,8 +2849,8 @@
 "ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
-10799,
-"964f46b87e1d37657afd75ed0805a6b7fc791e9bd6df243b875a85f959a57928"
+11907,
+"940456a54b7bb5acf84476487cdbadf6d2fbe6adaeb026f33c40e4e73caf39d4"
 ],
 "mist/lib.lua": [
 18441,
@@ -2860,17 +2864,21 @@
 3049,
 "e2e11f4b02dc39beeb43680531e3e95974d488d027b7dc87482761523ba611fc"
 ],
+"mist/loot.lua": [
+6174,
+"9d001ca0a911aa091fadabd5830f71193fd5973bcb6f8378f39a01f05339b1cc"
+],
 "mist/macros.lua": [
 30979,
 "0d8bd821d23e78f37ca299e41429ff4ef04e050fe244c2deb582ff0227069b06"
 ],
 "mist/main.lua": [
-21719,
-"7edfef3e3f450d39740191c3b60150ea88df410d5b7223dfae449c83ca97312f"
+22898,
+"e73fe1b2714c007ff87260a69003e833a29060245073be99adea1085ba5f67fa"
 ],
 "mist/menu.lua": [
-23690,
-"870aa26e095fa2bfc505e961ac80c6e56aee62e7c62210a7611401836748f364"
+23978,
+"feb38a5f25e85884c7dc54898bb41e5a5bf1af463ebca4cef3c300e12ea865cf"
 ],
 "mist/meter.lua": [
 5625,
@@ -2885,8 +2893,8 @@
 "1c664118a708ae0af2bfff36c900286caad4282162ef786935ac7b1047009c27"
 ],
 "mist/panes.lua": [
-25848,
-"afa69f1cf30c4d11fb570cd7ae25a0c3f17487f6966873eda6c4db02e70c0e29"
+26448,
+"23dafe40656b076366ceb077bcfee5faf351656d1bd47f8cc9b283198c0e77c8"
 ],
 "mist/pi.lua": [
 8542,
@@ -2921,8 +2929,8 @@
 "9384e9911e047549f5bcda8b27a9629f862527f559ba8688e16c84908f7e5a18"
 ],
 "mist/slots.lua": [
-15617,
-"313aea5d8a1a10b0b978bb4b3af6fced4bf6d87689f71fcb130c7f1d0f0acb0e"
+16040,
+"3426ad0629e964b6a212fd88193eaf888b40ca559af7e100ee66500200694629"
 ],
 "mist/squad.lua": [
 32744,
@@ -2958,7 +2966,7 @@
 ],
 "mistglass.lua": [
 537,
-"7f3aad0f159ad84bf6e1b91421b3b2b6246c263077bae23632728110bdf58597"
+"f3b24cf550a98cb639b523559f5cf52634548e46bdfbad10886a293df09824a7"
 ]
 }
 }

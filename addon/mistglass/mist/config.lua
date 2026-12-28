@@ -228,6 +228,36 @@ function tab.chat(o)
     return c
 end
 
+function tab.loot(o)
+    local c = slide(o, 'stay', 'Stays for (seconds)', 2, 15, true)
+    c = slide(o, 'rows', 'Most at once', 1, 10, true) or c
+    c = toggle(o, 'items', 'Items and key items') or c
+    c = toggle(o, 'gil', 'Gil') or c
+    c = toggle(o, 'others', 'What others in my party get too') or c
+    return toggle(o, 'grow_up', 'Newest at the bottom') or c
+end
+function tab.chat2(o)
+    local c = false
+    imgui.TextUnformatted('Show in this window:')
+    for i, p in ipairs({ { 'battle', 'Battle' }, { 'linkshell', 'Linkshell' }, { 'party', 'Party and tells' }, { 'tells', 'Tells' } }) do
+        if i > 1 then imgui.SameLine() end
+        if imgui.Button('Only ' .. p[2] .. '##split') then chat.split(o, p[1]); c = true end
+    end
+    for _, kind in ipairs(chat.KINDS) do c = toggle(o, 'show_' .. kind[1], kind[2]) or c end
+    c = toggle(o, 'split', 'Take these out of the first window', "Only out of its All tab: the Battle, Linkshell and other tabs still have them, and so does the full log.") or c
+    imgui.Separator()
+    c = slide(o, 'width', 'Width', 320, 1200, true) or c
+    c = slide(o, 'height', 'Height', 100, 800, true) or c
+    c = slide(o, 'size', 'Text size', 14, 40, true) or c
+    c = slide(o, 'glass', 'Glass strength', 0, 1, false, true) or c
+    c = slide(o, 'fade', 'Fade after (seconds, 0 = never)', 0, 60, true) or c
+    c = slide(o, 'idle', 'Faded strength', 0, 1, false, true) or c
+    c = toggle(o, 'tabs', 'Show its name') or c
+    c = toggle(o, 'trim', 'Metal corners') or c
+    c = toggle(o, 'stamps', 'Show the time on each line') or c
+    return toggle(o, 'mouse', 'Mouse: wheel scrolls', 'Off: clicks go through the chat to the game.') or c
+end
+
 function C.draw(data, sw, sh, save, claim)
     if not C.open[1] then if C.was then C.was = nil; F.drop() end return end
     C.was = true

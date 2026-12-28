@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.0 (27 December 2026)
+
+- New: a loot pop-up. Items, gil and key items you get show for a few seconds in the lower middle of the screen, so you don't have to read the chat. The same item again adds to its number. `/mist loot` turns it off.
+- New: a second chat window, to keep battle, linkshell, party or tells apart from the rest. Type `/mist split battle` (or `linkshell`, `party`, `tells`), and `/mist split off` for one window again. Any other mix can be picked in `/mist`.
+- New: the Mog House moogle's menu and its list of storage places are in Mistglass style, and your storage and your bag stand side by side.
+- Fixed: gil in the delivery box, such as what the auction house sends, said "Empty". It shows how much it is now.
+- The gardening and furniture layout menus are in Mistglass style too, but nobody has tried those in the game yet. Tell me if one looks wrong.
+
 ## 0.17.1 (27 December 2026)
 
 - Fixed: something an NPC said could show up two or three times in the chat. It shows once now, and talking to the same NPC again still shows the line again.

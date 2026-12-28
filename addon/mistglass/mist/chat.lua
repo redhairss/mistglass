@@ -66,9 +66,10 @@ function C.text_in(e)
 end
 
 -- a line cut to the box's width; kept until the width or the size changes
-local function wrap(line, width, size, stamp)
+local function wrap(line, width, size, stamp, two)                  -- (each window keeps its own)
     local key = width .. ':' .. size .. (stamp and 't' or '')
-    if line.key == key then return line.rows end
+    if two then line.two = line.two or {}; if line.two.key == key then return line.two.rows end
+    elseif line.key == key then return line.rows end
     local rows, now, used = {}, '', 0
     local full = (stamp and (line.time .. '  ') or '') .. line.text
     local gap = L.width(' ', size)
@@ -83,7 +84,7 @@ local function wrap(line, width, size, stamp)
         now, used = now .. word .. sp, used + w + gap * #sp
     end
     if now ~= '' then rows[#rows + 1] = now end
-    line.key, line.rows = key, rows
+    if two then line.two.key, line.two.rows = key, rows else line.key, line.rows = key, rows end
     return rows
 end
 
@@ -120,23 +121,52 @@ function C.draw_full(dl, st, o, sw, sh, scale)
     L.a = 1
 end
 
-function C.draw(dl, x, y, k, st, o, w, h, editing, full)
+-- the second window: its own lines and place, no tabs; what it shows can be left out of the first one's All tab
+C.two = { scroll = 0, wake = 0, new = {} }
+local SHORT = { say = 'Say', party = 'Party', ls = 'Linkshell', tell = 'Tells', npc = 'NPCs', system = 'System', exp = 'EXP', battle = 'Battle', other = 'Other' }
+C.SPLITS = { battle = { 'battle', 'exp' }, linkshell = { 'ls' }, party = { 'party', 'tell' }, tells = { 'tell' } }
+function C.name2(o)
+    local t = {}
+    for _, k in ipairs(C.KINDS) do if o['show_' .. k[1]] then t[#t + 1] = SHORT[k[1]] end end
+    if #t == 2 and o.show_battle and o.show_exp then return 'Battle' end
+    return #t == 0 and 'Nothing picked' or #t <= 2 and table.concat(t, ' + ') or 'Chat 2'
+end
+function C.split(o, what)                                          -- only these in the second window
+    local set = C.SPLITS[what]
+    if not set then return false end
+    for _, k in ipairs(C.KINDS) do o['show_' .. k[1]] = false end
+    for _, k in ipairs(set) do o['show_' .. k] = true end
+    o.on, C.two.scroll = true, 0
+    return true
+end
+function C.defaults2(d) for _, k in ipairs(C.KINDS) do d['show_' .. k[1]] = k[1] == 'battle' or k[1] == 'exp' end return d end
+function C.draw2(dl, x, y, k, st, o, w, h, editing) return C.draw(dl, x, y, k, st, o, w, h, editing, false, C.two) end
+
+function C.draw(dl, x, y, k, st, o, w, h, editing, full, v)
+    v = v or C
+    local two = v ~= C
     if C.mode == 'full' and not full then return end                 -- (drawn over everything instead)
-    local picked = C.mode == 'picked' and not editing
+    local picked = C.mode == 'picked' and not editing and not two
     local now = os.clock()
     local typed, typing = vana.chat.input()
-    local tab = C.TABS[C.tab][1]
+    if two then typing = false end
+    local tab = two and '' or C.TABS[v.tab][1]
+    local out = not two and not full and tab == 'all' and C.other      -- (what the second window has)
+    local function shows(kind)
+        if two then return o['show_' .. kind] end
+        return o[tab .. '_' .. kind] and not (out and out['show_' .. kind])
+    end
     local th, pad = o.tabs and 34 * k or 0, 24 * k
     local hover, click, wheel, mx, my = false, false, 0, 0, 0
-    if o.mouse and not editing then hover, click, wheel, mx, my = L.mouse('chat', x, y, w, h) end
+    if o.mouse and not editing then hover, click, wheel, mx, my = L.mouse(two and 'chat2' or 'chat', x, y, w, h) end
     -- fading out when nobody talks
-    if hover or typing or editing or picked or C.scroll > 0 then C.wake = now end
+    if hover or typing or editing or picked or v.scroll > 0 then v.wake = now end
     for i = #C.lines, math.max(1, #C.lines - 20), -1 do
-        if o[tab .. '_' .. C.lines[i].kind] then C.wake = math.max(C.wake, C.lines[i].at); break end
+        if shows(C.lines[i].kind) then v.wake = math.max(v.wake, C.lines[i].at); break end
     end
-    local want = (o.fade == 0 or now - C.wake < o.fade) and 1 or o.idle
-    C.shown = L.ease('chat', want, want == 1 and 10 or 1.6)
-    local a, base = C.shown, L.a
+    local want = (o.fade == 0 or now - v.wake < o.fade) and 1 or o.idle
+    v.shown = L.ease(two and 'chat2' or 'chat', want, want == 1 and 10 or 1.6)
+    local a, base = v.shown, L.a
     -- glass
     local py = y + th * 0.86
     local ph = y + h - py
@@ -149,17 +179,22 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full)
         for i = 0, 3 do dl:AddRect({ x - (5 + i) * k, py - (5 + i) * k }, { x + w + (5 + i) * k, y + h + (5 + i) * k }, L.rgba(1, 0.86, 0.45, g * (i == 0 and 1 or 0.55 - i * 0.13)), 8 * k) end
     end
     -- tabs
-    if o.tabs then
+    if o.tabs and two then
+        local name = C.name2(o)
+        local tw = math.min(w - 88 * k, math.max(112 * k, L.width(name, 21 * k) + 40 * k))
+        L.image(dl, 'glass/tab_on', x + 44 * k, y, tw, th)
+        L.text(dl, name, x + 44 * k + tw / 2, y + 4 * k, 21 * k, L.WHITE, 0.5)
+    elseif o.tabs then
         local tw = math.min(112 * k, (w - 88 * k) / #C.TABS)
         for i, t in ipairs(C.TABS) do
             local tx = x + 44 * k + (i - 1) * tw
-            if click and my < py and mx >= tx and mx < tx + tw then C.tab, C.scroll = i, 0; tab = C.TABS[i][1] end
-            local on = C.tab == i
+            if click and my < py and mx >= tx and mx < tx + tw then v.tab, v.scroll = i, 0; tab = C.TABS[i][1] end
+            local on = v.tab == i
             L.image(dl, on and 'glass/tab_on' or 'glass/tab_off', tx, y + (on and 0 or 3 * k), tw - 4 * k, th)
             local fresh = false
-            if on then C.new[i] = C.seen else
+            if on then v.new[i] = C.seen else
                 for j = #C.lines, 1, -1 do
-                    if C.lines[j].id <= (C.new[i] or 0) then break end
+                    if C.lines[j].id <= (v.new[i] or 0) then break end
                     if i > 1 and C.lines[j].kind ~= 'battle' and C.lines[j].kind ~= 'exp' and o[t[1] .. '_' .. C.lines[j].kind] then fresh = true; break end
                 end
             end
@@ -171,21 +206,21 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full)
     local lh, bottom, top = size * 1.12, y + h - 24 * k, py + 22 * k
     if typing or picked then bottom = bottom - 38 * k end
     local fit = math.max(1, math.floor((bottom - top) / lh))
-    local width, skip, drawn = w - pad * 2 - 14 * k, C.scroll, 0
+    local width, skip, drawn = w - pad * 2 - 14 * k, v.scroll, 0
     local rows, first = {}, nil
     for i = #C.lines, 1, -1 do
         local line = C.lines[i]
-        if o[tab .. '_' .. line.kind] then
-            local r = wrap(line, math.floor(width), math.floor(size * 10) / 10, o.stamps)
+        if shows(line.kind) then
+            local r = wrap(line, math.floor(width), math.floor(size * 10) / 10, o.stamps, two)
             for j = #r, 1, -1 do
                 if skip > 0 then skip = skip - 1 elseif #rows <= fit then rows[#rows + 1] = { line, j, r[j] } end
             end
             if #rows > fit then break end
         end
     end
-    if skip > 0 then C.scroll = math.max(0, C.scroll - skip) end
+    if skip > 0 then v.scroll = math.max(0, v.scroll - skip) end
     local more = #rows > fit
-    C.more, C.fits = more, fit
+    v.more, v.fits = more, fit
     for n = 1, math.min(fit, #rows) do
         local line, j, s = rows[n][1], rows[n][2], rows[n][3]
         local ly = bottom - n * lh
@@ -201,12 +236,12 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full)
         if line.head > 0 then c = { c[1] * 0.45 + 0.53, c[2] * 0.45 + 0.53, c[3] * 0.45 + 0.54 } end
         L.text(dl, s, lx, ly, size, c, 0, false, born, true)
     end
-    if wheel ~= 0 then C.scroll = math.max(0, C.scroll + (wheel > 0 and 3 or -3)); if wheel > 0 and not more then C.scroll = math.max(0, C.scroll - 3) end end
+    if wheel ~= 0 then v.scroll = math.max(0, v.scroll + (wheel > 0 and 3 or -3)); if wheel > 0 and not more then v.scroll = math.max(0, v.scroll - 3) end end
     local ax = x + w - 34 * k
-    if more and (hover or C.scroll > 0) then L.image(dl, 'glass/scroll_up', ax, top, 16 * k, 10 * k) end
-    if C.scroll > 0 then
+    if more and (hover or v.scroll > 0) then L.image(dl, 'glass/scroll_up', ax, top, 16 * k, 10 * k) end
+    if v.scroll > 0 then
         L.image(dl, 'glass/scroll_down', ax, bottom - 12 * k, 16 * k, 10 * k, 0.7 + 0.3 * math.sin(now * 5))
-        if click and my > bottom - 34 * k and mx > ax - 14 * k then C.scroll = 0 end
+        if click and my > bottom - 34 * k and mx > ax - 14 * k then v.scroll = 0 end
     end
     if picked and not typing then                                    -- what the keys do now
         local iy = y + h - 58 * k

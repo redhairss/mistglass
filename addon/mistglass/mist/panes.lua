@@ -6,7 +6,7 @@ local WHITE = { 1, 1, 1 }
 -- name = { column, place in it, title }. Column 1 stands against the menu, 2 beside that.
 P.KNOWN = {
     persona = { 1, 1 }, level = { 1, 2 }, profile = { 2, 5 }, btlskill = { 2, 5 }, joblevel = { 2, 5 },
-    inventor = { 1, 1, 'Items' }, bank = { 1, 1, 'Storage' }, money = { 1, 3 }, iteminfo = { 1, 4 }, itmsort2 = { 2, 1, 'Sort' }, itmsortw = { 2, 1, 'Sort' },
+    inventor = { 1, 1, 'Items' }, bank = { 1, 1, 'Storage' }, furnitur = { 1, 1, 'Furniture' }, money = { 1, 3 }, iteminfo = { 1, 4 }, itmsort2 = { 2, 1, 'Sort' }, itmsortw = { 2, 1, 'Sort' },
     link6 = { 1, 1 }, link5 = { 1, 2, 'Linkshell' }, quest00 = { 1, 2 }, evitem = { 1, 2 }, comyn = { 3, 1 }, conquer1 = { 1, 1 }, conq6sta = { 1, 2 }, conq3pts = { 1, 3 }, mgcskill = { 2, 5 }, trdskill = { 2, 5 }, miss00 = { 1, 2 },
 }
 -- windows other people and shops open: only with 'npc' on
@@ -87,13 +87,15 @@ end
 Z.find = function (name) return item(utf8(name)) end
 Z.know = function (id) local i = id and L.itemdata(id); for _, n in ipairs(i and { i.name, i.log_name } or {}) do names[n:lower()] = id end end
 -- a shop's or the auction house's goods aren't in anyone's bag: every item's name, learned a few at a time while one is open
+-- (and while something you just got isn't known by its name: loot.lua)
 local scan = 1
+local function know(id, i) for _, n in ipairs({ i.name, i.log_name, i.log_plural }) do if n and n ~= '' and not names[n:lower()] then names[n:lower()] = id end end end
+function P.number(name) return item(name) end
 local function learn()
-    if scan > 30000 or not (P.up.shop or P.up.auclist) then return end
+    if scan > 30000 or not (P.up.shop or P.up.auclist or P.names_wanted) then return end
     for id = scan, scan + 249 do
         local ok, i = pcall(function () return L.itemdata(id) end)
-        local n = ok and i and i.name
-        if n and n ~= '' and not names[n:lower()] then names[n:lower()] = id end
+        if ok and i then know(id, i) end
     end
     scan = scan + 250
 end
@@ -275,7 +277,7 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
             if best then r = { id = r.id, x = r.x, w = r.w, y = best.y - 1, h = 16, drawn = r.drawn, disabled = r.disabled, side = r.side, mid = best.y } end
         end
         local rx, ry = at(r.x, r.y)
-        if r.id == w.cursor and (w.focused or u.name == 'inventor' or u.name == 'bank') then
+        if r.id == w.cursor and (w.focused or u.name == 'inventor' or u.name == 'bank' or u.name == 'furnitur') then
             lit = r
             local bh = 16 * s + 6 * k
             local bx, bw, by = rx - 8 * k, r.w * s + 16 * k, ry + r.h * s / 2 - bh / 2
@@ -346,7 +348,7 @@ end
 -- every window that's up, in columns to the right of x, their feet level with the menu's
 -- a list with an item's description under it keeps room for the longest one (the game's go up to eight lines), so the list
 -- stays where it is while you go through it
-local LONGEST, LISTS = 136, { inventor = true, bank = true, shop = true, auclist = true }
+local LONGEST, LISTS = 136, { inventor = true, bank = true, furnitur = true, shop = true, auclist = true }
 local room = { of = nil, seen = false }
 local function spare(col, k)
     local list, info
@@ -365,7 +367,10 @@ function P.draw(dl, x, bottom, k, st, o, titled)
     for n, u in pairs(P.up) do
         if not (n == 'level' and status) then
             local c = u.spec[1]
-            if c == 1 and (n == 'inventor' or n == 'iteminfo') and (P.up.trade or P.up.gift or P.up.handover or P.up.delivery) then c = 2 end
+            if c == 1 and (n == 'inventor' or n == 'iteminfo') and (P.up.trade or P.up.gift or P.up.handover or P.up.delivery or P.up.post1) then c = 2 end
+            -- storage and your bag side by side; what an item is stands under the list you're in
+            local store = P.up.bank or P.up.furnitur
+            if c == 1 and store and (n == 'inventor' or n == 'iteminfo' and P.up.inventor and P.up.inventor.w.focused) then c = 2 end
             if c == 0 then c = (status or P.up.inventor or P.up.bank) and 2 or 1 end
             cols[c][#cols[c] + 1] = u
         end
