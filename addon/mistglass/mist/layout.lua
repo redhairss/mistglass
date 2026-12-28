@@ -171,7 +171,7 @@ local function snap(v, size, full, u)         -- a 10 px grid; the screen's midd
 end
 
 local FLAGS = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256     -- no title, resize, move, scroll bar, wheel scroll, collapse, background, saving
-local drag
+local drag, grab
 -- where on a piece the mouse has hold of it: a corner (its size), a side of a chat window (its width or height), else all of it (its place)
 function Y.grip(o, x, y, w, h, mx, my, u)
     if mx < x or my < y or mx > x + w or my > y + h then return 'move', 0, 0 end
@@ -206,12 +206,21 @@ function Y.edit_mode(data, sw, sh, save)
     dl:AddRectFilled({ sw / 2 - 1, 0 }, { sw / 2 + 1, sh }, L.rgba(0.5, 0.9, 1, 0.25), 0)
     for _, id in ipairs(Y.order) do
         local x, y, w, h, k = Y.box(data, id, sw, sh)
+        local mx, my = imgui.GetMousePos()
         imgui.SetNextWindowPos({ x, y }, 1); imgui.SetNextWindowSize({ w, h }, 1)
         imgui.PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 })
         if imgui.Begin('Mistglass move ' .. id, { true }, FLAGS) then
             imgui.InvisibleButton('grab', { w, h })
-            local hover, held = imgui.IsItemHovered(), imgui.IsItemActive()
-            local mx, my = imgui.GetMousePos()
+            local item, active = imgui.IsItemHovered(), imgui.IsItemActive()
+            local hover = L.hovers(item, x, y, w, h, mx or -1, my or -1)
+            if grab == id and not imgui.IsMouseDown(0) then grab = nil end
+            if hover and not grab and not drag and imgui.IsMouseClicked(0) then grab = id end        -- (its window can be somewhere else: see L.hovers)
+            local held = grab == id
+            if active and not grab then                       -- (pressed on this picture, not only on its window)
+                local dx, dy = imgui.GetMouseDragDelta(0, 0)
+                local fx, fy = (mx or -1) - dx, (my or -1) - dy
+                held = drag and drag.id == id or fx >= x and fx < x + w and fy >= y and fy < y + h
+            end
             local how, sx, sy = Y.grip(data[id], x, y, w, h, mx or 0, my or 0, u)
             if held then
                 local dx, dy = imgui.GetMouseDragDelta(0, 0)

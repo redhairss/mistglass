@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.1 (28 December 2026)
+
+- Fixed: parts of the settings window that couldn't be clicked, like the skins on the right, Home or Move everything. It happened when VanaCore had scaled or moved the add-on's windows. Clicks now land where you see the button, in every Mistglass window
+- Fixed: the hotbar's decorated frame no longer lies over the pieces beside it
+
 ## 0.21.0 (28 December 2026)
 
 - New settings window: `/mist` opens pages in a list on the left, with switches, sliders and pictures of the skins on the right. It wears the skin you picked. Type a word like "timer" in its search box and change what it finds right there. Every option from before is still there

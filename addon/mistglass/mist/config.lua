@@ -361,11 +361,12 @@ local function events(name, x, y, w, h, field)
             imgui.SetCursorScreenPos({ x, y })
         end
         imgui.InvisibleButton('all', { w, h })
-        hover = imgui.IsItemHovered()
+        hover = L.hovers(imgui.IsItemHovered(), x, y, w, h, mx, my, true)
         click = hover and imgui.IsMouseClicked(0) or false
         if hover then wheel = imgui.GetIO().MouseWheel or 0 end
     end
     imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(1)
+    L.cover = { x, y, w, h }
     return hover, click, wheel, mx, my
 end
 local function typing() return C.typing and C.open[1] and not Y.edit end
@@ -503,6 +504,7 @@ local function window(data, sw, sh)
 end
 function C.draw(data, sw, sh, save, claim)
     local shown = C.open[1] or Y.edit
+    L.cover = nil
     if not shown then
         if C.was then C.was, C.typing, C.sure, P.drag = nil, nil, nil, nil; F.drop(); if C.dirty then C.dirty = nil; save() end end
         return

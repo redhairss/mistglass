@@ -188,16 +188,43 @@ function L.typed(id, box, most)
     local done = imgui.InputText(id, box, most, 64)
     return done and (not imgui.IsKeyPressed or imgui.IsKeyPressed(525)) and true or false
 end
+-- VanaCore can move and scale any add-on's ImGui windows (its Addon Scale, the Addon View, /vana layout) without the add-on
+-- knowing. Ours can't be seen, so only the clicks would move away from the picture. So what counts is where the mouse is on
+-- the picture; the window only keeps the click from the game, and where it isn't, zones do.
+local turn, astray, right_on, taken, zones, was = 0, -9, -9, -9, {}, {}
+function L.turn() turn = turn + 1; zones, was = {}, zones end          -- (a new frame)
+local function within(r, mx, my) return mx >= r[1] and mx < r[1] + r[3] and my >= r[2] and my < r[2] + r[4] end
+-- item = ImGui says it's hovered; top = it lies over all the others (L.cover: its place, where the others hear nothing)
+function L.hovers(item, x, y, w, h, mx, my, top)
+    local r = { x, y, w, h }
+    if not within(r, mx, my) then if item then astray = turn end return false end
+    if not top and L.cover and within(L.cover, mx, my) then if item then right_on = turn end return false end
+    if item then right_on = turn; return true end
+    local ok, any = pcall(imgui.IsWindowHovered, 4)                     -- (4: any window at all)
+    if not ok then return false end
+    if any and turn - astray > 1 and not (top and turn - right_on <= 1) then return false end       -- (somebody else's lies over it)
+    if taken == turn and not top then return false end
+    taken = turn; zones[#zones + 1] = r
+    return true
+end
+function L.events()                                -- (a press on the picture, beside its window: not the game's)
+    vana.on('mouse', function (kind, x, y, _, blocked)
+        if blocked or not (kind == 1 or kind == 4 or kind == 10) then return end
+        for _, z in ipairs(was) do if within(z, x, y) then return true end end
+        for _, z in ipairs(zones) do if within(z, x, y) then return true end end
+    end)
+end
 function L.mouse(name, x, y, w, h)
+    local px, py = imgui.GetMousePos()             -- (asked outside the window: inside a scaled one it could be the window's own)
     imgui.SetNextWindowPos({ x, y }, 1); imgui.SetNextWindowSize({ w, h }, 1)
     imgui.PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 })
     local hover, click, wheel, mx, my, right = false, false, 0, 0, 0, false
     if imgui.Begin('Mistglass ' .. name, { true }, FLAGS) then
         imgui.InvisibleButton(name, { w, h })
-        hover = imgui.IsItemHovered()
+        hover = L.hovers(imgui.IsItemHovered(), x, y, w, h, px or -1, py or -1)
         click = hover and imgui.IsMouseClicked(0) or false        -- as the button goes down, not once it's let go
         right = hover and imgui.IsMouseClicked(1) or false
-        if hover or click then wheel = imgui.GetIO().MouseWheel or 0; mx, my = imgui.GetMousePos() end
+        if hover or click then wheel = imgui.GetIO().MouseWheel or 0; mx, my = px, py end
     end
     imgui.End(); imgui.PopStyleVar(1)
     return hover, click, wheel, mx, my, right

@@ -148,7 +148,7 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events()
+require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); L.events()
 vana.on('unload', function () pcall(HB.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
 vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
@@ -156,7 +156,7 @@ vana.on('present', function ()
     Y.fill(store.data)                        -- (another character's settings may just have been read)
     L.outline = store.data.outline
     K.use(store.data.skin)
-    L.pressing()
+    L.pressing(); L.turn(); if not (C.open[1] or Y.edit) then L.cover = nil end
     HB.data = store.data
     do                                        -- (its keys are the player's own again while anything can be typed or is in the way)
         local o, ok, io = store.data.hotbar, pcall(imgui.GetIO)
@@ -244,6 +244,7 @@ vana.on('present', function ()
         if not ok then store.data.menu.map = false; vana.log('mistglass map frame: ' .. tostring(bad)) end
     else
     if not Y.edit then pcall(PR.draw_name, dl, st, store.data.prestige) end
+    piece('hotbar', HB.draw_tray, dl, sw, sh)
     piece('map', M.draw, dl, sw, sh)
     piece('vitals', V.draw, dl, sw, sh)
     piece('gil', V.draw_gil, dl, sw, sh)

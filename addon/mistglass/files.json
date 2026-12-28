@@ -1,11 +1,8 @@
 {
-"version": "0.21.0",
+"version": "0.21.1",
 "notes": [
-"New settings window: `/mist` opens pages in a list on the left, with switches, sliders and pictures of the skins on the right. It wears the skin you picked. Type a word like \"timer\" in its search box and change what it finds right there. Every option from before is still there",
-"\"Move everything\" resizes too: drag a corner of a piece to make it bigger or smaller, or a side of a chat window for its width or height. A small bar has Undo, the grid, the size of everything and Done. The sliders and the mouse wheel still work",
-"New skin: FFXIV style. Slim glowing bars, wide numbers, job squares in the party list, a bronze minimap ring and dark windows with a thin gold edge. Your portrait stays. `/mist skin ffxiv`",
-"\"FFXIV layout\" puts every piece where FFXIV has it, and \"Back to my own layout\" brings yours back. Also `/mist layout ffxiv` and `/mist layout back`",
-"The hotbar has a decorated tray in every skin, for any number of bars and boxes. It can be turned off"
+"Fixed: parts of the settings window that couldn't be clicked, like the skins on the right, Home or Move everything. It happened when VanaCore had scaled or moved the add-on's windows. Clicks now land where you see the button, in every Mistglass window",
+"Fixed: the hotbar's decorated frame no longer lies over the pieces beside it"
 ],
 "files": {
 "CREDITS.md": [
@@ -18,7 +15,7 @@
 ],
 "README.md": [
 9556,
-"e5862f8427e52698742e7f003d8be7b4959cac80a849ca9450f13b75db3c8434"
+"4a9050a8487d0312413276eb7eb4ee2d015f0cac7c63a0807c6e17ef2bfc456e"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3005,8 +3002,8 @@
 "eb31d70c026be31ea95a1d198ee68a7394a36feffa57f0e67b09ad4a79c81f2b"
 ],
 "mist/config.lua": [
-42584,
-"816508530e6d83d3b15d8a0fc65aa6d385004e988ab4c1b672f01b03bd83515e"
+42667,
+"88b47559f48ae519b0bfff1655cf24214d07809037a092345e723718f037a6e6"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3037,8 +3034,8 @@
 "5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
 ],
 "mist/hotbar.lua": [
-28347,
-"7c3ac6bec0332f85fa770e45ece49b922009f73b451edd65f97bdd0ad1584e4f"
+28713,
+"15cb6f04d6780c7be596e84538e490038cab64c7bfbdc56f4b1459ea9b3a2372"
 ],
 "mist/hud.lua": [
 11212,
@@ -3049,12 +3046,12 @@
 "ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
-19808,
-"30110d0b4ee792ed39acef88655d49226e74f47505b057db65358f471ebe5d1f"
+20503,
+"ddcd6b899123f7bc28390abab1324f479a76ad57d2a48666b81a2c4be82e9279"
 ],
 "mist/lib.lua": [
-18676,
-"867d3fba7fe03b10a2bf152883cc08651d7ffecb9c879d11503eeca97c511763"
+20698,
+"718ef184a7f18d7a21275dd3b32ff2aa2898b97d3f184991edf6c3bde8a0dfe9"
 ],
 "mist/list.lua": [
 20821,
@@ -3073,8 +3070,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-25090,
-"6e5514d0ce87edea2f6534fec833286ed095ef02945a9a8300bdc18d4853336f"
+25211,
+"5aa103248fe0ed9cb40604551c280a414cba85a0b936a7dd08b77f685c067a3d"
 ],
 "mist/menu.lua": [
 23978,
@@ -3178,7 +3175,7 @@
 ],
 "mistglass.lua": [
 537,
-"dd471c9a258253b68c5c1d6ab50bd010a31a0d1db4f3f114395ce4cc49fc2408"
+"fc764c7fbc0e5b12c49cbcc6cbf07ee1292d77d9620a9e3e99fafdbe298d2418"
 ]
 }
 }

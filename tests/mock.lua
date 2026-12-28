@@ -24,10 +24,11 @@ function dl:AddTriangleFilled(a, b, c, col) out('TRI', a[1], a[2], b[1], b[2], c
 function dl:AddLine(a, b, c, w) local dx, dy = b[1] - a[1], b[2] - a[2]; local n = math.max(0.01, math.sqrt(dx * dx + dy * dy)); local ox, oy = -dy / n * (w or 1) / 2, dx / n * (w or 1) / 2; out('TRI', a[1] + ox, a[2] + oy, a[1] - ox, a[2] - oy, b[1] + ox, b[2] + oy, c); out('TRI', b[1] + ox, b[2] + oy, b[1] - ox, b[2] - oy, a[1] - ox, a[2] - oy, c) end
 UI = { press = {}, set = {}, drag = nil, wheel = 0, depth = 0, colors = 0, vars = 0 }
 local now_win
+SPOT, NEXT = {}, { 0, 0, 0, 0 }
 local imgui = { GetForegroundDrawList = function() return dl end,
-    Begin = function(n) UI.depth = UI.depth + 1; now_win = n; return true end, End = function() UI.depth = UI.depth - 1 end,
+    Begin = function(n) UI.depth = UI.depth + 1; now_win = n; SPOT[n] = { NEXT[1], NEXT[2], NEXT[3], NEXT[4] }; return true end, End = function() UI.depth = UI.depth - 1 end,
     BeginTabBar = function() return true end, EndTabBar = function() end, BeginTabItem = function() return true end, EndTabItem = function() end,
-    InvisibleButton = function() return UI.click ~= nil and now_win == UI.over end, GetMousePos = function() local c = UI.click or UI.mouse or { 0, 0 }; return c[1], c[2] end,
+    InvisibleButton = function() return UI.click ~= nil and now_win == UI.over end, GetMousePos = function() if UI.drag and not UI.mouse then local g = UI.drag; local r = SPOT['Mistglass move ' .. g[1]]; g.at = g.at or r and { r[1] + r[3] / 2, r[2] + r[4] / 2 } or { -1, -1 }; return g.at[1] + g[2], g.at[2] + g[3] end local r = UI.over and SPOT[UI.over]; local c = UI.click or UI.mouse or r and { r[1] + r[3] / 2, r[2] + r[4] / 2 } or { -1, -1 }; return c[1], c[2] end, IsWindowHovered = function(f) assert(f == 4); return UI.over ~= nil end,
     CollapsingHeader = function() return true end, IsItemActive = function() return now_win == 'Mistglass macro line' or UI.drag ~= nil and now_win == 'Mistglass move ' .. UI.drag[1] end,
     IsItemHovered = function() return now_win == UI.over end, IsMouseClicked = function(b) return UI.click ~= nil and (UI.button or 0) == (b or 0) end, IsMouseDown = function() return UI.down == true end, GetMouseDragDelta = function() if UI.drag then return UI.drag[2], UI.drag[3] end return 0, 0 end,
     GetIO = function() return { MouseWheel = UI.wheel } end, Button = function(l) return UI.press[l] end, BeginPopup = function() return UI.popup end,
@@ -40,7 +41,8 @@ local imgui = { GetForegroundDrawList = function() return dl end,
 for _, n in ipairs({ 'SetCursorScreenPos', 'SetNextWindowFocus', 'SetKeyboardFocusHere', 'PushItemWidth', 'PopItemWidth' }) do imgui[n] = function() end end
 imgui.InputText = function(_, b, _, flags) if UI.letter then b[1] = b[1] .. UI.letter; UI.letter = nil; return bit.band(flags, 64) == 0 end if UI.typed then b[1] = UI.typed; UI.typed = nil; return true end return false end
 package.loaded.imgui, package.loaded.d3d8, package.loaded.common = imgui, {}, true
-for _, n in ipairs({ 'SetNextWindowPos', 'SetNextWindowSize', 'SameLine', 'TextUnformatted', 'Separator', 'PushID', 'PopID', 'OpenPopup', 'EndPopup', 'CloseCurrentPopup' }) do imgui[n] = function() end end
+imgui.SetNextWindowPos = function(p) NEXT[1], NEXT[2] = p[1], p[2] end; imgui.SetNextWindowSize = function(p) NEXT[3], NEXT[4] = p[1], p[2] end
+for _, n in ipairs({ 'SameLine', 'TextUnformatted', 'Separator', 'PushID', 'PopID', 'OpenPopup', 'EndPopup', 'CloseCurrentPopup' }) do imgui[n] = function() end end
 ImGuiStyleVar_WindowPadding, ImGuiStyleVar_WindowRounding, ImGuiStyleVar_FrameRounding = 2, 3, 12
 local V, store, saves = {}, nil, 0
 -- the settings window: open a page, then press something on it by its id (at = how far along a slider)
@@ -650,7 +652,7 @@ cmd({ command = '/mist edit' }); for i = 1, 60 do hear(28, 'Battle line ' .. i .
 hear(9, ('x'):rep(700)); hear(9, ('\227\129\130'):rep(300)); frame()
 UI.over, UI.wheel = 'Mistglass chat', 1; for i = 1, 200 do frame() end; assert(T.scroll > 20 and T.scroll < 400, 'scrolling stops at the oldest line: ' .. T.scroll)
 UI.wheel = -1; for i = 1, 200 do frame() end; assert(T.scroll == 0); UI.wheel = 0
-local cx, cy = Y.box(D, 'chat', 1920, 1080); UI.click = { cx + 44 + 110 * 4 + 20, cy + 10 }; frame(); assert(T.tab == 5, 'clicking a tab'); UI.click, UI.over = nil, nil
+require('mist.config').open[1] = false; frame(); local cx, cy = Y.box(D, 'chat', 1920, 1080); UI.click = { cx + 44 + 110 * 4 + 20, cy + 10 }; frame(); assert(T.tab == 5, 'clicking a tab'); UI.click, UI.over = nil, nil
 T.tab = 1; TYPED = ('long '):rep(60); frame(); TYPED = nil; cmd({ command = '/mist edit' }); frame()
 D.version, D.outline, D.party.icons = nil, 0.62, 9; frame(); assert(D.outline == 1 and D.party.icons == 6, 'old settings moved to the new look')
 UI.over, UI.wheel = 'Mistglass move map', 1; frame(); UI.over, UI.wheel = nil, 0; assert(math.abs(D.map.scale - 1.05) < 0.001, 'wheel')
@@ -1979,5 +1981,46 @@ do -- the settings window
     local sn = d.snap; PRESS('bar.snap', frame); assert(d.snap == not sn); PRESS('bar.done', frame); assert(not Y2.edit and CF.open[1]); PRESS('close', frame); assert(not CF.open[1]); cmd('/mist'); frame(); assert(CF.open[1]); cmd('/mist'); frame(); assert(not CF.open[1])
     cmd('/mist edit'); frame(); assert(Y2.edit and not CF.open[1]); PRESS('bar.done', frame); assert(not Y2.edit and not CF.open[1], 'back to the game'); cmd('/mist edit'); cmd('/mist'); frame(); assert(not Y2.edit and CF.open[1]); cmd('/mist')
     assert(UI.depth == 0 and UI.colors == 0 and UI.vars == 0 and told == 0); vana.log, CF.check, F2.add = vlog, chk, add; RDX.find = find0; cmd('/mist reset'); frame()
+end
+do -- VanaCore's Addon Scale, or our windows moved in its layout: the clicks stay on the picture (as a player had it: the right side, Home and Skins were dead)
+    local CF, P, L, Y2 = require('mist.config'), require('mist.panel'), require('mist.lib'), require('mist.layout'); local function cmd(c) for _, f in ipairs(h.command) do f({ command = c }) end end
+    local win, set = nil, { over = imgui.IsItemHovered, any = imgui.IsWindowHovered, btn = imgui.InvisibleButton, act = imgui.IsItemActive, beg = imgui.Begin, clk = imgui.IsMouseClicked, pos = imgui.GetMousePos }
+    local M, scale, dx, dy, foreign = { -1, -1 }, 1, 0, 0, nil; local order, rects, down, clicked, active = {}, {}, false, false, nil; local start
+    local TOP = { ['Mistglass settings'] = 1, ['Mistglass moving'] = 1 }
+    local function hot()                                           -- the window ImGui finds under the mouse: ours where the player's layout put them
+        if foreign and M[1] >= foreign[1] and M[1] < foreign[1] + foreign[3] and M[2] >= foreign[2] and M[2] < foreign[2] + foreign[4] then return 'foreign' end
+        local best; for n, r in pairs(rects) do if M[1] >= r[1] and M[1] < r[1] + r[3] and M[2] >= r[2] and M[2] < r[2] + r[4] and (not best or TOP[n]) then best = n end end return best end
+    imgui.Begin = function(n) win = n; order[n] = { NEXT[1] + dx, NEXT[2] + dy, NEXT[3] * scale, NEXT[4] * scale }; return set.beg(n) end
+    imgui.IsItemHovered = function() return HOT == win end; imgui.IsWindowHovered = function() return HOT ~= nil end; imgui.IsMouseClicked = function(b) return clicked and (b or 0) == 0 end
+    imgui.IsMouseDown = function() return down end; imgui.GetMousePos = function() return M[1], M[2] end; imgui.GetMouseDragDelta = function() if start then return M[1] - start[1], M[2] - start[2] end return 0, 0 end; imgui.IsItemActive = function() return active == win end
+    local function go() rects, order = order, {}; HOT = hot(); if clicked then active, start = HOT, { M[1], M[2] } end; if not down then active, start = nil, nil end; frame() end
+    local game; local function press(x, y) M = { x, y }; go(); go(); local taken = HOT ~= nil; for _, f in ipairs(h.mouse or {}) do taken = f(1, x, y, 0, HOT ~= nil, 0) or taken end; game = not taken; clicked, down = true, true; go(); clicked = false end
+    local function lift() down = false; go() end
+    local function at(id) local r = P.hits[id]; return r[1] + r[3] / 2, r[2] + r[4] / 2 end
+    cmd('/mist reset'); local d = store.data; d.hotbar.on = false
+    for _, id in ipairs(Y2.order) do if id ~= 'map' and id ~= 'chat' and id ~= 'party' then d[id].scale = 0.4; Y2.place(d, id, 0, 0, 1920, 1080) end end; Y2.place(d, 'party', 0, 300, 1920, 1080)
+    for _, v in ipairs({ { 1, 0, 0 }, { 0.7, 0, 0 }, { 0.5, 200, 90 }, { 1, -170, 175 }, { 1.4, 60, -200 }, { 1, 3000, 3000 } }) do scale, dx, dy = v[1], v[2], v[3]; local say = table.concat(v, ' ')
+        d.skin = 'glass'; CF.open[1], CF.at = true, nil; CF.go('home'); go(); go()
+        for _, id in ipairs({ 'parchment', 'xiv', 'wyrm', 'glass' }) do press(at('skin.' .. id)); lift(); assert(d.skin == id, id .. ' with ' .. say); assert(not game, 'the game hears nothing of it') end
+        press(at('page.layout')); lift(); assert(CF.page == 'layout'); for _, p in ipairs({ 'skins', 'home', 'updates' }) do press(at('page.' .. p)); lift(); assert(CF.page == p, p .. ' with ' .. say) end
+        press(at('page.party')); lift(); local r = P.hits['party.scale']; press(r[1] + r[3] / 2, r[2] + r[4] / 2); M = { 5, 5 }; go(); lift(); assert(d.party.scale == 0.4, 'slider with ' .. say); d.party.scale = 1
+        press(at('move')); lift(); assert(Y2.edit, 'move with ' .. say); local x, y, w, hh = Y2.box(d, 'map', 1920, 1080); d.snap = false
+        press(x + w / 2, y + 40); M = { x + w / 2 - 300, y + 440 }; go(); go(); lift(); local x2, y2, w2 = Y2.box(d, 'map', 1920, 1080); assert(math.abs(x2 - x + 300) < 2 and math.abs(y2 - y - 400) < 2 and w2 == w, 'moved with ' .. say .. ': ' .. x2 - x .. ' ' .. y2 - y)
+        press(x2 + w - 4, y2 + hh - 4); M = { x2 + w + 60, y2 + hh + 80 }; go(); go(); lift(); local _, _, w3 = Y2.box(d, 'map', 1920, 1080); assert(w3 > w + 40, 'resized with ' .. say)
+        Y2.reset(d, 'map'); go(); press(at('bar.done')); lift(); assert(not Y2.edit and CF.open[1]); press(at('close')); lift(); assert(not CF.open[1]); go(); go()
+        local cx, cy, cw, ch, ck = Y2.box(d, 'chat', 1920, 1080); require('mist.chat').tab = 1; press(cx + (20 + 110 * 4 + 20 + 24) * ck, cy + 10 * ck); lift(); assert(require('mist.chat').tab == 5, 'a chat tab with ' .. say)
+        press(960, 500); assert(game or HOT, 'a click beside everything is the game\'s'); lift() end
+    -- somebody else's window over ours keeps its clicks; the menu over the chat keeps its own
+    scale, dx, dy = 1, 0, 0; CF.open[1] = true; CF.go('home'); d.skin = 'glass'; go(); go(); local x, y = at('skin.xiv'); foreign = { x - 50, y - 50, 100, 100 }; press(x, y); lift(); assert(d.skin == 'glass', 'not through another window'); foreign = nil
+    local C2 = require('mist.chat'); C2.tab = 1; CF.at = { 0, 220 }; Y2.place(d, 'chat', 200, 500, 1920, 1080); go(); local cx, cy, cw, ch, ck = Y2.box(d, 'chat', 1920, 1080); press(cx + (20 + 110 * 4 + 20 + 24) * ck, cy + 10 * ck); lift(); assert(C2.tab == 1, 'the chat under the menu hears nothing')
+    imgui.IsItemHovered, imgui.IsWindowHovered, imgui.InvisibleButton, imgui.IsItemActive, imgui.Begin, imgui.IsMouseClicked, imgui.GetMousePos = set.over, set.any, set.btn, set.act, set.beg, set.clk, set.pos
+    imgui.IsMouseDown = function() return UI.down == true end; imgui.GetMouseDragDelta = function() if UI.drag then return UI.drag[2], UI.drag[3] end return 0, 0 end; CF.at, CF.open[1] = nil, false; frame()
+    -- the hotbar's frame lies under every other piece, its boxes where they were; a piece that is hidden behind the macro bar takes its frame along
+    cmd('/mist reset'); d = store.data; d.hotbar.on = true; WIN = {}; frame(); require('mist.macros').bar_up = nil
+    for _, id in ipairs(require('mist.skins').order) do d.skin = id; frame(); local ai, n, tray, other, slot, seen = dl.AddImage, 0, nil, nil, nil, {}
+        dl.AddImage = function(self, t, ...) n = n + 1; local p = tostring(t):gsub('\\', '/'); seen[#seen + 1] = p:match('[^/]+$'); if p:find('tray%.png') then tray = tray or n elseif p:find('slot%.png') then slot = slot or n elseif not p:find('tray_side') then other = other or n end; return ai(self, t, ...) end
+        frame(); dl.AddImage = ai
+        if id ~= 'xiv' then assert(tray and other and slot and tray < other and tray < slot, id .. ': the frame is drawn first ' .. table.concat(seen, ' ', 1, 6)) else assert(not tray and slot) end end
+    cmd('/mist reset'); frame()
 end
 io.stderr:write('ALL TESTS PASSED\n')

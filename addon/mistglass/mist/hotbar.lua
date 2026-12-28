@@ -297,15 +297,25 @@ local function box(dl, i, x, y, z, k, o, now, lit, ghost)
     if keyed then L.text(dl, keyed, x + 6 * k, y + 3 * k, 17 * k, B.taken[i] and L.GREY or L.xiv and L.WHITE or L.GOLD, 0, true, s and 1 or 0.6) end
     if on then for g = 0, 1 do dl:AddRect({ x + g, y + g }, { x + z - g, y + z - g }, L.rgba(1, 0.86, 0.45, 0.95), 6 * k) end end
 end
+local function inside(x, y, k, o, w, h)              -- (the tray's rim stays on the screen)
+    local q = o.tray and L.tray_of()
+    if q then
+        local s, sw, sh = 62 * k / q.each, vana.ui.screen()
+        x = math.max(q.edge[1] * s, math.min(sw - w - q.edge[1] * s, x)); y = math.max(q.edge[2] * s, math.min(sh - h - q.edge[3] * s, y))
+    end
+    return x, y, q
+end
+-- the tray alone, before every other piece: its rim is wider than the boxes, and must not lie over what is beside them
+function B.draw_tray(dl, x, y, k, st, o, w, h, editing)
+    local q
+    x, y, q = inside(x, y, k, o, w, h)
+    if q and (editing or os.clock() - (X.bar_up or -9) >= 0.1) then L.tray(dl, x, y, w, h, k) end
+end
 function B.draw(dl, x, y, k, st, o, w, h, editing)
     B.st = st
     local now = os.clock()
     look(st, now)
-    local q = o.tray and L.tray_of()
-    if q then                                       -- (its rim stays on the screen)
-        local s, sw, sh = 62 * k / q.each, vana.ui.screen()
-        x = math.max(q.edge[1] * s, math.min(sw - w - q.edge[1] * s, x)); y = math.max(q.edge[2] * s, math.min(sh - h - q.edge[3] * s, y))
-    end
+    x, y = inside(x, y, k, o, w, h)
     B.at, B.hot = { x = x, y = y, w = w, h = h, k = k }, nil
     if now - (X.bar_up or -9) < 0.1 and not editing then shut(); return end           -- (the game's macro bar comes up in this place)
     local z, gap = B.BOX * k, 4 * k
@@ -316,7 +326,6 @@ function B.draw(dl, x, y, k, st, o, w, h, editing)
     local g = B.grab
     if g then mx, my = imgui.GetMousePos() end
     local over
-    if q then L.tray(dl, x, y, w, h, k) end
     for i = 1, o.bars * B.EACH do
         local bx, by = where(i)
         if (hover or g) and mx >= bx and mx < bx + z and my >= by and my < by + z then over = i end
