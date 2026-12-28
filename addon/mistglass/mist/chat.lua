@@ -170,27 +170,30 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full, v)
     -- glass
     local py = y + th * 0.86
     local ph = y + h - py
-    if a > 0.5 then L.a = base * a * o.glass; L.shadow(dl, x, py, w, ph, k) end
+    local ty, foot = y, y + h                                        -- where the tabs are, and where the window ends
+    if L.xiv then py, ph, ty, foot = y, h - th - (o.tabs and 4 * k or 0), y + h - th, y + h - th - (o.tabs and 4 * k or 0) end      -- (that style has them under it)
+    if a > 0.5 then L.a = base * a * o.glass; if not L.xiv then L.shadow(dl, x, py, w, ph, k) end end
     L.a = base * a
-    if o.trim then L.frame(dl, 'glass/frame', x - 4 * k, py - 4 * k, w + 8 * k, ph + 8 * k, 0.155, 0.16, 46 * k, 0.078, o.glass)
+    if L.xiv then for i = 0, 3 do local g = (3 - i) * 3 * k; dl:AddRectFilled({ x - g, py - g }, { x + w + g, py + ph + g }, L.rgba(0.07, 0.07, 0.07, (i == 3 and 0.52 or 0.10) * o.glass), 6 * k + g) end
+    elseif o.trim then L.frame(dl, 'glass/frame', x - 4 * k, py - 4 * k, w + 8 * k, ph + 8 * k, 0.155, 0.16, 46 * k, 0.078, o.glass)
     else L.panel(dl, 'glass/panel', x, py, w, ph, 0.032, 0.08, 20 * k, o.glass) end
     if picked then                                                   -- it has the keys: a gold edge that breathes
         local g = 0.78 + 0.22 * math.sin(now * 5)
-        for i = 0, 3 do dl:AddRect({ x - (5 + i) * k, py - (5 + i) * k }, { x + w + (5 + i) * k, y + h + (5 + i) * k }, L.rgba(1, 0.86, 0.45, g * (i == 0 and 1 or 0.55 - i * 0.13)), 8 * k) end
+        for i = 0, 3 do dl:AddRect({ x - (5 + i) * k, py - (5 + i) * k }, { x + w + (5 + i) * k, foot + (5 + i) * k }, L.rgba(1, 0.86, 0.45, g * (i == 0 and 1 or 0.55 - i * 0.13)), 8 * k) end
     end
     -- tabs
     if o.tabs and two then
         local name = C.name2(o)
         local tw = math.min(w - 88 * k, math.max(112 * k, L.width(name, 21 * k) + 40 * k))
-        L.image(dl, 'glass/tab_on', x + 44 * k, y, tw, th)
-        L.text(dl, name, x + 44 * k + tw / 2, y + 4 * k, 21 * k, L.WHITE, 0.5)
+        L.image(dl, 'glass/tab_on', x + 44 * k, ty, tw, th)
+        L.text(dl, name, x + 44 * k + tw / 2, ty + 4 * k, 21 * k, L.WHITE, 0.5)
     elseif o.tabs then
         local tw = math.min(112 * k, (w - 88 * k) / #C.TABS)
         for i, t in ipairs(C.TABS) do
             local tx = x + 44 * k + (i - 1) * tw
-            if click and my < py and mx >= tx and mx < tx + tw then v.tab, v.scroll = i, 0; tab = C.TABS[i][1] end
+            if click and my >= ty and my < ty + th * 0.86 and mx >= tx and mx < tx + tw then v.tab, v.scroll = i, 0; tab = C.TABS[i][1] end
             local on = v.tab == i
-            L.image(dl, on and 'glass/tab_on' or 'glass/tab_off', tx, y + (on and 0 or 3 * k), tw - 4 * k, th)
+            L.image(dl, on and 'glass/tab_on' or 'glass/tab_off', tx, ty + (on and 0 or (L.xiv and 0 or 3) * k), tw - (L.xiv and 0 or 4) * k, th)
             local fresh = false
             if on then v.new[i] = C.seen else
                 for j = #C.lines, 1, -1 do
@@ -198,12 +201,12 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full, v)
                     if i > 1 and C.lines[j].kind ~= 'battle' and C.lines[j].kind ~= 'exp' and o[t[1] .. '_' .. C.lines[j].kind] then fresh = true; break end
                 end
             end
-            L.text(dl, t[2], tx + (tw - 4 * k) / 2, y + (on and 4 or 7) * k, 21 * k, fresh and L.GOLD or on and L.WHITE or L.SOFT, 0.5)
+            L.text(dl, t[2], tx + (tw - 4 * k) / 2, ty + ((on or L.xiv) and 4 or 7) * k, 21 * k, fresh and L.GOLD or on and L.WHITE or L.SOFT, 0.5)
         end
     end
     -- lines, newest at the bottom
     local size = o.size * k
-    local lh, bottom, top = size * 1.12, y + h - 24 * k, py + 22 * k
+    local lh, bottom, top = size * 1.12, foot - (L.xiv and 12 or 24) * k, py + (L.xiv and 10 or 22) * k
     if typing or picked then bottom = bottom - 38 * k end
     local fit = math.max(1, math.floor((bottom - top) / lh))
     local width, skip, drawn = w - pad * 2 - 14 * k, v.scroll, 0
@@ -244,7 +247,7 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full, v)
         if click and my > bottom - 34 * k and mx > ax - 14 * k then v.scroll = 0 end
     end
     if picked and not typing then                                    -- what the keys do now
-        local iy = y + h - 58 * k
+        local iy = foot - (L.xiv and 46 or 58) * k
         L.three(dl, 'glass/select', x + 12 * k, iy - 1 * k, w - 24 * k, 38 * k, 0.11, 1.38, 0.95)
         local says, z = 'Confirm: open in full    Up / Down: scroll    Left / Right: tab', 22 * k
         while z > 12 * k and L.width(says, z) > w - 90 * k do z = z - k end
@@ -252,7 +255,7 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full, v)
     end
     -- what you're typing
     if typing then
-        local iy = y + h - 58 * k
+        local iy = foot - (L.xiv and 46 or 58) * k
         L.panel(dl, 'glass/input', x + 16 * k, iy, w - 32 * k, 36 * k, 0.03, 0.4, 12 * k)
         local ok, s = pcall(vana.encoding.from_shift_jis, typed or '')
         s = (ok and s or typed or ''):gsub('[%z\1-\31]', '')

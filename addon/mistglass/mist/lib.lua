@@ -279,13 +279,14 @@ end
 
 local font = {}
 function L.fonts()
-    for k, f in pairs({ text = 'MistglassSans-Medium.ttf', bold = 'MistglassSans-Bold.ttf' }) do
+    for k, f in pairs({ text = 'MistglassSans-Medium.ttf', bold = 'MistglassSans-Bold.ttf', wide = 'MistglassWide-Medium.ttf' }) do
         local ok, r = pcall(imgui.AddFontFromFileTTF, root .. 'fonts\\' .. f, 24)
         font[k] = ok and r or nil
     end
 end
+local function face(bold) return font[bold == 'wide' and 'wide' or bold and 'bold' or 'text'] or font.text end      -- ('wide' = numbers and capitals of the FFXIV-style skin)
 function L.width(s, size, bold)
-    local f = font[bold and 'bold' or 'text'] or font.text
+    local f = face(bold)
     local pushed = f and pcall(imgui.PushFont, f, size)
     local w = imgui.CalcTextSize(s)
     if pushed then imgui.PopFont() end
@@ -302,7 +303,7 @@ local EDGE = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 }, { 0, -1.3 }, { 0, 1.3
 local GLOW = { { -2.3, 0 }, { 2.3, 0 }, { 0, -2.3 }, { 0, 2.6 } }
 function L.text(dl, s, x, y, size, col, align, bold, a, light)
     s = tostring(s)
-    local f = font[bold and 'bold' or 'text'] or font.text
+    local f = face(bold)
     local pushed = f and pcall(imgui.PushFont, f, size)
     local w = imgui.CalcTextSize(s)
     x = math.floor(x - w * (align or 0) + 0.5); y = math.floor(y + 0.5)

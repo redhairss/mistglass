@@ -2,9 +2,9 @@
 -- What a skin has no picture of stays the blue glass's own.
 local L = require('mist.lib')
 local K = { id = 'glass' }
-K.order = { 'glass', 'dynamis', 'bastok', 'shadow', 'parchment', 'wyrm', 'sky', 'cathedral', 'startree' }
+K.order = { 'glass', 'dynamis', 'bastok', 'shadow', 'parchment', 'wyrm', 'sky', 'cathedral', 'startree', 'xiv' }
 K.names = { glass = 'Blue glass', dynamis = 'Dynamis', bastok = 'Bastok', shadow = 'Shadow Lord', parchment = 'Old Parchment',
-    wyrm = 'Wyrmking', sky = 'Sky Temple', cathedral = 'Sunken Cathedral', startree = 'Star Tree' }
+    wyrm = 'Wyrmking', sky = 'Sky Temple', cathedral = 'Sunken Cathedral', startree = 'Star Tree', xiv = 'FFXIV style' }
 local SHAPES = require('mist.fancy')       -- the painted ones, whose pictures have shapes of their own
 -- words (white, soft, gold), their edge and glow; well = a box to type or choose in, on = the one that's on, row = a faint row
 local LOOK = {
@@ -16,6 +16,7 @@ local LOOK = {
     wyrm      = { { 1.0, 0.97, 0.93 }, { 0.87, 0.81, 0.75 }, { 1.0, 0.80, 0.42 }, edge = { 0.05, 0.03, 0.03 }, glow = { 0.30, 0.10, 0.02 }, well = { 0.03, 0.03, 0.05 }, on = { 0.62, 0.24, 0.06 } },
     sky       = { { 1.0, 0.99, 0.95 }, { 0.84, 0.90, 0.92 }, { 1.0, 0.87, 0.52 }, edge = { 0.02, 0.07, 0.11 }, glow = { 0.05, 0.28, 0.36 }, well = { 0.02, 0.07, 0.11 }, on = { 0.10, 0.48, 0.56 } },
     cathedral = { { 0.98, 0.97, 1.0 }, { 0.83, 0.82, 0.88 }, { 1.0, 0.84, 0.48 }, edge = { 0.04, 0.03, 0.06 }, glow = { 0.10, 0.12, 0.38 }, well = { 0.03, 0.03, 0.05 }, on = { 0.16, 0.30, 0.68 } },
+    xiv       = { { 0.97, 0.98, 0.98 }, { 0.80, 0.83, 0.85 }, { 0.96, 0.87, 0.62 }, edge = { 0.04, 0.05, 0.07 }, glow = { 0.05, 0.17, 0.34 }, well = { 0.05, 0.05, 0.05 }, on = { 0.50, 0.38, 0.15 }, slot = { 0.10, 0.10, 0.11 } },
     startree  = { { 0.98, 1.0, 0.94 }, { 0.80, 0.90, 0.78 }, { 1.0, 0.88, 0.48 }, edge = { 0.02, 0.06, 0.04 }, glow = { 0.04, 0.24, 0.16 }, well = { 0.02, 0.05, 0.04 }, on = { 0.12, 0.46, 0.32 } },
 }
 -- on paper, words are ink: which of a light skin's pictures are paper, and which are not (what isn't here changes nothing)
@@ -64,7 +65,13 @@ function K.use(id)
     L.edge, L.glow, L.skin = l.edge, l.glow, id ~= 'glass' and id or nil
     L.laid, L.paper, L.ink = l.ink and laid or nil, l.ink and paper or nil, l.ink and K.ink or nil
     L.fancy = SHAPES[id]
+    L.xiv = id == 'xiv' and require('mist.xiv') or nil          -- (this one draws some pieces its own way)
     L.reskin()
+end
+-- the skin's own colour, that much brighter: switches, sliders and thin edges
+function L.tone(f)
+    local c = LOOK[K.id].on
+    return { math.min(1, c[1] * f), math.min(1, c[2] * f), math.min(1, c[3] * f) }
 end
 -- a box to type or choose in; on = the one that's chosen, a = how strong
 function L.well(dl, x, y, w, h, on, a, r)
@@ -72,6 +79,29 @@ function L.well(dl, x, y, w, h, on, a, r)
     local c = on and l.on or l.well
     if l.ink then a = on and 0.62 or a * 0.45; lay(x, y, w, h, true) end
     dl:AddRectFilled({ x, y }, { x + w, y + h }, L.rgba(c[1], c[2], c[3], a), r)
+end
+-- the hotbar's tray round its boxes (x, y, w, h = the boxes' own place), and one box
+local TRAYS = require('mist.trays')
+function L.tray_of() return TRAYS[K.id] end
+function L.tray(dl, x, y, w, h, k)
+    local q = TRAYS[K.id]
+    if not q then return end
+    local s = 62 * k / q.each
+    L.shape(dl, 'glass/tray', q, x, y, w, h, s)
+    local j, t = q.side, q.side and h > 80 * k and L.get('glass/tray_side')
+    if t then
+        local jw, jh, out = j[1] * s, j[2] * s, (q.box[1] - j[3]) * s
+        local jy, c = y + h / 2 - jh / 2, L.rgba(1, 1, 1)
+        dl:AddImage(t.ptr, { x - out, jy }, { x - out + jw, jy + jh }, { 0, 0 }, { 1, 1 }, c)
+        dl:AddImage(t.ptr, { x + w + out - jw, jy }, { x + w + out, jy + jh }, { 1, 0 }, { 0, 1 }, c)
+    end
+end
+-- (always dark inside, on paper and marble too: the icons and the light words on it are made for that)
+function L.slot(dl, x, y, z, filled, k)
+    local l = LOOK[K.id]
+    local c = l.slot or l.edge
+    if l.ink then lay(x, y, z, z, false) end
+    dl:AddRectFilled({ x + 2 * k, y + 2 * k }, { x + z - 2 * k, y + z - 2 * k }, L.rgba(c[1], c[2], c[3], filled and 0.86 or 0.55), 5 * k)
 end
 -- a skin by the word typed for it
 function K.find(s)

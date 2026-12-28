@@ -52,6 +52,7 @@ function H.party(dl, bx, by, k, st, opt)
     if boss == 0 then boss = p.leader end
     local rows = {}
     for i = 1, 6 do if p.members[i] and p.members[i].active then rows[#rows + 1] = p.members[i] end end
+    if L.xiv then return L.xiv.party(dl, bx, by, k, st, opt, rows, boss, H) end
     local w, rh, now = 792 * k, 48 * k, os.clock()
     local pad = 24 * k
     local x, y = bx + 14 * k, by + pad + (opt.grow_up and (6 - #rows) * rh or 0)
@@ -121,6 +122,7 @@ local ghost = {}
 function H.target(dl, bx, by, k, st, opt)
     local t, e = st.target, st.entity
     if not (t and t.active and e) then return end
+    if L.xiv then return L.xiv.target(dl, bx, by, k, st, opt) end
     local w, cx = 472 * k, bx + 236 * k
     local foe, p = e.is_monster, e.hpp or 0
     L.image(dl, 'glass/shade', bx - 30 * k, by - 14 * k, w + 60 * k, 104 * k, 0.8)

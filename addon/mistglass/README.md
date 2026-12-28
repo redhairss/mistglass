@@ -4,9 +4,12 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 
 ## What it does
 
-- **Skins**: blue glass, Dynamis, Bastok, Shadow Lord, Old Parchment, and four painted ones: Wyrmking, Sky Temple, Sunken Cathedral and Star Tree. Pick one at the top of `/mist`, or type `/mist skin` and its name.
+- **Skins**: blue glass, Dynamis, Bastok, Shadow Lord, Old Parchment, FFXIV style, and four painted ones: Wyrmking, Sky Temple, Sunken Cathedral and Star Tree. Pick one on the first page of `/mist`, or type `/mist skin` and its name.
+- **FFXIV layout**: one button puts every piece where FFXIV has it, and another brings your own layout back (`/mist` > Layout). It goes with the FFXIV style skin and works with the others too.
+- **Settings**: `/mist` opens a window with a page for each part of the screen and a search box. It wears the skin you picked.
+- **Move and resize**: `/mist edit`, then drag a piece to move it or one of its corners to resize it. A chat window can also be pulled wider or taller by its sides. Undo puts it all back.
 - **HUD**: party list, target, status icons with timers, minimap, chat with tabs, cast bar, XP bar, macro bar, cooldowns, skillchains, monster info, damage, enmity, a radio, and your portrait.
-- **Portrait**: you, in the corner: picture, name, jobs, HP, MP, TP and gil. Pick one of eight portraits or use any picture of your own (`/mist` > Portrait). Your picture stays on your computer.
+- **Portrait**: you, in the corner: picture, name, jobs, HP, MP and TP. The picture can be hidden, which leaves slim bars. Pick one of eight portraits or use any picture of your own (`/mist` > You). Your picture stays on your computer.
 - **Cooldowns**: every ability and spell you've used that isn't ready yet, soonest first, with its time left. Trusts can be shown too.
 - **Skillchains**: while one is open on your target, a timer, your weapon skills that continue it and what they make, and the elements to burst with.
 - **Monster info**: your target's level, whether it attacks and how it notices you, what it's weak to, what it resists and what never works on it. The data is read from the [MobDB](https://github.com/ThornyFFXI/mobdb) add-on's folder (by Thorny, MIT): keep that folder, but the add-on itself can be off.
@@ -16,8 +19,9 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Radio**: shuffles the VanaSync albums that come with XI: Forever Offline, and your own MP3s, inside the game. The game's own music is silent while it plays. `/mist radio play`, `pause`, `next` or `back`.
 - **Loot**: items, gil and key items you get, shown for a few seconds in the lower middle of the screen. What your party gets can be shown too. On a server with the Boss Rush add-on, the Relic Marks you earn show here, and a banner adds them up when the run ends.
 - **Second chat window**: off until you ask for it. `/mist split battle` puts battle lines in a window of their own; it also takes `linkshell`, `party` and `tells`, and `/mist` lets you pick any mix.
-- **Hotbar**: for keyboard and mouse. Right click a box to put a spell, ability, item, macro or command on it, then click it or press its key (1 to =). It shows cooldowns, what you're out of MP or TP for, and how many of an item you have. Drag a box onto another to swap them. Each job has its own. `/mist hotbar` turns it off.
+- **Hotbar**: for keyboard and mouse. Right click a box to put a spell, ability, item, macro or command on it, then click it or press its key (1 to =). It shows cooldowns, what you're out of MP or TP for, and how many of an item you have. Drag a box onto another to swap them. Each job has its own, and every skin has its own frame around it. `/mist hotbar` turns it off.
 - **Bag space**: how full your inventory is, as a number and a square for each place. Yellow when it's nearly full, red when it is. The Mog Satchel, Sack and Case can be counted too. `/mist bag` turns it off.
+- **Gil**: under your portrait until you move it. `/mist gil` turns it off.
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. Drag to turn, wheel to zoom.
 - **Minimap**: your game's own maps, map packs like Remapster included, in a slim ring. Mistglass's engraved maps are a switch away.
@@ -36,7 +40,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.20.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
+1. Download `mistglass-0.21.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -48,7 +52,7 @@ To load it every time, close the launcher, open `config.json` in the XI: Forever
 
 ## Updates
 
-From 0.8.0 on, Mistglass looks for a new version on GitHub when it loads, and shows a small window if there is one. Nothing is installed until you click **Update now** (or type `/mist update`). It fetches only the files that changed, and your settings stay. You can turn this off under `/mist` > General.
+From 0.8.0 on, Mistglass looks for a new version on GitHub when it loads, and shows a small window if there is one. Nothing is installed until you click **Update now** (or type `/mist update`). It fetches only the files that changed, and your settings stay. You can turn this off under `/mist` > Updates.
 
 Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` folder over the old one.
 
@@ -57,8 +61,10 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | | |
 |---|---|
 | `/mist` | Settings |
-| `/mist edit` | Move pieces by dragging, resize them with the wheel |
-| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `help`, `macros`) |
+| `/mist edit` | Move pieces by dragging, resize them by their corners or with the wheel |
+| `/mist skin ffxiv` | Change the skin (also `glass`, `dynamis`, `bastok`, `shadow`, `parchment`, `wyrmking`, `sky`, `cathedral`, `startree`) |
+| `/mist layout ffxiv` | Every piece where FFXIV has it; `/mist layout back` brings your own layout back |
+| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `gil`, `help`, `macros`) |
 | `/mist split battle` | A second chat window for battle lines (also `linkshell`, `party`, `tells`); `/mist split off` puts it away |
 | `/mist dps reset` | Start the damage count over |
 | `/mist prestige` | The prestige page (on a server with the Prestige add-on) |
@@ -69,12 +75,12 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 
 ## Good to know
 
-- The auction house opens in one window when you talk to a counter, or with `/mist ah`: search by name, stock, past prices, bidding, selling and your listings. The idea is from CatsEyeXI's auction house add-on by Carver; the code here is its own. The game's own is one switch away under `/mist` > Command menu.
+- The auction house opens in one window when you talk to a counter, or with `/mist ah`: search by name, stock, past prices, bidding, selling and your listings. The idea is from CatsEyeXI's auction house add-on by Carver; the code here is its own. The game's own is one switch away under `/mist` > Menus and shops.
 - On a server with the Prestige add-on: stars by your name for the jobs you've prestiged, and a page of every job's rank, bonus and capstone with `/mist prestige`. Its idea is from CatsEyeXI's prestige stars.
 - On an XI: Forever Offline server: a squad page with `/mist squad`, or Squad in the main menu. Call and dismiss squad mates, see their levels, EXP, stats and spells, change or lock their gear, switch, make and edit their gambits (one mate's or everyone's at once), and spend a recruited mate's merit points while it's with you.
 - These stay the game's own: the equipment set editor and typing a delivery's recipient. The big maps are your own, in a glass frame.
 - The gardening and furniture layout menus are drawn from the game's own menu files and haven't been tried in the game yet.
-- Shops, trades, delivery and NPC choices can be given back to the game under `/mist` > Command menu.
+- Shops, trades, delivery and NPC choices can be given back to the game under `/mist` > Menus and shops.
 - If a window can't be drawn, it goes back to the game's own by itself.
 - The Magic and Abilities lists don't follow an order you set with the game's Rearrange. Blue Magic lists the spells you know, not the ones you have set.
 - Your settings and macro backups are in `VanaCore\settings\addons\mistglass`.

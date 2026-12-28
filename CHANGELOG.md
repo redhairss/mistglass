@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.21.0 (28 December 2026)
+
+- New settings window: `/mist` opens pages in a list on the left, with switches, sliders and pictures of the skins on the right. It wears the skin you picked. Type a word like "timer" in its search box and change what it finds right there. Every option from before is still there
+- "Move everything" resizes too: drag a corner of a piece to make it bigger or smaller, or a side of a chat window for its width or height. A small bar has Undo, the grid, the size of everything and Done. The sliders and the mouse wheel still work
+- New skin: FFXIV style. Slim glowing bars, wide numbers, job squares in the party list, a bronze minimap ring and dark windows with a thin gold edge. Your portrait stays. `/mist skin ffxiv`
+- "FFXIV layout" puts every piece where FFXIV has it, and "Back to my own layout" brings yours back. Also `/mist layout ffxiv` and `/mist layout back`
+- The hotbar has a decorated tray in every skin, for any number of bars and boxes. It can be turned off
+- Gil is a piece of its own: move it, resize it or turn it off. Until you move it, it stays under the portrait. `/mist gil`
+- The portrait can be hidden: only slim HP, MP and TP bars are left, in any skin
+
 ## 0.20.0 (27 December 2026)
 
 - New: a hotbar for keyboard and mouse. Right click a box and pick a spell, ability, item, macro or command, then click it or press its key. The first bar has the keys 1 to =, and any box can have another key.

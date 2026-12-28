@@ -1,193 +1,320 @@
--- The settings window: /mist, or Config > Mistglass in the game's own menu.
+-- The settings: /mist, or Config > Mistglass in the game's own menu. A list of pages on the left, cards on the right, a search
+-- over all of it, and a small bar while pieces are being moved. How cards and rows are drawn is in panel.lua.
 local imgui, Y, chat = require('imgui'), require('mist.layout'), require('mist.chat')
-local L, F, K = require('mist.lib'), require('mist.portrait'), require('mist.skins')
-local C = { open = { false } }
-local tab, box = {}, {}
+local L, F, K, P = require('mist.lib'), require('mist.portrait'), require('mist.skins'), require('mist.panel')
+local RD = require('mist.radio')
+local C = { open = { false }, page = 'home', sub = {}, find = { '' }, kinds = 'all' }
 
-local COLORS = { [0] = { 0.95, 0.97, 1, 1 }, [2] = { 0.04, 0.13, 0.25, 0.95 }, [5] = { 0.45, 0.78, 0.90, 0.85 }, [7] = { 0.08, 0.26, 0.40, 1 },
-    [8] = { 0.13, 0.38, 0.54, 1 }, [9] = { 0.16, 0.45, 0.62, 1 }, [10] = { 0.06, 0.22, 0.36, 1 }, [11] = { 0.10, 0.34, 0.50, 1 },
-    [21] = { 0.11, 0.36, 0.52, 1 }, [22] = { 0.18, 0.50, 0.68, 1 }, [23] = { 0.80, 0.60, 0.20, 1 } }
-
-local function toggle(o, key, label, help)
-    box[1] = o[key]
-    local hit = imgui.Checkbox(label .. '##' .. key, box)
-    if hit then o[key] = box[1] end
-    if help and imgui.IsItemHovered() then imgui.SetTooltip(help) end
-    return hit
+-- options -------------------------------------------------------------------------------------------------------------------
+local function switch(o, id, key, label, help, reclaim)
+    return { kind = 'switch', id = id .. '.' .. key, label = label, help = help, reclaim = reclaim, get = function () return o[key] end, set = function (v) o[key] = v end }
 end
-local function slide(o, key, label, lo, hi, whole, percent)
-    box[1] = percent and o[key] * 100 or o[key]
-    local hit
-    if whole or percent then
-        box[1] = math.floor(box[1] + 0.5)
-        hit = imgui.SliderInt(label .. '##' .. key, box, percent and lo * 100 or lo, percent and hi * 100 or hi, percent and '%d%%' or '%d')
-    else hit = imgui.SliderFloat(label .. '##' .. key, box, lo, hi) end
-    if hit then o[key] = math.max(lo, math.min(hi, percent and box[1] / 100 or box[1])) end
-    return hit
+local function slide(o, id, key, label, lo, hi, help)
+    return { kind = 'slide', id = id .. '.' .. key, label = label, help = help, lo = lo, hi = hi, get = function () return o[key] end, set = function (v) o[key] = v end }
 end
+local function percent(o, id, key, label, lo, hi, help)
+    return { kind = 'slide', id = id .. '.' .. key, label = label, help = help, lo = lo * 100, hi = hi * 100, get = function () return o[key] * 100 end,
+        set = function (v) o[key] = v / 100 end, show = function (v) return ('%d%%'):format(v + 0.5) end }
+end
+local function seconds(i, never) i.show = function (v) v = math.floor(v + 0.5); return v == 0 and never or v .. ' s' end return i end
+local function note(s, gold) return { kind = 'note', label = s, gold = gold } end
+local function buttons(...) return { kind = 'buttons', of = { ... } } end
 
+-- each piece's own cards ------------------------------------------------------------------------------------------------------
+local tab = {}
 function tab.party(o)
-    local c = slide(o, 'icons', 'Status icons per member', 0, 12, true)
-    c = slide(o, 'plain', 'Bar darkness', 0, 1, false, true) or c
-    c = toggle(o, 'tp', 'Show the TP bars') or c
-    c = toggle(o, 'gauges', 'Show HP and MP lines') or c
-    c = toggle(o, 'frame', 'Metal frame around the party') or c
-    c = toggle(o, 'gambit', 'Gold G on squad members') or c
-    return toggle(o, 'grow_up', 'Small parties sit at the bottom', 'Off: they sit at the top of the space.') or c
+    return { { 'What it shows', {
+        slide(o, 'party', 'icons', 'Status icons per member', 0, 12), switch(o, 'party', 'tp', 'TP bars'), switch(o, 'party', 'gauges', 'HP and MP lines'),
+        switch(o, 'party', 'gambit', 'Gold G on squad members') } },
+        { 'Look', { percent(o, 'party', 'plain', 'Bar darkness', 0, 1), switch(o, 'party', 'frame', 'Metal frame around the party'),
+        switch(o, 'party', 'grow_up', 'Small parties sit at the bottom', 'Off: they sit at the top of the space.') } } }
 end
 function tab.target(o)
-    local c = toggle(o, 'distance', 'Show distance')
-    return toggle(o, 'percent', 'Show HP percent') or c
+    return { { 'What it shows', { switch(o, 'target', 'distance', 'Distance'), switch(o, 'target', 'percent', 'HP percent') } } }
 end
 function tab.status(o)
-    local c = slide(o, 'per_row', 'Icons per row', 4, 32, true)
-    c = toggle(o, 'timers', 'Show time left') or c
-    return toggle(o, 'right', 'Line up on the right') or c
+    return { { 'What it shows', { slide(o, 'status', 'per_row', 'Icons per row', 4, 32), switch(o, 'status', 'timers', 'Time left'), switch(o, 'status', 'right', 'Line up on the right') } } }
 end
 function tab.map(o, data)
-    imgui.TextUnformatted("Mistglass's own maps (off: the game's, map packs included)")
-    local ours = { small = not o.real, big = data.menu.atlas }
-    local c = toggle(ours, 'small', 'On the minimap', 'Our engraved maps.')
-    imgui.SameLine()
-    c = toggle(ours, 'big', 'For the full map', 'With zoom, and people on it. Wide Scan and markers open the usual map. Needs the Command menu piece on.') or c
-    if c then o.real, data.menu.atlas = not ours.small, ours.big end
-    imgui.Separator()
-    c = slide(o, 'range', 'Yalms shown (smaller is closer)', 30, 400, true) or c
-    c = toggle(o, 'enemies', 'Show enemies') or c
-    c = toggle(o, 'allies', 'Show party members') or c
-    c = toggle(o, 'cone', 'Show the way you face') or c
-    c = toggle(o, 'round', 'Round, in a metal ring', 'Off: the map fades out at its edges, like FF12.') or c
-    c = toggle(o, 'zone', 'Show the zone name') or c
-    c = toggle(o, 'place', 'Show your map square', 'Like (G-8), the same as <pos> gives.') or c
-    c = toggle(o, 'clock', "Show Vana'diel's day and time") or c
-    c = toggle(o, 'weather', 'Show the weather') or c
-    return toggle(o, 'pc_time', 'Show your own time too', "Your computer's clock.") or c
+    return { { 'Which maps', {
+        { kind = 'switch', id = 'map.ours', label = 'Our maps on the minimap', help = "Mistglass's own engraved maps. Off: the game's maps, map packs included.", get = function () return not o.real end, set = function (v) o.real = not v end },
+        { kind = 'switch', id = 'map.big', label = 'Our full map', help = 'With zoom, and people on it. Wide Scan and markers open the usual map. The Command menu has to be on.', get = function () return data.menu.atlas end, set = function (v) data.menu.atlas = v end },
+        switch(data.menu, 'menu', 'map', "Glass frame around the game's big map") } },
+        { 'What it shows', { switch(o, 'map', 'enemies', 'Enemies'), switch(o, 'map', 'allies', 'Party members'), switch(o, 'map', 'cone', 'The way you face'), switch(o, 'map', 'zone', 'Zone name'),
+        switch(o, 'map', 'place', 'Your map square', 'Like (G-8), the same as <pos> gives.'), switch(o, 'map', 'clock', "Vana'diel's day and time"), switch(o, 'map', 'weather', 'Weather'), switch(o, 'map', 'pc_time', 'Your own time', "Your computer's clock.") } },
+        { 'Look', { slide(o, 'map', 'range', 'Yalms shown', 30, 400, 'Smaller is closer.'), switch(o, 'map', 'round', 'Round, in a metal ring', 'Off: the map fades out at its edges.') } } }
 end
 function tab.menu(o)
-    local c = slide(o, 'glass', 'Glass strength', 0, 1, false, true)
-    c = toggle(o, 'header', 'Show the title') or c
-    c = toggle(o, 'icons', 'Show an icon for each command') or c
-    c = toggle(o, 'lists', 'Magic, Abilities, Items and Trust open beside it', "Off: the game's own windows open.") or c
-    c = toggle(o, 'equip', 'Equipment screen with your character', "Off: the game's own Equipment window.") or c
-    c = toggle(o, 'map', 'Glass frame around the big map', "It shows the maps your game has. Mistglass's own maps are on the Minimap tab.") or c
-    c = toggle(o, 'auction', 'Mistglass auction house', 'Search, past prices, bidding and selling in one window. Opens at a counter, or with /mist ah.') or c
-    c = toggle(o, 'panes', 'Items, Status pages, quests and the rest in glass', "Off: they stay the game's own.") or c
-    c = toggle(o, 'npc', 'Shops, trades, delivery and NPC choices in glass', "Off: they stay the game's own.") or c
-    c = toggle(o, 'editor', 'Macro editor', "Off: the game's own macro window.") or c
-    c = toggle(o, 'children', 'Config, Status and other sub-menus open beside it', "Off: they stay the game's own.") or c
-    return toggle(o, 'mouse', 'Mouse: click a command') or c
+    return { { 'Windows drawn by Mistglass', { note("Any of these off: the game's own window opens instead."),
+        switch(o, 'menu', 'lists', 'Magic, Abilities, Items and Trust'), switch(o, 'menu', 'equip', 'Equipment, with your character'), switch(o, 'menu', 'npc', 'Shops, trades, delivery and NPC choices'),
+        switch(o, 'menu', 'auction', 'Auction house', 'Search, past prices, bids and sales in one window. Opens at a counter, or with /mist ah.'),
+        switch(o, 'menu', 'editor', 'Macro editor'), switch(o, 'menu', 'panes', 'Items, Status pages, quests and the rest'), switch(o, 'menu', 'children', 'Config, Status and other sub-menus') } },
+        { 'Look', { percent(o, 'menu', 'glass', 'Glass strength', 0, 1), switch(o, 'menu', 'header', 'Title'), switch(o, 'menu', 'icons', 'An icon for each command'), switch(o, 'menu', 'mouse', 'Click commands with the mouse') } } }
 end
 function tab.cooldowns(o)
-    local c = slide(o, 'rows', 'Most shown at once', 1, 12, true)
-    c = toggle(o, 'abilities', 'Show abilities') or c
-    c = toggle(o, 'spells', 'Show spells') or c
-    c = toggle(o, 'trusts', 'Show Trust spells') or c
-    c = slide(o, 'least', 'Leave out cooldowns under (seconds)', 0, 60, true) or c
-    c = toggle(o, 'flash', 'Say "Ready" for a moment') or c
-    return toggle(o, 'grow_up', 'Fill from the bottom up') or c
+    return { { 'What it shows', { switch(o, 'cooldowns', 'abilities', 'Abilities'), switch(o, 'cooldowns', 'spells', 'Spells'), switch(o, 'cooldowns', 'trusts', 'Trust spells'), switch(o, 'cooldowns', 'flash', 'Say "Ready" for a moment') } },
+        { 'List', { slide(o, 'cooldowns', 'rows', 'Most at once', 1, 12), seconds(slide(o, 'cooldowns', 'least', 'Leave out those under', 0, 60), 'None'), switch(o, 'cooldowns', 'grow_up', 'Fill from the bottom up') } } }
 end
 function tab.chain(o)
-    imgui.TextUnformatted('Shows while a skillchain is open on your target.')
-    local c = slide(o, 'rows', 'Most weapon skills shown', 0, 10, true)
-    return toggle(o, 'burst', 'Show what to Magic Burst with') or c
+    return { { 'What it shows', { note('Shows while a skillchain is open on your target.'), slide(o, 'chain', 'rows', 'Most weapon skills', 0, 10), switch(o, 'chain', 'burst', 'What to Magic Burst with') } } }
 end
 function tab.foe(o)
-    local c = toggle(o, 'traits', 'Show whether it attacks, how it notices you, and links')
-    c = toggle(o, 'weak', 'Show what it is weak to') or c
-    c = toggle(o, 'strong', 'Show what it resists') or c
-    c = toggle(o, 'immune', 'Show what never works on it') or c
-    c = toggle(o, 'numbers', 'Show how much, in percent') or c
-    imgui.TextUnformatted(require('mist.foe').ever and "This replaces the MobDB add-on: you can turn that one off.\nKeep its folder, because the monster data is read from there."
-        or "The monster data comes from the MobDB add-on's folder.\nIt has to be in your addons folder, but it doesn't have to be on.")
-    return c
+    return { { 'What it shows', { switch(o, 'foe', 'traits', 'Whether it attacks, how it notices you, and links'), switch(o, 'foe', 'weak', 'What it is weak to'), switch(o, 'foe', 'strong', 'What it resists'),
+        switch(o, 'foe', 'immune', 'What never works on it'), switch(o, 'foe', 'numbers', 'How much, in percent'),
+        note(require('mist.foe').ever and 'This replaces the MobDB add-on: you can turn that one off. Keep its folder, because the monster data is read from there.'
+            or "The monster data comes from the MobDB add-on's folder. It has to be in your addons folder, but it doesn't have to be on.") } } }
 end
 function tab.meter(o)
-    imgui.TextUnformatted("Your party's damage. A pet's goes to its owner.\nPoison, Dia and other damage over time can't be seen by the game.")
-    local c = slide(o, 'rows', 'Most people shown', 1, 18, true)
-    c = toggle(o, 'each', 'Start over with each fight', 'Off: everything adds up until you press Start over.') or c
-    c = toggle(o, 'total', "Show everybody's total") or c
-    c = toggle(o, 'accuracy', 'Show how often they hit', 'Swings and shots only.') or c
-    c = slide(o, 'stay', 'Hide after (seconds, 0 = never)', 0, 300, true) or c
-    if imgui.Button('Start over') then require('mist.meter').reset() end
-    return c
+    return { { 'What it shows', { slide(o, 'meter', 'rows', 'Most people', 1, 18), switch(o, 'meter', 'total', "Everybody's total"), switch(o, 'meter', 'accuracy', 'How often they hit', 'Swings and shots only.'),
+        note("A pet's damage goes to its owner. Poison, Dia and other damage over time can't be seen by the game.") } },
+        { 'When', { switch(o, 'meter', 'each', 'Start over with each fight', 'Off: everything adds up until you press Start over.'), seconds(slide(o, 'meter', 'stay', 'Hide after', 0, 300), 'Never'),
+        buttons({ 'Start over', function () require('mist.meter').reset() end }) } } }
 end
 function tab.hate(o)
-    if not require('mist.hate').on then imgui.TextUnformatted("This server doesn't tell the numbers, so only who the\nmonster last went for is shown.") end
-    local c = slide(o, 'rows', 'Most people shown', 1, 8, true)
-    c = slide(o, 'warn', 'Warn me when I am this close to the top', 0.5, 1, false, true) or c
-    return toggle(o, 'numbers', 'Show the numbers behind it') or c
+    local t = { slide(o, 'hate', 'rows', 'Most people', 1, 8), percent(o, 'hate', 'warn', 'Warn me this close to the top', 0.5, 1), switch(o, 'hate', 'numbers', 'The numbers behind it') }
+    if not require('mist.hate').on then table.insert(t, 1, note("This server doesn't tell the numbers, so only who the monster last went for is shown.")) end
+    return { { 'What it shows', t } }
 end
 function tab.dyna(o)
-    if not require('mist.dyna').known then imgui.TextUnformatted("Shows inside Dynamis, on a server that runs Mistglass's\nown server file for it.") end
-    local c = toggle(o, 'list', 'List the monsters that add time')
-    c = toggle(o, 'done', 'Keep the ones already down in the list') or c
-    c = toggle(o, 'place', 'Show the map square they start at') or c
-    return toggle(o, 'more', 'Show how much time can still be added') or c
+    local t = { switch(o, 'dyna', 'list', 'The monsters that add time'), switch(o, 'dyna', 'done', 'Keep the ones already down in the list'), switch(o, 'dyna', 'place', 'The map square they start at'), switch(o, 'dyna', 'more', 'How much time can still be added') }
+    if not require('mist.dyna').known then table.insert(t, 1, note("Shows inside Dynamis, on a server that runs Mistglass's own server file for it.")) end
+    return { { 'What it shows', t } }
 end
-local RD = require('mist.radio')
 function tab.radio(o)
     if not RD.found then RD.find() end
-    local c = slide(o, 'volume', 'Volume', 0, 1, false, true)
-    c = toggle(o, 'auto', 'Start by itself when you log in') or c
-    imgui.TextUnformatted("The game's own music is off while the radio plays.")
+    local t = { percent(o, 'radio', 'volume', 'Volume', 0, 1), switch(o, 'radio', 'auto', 'Start by itself when you log in'), note("The game's own music is off while the radio plays.") }
     for _, a in ipairs(vana.addons and vana.addons.loaded and vana.addons.loaded() or {}) do
-        if a.name == 'vanasync' then imgui.TextUnformatted("VanaSync's own add-on is on too. Turn it off in the launcher\n(OPTIONS > Addons) and its browser window stays closed.") end
+        if a.name == 'vanasync' then t[#t + 1] = note("VanaSync's own add-on is on too. Turn it off in the launcher (OPTIONS > Addons) and its browser window stays closed.", true) end
     end
-    imgui.Separator()
-    imgui.TextUnformatted(#RD.albums > 0 and 'Albums to shuffle' or 'No songs found.')
+    local s = {}
     for _, a in ipairs(RD.albums) do
-        box[1] = o['album_' .. a.id] ~= false
-        if imgui.Checkbox(('%s (%d)##%s'):format(a.name, a.n, a.id), box) then o['album_' .. a.id] = box[1]; c = true end
+        local key = 'album_' .. a.id
+        s[#s + 1] = { kind = 'switch', id = 'radio.' .. key, label = ('%s (%d)'):format(a.name, a.n), get = function () return o[key] ~= false end, set = function (v) o[key] = v end }
     end
-    imgui.Separator()
-    if imgui.Button('Look for songs again') then vana.fs.create_dir(RD.own()); RD.find() end
-    imgui.TextUnformatted('The albums are VanaSync\'s. Your own MP3s: VanaCore\\settings\\addons\\mistglass\\music')
-    return c
+    if #s == 0 then s[1] = note('No songs found.') end
+    s[#s + 1] = buttons({ 'Look for songs again', function () vana.fs.create_dir(RD.own()); RD.find() end })
+    s[#s + 1] = note("The albums are VanaSync's. Your own MP3s go in VanaCore\\settings\\addons\\mistglass\\music")
+    return { { 'Playing', t }, { 'Albums to shuffle', s } }
 end
 local listed = 0
-function tab.vitals(o)
-    local now, c = os.clock(), false
-    if now - listed > 2 then listed = now; F.refresh() end          -- (pictures put in the folder show up by themselves)
-    local all = { { '', 'Automatic: one of yours named after your character, or one that fits your race' } }
+local function faces(o)                            -- the pictures to pick from
+    if os.clock() - listed > 2 then listed = os.clock(); F.refresh() end          -- (pictures put in the folder show up by themselves)
+    local all = { { '', 'Automatic: one named after your character, or one that fits your race' } }
     for _, n in ipairs(F.mine()) do all[#all + 1] = { 'mine/' .. n, F.stem(n) } end
     for _, r in ipairs(F.READY) do all[#all + 1] = r end
-    imgui.TextUnformatted('Pick a portrait')
-    local z, u = 84 * C.unit, C.unit
-    for i, r in ipairs(all) do
-        if (i - 1) % 6 > 0 then imgui.SameLine() end
-        local x, y = imgui.GetCursorScreenPos()
-        local hit = imgui.InvisibleButton('pick' .. i, { z, z })
-        local over, dl = imgui.IsItemHovered(), imgui.GetWindowDrawList()
-        local on = o.picture == r[1]
-        dl:AddRectFilled({ x, y }, { x + z, y + z }, L.rgba(0.02, 0.09, 0.17, 1), 0)
-        local t, why = F.get('small' .. i, r[1] ~= '' and r[1] or F.which('', C.me, C.race), z)
-        if t then
-            local u0, v0, u1, v1 = F.crop(t, 1, 0.5, 0.5)
-            dl:AddImage(t.ptr, { x + 2 * u, y + 2 * u }, { x + z - 2 * u, y + z - 2 * u }, { u0, v0 }, { u1, v1 }, L.rgba(1, 1, 1, (on or over) and 1 or 0.75))
-        end
-        if r[1] == '' then
-            dl:AddRectFilled({ x + 2 * u, y + z - 24 * u }, { x + z - 2 * u, y + z - 2 * u }, L.rgba(0.02, 0.06, 0.13, 0.85), 0)
-            L.text(dl, 'Auto', x + z / 2, y + z - 24 * u, 20 * u, L.WHITE, 0.5)
-        end
-        if on or over then dl:AddRect({ x, y }, { x + z, y + z }, on and L.rgba(1, 0.86, 0.45, 1) or L.rgba(0.5, 0.9, 1, 0.9), 0) end
-        if over then imgui.SetTooltip(why and (r[2] .. ': ' .. why) or r[2]) end
-        if hit and not on then o.picture, o.zoom, o.across, o.down, o.flip = r[1], 1, 0.5, 0.5, false; c = true end
-    end
-    if imgui.Button('Use my own picture...') then C.wants_file = true end
-    if imgui.IsItemHovered() then imgui.SetTooltip('PNG, JPG or BMP from your computer. The game waits while the file window is open.\nThe picture is copied to your portraits folder and stays on your computer.') end
-    imgui.SameLine(); imgui.TextUnformatted(F.note or 'PNG, JPG or BMP')
-    imgui.TextUnformatted('Or put pictures in VanaCore\\settings\\addons\\mistglass\\portraits')
-    imgui.Separator()
-    c = slide(o, 'zoom', 'Zoom', 1, 4, false, true) or c
-    c = slide(o, 'across', 'Picture left / right', 0, 1, false, true) or c
-    c = slide(o, 'down', 'Picture up / down', 0, 1, false, true) or c
-    c = toggle(o, 'flip', 'Face the other way') or c
-    imgui.Separator()
-    c = toggle(o, 'name', 'Show my name') or c
-    c = toggle(o, 'job', 'Show my jobs and levels') or c
-    c = toggle(o, 'most', 'Show the most HP and MP I can have') or c
-    return toggle(o, 'gil', 'Show my gil') or c
+    local function grid(w, k) local n = math.max(1, math.floor((w + 8 * k) / (92 * k))); return n, (w - (n - 1) * 8 * k) / n end
+    return { kind = 'custom', id = 'vitals.picture', find = 'pick a portrait picture face',
+        h = function (w, k) local n, z = grid(w, k); return math.ceil(#all / n) * (z + 8 * k) + 30 * k end,
+        draw = function (P, g, x, y, w)
+            local k, dl, hit = g.k, g.dl, nil
+            local n, z = grid(w, k)
+            local says = F.note
+            for i, r in ipairs(all) do
+                local px, py = x + (i - 1) % n * (z + 8 * k), y + math.floor((i - 1) / n) * (z + 8 * k)
+                local over, on = P.over('face.' .. i, px, py, z, z), o.picture == r[1]
+                dl:AddRectFilled({ px, py }, { px + z, py + z }, L.rgba(0.02, 0.06, 0.12, 1), 4 * k)
+                if py + z > g.top and py < g.foot then         -- (only what can be seen is read)
+                    local t, why = F.get('small' .. i, r[1] ~= '' and r[1] or F.which('', C.me, C.race), 84 * g.k)
+                    if t then
+                        local u0, v0, u1, v1 = F.crop(t, 1, 0.5, 0.5)
+                        dl:AddImage(t.ptr, { px + 2 * k, py + 2 * k }, { px + z - 2 * k, py + z - 2 * k }, { u0, v0 }, { u1, v1 }, L.rgba(1, 1, 1, (on or over) and 1 or 0.78))
+                    end
+                    if over then says = why and (r[2] .. ': ' .. why) or r[2] end
+                end
+                if r[1] == '' then
+                    if L.laid then L.laid('glass/gauge_fill', px, py, z, z, 1) end           -- (dark, on paper too)
+                    dl:AddRectFilled({ px + 2 * k, py + z - 24 * k }, { px + z - 2 * k, py + z - 2 * k }, L.rgba(0.02, 0.05, 0.10, 0.85), 0)
+                    L.text(dl, 'Auto', px + z / 2, py + z - 24 * k, 20 * k, { 0.95, 0.98, 1 }, 0.5, false, 1, true)
+                end
+                P.edge(px, py, z, z, on or over, on and 1 or over and 0.8 or 0.4, 4 * k)
+                if over and g.click and not on then o.picture, o.zoom, o.across, o.down, o.flip = r[1], 1, 0.5, 0.5, false; hit = true end
+            end
+            L.text(dl, L.cut(says or 'Put the mouse on a picture to see its name.', 19 * k, w), x, y + math.ceil(#all / n) * (z + 8 * k), 19 * k, L.SOFT, 0, false, 1, true)
+            return hit
+        end }
 end
+function tab.vitals(o)
+    return { { 'Pick a portrait', { faces(o), buttons({ 'Use my own picture...', function () C.wants_file = true end }),
+        note('PNG, JPG or BMP. The game waits while the file window is open. The picture stays on your computer, in VanaCore\\settings\\addons\\mistglass\\portraits') } },
+        { 'What it shows', { switch(o, 'vitals', 'face', 'The portrait', 'Off: only slim HP, MP and TP bars, side by side.'), switch(o, 'vitals', 'name', 'My name'), switch(o, 'vitals', 'job', 'My jobs and levels'), switch(o, 'vitals', 'most', 'The most HP and MP I can have') } },
+        { 'Picture', { percent(o, 'vitals', 'zoom', 'Zoom', 1, 4), percent(o, 'vitals', 'across', 'Left / right', 0, 1), percent(o, 'vitals', 'down', 'Up / down', 0, 1), switch(o, 'vitals', 'flip', 'Face the other way') } } }
+end
+function tab.gil(o) return { { 'Where', { switch(o, 'gil', 'follow', 'Stay with the portrait', 'Turns off by itself when you move it.') } } } end
+function tab.macros(o) return { { 'Look', { percent(o, 'macros', 'glass', 'Glass strength', 0, 1) } } } end
+function tab.xp(o)
+    return { { 'What it shows', { switch(o, 'xp', 'text', 'Level, job and numbers'), switch(o, 'xp', 'rate', 'Points an hour', 'From what you earned in the last half hour.') } } }
+end
+local function window_look(o, id, low)
+    return { 'Window', { slide(o, id, 'width', 'Width', 320, 1200), slide(o, id, 'height', 'Height', low, 800), slide(o, id, 'size', 'Text size', 14, 40), percent(o, id, 'glass', 'Glass strength', 0, 1),
+        seconds(slide(o, id, 'fade', 'Fade after', 0, 60), 'Never'), percent(o, id, 'idle', 'Faded strength', 0, 1) } }
+end
+function tab.chat(o)
+    local pick, t = { kind = 'buttons', of = {}, quiet = true }, nil
+    for i, q in ipairs(chat.TABS) do pick.of[i] = { q[2], function () C.kinds = q[1] end, id = 'kinds.' .. q[1], gold = C.kinds == q[1] } end
+    t = { note('Pick a tab, then what it shows.'), pick }
+    for _, kind in ipairs(chat.KINDS) do t[#t + 1] = switch(o, 'chat', C.kinds .. '_' .. kind[1], kind[2]) end
+    return { window_look(o, 'chat', 140), { 'What each tab shows', t },
+        { 'Details', { switch(o, 'chat', 'tabs', 'Tabs'), switch(o, 'chat', 'trim', 'Metal corners'), switch(o, 'chat', 'stamps', 'The time on each line'), switch(o, 'chat', 'mouse', 'Use it with the mouse', 'The wheel scrolls, a click picks a tab. Off: clicks go through to the game.') } } }
+end
+function tab.chat2(o)
+    local one, t = { kind = 'buttons', of = {} }, nil
+    for i, q in ipairs({ { 'battle', 'Battle' }, { 'linkshell', 'Linkshell' }, { 'party', 'Party and tells' }, { 'tells', 'Tells' } }) do one.of[i] = { 'Only ' .. q[2], function () chat.split(o, q[1]) end } end
+    t = { one }
+    for _, kind in ipairs(chat.KINDS) do t[#t + 1] = switch(o, 'chat2', 'show_' .. kind[1], kind[2]) end
+    t[#t + 1] = switch(o, 'chat2', 'split', 'Take these out of the first window', 'Only out of its All tab: its other tabs still have them, and so does the full log.')
+    return { window_look(o, 'chat2', 100), { 'What it shows', t },
+        { 'Details', { switch(o, 'chat2', 'tabs', 'Its name'), switch(o, 'chat2', 'trim', 'Metal corners'), switch(o, 'chat2', 'stamps', 'The time on each line'), switch(o, 'chat2', 'mouse', 'Scroll with the mouse wheel', 'Off: clicks go through to the game.') } } }
+end
+function tab.loot(o)
+    return { { 'What it shows', { switch(o, 'loot', 'items', 'Items and key items'), switch(o, 'loot', 'gil', 'Gil'), switch(o, 'loot', 'marks', 'Relic Marks and Battle Marks', 'On a server that pays them: how many you earned, and how many you have now.'), switch(o, 'loot', 'others', 'What others in my party get too') } },
+        { 'List', { seconds(slide(o, 'loot', 'stay', 'Stays for', 2, 15)), slide(o, 'loot', 'rows', 'Most at once', 1, 10), switch(o, 'loot', 'grow_up', 'Newest at the bottom') } } }
+end
+function tab.hotbar(o)
+    local bars = { kind = 'choice', id = 'hotbar.bars', label = 'Bars of 12', of = { { 1, '1' }, { 2, '2' }, { 3, '3' } }, get = function () return o.bars end, set = function (v) o.bars = v end }
+    return { { nil, { { kind = 'custom', id = 'hotbar.preview', h = function (_, k) return 190 * k end, draw = function (_, g, x, y, w, h) require('mist.hotbar').preview(g.dl, x, y + 4 * g.k, w, h - 8 * g.k, g.k, o) end },
+        note('Click a box to use it, right click to choose what it does, drag one onto another to swap them.') }, wide = true },
+        { 'Boxes', { bars, slide(o, 'hotbar', 'per_row', 'Boxes in a row', 1, 12), switch(o, 'hotbar', 'tray', 'Decorated tray', 'Each skin has its own. Off: only the boxes.'), switch(o, 'hotbar', 'names', 'Names'), switch(o, 'hotbar', 'keys', 'Keys'), switch(o, 'hotbar', 'tips', 'Say what it is under the mouse') } },
+        { 'Keyboard', { switch(o, 'hotbar', 'press', 'Use it with the keyboard', "The first bar has the keys 1 to =, the second Shift with them. Right click a box and pick Its key for another one. Only boxes with something on them take a key, never while you type, and a key you've bound yourself stays yours."),
+        switch(o, 'hotbar', 'per_job', 'Each job has its own', 'Off: one hotbar for every job.'), switch(o, 'hotbar', 'lock', 'Lock it', 'Nothing on it can be changed or moved until you turn this off.') } } }
+end
+function tab.bag(o)
+    return { { 'What it shows', { switch(o, 'bag', 'grid', 'A square for each place'), slide(o, 'bag', 'warn', 'Turn yellow with this many left', 0, 30, 'It turns red when it is full.') } },
+        { 'Count these too', { switch(o, 'bag', 'satchel', 'Mog Satchel'), switch(o, 'bag', 'sack', 'Mog Sack'), switch(o, 'bag', 'case', 'Mog Case') } } }
+end
+
+-- pages -----------------------------------------------------------------------------------------------------------------------
+-- id, name, icon, the pieces on it
+C.GROUPS = {
+    { 'Start', { { 'home', 'Home', 'menu/house' }, { 'skins', 'Skins', 'menu/synthesis' }, { 'layout', 'Layout', 'menu/config' } } },
+    { 'On screen', { { 'you', 'You', 'menu/status', { 'vitals', 'status', 'cast', 'xp' } }, { 'party', 'Party', 'menu/party', { 'party' } }, { 'target', 'Target', 'markers/enemy', { 'target', 'foe', 'chain' } },
+        { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'macros' } },
+        { 'bag', 'Bag and gil', 'menu/items', { 'bag', 'gil', 'loot' } }, { 'battle', 'Battle', 'menu/attack', { 'cooldowns', 'meter', 'hate', 'dyna', 'rush' } } } },
+    { 'Game menus', { { 'menus', 'Menus and shops', 'menu/bazaar', { 'menu', 'help' } } } },
+    { 'More', { { 'radio', 'Radio', 'note', { 'radio' } }, { 'updates', 'Updates', 'down' } } },
+}
+local SAYS = { party = 'Your party and its status icons.', target = 'Who you are fighting or talking to.', status = 'What is on you, and for how long.', map = 'The map in the corner, and the full one.',
+    chat = 'The chat window and its tabs.', chat2 = 'A window of its own for battle, linkshell or tells.', menu = "The game's own menus, drawn in your skin.", cast = 'What you are casting.', xp = 'How far to the next level.',
+    help = 'The explanation of what the cursor is on.', macros = 'Your macros while Ctrl or Alt is held.', cooldowns = 'What you have to wait for.', chain = 'Which weapon skill closes the skillchain.', vitals = 'You: HP, MP and TP.',
+    radio = 'Music while you play.', foe = 'What a monster is weak to.', meter = 'Who does how much damage.', hate = 'Who the monster is after.', dyna = 'The time left in Dynamis.', loot = 'What you just got, on the screen.',
+    hotbar = 'Spells, abilities, items and macros for keyboard and mouse.', bag = 'How many places are left in your bag.', gil = 'How much gil you have.', rush = 'The next boss, blessings and what to do about its tricks.' }
+local function name(id) return id == 'rush' and 'Boss Rush' or Y.pieces[id].name end
+local function entry(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do if e[1] == id then return e end end end end
+function C.go(page, sub) C.page, C.find[1], C.typing, P.scroll = page, '', nil, 0; if sub then C.sub[page] = sub end end
+local function show_piece(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do for _, p in ipairs(e[4] or {}) do if p == id then C.go(e[1], id) end end end end end
+
+local function gallery(data, across, big)
+    return { kind = 'custom', id = 'skin', find = 'pick a skin look theme ' .. table.concat(K.order, ' '),
+        h = function (w, k) local bw = (w - (across - 1) * 12 * k) / across; return math.ceil(#K.order / across) * (bw * 0.64 + 48 * k) end,
+        draw = function (P, g, x, y, w)
+            local k, dl, hit = g.k, g.dl, nil
+            local bw = (w - (across - 1) * 12 * k) / across
+            local bh = bw * 0.64 + 36 * k
+            for i, id in ipairs(K.order) do
+                local bx, by = x + (i - 1) % across * (bw + 12 * k), y + math.floor((i - 1) / across) * (bh + 12 * k)
+                local on, over = data.skin == id, P.over('skin.' .. id, bx, by, bw, bh)
+                L.well(dl, bx, by, bw, bh, on, on and 0.55 or over and 0.8 or 0.5, 7 * k); P.edge(bx, by, bw, bh, on or over, on and 1 or over and 0.8 or 0.35)
+                local pw = bw - 16 * k
+                L.image(dl, 'thumbs/' .. id, bx + 8 * k, by + 7 * k, pw, pw * 190 / 300, (on or over) and 1 or 0.9)
+                L.text(dl, L.cut(K.names[id], (big and 25 or 21) * k, bw - 10 * k), bx + bw / 2, by + bh - 31 * k, (big and 25 or 21) * k, on and L.GOLD or L.WHITE, 0.5, false, 1, true)
+                if over and g.click and not on then data.skin = id; hit = true end
+            end
+            return hit
+        end }
+end
+local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'macros', 'chat', 'chat2', 'hotbar', 'cooldowns', 'meter', 'hate', 'loot', 'dyna', 'rush', 'menu', 'help', 'radio' }
+local function tiles(data)                         -- every piece, on or off
+    return { kind = 'custom', id = 'on', reclaim = true, h = function (_, k) return math.ceil(#TILES / 3) * 48 * k end,
+        draw = function (P, g, x, y, w)
+            local k, hit = g.k, nil
+            local bw = (w - 20 * k) / 3
+            for i, id in ipairs(TILES) do
+                local bx, by, o = x + (i - 1) % 3 * (bw + 10 * k), y + math.floor((i - 1) / 3) * 48 * k, data[id]
+                local over = P.over('on.' .. id, bx + bw - 66 * k, by, 66 * k, 40 * k)
+                local word = P.over('to.' .. id, bx, by, bw - 66 * k, 40 * k)
+                L.well(g.dl, bx, by, bw, 40 * k, false, (over or word) and 0.75 or 0.5, 7 * k); P.edge(bx, by, bw, 40 * k, over or word, (over or word) and 0.8 or 0.35)
+                L.text(g.dl, L.cut(name(id), 23 * k, bw - 84 * k), bx + 14 * k, by + 7 * k, 23 * k, word and L.GOLD or o.on and L.WHITE or L.SOFT, 0, false, 1, true)
+                P.switch(bx + bw - 60 * k, by + 7 * k, o.on, over)
+                if g.click and over then o.on = not o.on; hit = true elseif g.click and word then show_piece(id) end
+            end
+            return hit
+        end }
+end
+local function move_buttons(data)
+    local t = { kind = 'buttons', reclaim = true, of = { { 'Move everything', function () C.moving(data, true) end, gold = true }, { 'FFXIV layout', function () Y.xiv(data) end } } }
+    if data.before then t.of[3] = { 'Back to my own layout', function () Y.back(data) end } end
+    return t
+end
+local fixed = {}
+function fixed.home(data)
+    return { { 'Pick a skin', { gallery(data, 5) }, wide = true },
+        { 'What is on your screen', { note("Click a switch to turn a piece on or off, or its name for all of its options."), tiles(data) }, wide = true },
+        { 'Place and size', { percent(data, 'all', 'scale', 'Size of everything', 0.5, 2), move_buttons(data) }, wide = true } }
+end
+function fixed.skins(data)
+    return { { 'Pick a skin', { gallery(data, 3, true) }, wide = true }, { 'Words', { percent(data, 'all', 'outline', 'Text outline', 0, 1, 'The dark edge that keeps words readable on a bright background.') }, wide = true } }
+end
+function fixed.layout(data)
+    local reset = C.sure and buttons({ 'Yes, reset', function () C.sure = nil; Y.reset(data) end, gold = true }, { 'No', function () C.sure = nil end }) or buttons({ 'Reset everything', function () C.sure = true end })
+    reset.reclaim = true
+    return { { 'Move and resize', { note('Drag a piece to move it, or one of its corners to make it bigger or smaller.'), move_buttons(data), switch(data, 'all', 'snap', 'Snap to a grid while moving') } },
+        { 'Size', { percent(data, 'all', 'scale', 'Size of everything', 0.5, 2, 'Each piece also has a size of its own, on its page.') } },
+        { 'About the FFXIV layout', { note('It puts every piece where FFXIV has it: party at the top left, two rows of hotbar at the bottom, slim HP, MP and TP bars under them. Made for the FFXIV style skin. Your own layout is kept, and one button brings it back.') } },
+        { 'Start over', { note(C.sure and 'Put every piece and option back to how it first was? What you put on the hotbar stays.' or 'Puts every piece and option back to how it first was.', C.sure), reset } } }
+end
+function fixed.updates(data)
+    return { { 'New versions', { note('You have Mistglass ' .. tostring(addon.version) .. '.'), switch(data.update, 'update', 'check', 'Tell me when a new version is out', 'Looks on GitHub once each time Mistglass loads. Nothing is installed until you say so.'),
+        buttons({ 'Check for updates', function () C.check() end }) } },
+        { 'Good to know', { note('/mist opens and closes this window.\n/mist edit moves and resizes pieces.\n/mist commands lists every command.') } } }
+end
+local function cards_of(data, id, sw, sh)            -- a piece's cards: where and how big first, always the same
+    if id == 'rush' then return { { 'What it shows', { switch(data.rush, 'rush', 'on', 'Boss Rush banners', "On a server with the Boss Rush add-on: the next boss, the blessing picked, what to do about a boss's tricks, and at the end the Relic Marks you earned.") }, wide = true } } end
+    local o, x, y, w, h = data[id], Y.box(data, id, sw, sh)
+    local function at(axis, label, most) return { kind = 'slide', id = id .. '.' .. axis, label = label, lo = 0, hi = math.max(1, math.floor(most)), get = function () return math.floor((axis == 'x' and x or y) + 0.5) end,
+        set = function (v) if axis == 'x' then Y.place(data, id, v, y, sw, sh) else Y.place(data, id, x, v, sw, sh) end end } end
+    local m = 20 * sh / 1080
+    local place = { 'Size and place', { percent(o, id, 'scale', 'Size', 0.4, 2.5), percent(o, id, 'alpha', 'Opacity', 0.1, 1),
+        { kind = 'place', id = id .. '.place', label = 'Place', help = 'A corner, a side or the middle.', get = function () return o.ax, o.ay end, set = function (a, b) Y.place(data, id, m + a * (sw - w - 2 * m), m + b * (sh - h - 2 * m), sw, sh) end },
+        at('x', 'Left / right', sw - w), at('y', 'Up / down', sh - h) } }
+    local t = tab[id] and tab[id](o, data) or {}
+    table.insert(t, t[1] and t[1].wide and 2 or 1, place)
+    if id == 'party' then
+        local e = { switch(data.prestige, 'prestige', 'stars', 'Prestige stars by my name', 'On a server with the Prestige add-on: a star for every few jobs you prestige. /mist prestige shows the page.') }
+        if data.squad.seen then e[2] = switch(data.squad, 'squad', 'button', 'Squad in the main menu', "A Squad button at the end of the game's main menu. /mist squad opens the page too.", true) end
+        t[#t + 1] = { 'Squad and prestige', e }
+    end
+    t[#t + 1] = { 'Start over', { { kind = 'buttons', reclaim = true, of = { { 'Reset this piece', function () Y.reset(data, id) end } } } } }
+    return t
+end
+local function plain(t) for _, c in ipairs(t) do c.title, c.items = c[1], c[2] end return t end
+local function sub_of(e) if e[4] then local s = C.sub[e[1]]; for _, id in ipairs(e[4]) do if id == s then return s end end return e[4][1] end end
+function C.cards(data, sw, sh)
+    local e = entry(C.page) or entry('home')
+    return plain(e[4] and cards_of(data, sub_of(e), sw, sh) or fixed[e[1]](data))
+end
+function C.search(data, sw, sh, words)
+    local out, seen = {}, {}
+    local function add(cards, title, page, sub)
+        for _, c in ipairs(plain(cards)) do
+            local head, hits = (title .. ' ' .. (c.title or '')):lower(), {}
+            for _, i in ipairs(c.items) do
+                local own = i.label or i.find
+                if i.kind == 'buttons' then own = ''; for _, b in ipairs(i.of) do own = own .. ' ' .. b[1] end end
+                if own and i.kind ~= 'note' then
+                    local text, all, some = own:lower() .. ' ' .. (i.help or ''):lower(), true, false
+                    for w in words:lower():gmatch('%S+') do local here = text:find(w, 1, true); some = some or here; all = all and (here or head:find(w, 1, true)) end
+                    if all and (some or head:find(words:lower(), 1, true)) and not seen[i.id or own] then hits[#hits + 1] = i; seen[i.id or own] = true end
+                end
+            end
+            if #hits > 0 then out[#out + 1] = { title = title .. (c.title and ': ' .. c.title or ''), items = hits, wide = c.wide, go = function () C.go(page, sub) end } end
+        end
+    end
+    for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do
+        if e[4] then for _, id in ipairs(e[4]) do add(cards_of(data, id, sw, sh), name(id), e[1], id) end elseif e[1] ~= 'home' then add(fixed[e[1]](data), e[2], e[1]) end
+    end end
+    if #out == 0 then out[1] = { title = 'Nothing found', wide = true, items = { note('Try another word, like "timer", "size" or "portrait".') } } end
+    return out
+end
+
 -- (after the window is drawn: Windows' own file window stops the game until it's closed)
 function C.file(data, save)
     if not C.wants_file then return end
@@ -200,162 +327,194 @@ function C.file(data, save)
         save()
     elseif why then F.note = "That didn't work: " .. why .. '.' end
 end
-function tab.cast() return false end
-function tab.help() return false end
-function tab.macros(o) return slide(o, 'glass', 'Glass strength', 0, 1, false, true) end
-function tab.xp(o)
-    local c = toggle(o, 'text', 'Show level, job and numbers')
-    return toggle(o, 'rate', 'Show points an hour', 'From what you earned in the last half hour.') or c
+
+-- moving pieces: what they were like when it began, for Undo
+local PLACE = { 'ax', 'ay', 'x', 'y', 'scale', 'width', 'height', 'follow' }
+function C.moving(data, on)
+    Y.edit, C.bar = on, nil
+    if on then C.was_at = { scale = data.scale }; for _, id in ipairs(Y.order) do local t = {}; for _, k in ipairs(PLACE) do t[k] = data[id][k] end; C.was_at[id] = t end end
 end
-function tab.chat(o)
-    local c = slide(o, 'width', 'Width', 320, 1200, true)
-    c = slide(o, 'height', 'Height', 140, 800, true) or c
-    c = slide(o, 'size', 'Text size', 14, 40, true) or c
-    c = slide(o, 'glass', 'Glass strength', 0, 1, false, true) or c
-    c = slide(o, 'fade', 'Fade after (seconds, 0 = never)', 0, 60, true) or c
-    c = slide(o, 'idle', 'Faded strength', 0, 1, false, true) or c
-    c = toggle(o, 'tabs', 'Show tabs') or c
-    c = toggle(o, 'trim', 'Metal corners') or c
-    c = toggle(o, 'stamps', 'Show the time on each line') or c
-    c = toggle(o, 'mouse', 'Mouse: wheel scrolls, click a tab', 'Off: clicks go through the chat to the game.') or c
-    imgui.Separator()
-    imgui.TextUnformatted('What each tab shows')
-    for _, t in ipairs(chat.TABS) do
-        if imgui.CollapsingHeader(t[2] .. ' tab') then
-            for _, kind in ipairs(chat.KINDS) do c = toggle(o, t[1] .. '_' .. kind[1], kind[2]) or c end
+local function undo(data)
+    if not C.was_at then return end
+    data.scale = C.was_at.scale
+    for _, id in ipairs(Y.order) do for k, v in pairs(C.was_at[id]) do data[id][k] = v end end
+end
+
+-- drawing ---------------------------------------------------------------------------------------------------------------------
+local FLAGS = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256 + 65536 + 131072       -- (unlike our other mouse windows it comes to the front: it lies over them)
+local function events(name, x, y, w, h, field)
+    imgui.SetNextWindowPos({ x, y }, 1); imgui.SetNextWindowSize({ w, h }, 1)
+    local mx, my = imgui.GetMousePos()
+    mx, my = mx or -1, my or -1
+    if not C.typing and not imgui.IsMouseDown(0) and mx >= x and mx < x + w and my >= y and my < y + h then pcall(function () imgui.SetNextWindowFocus() end) end
+    imgui.PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 }); imgui.PushStyleColor(7, { 0, 0, 0, 0 }); imgui.PushStyleColor(0, { L.WHITE[1], L.WHITE[2], L.WHITE[3], 1 })
+    local hover, click, wheel = false, false, 0
+    if imgui.Begin(name, { true }, FLAGS) then
+        if field and C.typing then
+            imgui.SetCursorScreenPos({ field[1], field[2] })
+            if C.typing == 'new' then C.typing = 'wait'; imgui.SetKeyboardFocusHere() end
+            imgui.PushItemWidth(field[3])
+            local done = L.typed('##mistfind', C.find, 40)
+            imgui.PopItemWidth()
+            if imgui.IsItemActive() then C.typing = 'live' elseif C.typing == 'live' then done = true end
+            if done then C.typing = nil end
+            imgui.SetCursorScreenPos({ x, y })
         end
+        imgui.InvisibleButton('all', { w, h })
+        hover = imgui.IsItemHovered()
+        click = hover and imgui.IsMouseClicked(0) or false
+        if hover then wheel = imgui.GetIO().MouseWheel or 0 end
     end
-    return c
+    imgui.End(); imgui.PopStyleColor(2); imgui.PopStyleVar(1)
+    return hover, click, wheel, mx, my
 end
-
-function tab.loot(o)
-    local c = slide(o, 'stay', 'Stays for (seconds)', 2, 15, true)
-    c = slide(o, 'rows', 'Most at once', 1, 10, true) or c
-    c = toggle(o, 'items', 'Items and key items') or c
-    c = toggle(o, 'gil', 'Gil') or c
-    c = toggle(o, 'marks', 'Relic Marks and Battle Marks', 'On a server that pays them: how many you earned, and how many you have now.') or c
-    c = toggle(o, 'others', 'What others in my party get too') or c
-    return toggle(o, 'grow_up', 'Newest at the bottom') or c
+local function typing() return C.typing and C.open[1] and not Y.edit end
+function C.events()                                -- (what's typed in the search doesn't reach the game)
+    vana.on('key_data', function (e) if e.down and typing() then return true end end)
+    vana.on('key_state', function (e) if typing() then pcall(function () local all = require('ffi').cast('uint8_t*', e.data_raw); for i = 0, 255 do all[i] = 0 end end) end end)
 end
-function tab.hotbar(o)
-    imgui.TextUnformatted('Click a box to use it, right click to choose what it does,\ndrag one onto another to swap them. For keyboard and mouse.')
-    local c = slide(o, 'bars', 'Bars of 12', 1, 3, true)
-    c = slide(o, 'per_row', 'Boxes in a row', 1, 12, true) or c
-    c = toggle(o, 'press', 'Use it with the keyboard', "The first bar has the keys 1 to =, the second Shift with them. Right click a box and pick Its key for another one.\nOnly boxes with something on them take a key, never while you type, and a key you've bound yourself stays yours.") or c
-    c = toggle(o, 'keys', 'Show the keys') or c
-    c = toggle(o, 'names', 'Show the names') or c
-    c = toggle(o, 'tips', 'Say what it is under the mouse') or c
-    c = toggle(o, 'per_job', 'Each job has its own', 'Off: one hotbar for every job.') or c
-    return toggle(o, 'lock', 'Lock it', "Nothing on it can be changed or moved until you turn this off.") or c
+local function gold(a) local c = L.ink and L.ink(L.GOLD) or L.GOLD; return L.rgba(c[1], c[2], c[3], a) end      -- (ink on paper)
+local function icon(dl, what, x, y, z, a)
+    local c = gold(a)
+    if what == 'note' then
+        dl:AddCircleFilled({ x + z * 0.30, y + z * 0.78 }, z * 0.16, c, 14); dl:AddCircleFilled({ x + z * 0.78, y + z * 0.68 }, z * 0.16, c, 14)
+        dl:AddRectFilled({ x + z * 0.38, y + z * 0.18 }, { x + z * 0.46, y + z * 0.78 }, c, 0); dl:AddRectFilled({ x + z * 0.86, y + z * 0.10 }, { x + z * 0.94, y + z * 0.68 }, c, 0)
+        dl:AddLine({ x + z * 0.38, y + z * 0.22 }, { x + z * 0.94, y + z * 0.14 }, c, z * 0.13)
+    elseif what == 'down' then
+        dl:AddRectFilled({ x + z * 0.42, y + z * 0.10 }, { x + z * 0.58, y + z * 0.45 }, c, 0); dl:AddTriangleFilled({ x + z * 0.22, y + z * 0.42 }, { x + z * 0.78, y + z * 0.42 }, { x + z * 0.5, y + z * 0.72 }, c)
+        dl:AddRectFilled({ x + z * 0.14, y + z * 0.82 }, { x + z * 0.86, y + z * 0.92 }, c, 0)
+    else L.image(dl, what, x, y, z, z, a) end
 end
-function tab.bag(o)
-    local c = toggle(o, 'grid', 'Show a square for each place')
-    c = slide(o, 'warn', 'Turn yellow with this many places left', 0, 30, true) or c
-    imgui.TextUnformatted('It turns red when it is full. Count these too:')
-    c = toggle(o, 'satchel', 'Mog Satchel') or c
-    c = toggle(o, 'sack', 'Mog Sack') or c
-    return toggle(o, 'case', 'Mog Case') or c
+local function cross(id, x, y, z)
+    local g = P.g
+    local over = P.over(id, x, y, z, z)
+    L.well(g.dl, x, y, z, z, over, over and 0.9 or 0.5, 6 * g.k); P.edge(x, y, z, z, over, over and 1 or 0.6, 6 * g.k)
+    local a, c = z * 0.3, gold(1)
+    g.dl:AddLine({ x + a, y + a }, { x + z - a, y + z - a }, c, 2.5 * g.k); g.dl:AddLine({ x + z - a, y + a }, { x + a, y + z - a }, c, 2.5 * g.k)
+    return over and g.click
 end
-function tab.chat2(o)
-    local c = false
-    imgui.TextUnformatted('Show in this window:')
-    for i, p in ipairs({ { 'battle', 'Battle' }, { 'linkshell', 'Linkshell' }, { 'party', 'Party and tells' }, { 'tells', 'Tells' } }) do
-        if i > 1 then imgui.SameLine() end
-        if imgui.Button('Only ' .. p[2] .. '##split') then chat.split(o, p[1]); c = true end
+local function framed(dl, x, y, w, h, k)
+    L.shadow(dl, x, y, w, h, k); L.frame(dl, 'glass/frame', x, y, w, h, 0.155, 0.16, 46 * k, 0.078, 0.98)
+end
+-- the bar while pieces are moved
+local function moving_bar(data, sw, sh)
+    local dl, k = imgui.GetForegroundDrawList(), math.min(sh / 1080, sw / 1000)
+    local w, h = 760 * k, 178 * k
+    local at = C.bar or { (sw - w) / 2, sh * 0.42 - h / 2 }
+    local x, y = math.max(0, math.min(sw - w, at[1])), math.max(0, math.min(sh - h, at[2]))
+    local hover, click, _, mx, my = events('Mistglass moving', x, y, w, h)
+    P.begin(dl, k, hover, click, mx, my); P.dark = true
+    if P.drag == 'bar' and C.hold then x, y = math.max(0, math.min(sw - w, mx - C.hold[1])), math.max(0, math.min(sh - h, my - C.hold[2])); C.bar = { x, y } end
+    dl:AddRectFilled({ x, y }, { x + w, y + h }, L.rgba(L.edge[1], L.edge[2], L.edge[3], 0.94), 10 * k); P.edge(x, y, w, h, true, 0.9, 10 * k)
+    if L.laid then L.laid('glass/gauge_fill', x, y, w, h, 1) end
+    L.text(dl, 'Move everything', x + 24 * k, y + 14 * k, 30 * k, L.GOLD, 0, false, 1, true)
+    L.text(dl, 'Drag a piece to move it, a corner to resize it. The mouse wheel resizes too.', x + 24 * k, y + 50 * k, 21 * k, L.WHITE, 0, false, 1, true)
+    L.text(dl, 'Size of everything', x + 24 * k, y + 84 * k, 22 * k, L.WHITE, 0, false, 1, true)
+    local changed = false
+    local new = P.slider('bar.scale', x + 220 * k, y + 98 * k, 420 * k, data.scale * 100, 50, 200)
+    if new then new = math.floor(new + 0.5) / 100; if new ~= data.scale then data.scale = new; changed = true end end
+    L.text(dl, ('%d%%'):format(data.scale * 100 + 0.5), x + w - 24 * k, y + 84 * k, 22 * k, L.SOFT, 1, false, 1, true)
+    local by = y + 126 * k
+    local over = P.over('bar.snap', x + 20 * k, by, 200 * k, 38 * k)
+    L.text(dl, 'Snap to a grid', x + 24 * k, by + 6 * k, 22 * k, over and L.GOLD or L.WHITE, 0, false, 1, true); P.switch(x + 168 * k, by + 6 * k, data.snap, over)
+    if over and click then data.snap = not data.snap; changed = true end
+    if P.button('bar.undo', 'Undo', x + w - 312 * k, by, 130 * k, 38 * k) then undo(data); changed = true end
+    if P.button('bar.done', 'Done', x + w - 168 * k, by, 144 * k, 38 * k, true) then C.moving(data, false) end
+    if click and not P.drag then local any; for _, r in pairs(P.hits) do any = any or mx >= r[1] and mx < r[1] + r[3] and my >= r[2] and my < r[2] + r[4] end; if not any then P.drag, C.hold = 'bar', { mx - x, my - y } end end
+    return changed
+end
+C.W, C.H = 1200, 860
+local function window(data, sw, sh)
+    local dl, k = imgui.GetBackgroundDrawList(), math.min(sh / 1080, sw * 0.94 / C.W, sh * 0.90 / C.H)
+    local w, h = C.W * k, C.H * k
+    C.unit = k
+    local at = C.at or { (sw - w) / 2, (sh - h) / 2 }
+    local x, y = math.max(0, math.min(sw - w, at[1])), math.max(0, math.min(sh - h, at[2]))
+    if P.drag == 'window' and C.hold and imgui.IsMouseDown(0) then
+        local mx, my = imgui.GetMousePos()
+        x, y = math.max(0, math.min(sw - w, mx - C.hold[1])), math.max(0, math.min(sh - h, my - C.hold[2])); C.at = { x, y }
     end
-    for _, kind in ipairs(chat.KINDS) do c = toggle(o, 'show_' .. kind[1], kind[2]) or c end
-    c = toggle(o, 'split', 'Take these out of the first window', "Only out of its All tab: the Battle, Linkshell and other tabs still have them, and so does the full log.") or c
-    imgui.Separator()
-    c = slide(o, 'width', 'Width', 320, 1200, true) or c
-    c = slide(o, 'height', 'Height', 100, 800, true) or c
-    c = slide(o, 'size', 'Text size', 14, 40, true) or c
-    c = slide(o, 'glass', 'Glass strength', 0, 1, false, true) or c
-    c = slide(o, 'fade', 'Fade after (seconds, 0 = never)', 0, 60, true) or c
-    c = slide(o, 'idle', 'Faded strength', 0, 1, false, true) or c
-    c = toggle(o, 'tabs', 'Show its name') or c
-    c = toggle(o, 'trim', 'Metal corners') or c
-    c = toggle(o, 'stamps', 'Show the time on each line') or c
-    return toggle(o, 'mouse', 'Mouse: wheel scrolls', 'Off: clicks go through the chat to the game.') or c
+    local sx, sy, side = x + 26 * k, y + 92 * k, 238 * k
+    local hover, click, wheel, mx, my = events('Mistglass settings', x, y, w, h, { sx + 34 * k, sy + 20 * k - 12, side - 44 * k })
+    P.begin(dl, k, hover, click, mx, my); P.dark = nil
+    framed(dl, x, y, w, h, k)
+    -- the top: its name, moving, closing; pulled by it, the window moves
+    L.image(dl, 'markers/gem_ally', x + 30 * k, y + 27 * k, 32 * k, 32 * k, 1)
+    L.text(dl, 'Mistglass', x + 72 * k, y + 22 * k, 38 * k, L.GOLD)
+    local mw = P.width('Move everything')
+    if P.button('move', 'Move everything', x + w - 84 * k - mw, y + 24 * k, mw, 40 * k, true) then C.moving(data, true) end
+    if cross('close', x + w - 68 * k, y + 24 * k, 40 * k) then C.open[1] = false end
+    if click and not P.drag and my < y + 76 * k and mx < x + w - 90 * k - mw then P.drag, C.hold = 'window', { mx - x, my - y } end
+    local line = L.tone(1.25)
+    dl:AddRectFilled({ x + 20 * k, y + 76 * k }, { x + w - 20 * k, y + 77.5 * k }, L.rgba(line[1], line[2], line[3], 0.8), 0)
+    dl:AddRectFilled({ sx + side + 14 * k, y + 88 * k }, { sx + side + 15.5 * k, y + h - 26 * k }, L.rgba(line[1], line[2], line[3], 0.6), 0)
+    -- the left: search, and the pages
+    local over = P.over('find', sx, sy, side, 40 * k)
+    L.well(dl, sx, sy, side, 40 * k, false, 0.7, 7 * k); P.edge(sx, sy, side, 40 * k, C.typing or over, C.typing and 1 or 0.6)
+    L.image(dl, 'menu/search', sx + 7 * k, sy + 9 * k, 22 * k, 22 * k, 0.9)
+    local empty = not C.find[1]:find('%S')
+    if not C.typing then L.text(dl, L.cut(empty and 'Search settings' or C.find[1], 22 * k, side - 80 * k), sx + 36 * k, sy + 7 * k, 22 * k, empty and L.SOFT or L.WHITE, 0, false, 1, true) end
+    if not empty and cross('clear', sx + side - 34 * k, sy + 7 * k, 26 * k) then C.find[1], C.typing = '', nil
+    elseif over and click and not C.typing then C.typing = 'new' end
+    if C.found ~= C.find[1] then C.found = C.find[1]; P.scroll = 0 end
+    local ly = sy + 48 * k
+    for _, g in ipairs(C.GROUPS) do
+        L.text(dl, g[1]:upper(), sx + 4 * k, ly + 5 * k, 17 * k, L.SOFT, 0, false, 1, true); ly = ly + 27 * k
+        for _, e in ipairs(g[2]) do
+            local on, hot = empty and C.page == e[1], P.over('page.' .. e[1], sx, ly, side, 36 * k)
+            if on or hot then L.well(dl, sx, ly, side, 36 * k, on, on and 0.8 or 0.5, 7 * k); P.edge(sx, ly, side, 36 * k, true, on and 0.95 or 0.4) end
+            icon(dl, e[3], sx + 10 * k, ly + 5 * k, 26 * k, on and 1 or 0.88)
+            L.text(dl, e[2], sx + 46 * k, ly + 5 * k, 23 * k, on and not L.ink and L.GOLD or L.WHITE, 0, false, 1, true)
+            if hot and click then C.go(e[1]); C.sure = nil end
+            ly = ly + 39 * k
+        end
+        ly = ly + 6 * k
+    end
+    -- the right: the page's name and its pieces, then its cards
+    local px, py, pw = sx + side + 32 * k, y + 90 * k, w - side - 92 * k
+    local e, changed = entry(C.page), false
+    empty = not C.find[1]:find('%S')
+    local sub = empty and e[4] and sub_of(e)
+    if sub then
+        if #e[4] > 1 then
+            local bx = px
+            for _, id in ipairs(e[4]) do
+                local bw = P.width(name(id))
+                if P.button('sub.' .. id, name(id), bx, py, bw, 38 * k, id == sub) and id ~= sub then C.sub[C.page], P.scroll = id, 0; sub = id end
+                bx = bx + bw + 8 * k
+            end
+            py = py + 48 * k
+        end
+        local o = data[sub]
+        local tw = L.text(dl, name(sub), px, py, 34 * k, L.GOLD)
+        local on = P.over('show.' .. sub, px + tw + 14 * k, py + 2 * k, 60 * k, 34 * k)
+        P.switch(px + tw + 18 * k, py + 7 * k, o.on, on)
+        if on and click then o.on = not o.on; changed = 'reclaim' end
+        L.text(dl, SAYS[sub], px + tw + 86 * k, py + 9 * k, 21 * k, L.SOFT, 0, false, 1, true)
+        if not o.on then L.text(dl, 'Off', px + pw, py + 9 * k, 21 * k, L.GOLD, 1, false, 1, true) end
+        py = py + 48 * k
+    else
+        L.text(dl, empty and e[2] or 'Found: ' .. C.find[1], px, py, 34 * k, L.GOLD); py = py + 48 * k
+    end
+    if wheel ~= 0 then P.scroll = P.scroll - wheel * 70 * k end
+    local cards = empty and C.cards(data, sw, sh) or C.search(data, sw, sh, C.find[1])
+    local hit = P.page(cards, px, py, pw, y + h - 30 * k - py)
+    return changed or hit
 end
-
 function C.draw(data, sw, sh, save, claim)
-    if not C.open[1] then if C.was then C.was = nil; F.drop() end return end
-    C.was = true
-    local u = sh / 1080
-    C.unit = u
-    for i, c in pairs(COLORS) do imgui.PushStyleColor(i, c) end
-    imgui.PushStyleVar(ImGuiStyleVar_WindowRounding, 8); imgui.PushStyleVar(ImGuiStyleVar_FrameRounding, 5)
-    imgui.SetNextWindowSize({ 560 * u, 520 * u }, 4); imgui.SetNextWindowPos({ sw / 2 - 280 * u, sh / 2 - 260 * u }, 4)
-    if imgui.Begin('Mistglass settings', C.open, 32) then
-        local changed, reclaim = false, false
-        if imgui.Button(Y.edit and 'Done moving' or 'Move everything') then Y.edit = not Y.edit; changed = true end
-        imgui.SameLine()
-        imgui.TextUnformatted(Y.edit and 'Drag a box to move it, mouse wheel to resize.' or 'Drag pieces around the screen.')
-        if imgui.BeginTabBar('pieces') then
-            if imgui.BeginTabItem('General') then
-                imgui.TextUnformatted('Skin: ' .. (K.names[data.skin] or 'Blue glass'))
-                for i, id in ipairs(K.order) do
-                    if i > 1 then imgui.SameLine() end
-                    if imgui.Button((id == data.skin and '> ' or '') .. K.names[id] .. '##skin') then data.skin = id; changed = true end
-                end
-                imgui.Separator()
-                changed = slide(data, 'scale', 'Size of everything', 0.5, 2, false, true) or changed
-                changed = slide(data, 'outline', 'Text outline', 0, 1, false, true) or changed
-                changed = toggle(data, 'snap', 'Snap to a grid while moving') or changed
-                imgui.Separator()
-                for _, id in ipairs(Y.order) do
-                    imgui.PushID(id)
-                    if toggle(data[id], 'on', Y.pieces[id].name) then changed, reclaim = true, true end
-                    imgui.PopID()
-                end
-                imgui.Separator()
-                changed = toggle(data.update, 'check', 'Tell me when a new version is out', 'Looks on GitHub once each time Mistglass loads. Nothing is installed until you say so.') or changed
-                if imgui.Button('Check for updates') then C.check() end
-                imgui.SameLine(); imgui.TextUnformatted('You have ' .. addon.version)
-                imgui.Separator()
-                changed = toggle(data.prestige, 'stars', 'Prestige stars by my name', 'On a server with the Prestige add-on: a star by your name for every few jobs you prestige. /mist prestige shows the page.') or changed
-                changed = toggle(data.rush, 'on', 'Boss Rush banners', 'On a server with the Boss Rush add-on: the next boss, the blessing picked, what to do about a boss\'s tricks, and at the end the Relic Marks you earned, across the screen.') or changed
-                if data.squad.seen and toggle(data.squad, 'button', 'Squad in the main menu', 'A Squad button at the end of the game\'s main menu. /mist squad opens the page too.') then changed, reclaim = true, true end
-                imgui.Separator()
-                if imgui.Button('Reset everything') then imgui.OpenPopup('sure') end
-                if imgui.BeginPopup('sure') then
-                    imgui.TextUnformatted('Put every piece and option back?')
-                    if imgui.Button('Yes, reset') then Y.reset(data); changed, reclaim = true, true; imgui.CloseCurrentPopup() end
-                    imgui.SameLine()
-                    if imgui.Button('No') then imgui.CloseCurrentPopup() end
-                    imgui.EndPopup()
-                end
-                imgui.EndTabItem()
-            end
-            for _, id in ipairs(Y.order) do
-                if imgui.BeginTabItem(Y.pieces[id].name) then
-                    imgui.PushID(id)
-                    local o = data[id]
-                    if toggle(o, 'on', 'Show') then changed, reclaim = true, true end
-                    changed = slide(o, 'scale', 'Size', 0.4, 2.5, false, true) or changed
-                    changed = slide(o, 'alpha', 'Opacity', 0.1, 1, false, true) or changed
-                    local x, y, w, h = Y.box(data, id, sw, sh)
-                    local at = { x = math.floor(x + 0.5), y = math.floor(y + 0.5) }
-                    local a = slide(at, 'x', 'Left / right', 0, math.max(1, math.floor(sw - w)), true)
-                    if slide(at, 'y', 'Up / down', 0, math.max(1, math.floor(sh - h)), true) or a then Y.place(data, id, at.x, at.y, sw, sh); changed = true end
-                    imgui.Separator()
-                    changed = tab[id](o, data) or changed
-                    imgui.Separator()
-                    if imgui.Button('Reset this piece') then Y.reset(data, id); changed, reclaim = true, true end
-                    imgui.PopID()
-                    imgui.EndTabItem()
-                end
-            end
-            imgui.EndTabBar()
-        end
-        if reclaim then claim() end
-        if changed then save() end
+    local shown = C.open[1] or Y.edit
+    if not shown then
+        if C.was then C.was, C.typing, C.sure, P.drag = nil, nil, nil, nil; F.drop(); if C.dirty then C.dirty = nil; save() end end
+        return
     end
-    imgui.End()
-    imgui.PopStyleVar(2)
-    local n = 0
-    for _ in pairs(COLORS) do n = n + 1 end
-    imgui.PopStyleColor(n)
-    if not C.open[1] then Y.edit = false; save() end
+    C.was = true
+    if Y.edit and not C.was_at then C.moving(data, true) elseif not Y.edit then C.was_at = nil end
+    local a = L.a; L.a = 1
+    local ok, hit = pcall(Y.edit and moving_bar or window, data, sw, sh)
+    L.a = a
+    if not ok then C.open[1], Y.edit = false, false; error(hit, 0) end
+    if hit == 'reclaim' then claim() end
+    if hit then C.dirty = true end
+    if C.dirty and not P.drag then C.dirty = nil; save() end      -- (once, as a slider is let go)
 end
 return C

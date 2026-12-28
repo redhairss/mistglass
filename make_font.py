@@ -19,3 +19,21 @@ for w in('Medium','Bold'):
     for r in f['name'].names:
         if r.nameID in(1,3,4,6,16):r.string=r.toUnicode().replace('Alegreya Sans','Mistglass Sans').replace('AlegreyaSans','MistglassSans')
     f.save('addon/mistglass/fonts/MistglassSans-%s.ttf'%w)
+# the FFXIV-style skin's numbers and headings: the same letters, wider
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+f=TTFont('addon/mistglass/fonts/MistglassSans-Medium.ttf');cm=f.getBestCmap();gs=f.getGlyphSet();X=1.24;new={}
+for c in [*range(48,58),*range(65,91),ord('/'),ord('%'),ord(','),ord('.'),ord('-'),ord('+'),ord(':')]:
+    n=cm.get(c)
+    if n and n not in new:
+        r=DecomposingRecordingPen(gs);gs[n].draw(r);p=TTGlyphPen(None);r.replay(TransformPen(p,(X,0,0,1,0,0)));new[n]=(p.glyph(),round(f['hmtx'][n][0]*X))
+for n,(g,w) in new.items():
+    f['glyf'][n]=g;g.recalcBounds(f['glyf']);f['hmtx'][n]=(w,getattr(g,'xMin',0) or 0)
+for t in('fpgm','prep','cvt ','GPOS','GSUB','GDEF','hdmx','LTSH','VDMX'):
+    if t in f:del f[t]
+for g in f['glyf'].glyphs.values():
+    g.expand(f['glyf']);g.removeHinting() if hasattr(g,'removeHinting') else None
+for r in f['name'].names:
+    if r.nameID in(1,3,4,6,16):r.string=r.toUnicode().replace('Mistglass Sans','Mistglass Wide').replace('MistglassSans','MistglassWide')
+f.save('addon/mistglass/fonts/MistglassWide-Medium.ttf')

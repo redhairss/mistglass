@@ -148,7 +148,7 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events()
+require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events()
 vana.on('unload', function () pcall(HB.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
 vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
@@ -246,6 +246,7 @@ vana.on('present', function ()
     if not Y.edit then pcall(PR.draw_name, dl, st, store.data.prestige) end
     piece('map', M.draw, dl, sw, sh)
     piece('vitals', V.draw, dl, sw, sh)
+    piece('gil', V.draw_gil, dl, sw, sh)
     piece('party', H.party, dl, sw, sh)
     piece('target', H.target, dl, sw, sh)
     piece('status', H.status, dl, sw, sh)
@@ -315,7 +316,8 @@ vana.on('present', function ()
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
     R.draw(dl, sw, sh)
     C.me, C.race = st.name, st.race
-    C.draw(store.data, sw, sh, save, reclaim)
+    local okc, whyc = pcall(C.draw, store.data, sw, sh, save, reclaim)
+    if not okc then say('the settings window stopped: ' .. tostring(whyc)); vana.log('mistglass settings: ' .. tostring(whyc)) end
     C.file(store.data, save)
 end)
 
@@ -323,8 +325,8 @@ vana.on('command', function (e)
     local a = e.command:lower():match('^/mist%s*$') and '' or e.command:lower():match('^/mist%s+(%S+)')
     if not a then return end
     if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' elseif a == 'inventory' or a == 'bags' then a = 'bag' elseif a == 'hotbars' then a = 'hotbar' elseif a == 'dynamis' then a = 'dyna' end
-    if a == '' or a == 'config' then C.open[1] = not C.open[1]; if not C.open[1] then Y.edit = false end
-    elseif a == 'edit' or a == 'move' then Y.edit = not Y.edit; C.open[1] = Y.edit or C.open[1]
+    if a == '' or a == 'config' then if Y.edit then Y.edit = false; C.open[1] = true else C.open[1] = not C.open[1] end
+    elseif a == 'edit' or a == 'move' then C.moving(store.data, not Y.edit)
     elseif a == 'update' then U.start(store.data, say, save)
     elseif a == 'record' then if R.on then R.stop(say) else R.start(say) end
     elseif a == 'ah' or a == 'auction' then if H2.open then H2.close('command') elseif H2.on then H2.show() else say('the auction house window is turned off in /mist, under Command menu.') end
@@ -335,6 +337,11 @@ vana.on('command', function (e)
         local id = K.find(want)
         if id then store.data.skin = id; save(); say('skin: ' .. K.names[id] .. '.')
         else local t = {}; for i, s in ipairs(K.order) do t[i] = K.names[s] end; say((want and want ~= '' and "there's no skin called " .. want .. '. ' or '') .. 'Skins: ' .. table.concat(t, ', ') .. '. Type /mist skin and a name.') end
+    elseif a == 'layout' then
+        local what = e.command:lower():match('^/mist%s+layout%s+(%S+)')
+        if what == 'ffxiv' or what == 'xiv' then Y.xiv(store.data); reclaim(); save(); say('every piece is where FFXIV has it. /mist layout back brings yours back; /mist skin ffxiv gives it the look.')
+        elseif what == 'back' then if Y.back(store.data) then reclaim(); save(); say('your own layout is back.') else say('this is your own layout already.') end
+        else say('/mist layout ffxiv puts every piece where FFXIV has it, /mist layout back brings yours back.') end
     elseif a == 'squad' then if SQ.open then SQ.close() else PR.close(); SQ.show() end
     elseif a == 'press' then local n = tonumber(e.command:match('(%d+)%s*$')); if n and store.data.hotbar.on and not failed.hotbar then HB.press(n) end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
@@ -351,6 +358,6 @@ vana.on('command', function (e)
         elseif not what or T.split(o, what) then o.on = true; reclaim(); save(); say('second chat window: ' .. T.name2(o) .. '. /mist edit moves it, /mist split off puts it away.')
         else say('/mist split battle | linkshell | party | tells | off. More choices in /mist, under Second chat.') end
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | dynamis | portrait | radio | loot | hotbar | bag | help (on or off), /mist split battle | linkshell | party | tells | off (a second chat window), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | dynamis | portrait | radio | loot | hotbar | bag | gil | help (on or off), /mist split battle | linkshell | party | tells | off (a second chat window), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
     return true
 end)

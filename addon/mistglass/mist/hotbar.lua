@@ -271,7 +271,7 @@ local function brief(s, size, room)                                 -- a name in
 end
 local function box(dl, i, x, y, z, k, o, now, lit, ghost)
     local s = get(i)
-    L.well(dl, x, y, z, z, false, s and 0.72 or 0.42, 6 * k)
+    L.slot(dl, x, y, z, s ~= nil, k)
     local pressed = B.last == i and now - (B.last_at or -9) < 0.22
     if s and not ghost then
         local why, left, many = state(s)
@@ -289,15 +289,23 @@ local function box(dl, i, x, y, z, k, o, now, lit, ghost)
         if why == 'mp' or why == 'tp' then L.text(dl, why:upper(), x + z - 4 * k, y + 1 * k, 16 * k, L.RED, 1, true) end
         if many then L.text(dl, many, x + z - 4 * k, y + 22 * k, 19 * k, L.GOLD, 1, true) end
     end
-    if o.keys and (s or lit) then local t = B.label(B.key(i)); if t ~= '' then L.text(dl, t, x + 4 * k, y + 1 * k, 17 * k, B.taken[i] and L.GREY or L.GOLD, 0, true) end end
+    local keyed
+    if o.keys and (s or lit or L.xiv) then local t = B.label(B.key(i)); if t ~= '' then keyed = t end end
     if pressed then dl:AddRectFilled({ x, y }, { x + z, y + z }, L.rgba(1, 0.9, 0.6, 0.35 * (1 - (now - B.last_at) / 0.22)), 6 * k) end
     local on = lit or pressed or B.pick and B.pick.i == i
-    dl:AddRect({ x, y }, { x + z, y + z }, on and L.rgba(1, 0.86, 0.45, 0.95) or L.rgba(0.45, 0.78, 0.92, s and 0.6 or 0.25), 6 * k)
+    L.image(dl, 'glass/slot', x - 1 * k, y - 1 * k, z + 2 * k, z + 2 * k, s and 1 or 0.7)
+    if keyed then L.text(dl, keyed, x + 6 * k, y + 3 * k, 17 * k, B.taken[i] and L.GREY or L.xiv and L.WHITE or L.GOLD, 0, true, s and 1 or 0.6) end
+    if on then for g = 0, 1 do dl:AddRect({ x + g, y + g }, { x + z - g, y + z - g }, L.rgba(1, 0.86, 0.45, 0.95), 6 * k) end end
 end
 function B.draw(dl, x, y, k, st, o, w, h, editing)
     B.st = st
     local now = os.clock()
     look(st, now)
+    local q = o.tray and L.tray_of()
+    if q then                                       -- (its rim stays on the screen)
+        local s, sw, sh = 62 * k / q.each, vana.ui.screen()
+        x = math.max(q.edge[1] * s, math.min(sw - w - q.edge[1] * s, x)); y = math.max(q.edge[2] * s, math.min(sh - h - q.edge[3] * s, y))
+    end
     B.at, B.hot = { x = x, y = y, w = w, h = h, k = k }, nil
     if now - (X.bar_up or -9) < 0.1 and not editing then shut(); return end           -- (the game's macro bar comes up in this place)
     local z, gap = B.BOX * k, 4 * k
@@ -308,13 +316,14 @@ function B.draw(dl, x, y, k, st, o, w, h, editing)
     local g = B.grab
     if g then mx, my = imgui.GetMousePos() end
     local over
+    if q then L.tray(dl, x, y, w, h, k) end
     for i = 1, o.bars * B.EACH do
         local bx, by = where(i)
         if (hover or g) and mx >= bx and mx < bx + z and my >= by and my < by + z then over = i end
         box(dl, i, bx + gap / 2, by + gap / 2, z - gap, k, o, now, over == i, g and g.far and g.i == i)
     end
     if editing then return end
-    if not next(slots()) then L.text(dl, 'Right click a box to choose what it does', x + w / 2, y - 26 * k, 21 * k, L.SOFT, 0.5) end
+    if not next(slots()) then L.text(dl, 'Right click a box to choose what it does', x + w / 2, y + h / 2 - 12 * k, 21 * k, L.WHITE, 0.5) end
     if g then
         g.far = g.far or not o.lock and math.abs(mx - g.x) + math.abs(my - g.y) > 12 * k
         if g.far and get(g.i) then picture(dl, get(g.i), mx - 20 * k, my - 20 * k, 40 * k, 0.9) end
@@ -327,6 +336,21 @@ function B.draw(dl, x, y, k, st, o, w, h, editing)
         if get(over) then B.grab = { i = over, x = mx, y = my } elseif not o.lock then B.edit(over) end
     elseif over and right and not o.lock then if B.pick and B.pick.i == over then shut() else B.edit(over) end end
     if over and not B.grab and not B.pick and get(over) then B.hot = over end
+end
+-- the same bar, only to look at: for the settings
+function B.preview(dl, x, y, w, h, k, o)
+    local bw, bh = B.size(o)
+    local q = o.tray and L.tray_of()
+    local s = q and 62 / q.each or 0
+    local ex, et, eb = q and q.edge[1] * s or 0, q and q.edge[2] * s or 0, q and q.edge[3] * s or 0
+    k = math.min(k, w / (bw + ex * 2), h / (bh + et + eb))
+    local x0, y0 = x + (w - bw * k) / 2, y + et * k + (h - (bh + et + eb) * k) / 2
+    if q then L.tray(dl, x0, y0, bw * k, bh * k, k) end
+    local lines = math.ceil(B.EACH / o.per_row)
+    for i = 1, o.bars * B.EACH do
+        local bar, n = math.floor((i - 1) / B.EACH), (i - 1) % B.EACH
+        box(dl, i, x0 + (n % o.per_row * B.BOX + 2) * k, y0 + ((bar * lines + math.floor(n / o.per_row)) * B.BOX + 2) * k, (B.BOX - 4) * k, k, o, os.clock())
+    end
 end
 local INPUT = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256
 -- over everything else: the picker, or what the box under the mouse is

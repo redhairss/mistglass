@@ -13,6 +13,8 @@ local function out(...) local t = { ... }; for i = 1, #t do t[i] = tostring(t[i]
 print = function(...) io.stderr:write(table.concat({ ... }, ' '), '\n') end
 local dl = {}
 function dl:AddImage(t, a, b, u, v, c) out('IMG', t, a[1], a[2], b[1], b[2], u[1], u[2], v[1], v[2], c) end
+function dl:PushClipRect(a, b, c) assert(c == true); CLIPS = (CLIPS or 0) + 1; out('CLIP', a[1], a[2], b[1], b[2]) end
+function dl:PopClipRect() CLIPS = CLIPS - 1; assert(CLIPS >= 0); out('CLIP') end
 function dl:AddText(p, c, s) out('TXT', FONT or 'none', size, p[1], p[2], c, s) end
 function dl:AddRectFilled(a, b, c, r) out('RECT', a[1], a[2], b[1], b[2], c, r or 0) end
 function dl:AddRectFilledMultiColor(a, b, c, _, d) out('GRAD', a[1], a[2], b[1], b[2], c, d) end
@@ -34,13 +36,29 @@ local imgui = { GetForegroundDrawList = function() return dl end,
     Checkbox = function(l, t) if UI.set[l] ~= nil then t[1] = UI.set[l]; return true end return false end,
     SliderInt = function(l, t) if UI.set[l] ~= nil then t[1] = UI.set[l]; return true end return false end, SetTooltip = function() end,
     GetBackgroundDrawList = function() return dl end, AddFontFromFileTTF = function(f) return fix(f) end,
-    PushFont = function(f, s) FONT, size = f, s end, PopFont = function() end, CalcTextSize = function(s) local w = 0; for i = 1, #s do w = w + (WIDTHS[s:byte(i)] or 0.47) end return w * size * 0.84, size end }
-for _, n in ipairs({ 'SetKeyboardFocusHere', 'PushItemWidth', 'PopItemWidth' }) do imgui[n] = function() end end
+    PushFont = function(f, s) FONT, size = f, s end, PopFont = function() end, CalcTextSize = function(s) local w = 0; for i = 1, #s do w = w + (WIDTHS[s:byte(i)] or 0.47) * (FONT and FONT:find('Wide') and not s:sub(i, i):find('[%l ]') and 1.24 or 1) end return w * size * 0.84, size end }
+for _, n in ipairs({ 'SetCursorScreenPos', 'SetNextWindowFocus', 'SetKeyboardFocusHere', 'PushItemWidth', 'PopItemWidth' }) do imgui[n] = function() end end
 imgui.InputText = function(_, b, _, flags) if UI.letter then b[1] = b[1] .. UI.letter; UI.letter = nil; return bit.band(flags, 64) == 0 end if UI.typed then b[1] = UI.typed; UI.typed = nil; return true end return false end
 package.loaded.imgui, package.loaded.d3d8, package.loaded.common = imgui, {}, true
 for _, n in ipairs({ 'SetNextWindowPos', 'SetNextWindowSize', 'SameLine', 'TextUnformatted', 'Separator', 'PushID', 'PopID', 'OpenPopup', 'EndPopup', 'CloseCurrentPopup' }) do imgui[n] = function() end end
 ImGuiStyleVar_WindowPadding, ImGuiStyleVar_WindowRounding, ImGuiStyleVar_FrameRounding = 2, 3, 12
 local V, store, saves = {}, nil, 0
+-- the settings window: open a page, then press something on it by its id (at = how far along a slider)
+function OPENPAGE(page, sub) local CF = require('mist.config'); require('mist.layout').edit = false; CF.open[1] = true; CF.go(page, sub); UI.over, UI.click, UI.down = nil, nil, false end
+function SEEK(id, frame)                    -- its place, scrolled to where it can be pressed
+    local P = require('mist.panel'); P.scroll = 0
+    for _ = 1, 60 do
+        frame(); local r = P.hits[id]
+        if r then local y = r[2] + r[4] / 2; if not r[5] or y > r[5] + 2 and y < r[6] - 2 then return r end end
+        local s = P.scroll; P.scroll = s + 90; if s >= (P.most or 0) then break end
+    end
+end
+function PRESS(id, frame, at)
+    local r = SEEK(id, frame); if not r then error('nothing called ' .. id .. ' to press', 2) end
+    local k = require('mist.panel').g.k; UI.button, UI.down = 0, true
+    UI.over, UI.click = require('mist.layout').edit and 'Mistglass moving' or 'Mistglass settings', { at and r[1] + 10 * k + (r[3] - 20 * k) * at or r[1] + r[3] / 2, r[2] + r[4] / 2 }
+    frame(); UI.click, UI.down, UI.over = nil, false, nil; frame()
+end
 TYPED, WATCH, PCT, WIN = nil, {}, 0, {}
 local XP = 2140
 vana = { chat = { input = function() return TYPED or '', TYPED ~= nil end }, encoding = { from_shift_jis = function(s) return (s:gsub('\129\105', '\239\188\136'):gsub('\129\106', '\239\188\137')) end },
@@ -48,7 +66,7 @@ vana = { chat = { input = function() return TYPED or '', TYPED ~= nil end }, enc
     settings = { register = function(o) store = { data = o.defaults, save = function() saves = saves + 1 end }; return store end },
     gameui = { window = function(n) return WIN[n] end, add = function() end, press = function(w, r) PRESSED = w .. r; return true end, watch = function(w, f) for _, n in ipairs(type(w) == 'table' and w or { w }) do WATCH[n] = f end return 1 end, hide = function(w) V[w] = true end, show = function(w) V[w] = nil end },
     ui = { screen = function() return 1920, 1080 end, interface_hidden = function() return false end },
-    gamedata = { jobs = { [8] = { name = 'Dark Knight', short = 'DRK' }, [5] = { name = 'Red Mage', short = 'RDM' } }, zones = { [107] = { name = 'South Gustaberg' } }, status_effects = { [40] = { name = 'Protect' }, [41] = { name = 'Shell' }, [80] = { name = 'STR Boost' } } } }
+    gamedata = { jobs = { [8] = { name = 'Dark Knight', short = 'DRK' }, [5] = { name = 'Red Mage', short = 'RDM' }, [1] = { name = 'Warrior', short = 'WAR' }, [3] = { name = 'White Mage', short = 'WHM' }, [13] = { name = 'Ninja', short = 'NIN' }, [4] = { name = 'Black Mage', short = 'BLM' } }, zones = { [107] = { name = 'South Gustaberg' } }, status_effects = { [40] = { name = 'Protect' }, [41] = { name = 'Shell' }, [80] = { name = 'STR Boost' } } } }
 -- a level 34 Dark Knight / Warrior and the real tables, where the game is installed
 local GD = (os.getenv('XIFOREVER') or '.') .. '/VanaCore/addons/vanacore/libs/gamedata/'      -- (the game's tables, from an XI: Forever Offline folder)
 for _, n in ipairs({ 'spells', 'abilities', 'weapon_skills', 'traits' }) do local ok, t = pcall(raw_dofile, GD .. n .. '.lua'); vana.gamedata[n] = ok and t or {} end
@@ -177,6 +195,7 @@ end
 local function place_small() local d = store.data; d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63 end
 local MAIN = { 'Status', 'Equipment', 'Magic', 'Items', 'Synthesis', 'Abilities', 'Party', 'Trade', 'Search', 'Linkshell', 'RegionInfo', 'Map' }
 if os.getenv('MIST_SKIN') then store.data.skin = os.getenv('MIST_SKIN'); if store.data.radio then store.data.radio.on = false end end
+if os.getenv('MIST_LAYOUT') then for i, j in ipairs({ 5, 1, 3, 13, 4 }) do party.members[i].main_job, party.members[i].main_job_level = j, 42 end; require('mist.layout').xiv(store.data) end
 if arg[2] == 'pane' then             -- pane <main row> <window> [window...]: those windows of the game, up together
     JOB = 8; place_small(); local bag = {}
     for i, n in ipairs({ 'Shall Shell', 'Blind', 'Harvester', 'Rikonodo', 'Holy Bolt', 'Brass Grip +1', 'Empress Hairpin', "Deimos's Cuirass", 'Magna Gauntlets', 'Magna M Chausses' }) do vana.gamedata.items[900 + i] = { name = n }; bag[i] = { id = 900 + i, count = 1 } end
@@ -635,8 +654,8 @@ local cx, cy = Y.box(D, 'chat', 1920, 1080); UI.click = { cx + 44 + 110 * 4 + 20
 T.tab = 1; TYPED = ('long '):rep(60); frame(); TYPED = nil; cmd({ command = '/mist edit' }); frame()
 D.version, D.outline, D.party.icons = nil, 0.62, 9; frame(); assert(D.outline == 1 and D.party.icons == 6, 'old settings moved to the new look')
 UI.over, UI.wheel = 'Mistglass move map', 1; frame(); UI.over, UI.wheel = nil, 0; assert(math.abs(D.map.scale - 1.05) < 0.001, 'wheel')
-UI.set = { ['Opacity##alpha'] = 50 }; frame(); UI.set = {}; assert(D.party.alpha == 0.5 and D.map.alpha == 0.5, 'sliders')
-UI.popup, UI.press = true, { ['Yes, reset'] = true }; frame(); UI.popup, UI.press = false, {}
+OPENPAGE('party'); PRESS('party.alpha', frame, 0.4445); OPENPAGE('map'); PRESS('map.alpha', frame, 0.4445); assert(D.party.alpha == 0.5 and D.map.alpha == 0.5, 'sliders')
+OPENPAGE('layout'); PRESS('Reset everything', frame); assert(D.party.alpha == 0.5, 'asks first'); PRESS('Yes, reset', frame); require('mist.config').open[1] = false; frame()
 assert(D.party.alpha == 1 and D.party.ax == 1 and D.map.scale == 1, 'reset')
 D.party.icons, D.map.zone = nil, nil; frame(); assert(D.party.icons == 6 and D.map.zone == true, 'old settings filled in')
 for _, n in ipairs({ 'tp', 'grow_up' }) do D.party[n] = false end; D.party.icons = 0; D.status.right = true; D.map.cone = false; D.target.percent = false; frame()
@@ -1576,7 +1595,24 @@ do  -- the portrait, its bars and gil
     assert(o.on and V.gaugewin, "the game's own HP window is hidden")
     vana.game.container = function(b) return b == 0 and { capacity = 81, [0] = { id = 65535, count = 1284630 } } or {} end
     VT.reset(); shot(); local t = shot(); assert(t['1,284,630'] and t.HP and t.MP and t.TP and t.Adventurer, 'name, bars and gil')
-    o.gil = false; assert(not shot()['1,284,630']); o.gil = true
+    cmd({ command = '/mist gil' }); assert(not d.gil.on and not shot()['1,284,630'], 'gil off by itself'); cmd({ command = '/mist gil' }); assert(d.gil.on)
+    o.on = false; assert(shot()['1,284,630'], 'gil without the portrait'); o.on = true
+    -- settings from before 0.21: it starts where it was drawn under the portrait, whatever the place, size, skin and screen
+    do local Y3 = require('mist.layout')
+        for _, c in ipairs({ { 0, 0, 14, 12, 1, 1, 'glass' }, { 0, 0, 0, 0, 0.68, 1.2, 'wyrm' }, { 0, 0, 300, 200, 0.8, 1, 'sky' }, { 1, 1, -40, -60, 1, 0.75, 'glass' }, { 0.5, 0.5, 20, -100, 1, 0.9, 'startree' } }) do
+            local a = { version = 5, scale = c[5], skin = c[7], vitals = { ax = c[1], ay = c[2], x = c[3], y = c[4], scale = c[6], on = true, gil = true } }; Y3.fill(a); assert(a.vitals.gil == nil and a.gil.on and a.gil.follow and a.gil.scale == c[6])
+            -- the skin can change afterwards: it stays under the portrait
+            for _, skin in ipairs({ c[7], 'wyrm', 'cathedral', 'glass', 'xiv' }) do require('mist.skins').use(skin); for _, scr in ipairs({ { 1920, 1080 }, { 2560, 1440 }, { 3440, 1440 } }) do
+                local vx, vy, _, _, k = Y3.box(a, 'vitals', scr[1], scr[2]); local q = require('mist.fancy')[skin]; q = q and q.vitals
+                if q then vx, vy = math.max(vx, q.over[1] * 600 * k + 2 * k), math.max(vy, q.over[2] * 600 / 2.4521 * k + 2 * k) end
+                local gx, gy, gw, _, gk = Y3.box(a, 'gil', scr[1], scr[2])
+                assert(math.abs(k - gk) < 1e-9 and math.abs(gx + gw - 8 * k - (vx + (600 * 0.965 - 14) * k)) < 0.01, 'gil across ' .. skin); assert(math.abs(gy + 4 * k - (vy + 600 / 2.4521 * 0.835 * k + k)) < 0.01, 'gil down ' .. skin)
+            end end
+            Y3.place(a, 'gil', 700, 500, 1920, 1080); assert(not a.gil.follow); local gx, gy = Y3.box(a, 'gil', 1920, 1080); assert(math.abs(gx - 700) < 1 and math.abs(gy - 500) < 1, 'moved by hand')
+        end
+        require('mist.skins').use('glass')
+        local a = { version = 5, vitals = { gil = false } }; Y3.fill(a); assert(a.gil.on == false, 'off stays off'); a = { version = 5, vitals = { on = false } }; Y3.fill(a); assert(a.gil.on == false, 'no portrait, no gil before'); a.gil.x = 5; Y3.fill(a); assert(a.gil.x == 5 and a.gil.on == false, 'only once')
+    end
     -- which picture
     assert(PF.which('', 'Nobody', 8) == 'giant' and PF.which('', nil, nil) == 'swordsman' and PF.which('mage', 'x', 8) == 'mage' and PF.which('mine/gone.png', 'x', 3) == 'knight')
     put('ADVENTURER.png', art); assert(PF.which('', 'Adventurer', 3) == 'mine/ADVENTURER.png', 'named after the character')
@@ -1592,10 +1628,10 @@ do  -- the portrait, its bars and gil
     local dec = PF.decode; PF.decode = function() return nil end; n, why = PF.add(src .. '/my face (1).png'); assert(not n and why:find('cannot open')); PF.decode = dec
     -- the button: the file window opens after the settings are drawn; cancelling changes nothing
     local CF, asked = require('mist.config'), 0
-    vana.ui.open_file = function() asked = asked + 1; return nil end; CF.open[1] = true; UI.press['Use my own picture...'] = true; frame(); UI.press = {}
+    vana.ui.open_file = function() asked = asked + 1; return nil end; OPENPAGE('you', 'vitals'); PRESS('Use my own picture...', frame)
     assert(asked == 1 and o.picture == '', 'cancelled'); vana.ui.open_file = function() return src .. '/my face (1).png' end
-    UI.press['Use my own picture...'] = true; local s0 = saves; frame(); UI.press = {}; assert(o.picture == 'mine/my face _1_-2.png' and saves > s0, 'picked and kept')
-    vana.ui.open_file = function() error('no window') end; UI.press['Use my own picture...'] = true; frame(); UI.press = {}; assert(PF.note:find('folder instead')); CF.open[1] = false; frame()
+    local s0 = saves; PRESS('Use my own picture...', frame); assert(o.picture == 'mine/my face _1_-2.png' and saves > s0, 'picked and kept')
+    vana.ui.open_file = function() error('no window') end; PRESS('Use my own picture...', frame); assert(PF.note:find('folder instead')); CF.open[1] = false; frame()
     -- read once, not every frame; again at another size
     shot(); local n0 = DECODED; for i = 1, 20 do shot(0.1) end; assert(DECODED == n0, 'decoded once'); d.scale = 0.5; shot(1); assert(DECODED == n0 + 1, 'and again at a new size'); d.scale = 1; shot(1)
     -- a deleted or broken pick falls back; the crop stays inside the picture
@@ -1647,20 +1683,16 @@ do  -- DirectX 8 is told about, the others aren't; a VanaCore without the questi
         assert((table.concat(got, ' '):find('DirectX 8', 1, true) ~= nil) == c[2], tostring(c[1] and c[1].running)) end
     T.add, vana.graphics = add, g0
 end
-do  -- both map switches are on the Minimap tab, and turn the right things
-    local d, cb, tab0, on = store.data, imgui.Checkbox, imgui.BeginTabItem, nil; local seen = {}; local r0, a0 = d.map.real, d.menu.atlas
-    imgui.BeginTabItem = function(n) on = n; return true end
-    local function press(which) imgui.Checkbox = function(l, b) if l:find('^On the minimap') or l:find('^For the full map') then seen[l] = on; if which and l:find(which, 1, true) then b[1] = not b[1]; return true end end return false end; CF_ = require('mist.config'); CF_.open[1] = true; frame() end
-    d.map.real, d.menu.atlas = true, false; press('On the minimap'); assert(d.map.real == false and d.menu.atlas == false); press('For the full map'); assert(d.map.real == false and d.menu.atlas == true)
-    press('On the minimap'); assert(d.map.real == true and d.menu.atlas == true); press(nil); assert(d.map.real == true and d.menu.atlas == true)
-    local n = 0; for _, t in pairs(seen) do n = n + 1; assert(t == 'Minimap', tostring(t)) end; assert(n == 2)
-    imgui.Checkbox, imgui.BeginTabItem, d.map.real, d.menu.atlas = cb, tab0, r0, a0; CF_.open[1] = false; frame()
+do  -- both map switches are on the Map page, and turn the right things
+    local d = store.data; local r0, a0 = d.map.real, d.menu.atlas; d.map.real, d.menu.atlas = true, false; OPENPAGE('map')
+    PRESS('map.ours', frame); assert(d.map.real == false and d.menu.atlas == false); PRESS('map.big', frame); assert(d.map.real == false and d.menu.atlas == true)
+    PRESS('map.ours', frame); assert(d.map.real == true and d.menu.atlas == true); d.map.real, d.menu.atlas = r0, a0; require('mist.config').open[1] = false; frame()
 end
 do  -- skins: every picture there and the size of the glass one, the switch, the command, and words that can be read on paper
     local K, L, d = require('mist.skins'), require('mist.lib'), store.data
     local function size(p) local f = assert(raw_open(dir .. '/art/' .. p .. '.png', 'rb'), p); local s = f:read(24); f:close(); return s:sub(17, 24) end
     local PIECES = { 'cast', 'crest', 'divider', 'frame', 'frame_dark', 'gauge_frame', 'input', 'panel', 'plaque', 'ring', 'row_dark', 'row_me', 'row_pick', 'select', 'tab_off', 'tab_on', 'vitals', 'xp' }
-    assert(d.skin == 'glass' and K.id == 'glass' and #K.order == 9)
+    assert(d.skin == 'glass' and K.id == 'glass' and #K.order == 10)
     for i = 2, 5 do for _, n in ipairs(PIECES) do local a, b = size('skins/' .. K.order[i] .. '/' .. n), size('glass/' .. n)
         if n ~= 'divider' and n ~= 'crest' then assert(a == b, K.order[i] .. ' ' .. n) end end end
     -- the painted ones: every picture there, as big as its line says, its place and bands inside it, and mirrored where the middle can go
@@ -1703,7 +1735,7 @@ do  -- skins: every picture there and the size of the glass one, the switch, the
     dl.AddText, L.outline = at, ol
     -- one that isn't there any more is the glass; back to the glass, all as before
     d.skin = 'gone'; frame(); assert(K.id == 'glass'); d.skin = 'bastok'; frame(); d.skin = 'glass'; seen(); assert(K.id == 'glass' and L.WHITE[1] == white[1] and L.WHITE[3] == white[3] and not L.paper and not L.skin)
-    local CF = require('mist.config'); CF.open[1] = true; UI.press = { ['Shadow Lord##skin'] = true }; frame(); UI.press = {}; assert(d.skin == 'shadow', 'the button'); d.skin = 'glass'; frame(); CF.open[1] = false
+    local CF = require('mist.config'); OPENPAGE('home'); PRESS('skin.shadow', frame); assert(d.skin == 'shadow', 'the button'); d.skin = 'glass'; frame(); CF.open[1] = false
 end
 do -- Errol's list: typing, whose keys they are, the item box, words past a window's foot, and the equipment sets
     local X, P, W2, L, ffi = require('mist.macros'), require('mist.panes'), require('mist.menu'), require('mist.lib'), require('ffi')
@@ -1816,5 +1848,136 @@ do -- the hotbar and the bag counter
     -- off: no keys, nothing drawn, nothing pressed; unloaded: the keys are the player's
     wait(); assert(mine['^f5']); cmd('/mist hotbar'); assert(not d.hotbar.on); wait(); local left2 = 0; for _ in pairs(mine) do left2 = left2 + 1 end; assert(left2 == 1 and mine['3'] == '/heal'); RAN = {}; cmd('/mist press 7'); assert(#RAN == 0)
     cmd('/mist hotbar'); cmd('/mist inventory'); assert(d.hotbar.on and not d.bag.on); d.bag.on = true; wait(); assert(mine['^f5']); HB.unload(); assert(not mine['^f5'] and mine['3'] == '/heal'); vana.binds = nil; HB.sig = nil; wait()
+end
+do -- the hotbar's trays, the FFXIV-style skin, the portrait's switch, and the FFXIV layout with its way back
+    local K, L, Y2, HB, VT = require('mist.skins'), require('mist.lib'), require('mist.layout'), require('mist.hotbar'), require('mist.vitals')
+    local d, TR = store.data, require('mist.trays'); WIN, TYPED = {}, nil; RECAST = { abilities = {}, spells = {} }
+    local function cmd(c) for _, f in ipairs(h.command) do f({ command = c }) end end
+    local function wait(s) for _ = 1, 4 do skipped = skipped + (s or 0.4) / 4; frame() end end
+    local function size(p) local f = assert(raw_open(dir .. '/art/' .. p .. '.png', 'rb'), p); local z = f:read(24); f:close(); local function be(i) local a, b, c, e = z:byte(i, i + 3); return ((a * 256 + b) * 256 + c) * 256 + e end return be(17), be(21) end
+    local function drawn() local t, o = {}, out; out = function(k, ...) t[#t + 1] = { k, ... } end; frame(); out = o; return t end
+    local function has(t, w) for _, r in ipairs(t) do if r[1] == 'IMG' and tostring(r[2]):find(w, 1, true) or r[1] == 'TXT' and r[#r] == w then return true end end end
+    cmd('/mist reset'); wait(1); d = store.data; assert(d.hotbar.on and d.hotbar.tray and d.vitals.face and not d.before)
+    for _, id in ipairs(K.order) do
+        local folder = id == 'glass' and 'glass/' or 'skins/' .. id .. '/'; size(folder .. 'slot')
+        local q = TR[id]; assert((q == nil) == (id == 'xiv'), id)
+        if q then
+            local w, hh = size(folder .. 'tray'); assert(w == q.w and hh == q.h and math.abs(q.x[1][1] + q.x[2][2] - w) < 1.5, id); if q.side then local a, b = size(folder .. 'tray_side'); assert(a == q.side[1] and b == q.side[2]) end
+            assert(q.y[1][1] > q.box[2] and q.y[1][2] < q.box[4] and q.y[1][2] > q.y[1][1])
+            -- any number of boxes: no gap, no overlap, never turned inside out
+            K.use(id); local ai, got, get = dl.AddImage, {}, L.get; dl.AddImage = function(_, _, p, e, u, v) got[#got + 1] = { p[1], p[2], e[1], e[2], u[1], v[1], u[2], v[2] } end; L.get = function(n) return n == 'glass/tray' and { ptr = 1 } or nil end
+            for per = 1, 12 do for rows = 1, 12 do got = {}; L.tray(dl, 400, 300, per * 62, rows * 62, 1); local area, X0, Y0, X1, Y1 = 0, 1e9, 1e9, -1e9, -1e9
+                for _, g in ipairs(got) do assert(g[3] > g[1] and g[4] > g[2], id .. ' ' .. per .. 'x' .. rows); for j = 5, 8 do assert(g[j] >= -1e-6 and g[j] <= 1 + 1e-6) end
+                    area = area + (g[3] - g[1]) * (g[4] - g[2]); X0, Y0, X1, Y1 = math.min(X0, g[1]), math.min(Y0, g[2]), math.max(X1, g[3]), math.max(Y1, g[4]) end
+                assert(math.abs(area - (X1 - X0) * (Y1 - Y0)) < area * 1e-3, id .. ' ' .. per .. 'x' .. rows .. ' has a gap') end end
+            dl.AddImage, L.get = ai, get; K.use('glass')
+        end
+        d.skin = id; wait(); local t = drawn(); assert(has(t, folder .. 'slot') and (id == 'xiv') == not has(t, 'tray.png'), id .. ' draws its own')
+        -- in a corner the rim stays on the screen
+        if q then local o = d.hotbar; local x, y = o.x, o.y; o.ax, o.ay, o.x, o.y = 0, 0, 0, 0; frame(); local z = 62 * HB.at.k / q.each; assert(HB.at.x >= q.edge[1] * z - 0.01 and HB.at.y >= q.edge[2] * z - 0.01); o.ax, o.ay, o.x, o.y = 1, 1, 0, 0; frame(); assert(HB.at.y + HB.at.h + q.edge[3] * z <= 1080.01 and HB.at.x + HB.at.w + q.edge[1] * z <= 1920.01); o.ax, o.ay, o.x, o.y = 0.5, 1, x, y end
+    end
+    d.skin = 'wyrm'; d.hotbar.tray = false; wait(); assert(not has(drawn(), 'tray.png')); d.hotbar.tray = true
+    -- the skin by its names; everything in it draws, whoever is hurt, away, casting or not a monster
+    for _, n in ipairs({ 'ffxiv', 'xiv', 'FFXIV style' }) do d.skin = 'glass'; cmd('/mist skin ' .. n); assert(d.skin == 'xiv', n) end
+    local told = 0; local vlog = vana.log; vana.log = function(m) if m:find('^mistglass %a+: ') then told = told + 1; vlog(m) end end
+    party.members[2].main_job, party.members[2].main_job_level = 1, 60; wait(); local t = drawn(); assert(has(t, 'PARTY') and has(t, 'WAR') and has(t, 'Lv60') and has(t, 'Away') and has(t, 'CASTING') == nil and not has(t, 'glass/vitals') and not has(t, 'gauge_frame'))
+    local n1 = 0; for _, r in ipairs(t) do if r[1] == 'TXT' and r[#r] == '1,284,630' then n1 = n1 + 1 end end
+    local m = party.members[1]; local k0 = { m.hp, m.hpp, m.mp, m.mpp, m.tp }; for _, v in ipairs({ { 0, 0, 0, 0, 0 }, { 200, 15, 9, 9, 999 }, { 600, 48, 50, 50, 2400 }, { 1290, 100, 160, 100, 3000 } }) do m.hp, m.hpp, m.mp, m.mpp, m.tp = unpack(v); for _, f in ipairs({ true, false }) do d.vitals.face = f; wait() end end; m.hp, m.hpp, m.mp, m.mpp, m.tp = unpack(k0); d.vitals.face = true
+    local ent = vana.game.entity; for _, e in ipairs({ { name = 'Moogle', hpp = 100 }, { name = 'Aldric', hpp = 40, is_pc = true, distance_yalms = 3 }, { name = 'A very long name for a very big monster of the old empire', hpp = 1, is_monster = true, claimed = true, distance_yalms = 30 }, { name = 'Rabbit', hpp = 0, is_monster = true } }) do vana.game.entity = function(i) return i == 20 and e or i ~= 20 and ent(i) or nil end; wait() end; vana.game.entity = ent
+    local GP = AshitaCore; local pct = 0.4; local B2 = require('mist.bars'); AshitaCore = setmetatable({ GetMemoryManager = function() return { GetCastBar = function() return { GetPercent = function() return pct end } end } end }, { __index = GP }); frame(); pct = 0.5; frame(); assert(has(drawn(), 'CASTING')); pct = 0; frame(); assert(has(drawn(), 'INTERRUPTED')); AshitaCore = GP; wait(1)
+    assert(told == 0, 'nothing stopped'); vana.log = vlog
+    -- the tabs are under the chat there, and can be clicked there
+    local C2 = require('mist.chat'); local cx, cy, cw, ch, ck = Y2.box(d, 'chat', 1920, 1080); C2.tab = 1; UI.button = 0; UI.over, UI.click = 'Mistglass chat', { cx + 200 * ck, cy + ch - 16 * ck }; frame(); assert(C2.tab == 2, 'a tab under it'); UI.click = { cx + 200 * ck, cy + 10 * ck }; C2.tab = 1; frame(); assert(C2.tab == 1); UI.click, UI.over = nil, nil
+    -- no portrait, in every skin
+    for _, id in ipairs(K.order) do d.skin = id; d.vitals.face = false; wait(); local t2 = drawn(); assert(not has(t2, 'vitals.png') and has(t2, 'HP') and has(t2, 'TP'), id); local _, _, bw = Y2.box(d, 'vitals', 1920, 1080); assert(bw == 640) end; d.vitals.face = true
+    -- the FFXIV layout: nothing of its own on anything else, at any size of everything; one press back, however often it was pressed
+    d.skin = 'xiv'; d.party.x, d.party.scale, d.hotbar.per_row, d.vitals.x = -77, 0.9, 5, 33; d.radio.x = -351
+    local function copy(v) if type(v) ~= 'table' then return v end local c = {}; for a, b in pairs(v) do c[a] = copy(b) end return c end
+    local function same(a, b, at) if type(a) ~= 'table' then assert(a == b, at) else for q in pairs(a) do same(a[q], b[q], at .. '.' .. q) end; for q in pairs(b) do assert(a[q] ~= nil, at .. '+' .. q) end end end
+    local was = copy(d); cmd('/mist layout ffxiv'); assert(d.before and d.party.ax == 0 and not d.vitals.face and d.hotbar.on == was.hotbar.on); cmd('/mist layout ffxiv')
+    for _, sc in ipairs({ 0.72, 1 }) do cmd('/mist layout back'); d.scale = sc; frame(); cmd('/mist layout ffxiv'); for _, scr in ipairs({ { 1920, 1080 }, { 2560, 1440 }, { 3440, 1440 } }) do
+        local ids = { 'party', 'target', 'status', 'map', 'foe', 'chain', 'chat', 'vitals', 'hotbar', 'xp', 'bag', 'gil', 'cast' }
+        for i, a in ipairs(ids) do local ax, ay, aw, ah = Y2.box(d, a, scr[1], scr[2]); for j = i + 1, #ids do local bx, by, bw, bh = Y2.box(d, ids[j], scr[1], scr[2])
+            assert(ax + aw <= bx + 0.5 or bx + bw <= ax + 0.5 or ay + ah <= by + 0.5 or by + bh <= ay + 0.5, a .. ' on ' .. ids[j] .. ' at ' .. sc) end end end end
+    wait(); cmd('/mist layout back'); same(was, d, 'back'); cmd('/mist layout back'); same(was, d, 'twice'); cmd('/mist layout')
+    local CF = require('mist.config'); OPENPAGE('layout'); PRESS('FFXIV layout', frame); assert(d.before); PRESS('Back to my own layout', frame); CF.open[1] = false; frame(); same(was, d, 'the button')
+    -- 0.20's settings: a hotbar nobody moved makes room, a moved one stays
+    local function old(x, on) return { version = 5, hotbar = { on = on, ax = 0.5, ay = 1, x = x, y = -64, scale = 1 }, cast = { ax = 0.5, ay = 1, x = 0, y = -190 }, loot = { ax = 0.5, ay = 1, x = 0, y = -315 }, vitals = {} } end
+    local a = old(-93, true); Y2.fill(a); assert(a.hotbar.y == -92 and a.hotbar.scale == 0.85 and a.cast.y == -236 and a.loot.y == -345 and a.version == 6); for _, o in ipairs({ old(-90, true), old(-93, false) }) do Y2.fill(o); assert(o.hotbar.y == -64 and o.hotbar.scale == 1 and o.cast.y == -190 and o.loot.y == -315) end
+    cmd('/mist reset'); d.skin = 'glass'; wait()
+end
+do -- moving and resizing with the mouse: corners for the size, a chat window's sides for its width and height
+    local Y2, d = require('mist.layout'), store.data; local function cmd(c) for _, f in ipairs(h.command) do f({ command = c }) end end
+    cmd('/mist reset'); d = store.data; Y2.edit = true; frame()
+    local function pull(id, px, py, dx, dy) local x, y, w, hh = Y2.box(d, id, 1920, 1080); UI.over, UI.mouse, UI.drag = 'Mistglass move ' .. id, { x + w * px, y + hh * py }, { id, 0, 0 }; frame(); for i = 1, 3 do UI.mouse = { x + w * px + dx * i / 3, y + hh * py + dy * i / 3 }; UI.drag = { id, dx * i / 3, dy * i / 3 }; frame() end; local s0 = saves; UI.drag, UI.over, UI.mouse = nil, nil, nil; frame(); assert(saves > s0, 'kept'); return x, y, w, hh, Y2.box(d, id, 1920, 1080) end
+    d.snap = false; Y2.place(d, 'target', 700, 400, 1920, 1080)
+    for _, c in ipairs({ { 0.99, 0.97, 60, 12 }, { 0.01, 0.03, -60, -12 }, { 0.99, 0.03, 60, -12 }, { 0.01, 0.97, 60, -12 }, { 0.99, 0.97, -90, -10 } }) do
+        local x, y, w, hh, x2, y2, w2, h2 = pull('target', c[1], c[2], c[3], c[4]); local out2 = (c[1] > 0.5) == (c[3] > 0)
+        assert(out2 == (w2 > w) and w2 ~= w and math.abs(w2 / hh - w / hh * w2 / w) < 0.01 and math.abs(w2 / h2 - w / hh) < 0.01, 'grows outwards, keeps its shape')
+        assert(math.abs(c[1] > 0.5 and x2 - x or x2 + w2 - x - w) < 1.6 and math.abs(c[2] > 0.5 and y2 - y or y2 + h2 - y - hh) < 1.6, 'the other corner stays') end
+    local x, y, w, hh, x2, y2, w2 = pull('target', 0.5, 0.5, 40, 30); assert(math.abs(x2 - x - 40) < 1.6 and math.abs(y2 - y - 30) < 1.6 and w2 == w, 'the middle moves it')
+    pull('target', 0.99, 0.97, 4000, 4000); assert(d.target.scale == 2.5); pull('target', 0.99, 0.97, -4000, -4000); assert(d.target.scale == 0.4)
+    -- a side of the chat: only its width or height, the text stays as big
+    Y2.place(d, 'chat', 300, 300, 1920, 1080); local sc = d.chat.scale; local cx, cy, cw, ch, cx2, cy2, cw2, ch2 = pull('chat', 0.995, 0.5, 100, 40); assert(cw2 - cw == 100 and ch2 == ch and math.abs(cx2 - cx) < 1.6 and d.chat.scale == sc)
+    cx, cy, cw, ch, cx2, cy2, cw2, ch2 = pull('chat', 0.5, 0.01, 0, -50); assert(ch2 - ch == 50 and cw2 == cw and math.abs(cy2 + ch2 - cy - ch) < 1.6); pull('chat', 0.005, 0.5, 5000, 0); assert(d.chat.width == 320); pull('chat', 0.5, 0.99, 0, 5000); assert(d.chat.height == 800); pull('chat', 0.99, 0.99, 50, 20); assert(d.chat.scale > sc)
+    -- with the grid, in steps of 5%; gil grows under the portrait without coming loose, and comes loose when it's moved
+    d.snap = true; pull('map', 0.02, 0.98, -33, 40); assert(math.abs(d.map.scale * 20 - math.floor(d.map.scale * 20 + 0.5)) < 1e-6 and d.map.scale > 1)
+    pull('gil', 0.98, 0.95, 60, 10); assert(d.gil.follow and d.gil.scale > 1); pull('gil', 0.5, 0.5, 90, 90); assert(not d.gil.follow)
+    for _, id in ipairs(Y2.order) do local a, b, c, e = Y2.box(d, id, 1920, 1080); assert(Y2.grip(d[id], a, b, c, e, a + c / 2, b + e / 2, 1) == 'move', id .. ' can be moved') end
+    Y2.edit = false; cmd('/mist reset'); frame()
+end
+do -- the settings window
+    local CF, P, L, Y2, K, F2 = require('mist.config'), require('mist.panel'), require('mist.lib'), require('mist.layout'), require('mist.skins'), require('mist.portrait'); local function cmd(c) for _, f in ipairs(h.command) do f({ command = c }) end end
+    local function copy(v) if type(v) ~= 'table' then return v end local c = {}; for a, b in pairs(v) do c[a] = copy(b) end return c end
+    cmd('/mist reset'); local d = store.data; d.squad.seen = true; local told = 0; local vlog, chk, add = vana.log, CF.check, F2.add; vana.log = function(m) if not m:find('item %d') then told = told + 1; vlog(m) end end; CF.check = function() CHECKED = true end; F2.add = function() return nil end; local RDX = require('mist.radio'); local find0 = RDX.find; RDX.find = function() LOOKED = true end
+    vana.fs = vana.fs or {}; vana.fs.create_dir = vana.fs.create_dir or function() end
+    local pages = {}; for _, g in ipairs(CF.GROUPS) do for _, e in ipairs(g[2]) do if e[4] then for _, s in ipairs(e[4]) do pages[#pages + 1] = { e[1], s } end else pages[#pages + 1] = { e[1] } end end end
+    -- every piece has a page and a switch on Home; every option there is can be changed, and changing one changes only that one
+    local on = {}; for _, p in ipairs(pages) do if p[2] then assert(not on[p[2]]); on[p[2]] = true end end; for _, id in ipairs(Y2.order) do assert(on[id], id .. ' has no page') end
+    OPENPAGE('home'); for _, id in ipairs(Y2.order) do local v = d[id].on; PRESS('on.' .. id, frame); assert(d[id].on == not v, id); PRESS('on.' .. id, frame); assert(d[id].on == v) end; PRESS('to.gil', frame); assert(CF.page == 'bag' and CF.sub.bag == 'gil')
+    local reached, ids = {}, {}
+    local function flat(t, at, out) out = out or {}; for k, v in pairs(t) do if type(v) == 'table' then flat(v, at .. k .. '.', out) else out[at .. k] = v end end return out end
+    for _, p in ipairs(pages) do for _, tk in ipairs(p[2] == 'chat' and require('mist.chat').TABS or { { 'all' } }) do CF.kinds = tk[1]; CF.go(p[1], p[2]); for _, c in ipairs(CF.cards(d, 1920, 1080)) do for _, i in ipairs(c.items) do
+        if i.get and i.kind ~= 'place' then
+            local a, v = flat(d, ''), i.get(); local new; if i.kind == 'switch' then new = not v elseif i.kind == 'choice' then new = i.of[1][1] == v and i.of[2][1] or i.of[1][1] else assert(i.lo < i.hi and v >= i.lo - 0.01 and v <= i.hi + 0.01, i.id .. ' ' .. v); new = v > (i.lo + i.hi) / 2 and i.lo or i.hi end
+            i.set(new); assert(i.kind == 'switch' and i.get() == new or i.kind ~= 'switch', i.id); local b, n = flat(d, ''), 0; for k2, w in pairs(b) do if a[k2] ~= w then reached[k2] = true; n = n + 1 end end
+            assert(n == 1 or i.id:find('%.[xy]$'), i.id .. ' changes ' .. n); i.set(v); if i.id:find('^gil%.[xy]$') then d.gil.follow = true end
+        end end end end end; CF.kinds = 'all'
+    local missing = {}; for k2 in pairs(flat(Y2.defaults(), '')) do local top, key = k2:match('^([^.]+)%.?(.*)$')
+        if not reached[k2] and not (key == 'on' and Y2.pieces[top]) and (Y2.pieces[top] and not ({ ax = 1, ay = 1, x = 1, y = 1, placed = 1, picture = 1 })[key] or ({ scale = 1, outline = 1, snap = 1, rush = 1 })[top] or ({ ['update.check'] = 1, ['prestige.stars'] = 1, ['squad.button'] = 1 })[k2]) then missing[#missing + 1] = k2 end end
+    assert(#missing == 0, 'nothing on any page for ' .. table.concat(missing, ', '))
+    -- every page in every skin: its words stay inside the window, and everything on it can be pressed
+    cmd('/mist reset'); d = store.data; d.squad.seen = true; frame(); local cap; local add2 = dl.AddText; dl.AddText = function(self, p, c, s) if cap then cap[#cap + 1] = { p[1], p[2], imgui.CalcTextSize(s), s } end return add2(self, p, c, s) end
+    local title = L.text; local pressed = 0
+    for _, scr in ipairs({ { 1920, 1080 }, { 1280, 720 }, { 1024, 768 } }) do local so = vana.ui.screen; vana.ui.screen = function() return scr[1], scr[2] end
+        for _, sk in ipairs(scr[1] == 1920 and K.order or { 'glass' }) do for _, p in ipairs(pages) do d.skin = sk; OPENPAGE(p[1], p[2]); P.scroll = 0
+            for _ = 1, 12 do frame(); cap = {}; local bad = nil; local dr = CF.draw; CF.draw = function(...) cap = {}; local ok, e = pcall(dr, ...); bad = not ok and e; end; frame(); CF.draw = dr; assert(not bad, bad)
+                local k = CF.unit; local x0, y0 = (scr[1] - CF.W * k) / 2, (scr[2] - CF.H * k) / 2; for _, t in ipairs(cap) do assert(t[1] >= x0 + 10 * k and t[1] + t[3] <= x0 + CF.W * k - 14 * k, sk .. ' ' .. p[1] .. ': "' .. t[4] .. '" sticks out') end; cap = nil
+                local s = P.scroll; P.scroll = s + 400 * k; if s >= P.most then break end end end end
+        vana.ui.screen = so end
+    dl.AddText = add2; d.skin = 'glass'
+    for _, p in ipairs(pages) do OPENPAGE(p[1], p[2]); frame(); local all, s = {}, 0; repeat P.scroll = s; frame(); for id in pairs(P.hits) do all[id] = true end; s = s + 200 until s > P.most + 200
+        for id in pairs(all) do if not ({ close = 1, move = 1, find = 1, scroll = 1, clear = 1, ['Move everything'] = 1, ['Yes, reset'] = 1, ['No'] = 1 })[id] and not id:find('^page%.') and not id:find('^sub%.') and not id:find('^to%.') then
+            OPENPAGE(p[1], p[2]); if SEEK(id, frame) then PRESS(id, frame); pressed = pressed + 1; if CF.sure then PRESS('No', frame) end end end end end
+    assert(pressed > 230, pressed); assert(CHECKED and LOOKED and told == 0 and CF.open[1], 'all pressed, nothing stopped'); assert(CLIPS == 0)
+    -- one press saves once; a pulled slider saves once, when it's let go, and keeps hold outside the window
+    cmd('/mist reset'); d = store.data; d.party.picture = nil; OPENPAGE('party'); local s0 = saves; PRESS('party.tp', frame); assert(saves == s0 + 1 and not d.party.tp)
+    local r = SEEK('party.scale', frame); s0 = saves; UI.over, UI.down, UI.click = 'Mistglass settings', true, { r[1] + r[3] / 2, r[2] + r[4] / 2 }; frame(); UI.click = nil
+    for i = 1, 9 do UI.mouse, UI.over = { r[1] + r[3] / 2 + i * 60, 5 }, nil; frame() end; assert(d.party.scale == 2.5 and saves == s0); UI.down, UI.mouse = false, nil; frame(); assert(saves == s0 + 1); frame(); assert(saves == s0 + 1)
+    -- the wheel, the bar on the side, the title pulls the window and it stays on the screen
+    OPENPAGE('home'); frame(); UI.over, UI.mouse, UI.wheel = 'Mistglass settings', { 960, 600 }, -1; frame(); UI.wheel = 0; assert(P.scroll > 0, 'wheel ' .. P.most); local at = P.hits.move[1]; UI.click, UI.down = { 800, 150 }, true; frame(); UI.click, UI.mouse = nil, { 700, 180 }; frame(); frame(); assert(math.abs(P.hits.move[1] - at + 100) < 1, 'pulled ' .. P.hits.move[1] - at); UI.mouse = { -9000, -9000 }; frame(); frame(); UI.down, UI.mouse, UI.over = false, nil, nil; frame(); assert(CF.at[1] == 0 and CF.at[2] == 0, CF.at[1] .. ' ' .. CF.at[2]); CF.at = nil
+    -- places: nine of them, each where it says
+    OPENPAGE('party'); d.party.scale = 1; for i = 1, 9 do PRESS('party.place.' .. i, frame); local x, y, w, hh = Y2.box(d, 'party', 1920, 1080); local a, b = (i - 1) % 3 / 2, math.floor((i - 1) / 3) / 2; assert(math.abs(x - 20 - a * (1920 - w - 40)) < 2 and math.abs(y - 20 - b * (1080 - hh - 40)) < 2, 'place ' .. i) end
+    -- search: typed words find options, they work there, and the game doesn't hear the letters
+    PRESS('find', frame); assert(CF.typing); local e = { key = 30, down = true }; local ours; for _, f in ipairs(h.key_data) do ours = f(e) or ours end; assert(ours, 'the letters stay here')
+    UI.over = 'Mistglass settings'; UI.letter = 'weather'; UI.over = nil; frame(); frame(); assert(CF.find[1] == 'weather' and P.hits['map.weather'] and not P.hits['party.tp'], 'found'); local w = d.map.weather; PRESS('map.weather', frame); assert(d.map.weather == not w)
+    CF.typing = nil; ours = nil; for _, f in ipairs(h.key_data) do ours = f(e) or ours end; assert(not ours, 'and then the game hears them again'); CF.find[1] = 'zzz'; frame(); assert(not P.hits['map.weather']); PRESS('clear', frame); assert(CF.find[1] == '')
+    for _, q in ipairs({ 'opacity', 'chat width', 'hotbar', 'skin', 'reset', 'portrait', 'grid', 'tells', '%', '(', '[' }) do CF.find[1] = q; frame(); local n = 0; for id in pairs(P.hits) do if id:find('^go%.') then n = n + 1 end end; assert(n > 0 or #q == 1, q) end
+    CF.find[1] = 'yalms'; PRESS('go.Minimap: Look', frame); assert(CF.page == 'map' and CF.find[1] == '')
+    -- moving: the bar, Undo, Done; closing with the cross and with /mist
+    PRESS('move', frame); assert(Y2.edit); local px = d.party.x; local x, y = Y2.box(d, 'party', 1920, 1080); Y2.place(d, 'party', 300, 200, 1920, 1080); d.party.scale = 2; d.gil.follow = false; PRESS('bar.scale', frame, 0.9); assert(d.scale > 1.7); PRESS('bar.undo', frame); assert(d.scale == 1 and d.party.x == px and d.party.scale ~= 2 and d.gil.follow)
+    local sn = d.snap; PRESS('bar.snap', frame); assert(d.snap == not sn); PRESS('bar.done', frame); assert(not Y2.edit and CF.open[1]); PRESS('close', frame); assert(not CF.open[1]); cmd('/mist'); frame(); assert(CF.open[1]); cmd('/mist'); frame(); assert(not CF.open[1])
+    cmd('/mist edit'); frame(); assert(Y2.edit and not CF.open[1]); PRESS('bar.done', frame); assert(not Y2.edit and not CF.open[1], 'back to the game'); cmd('/mist edit'); cmd('/mist'); frame(); assert(not Y2.edit and CF.open[1]); cmd('/mist')
+    assert(UI.depth == 0 and UI.colors == 0 and UI.vars == 0 and told == 0); vana.log, CF.check, F2.add = vlog, chk, add; RDX.find = find0; cmd('/mist reset'); frame()
 end
 io.stderr:write('ALL TESTS PASSED\n')

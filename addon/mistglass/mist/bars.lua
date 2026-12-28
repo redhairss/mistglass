@@ -36,6 +36,12 @@ function B.draw_cast(dl, x, y, k, st, o, w, h, editing)
     end
     local base = L.a
     L.a = base * a
+    if L.xiv then
+        local broke = not c.active and c.broke and not editing
+        L.xiv.cast(dl, x, y, k, w, label, c.on and c.active and c.on or math.floor(part * 100) .. '%', part, broke)
+        L.a = base
+        return
+    end
     local by, bh = y + 30 * k, 52 * k
     L.image(dl, 'glass/shade', x - 20 * k, y - 10 * k, w + 40 * k, h + 22 * k, 0.85)
     local ix, iw, iy, ih = x + bh * 1.06, w - bh * 1.75, by + bh * 0.35, bh * 0.36
@@ -96,17 +102,20 @@ function B.draw_xp(dl, x, y, k, st, o, w, h)
     local ix, iw, iy, ih = x + w * 0.058, w * 0.884, by + bh * 0.39, bh * 0.24
     local q = L.shaped('glass/xp')
     if q then iy, ih = iy - ih * (q.tall - 1) / 2, ih * q.tall end     -- (a painted one has a taller slot)
-    L.image(dl, 'glass/shade', x + w * 0.02, y - 4 * k, w * 0.96, h + 10 * k, 0.75)
-    dl:AddRectFilled({ ix, iy }, { ix + iw, iy + ih }, L.rgba(0.01, 0.04, 0.10, 0.92), 0)
     local part = math.max(0, math.min(1, L.ease('xp', cur / need, 4)))
     local limit = kind == 'Limit'
+    local lit, text_y = B.pop and math.max(0, 1 - (now - B.pop.t) / 1.6) or 0, y - (q and q.lift or 1) * k
+    if L.xiv then ix, iw, text_y = L.xiv.xp(dl, x, y, k, w, part, limit, lit)
+    else
+    L.image(dl, 'glass/shade', x + w * 0.02, y - 4 * k, w * 0.96, h + 10 * k, 0.75)
+    dl:AddRectFilled({ ix, iy }, { ix + iw, iy + ih }, L.rgba(0.01, 0.04, 0.10, 0.92), 0)
     L.part(dl, 'glass/gauge_fill', ix, iy, iw, ih, part, 1, limit and 0.78 or 0.42, limit and 0.60 or 0.86, 1)
-    local lit = B.pop and math.max(0, 1 - (now - B.pop.t) / 1.6) or 0
     if lit > 0 then L.part(dl, 'glass/gauge_fill', ix, iy, iw, ih, part, lit * 0.8, 1, 0.9, 0.5) end
     L.image(dl, 'glass/xp', x, by, w, bh)
+    end
     if o.text then
         local job = vana.gamedata.jobs[p.main_job]
-        local ty, size = y - (q and q.lift or 1) * k, 24 * k
+        local ty, size = text_y, 24 * k
         L.text(dl, ('Lv %d  %s'):format(p.main_job_level, job and job.name or ''), ix, ty, size, L.WHITE)
         local right = limit and ('Merits %d / %d     %s / %s'):format(p.merit_points or 0, p.merit_points_max or 0, commas(cur), commas(need))
             or ('%s / %s'):format(commas(cur), commas(need))

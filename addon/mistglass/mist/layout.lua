@@ -3,31 +3,32 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'bag' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'bag', 'gil' } }
 Y.pieces = {
-    party  = { name = 'Party list',   w = 820, h = 336, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
-    target = { name = 'Target',       w = 472, h = 94,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
+    party  = { name = 'Party list',   w = 820, h = 336, size = function () if L.xiv then return L.xiv.PW, L.xiv.PH end return 820, 336 end, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
+    target = { name = 'Target',       w = 472, h = 94, size = function () if L.xiv then return L.xiv.TW, L.xiv.TH end return 472, 94 end,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
     status = { name = 'Status icons', w = 660, h = 148, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 34, y = 284, per_row = 12, timers = true, right = false } },
     map    = { name = 'Minimap',      w = 300, h = 436, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -28, y = 22, range = 110, enemies = true, allies = true, cone = true, zone = true, round = true, real = true, place = true, clock = true, weather = true, pc_time = false } },
     chat   = { name = 'Chat', w = 640, h = 290, d = chat.defaults({ on = true, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -62, width = 640, height = 290, size = 24,
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true }) },
     menu   = { name = 'Command menu', w = 340, h = 620, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 1, x = 76, y = -372, glass = 0.96, header = true, icons = true, mouse = true, lists = true, children = true, equip = true, panes = true, editor = true, map = true, atlas = false, auction = true, npc = true } },
-    cast   = { name = 'Cast bar', w = 520, h = 84, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -190 } },
+    cast   = { name = 'Cast bar', w = 520, h = 84, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -236 } },
     xp     = { name = 'XP bar', w = 960, h = 58, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -4, text = true, rate = true } },
     macros = { name = 'Macro bar', w = 1120, h = 84, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -66, glass = 0.96 } },
     cooldowns = { name = 'Cooldowns', w = 300, h = 216, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -30, y = 30, rows = 6, abilities = true, spells = true, trusts = false, flash = true, grow_up = false, least = 0 } },
     chain  = { name = 'Skillchains', w = 430, h = 202, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 272, rows = 4, burst = true } },
-    vitals = { name = 'Portrait', w = 600, h = 262, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 14, y = 12, picture = '', zoom = 1, across = 0.5, down = 0.5, flip = false, name = true, job = true, most = true, gil = true } },
+    vitals = { name = 'Portrait', w = 600, h = 262, size = function (o) return require('mist.vitals').size(o) end, d = { on = true, face = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 14, y = 12, picture = '', zoom = 1, across = 0.5, down = 0.5, flip = false, name = true, job = true, most = true } },
+    gil    = { name = 'Gil', w = 220, h = 38, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 367, y = 213, follow = true } },
     radio  = { name = 'Radio', w = 360, h = 122, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -350, y = 22, volume = 0.5, auto = false } },
     foe    = { name = 'Monster info', w = 472, h = 126, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 142, traits = true, weak = true, strong = true, immune = true, numbers = true } },
     meter  = { name = 'Damage', w = 340, h = 248, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -350, y = 12, rows = 6, each = true, total = true, accuracy = false, stay = 30 } },
     hate   = { name = 'Enmity', w = 340, h = 180, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -350, y = -220, rows = 4, numbers = false, warn = 0.8 } },
     dyna   = { name = 'Dynamis', w = 330, h = 330, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 430, y = 440, list = true, done = true, place = true, more = true } },
-    loot   = { name = 'Loot', w = 460, h = 230, d = { on = true, scale = 1.35, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -315, rows = 5, stay = 5, items = true, gil = true, marks = true, others = false, grow_up = true } },
+    loot   = { name = 'Loot', w = 460, h = 230, d = { on = true, scale = 1.35, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -345, rows = 5, stay = 5, items = true, gil = true, marks = true, others = false, grow_up = true } },
     chat2  = { name = 'Second chat', w = 640, h = 220, d = chat.defaults2({ on = false, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -364, width = 640, height = 220, size = 24,
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true, split = true, placed = false }) },
     hotbar = { name = 'Hotbar', w = 372, h = 124, size = function (o) return require('mist.hotbar').size(o) end,
-        d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = -93, y = -64, bars = 1, per_row = 6, names = true, keys = true, press = true, per_job = true, lock = false, tips = true } },
+        d = { on = true, scale = 0.85, alpha = 1, ax = 0.5, ay = 1, x = -93, y = -92, bars = 1, per_row = 6, names = true, keys = true, press = true, per_job = true, lock = false, tips = true, tray = true } },
     bag    = { name = 'Bag space', w = 330, h = 54, size = function (o) return require('mist.bag').size(o) end,
         d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -4, grid = true, warn = 5, satchel = false, sack = false, case = false } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
@@ -71,6 +72,20 @@ function Y.fill(data)                         -- settings saved by an older vers
         data.foe = { ax = t.ax, ay = 0, x = t.x, y = math.floor(under + 8) }
         if type(c) == 'table' and c.ay == 0 and c.ax == (t.ax or c.ax) and c.x == (t.x or c.x) and math.abs((c.y or 0) - under - 12) < 16 then c.y = math.floor(under + 8 + 126 * s + 8) end
     end
+    if data.version < 6 then                  -- 0.21: the hotbar's tray needs a little room; what nobody moved makes it
+        local b, c, l = data.hotbar, data.cast, data.loot
+        if type(b) == 'table' and b.on and b.ax == 0.5 and b.ay == 1 and b.x == -93 and b.y == -64 and b.scale == 1 then
+            b.y, b.scale = -92, 0.85
+            if type(c) == 'table' and c.ax == 0.5 and c.ay == 1 and c.x == 0 and c.y == -190 then c.y = -236 end
+            if type(l) == 'table' and l.ax == 0.5 and l.ay == 1 and l.x == 0 and l.y == -315 then l.y = -345 end
+        end
+        data.version = 6
+    end
+    local v = data.vitals
+    if data.gil == nil and type(v) == 'table' then                 -- 0.21: gil is a piece of its own; it stays under the portrait until it's moved
+        data.gil = { on = v.on ~= false and v.gil ~= false, scale = v.scale, alpha = v.alpha }
+        v.gil = nil
+    end
     for k, v in pairs(Y.defaults()) do
         if type(v) == 'table' then
             if type(data[k]) ~= 'table' then data[k] = {} end
@@ -91,8 +106,34 @@ function Y.beside(data)
         b.y = math.floor(foot - a.height * s - 12)
     end
 end
+-- every piece where FFXIV has it, and back again to how it was. What is on or off stays so.
+local XIV = {
+    party = { 0, 0, 20, 20, 1, grow_up = false }, target = { 0.5, 0, -74, 58, 1 }, status = { 0.5, 0, -64, 128, 1, right = false }, map = { 1, 0, -28, 22, 1 },
+    foe = { 0, 0, 20, 424, 1 }, chain = { 0.5, 0, 0, 284, 1 }, help = { 0.5, 0, 0, 4, 1 }, menu = { 0, 0.5, 590, 10, 1 },
+    chat = { 0, 1, 24, -14, 1, width = 560, height = 290 }, chat2 = { 0, 1, 24, -316, 1, width = 560 },
+    vitals = { 0.5, 1, 0, -54, 1, face = false }, hotbar = { 0.5, 1, 0, -114, 0.92, bars = 2, per_row = 12 }, macros = { 0.5, 1, 0, -112, 0.7 }, xp = { 0.5, 1, 0, -4, 0.72 },
+    cast = { 0.5, 1, 0, -246, 1 }, loot = { 0.5, 1, 0, -345, 1.35 }, bag = { 1, 1, -20, -8, 1 }, gil = { 1, 1, -20, -64, 1, follow = false },
+}
+function Y.xiv(data)
+    local was, s = data.before or {}, data.scale
+    for id, p in pairs(XIV) do
+        local o, keep = data[id], {}
+        local new = { ax = p[1], ay = p[2], x = math.floor(p[3] * s + 0.5), y = math.floor(p[4] * s + 0.5), scale = p[5] }
+        for k, v in pairs(p) do if type(k) == 'string' then new[k] = v end end
+        for k, v in pairs(new) do keep[k] = o[k]; o[k] = v end
+        if not data.before then was[id] = keep end
+    end
+    data.before = was                          -- (pressed twice, it still goes back to your own)
+end
+function Y.back(data)
+    if type(data.before) ~= 'table' then return false end
+    for id, p in pairs(data.before) do if XIV[id] and type(data[id]) == 'table' then for k, v in pairs(p) do data[id][k] = v end end end
+    data.before = nil
+    return true
+end
 function Y.reset(data, id)
     local d = Y.defaults()
+    if not id then data.before = nil end
     if id then data[id] = d[id] else for k, v in pairs(d) do if k ~= 'hotbars' then data[k] = v end end end      -- (what you put on the hotbar stays)
 end
 function Y.box(data, id, sw, sh)              -- left, top, width, height, pixels per unit
@@ -101,6 +142,15 @@ function Y.box(data, id, sw, sh)              -- left, top, width, height, pixel
     if p.size then local a, b = p.size(o); p = { w = a, h = b } end
     local w, h = (o.width or p.w) * k, (o.height or (id == 'cooldowns' and o.rows * 36) or (id == 'chain' and 86 + o.rows * 29) or ((id == 'meter' or id == 'hate') and 44 + o.rows * 34) or p.h) * k
     local x, y = (sw - w) * o.ax + o.x * u, (sh - h) * o.ay + o.y * u
+    if id == 'gil' and o.follow then                      -- with the portrait, wherever that is (a painted plate moves over to keep its horns on the screen)
+        local v = data.vitals
+        local vx, vy, vw, vh, vk = Y.box(data, 'vitals', sw, sh)
+        if v.face then
+            local q = L.shaped('glass/vitals')
+            if q then vx, vy = math.max(vx, (q.over[1] * 600 + 2) * vk), math.max(vy, (q.over[2] * 600 / 2.4521 + 2) * vk) end
+            x, y = vx + (600 * 0.965 - 14) * vk + 8 * k - w, vy + (600 / 2.4521 * 0.835 + 1) * vk - 4 * k
+        else x, y = vx + vw - w, vy + vh / 2 > sh / 2 and vy - h or vy + vh end
+    end
     return math.max(0, math.min(math.max(0, sw - w), x)), math.max(0, math.min(math.max(0, sh - h), y)), w, h, k
 end
 function Y.place(data, id, x, y, sw, sh)      -- put its corner at x, y; the anchor becomes the nearest part of the screen
@@ -108,6 +158,7 @@ function Y.place(data, id, x, y, sw, sh)      -- put its corner at x, y; the anc
     local _, _, w, h = Y.box(data, id, sw, sh)
     x, y = math.max(0, math.min(sw - w, x)), math.max(0, math.min(sh - h, y))
     local function side(mid, full) return mid < full / 3 and 0 or mid > full * 2 / 3 and 1 or 0.5 end
+    if id == 'gil' then o.follow = false end
     o.ax, o.ay = side(x + w / 2, sw), side(y + h / 2, sh)
     o.x = math.floor((x - (sw - w) * o.ax) / u + 0.5)
     o.y = math.floor((y - (sh - h) * o.ay) / u + 0.5)
@@ -121,22 +172,63 @@ end
 
 local FLAGS = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256     -- no title, resize, move, scroll bar, wheel scroll, collapse, background, saving
 local drag
+-- where on a piece the mouse has hold of it: a corner (its size), a side of a chat window (its width or height), else all of it (its place)
+function Y.grip(o, x, y, w, h, mx, my, u)
+    if mx < x or my < y or mx > x + w or my > y + h then return 'move', 0, 0 end
+    local gx, gy = math.min(26 * u, w / 4), math.min(26 * u, h / 3)
+    local sx = mx < x + gx and -1 or mx > x + w - gx and 1 or 0
+    local sy = my < y + gy and -1 or my > y + h - gy and 1 or 0
+    if sx ~= 0 and sy ~= 0 then return 'corner', sx, sy end
+    if o.width and o.height then
+        if sx ~= 0 then return 'side', sx, 0 elseif sy ~= 0 then return 'side', 0, sy end
+    end
+    return 'move', 0, 0
+end
+-- a new size from how far the mouse went; the corner or side across from it stays where it is
+function Y.stretch(data, id, d, dx, dy, sw, sh)
+    local o = data[id]
+    if d.how == 'corner' then
+        local f = 1 + (d.sx * dx * d.w + d.sy * dy * d.h) / (d.w * d.w + d.h * d.h)
+        local step = data.snap and 20 or 100
+        o.scale = math.max(0.4, math.min(2.5, math.floor(d.scale * f * step + 0.5) / step))
+    else
+        local k, step = d.k, data.snap and 10 or 1
+        local low = id == 'chat2' and 100 or 140
+        if d.sx ~= 0 then o.width = math.max(320, math.min(1200, math.floor((d.w + d.sx * dx) / k / step + 0.5) * step)) end
+        if d.sy ~= 0 then o.height = math.max(low, math.min(800, math.floor((d.h + d.sy * dy) / k / step + 0.5) * step)) end
+    end
+    if id == 'gil' and o.follow then return end            -- (it stays under the portrait)
+    local _, _, w, h = Y.box(data, id, sw, sh)
+    Y.place(data, id, d.sx < 0 and d.x + d.w - w or d.x, d.sy < 0 and d.y + d.h - h or d.y, sw, sh)
+end
 function Y.edit_mode(data, sw, sh, save)
     local dl, u = imgui.GetForegroundDrawList(), sh / 1080
     dl:AddRectFilled({ sw / 2 - 1, 0 }, { sw / 2 + 1, sh }, L.rgba(0.5, 0.9, 1, 0.25), 0)
     for _, id in ipairs(Y.order) do
-        local x, y, w, h = Y.box(data, id, sw, sh)
+        local x, y, w, h, k = Y.box(data, id, sw, sh)
         imgui.SetNextWindowPos({ x, y }, 1); imgui.SetNextWindowSize({ w, h }, 1)
         imgui.PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 })
         if imgui.Begin('Mistglass move ' .. id, { true }, FLAGS) then
             imgui.InvisibleButton('grab', { w, h })
             local hover, held = imgui.IsItemHovered(), imgui.IsItemActive()
+            local mx, my = imgui.GetMousePos()
+            local how, sx, sy = Y.grip(data[id], x, y, w, h, mx or 0, my or 0, u)
             if held then
-                if not drag or drag.id ~= id then drag = { id = id, x = x, y = y } end
                 local dx, dy = imgui.GetMouseDragDelta(0, 0)
-                local nx, ny = drag.x + dx, drag.y + dy
-                if data.snap then nx, ny = snap(nx, w, sw, u), snap(ny, h, sh, u) end
-                if dx ~= 0 or dy ~= 0 then Y.place(data, id, nx, ny, sw, sh) end
+                if not drag or drag.id ~= id then
+                    how, sx, sy = Y.grip(data[id], x, y, w, h, (mx or 0) - dx, (my or 0) - dy, u)
+                    drag = { id = id, x = x, y = y, w = w, h = h, k = k, scale = data[id].scale, how = how, sx = sx, sy = sy }
+                end
+                how, sx, sy = drag.how, drag.sx, drag.sy
+                if dx ~= 0 or dy ~= 0 then
+                    if how ~= 'move' then Y.stretch(data, id, drag, dx, dy, sw, sh)
+                    else
+                        local nx, ny = drag.x + dx, drag.y + dy
+                        if data.snap then nx, ny = snap(nx, w, sw, u), snap(ny, h, sh, u) end
+                        Y.place(data, id, nx, ny, sw, sh)
+                    end
+                end
+                x, y, w, h = Y.box(data, id, sw, sh)
             elseif drag and drag.id == id then drag = nil; save() end
             local wheel = hover and imgui.GetIO().MouseWheel or 0
             if wheel ~= 0 then
@@ -146,7 +238,18 @@ function Y.edit_mode(data, sw, sh, save)
             local c = (hover or held) and { 1, 0.86, 0.45 } or { 0.5, 0.9, 1 }
             dl:AddRectFilled({ x, y }, { x + w, y + h }, L.rgba(c[1], c[2], c[3], data[id].on and 0.14 or 0.05), 6)
             dl:AddRect({ x, y }, { x + w, y + h }, L.rgba(c[1], c[2], c[3], 0.95), 6)
-            L.text(dl, ('%s  %d%%%s'):format(Y.pieces[id].name, data[id].scale * 100 + 0.5, data[id].on and '' or '  (off)'), x + w / 2, y + h / 2 - 13 * u, 26 * u, L.WHITE, 0.5, true)
+            -- its handles: a corner for the size, the sides of a chat window for its width and height
+            local z = math.min(9 * u, w / 8, h / 6)
+            local function knob(px, py, hx, hy)
+                local on = (hover or held) and how ~= 'move' and hx == sx and hy == sy
+                local g = on and z * 1.45 or z
+                dl:AddRectFilled({ px - g - 2 * u, py - g - 2 * u }, { px + g + 2 * u, py + g + 2 * u }, L.rgba(0.02, 0.06, 0.13, 0.9), 3 * u)
+                dl:AddRectFilled({ px - g, py - g }, { px + g, py + g }, on and L.rgba(1, 0.86, 0.45, 1) or L.rgba(0.80, 0.95, 1, 0.95), 2 * u)
+            end
+            for _, hx in ipairs({ -1, 1 }) do for _, hy in ipairs({ -1, 1 }) do knob(hx < 0 and x + z or x + w - z, hy < 0 and y + z or y + h - z, hx, hy) end end
+            if data[id].width and data[id].height then knob(x + z, y + h / 2, -1, 0); knob(x + w - z, y + h / 2, 1, 0); knob(x + w / 2, y + z, 0, -1); knob(x + w / 2, y + h - z, 0, 1) end
+            local size = how == 'side' and held and ('%d x %d'):format(data[id].width, data[id].height) or ('%d%%'):format(data[id].scale * 100 + 0.5)
+            L.text(dl, ('%s  %s%s'):format(Y.pieces[id].name, size, data[id].on and '' or '  (off)'), x + w / 2, y + h / 2 - 13 * u, 26 * u, L.WHITE, 0.5, true)
         end
         imgui.End()
         imgui.PopStyleVar(1)
