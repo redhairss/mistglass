@@ -212,7 +212,7 @@ local function setups()                            -- the hotbar's saved setups
     local from = {}
     for i, j in ipairs(HB.others()) do from[i] = { j.name, go(HB.from, j.id), id = 'setup.from.' .. j.id } end
     if #from > 0 then t[#t + 1] = note("Copy another job's bar to this one:"); t[#t + 1] = { kind = 'buttons', of = from } end
-    t[#t + 1] = note('In a macro or in chat: /mist hotbar load Raid puts the setup called Raid on.')
+    t[#t + 1] = note('In a macro or in chat: /mist hotbar load Raid puts the setup called Raid on. A setup holds both hotbars, the keyboard\'s and the controller\'s, with all of its sets.')
     return { 'Saved setups', t }
 end
 function tab.hotbar(o)
@@ -224,6 +224,20 @@ function tab.hotbar(o)
         { 'Keyboard', { switch(o, 'hotbar', 'press', 'Use it with the keyboard', "The first bar has the keys 1 to =, the second Shift with them. Right click a box and pick Its key for another one. Only boxes with something on them take a key, never while you type, and a key you've bound yourself stays yours."),
         switch(o, 'hotbar', 'per_job', 'Each job has its own', 'Off: one hotbar for every job.'), switch(o, 'hotbar', 'lock', 'Lock it', 'Nothing on it can be changed or moved until you turn this off.') } } }
 end
+function tab.crossbar(o, data)
+    local XB = require('mist.crossbar')
+    local bars = { kind = 'choice', id = 'crossbar.sets', label = 'Sets', of = { { 1, '1' }, { 2, '2' }, { 3, '3' }, { 4, '4' } }, get = function () return o.sets end, set = function (v) o.sets = v; o.set = math.min(o.set, v) end }
+    local open = { kind = 'choice', id = 'crossbar.open', label = 'Hold', of = { { 'two', 'L2 and R2' }, { 'one', 'L1 and R1' } }, get = function () return o.open end, set = function (v) o.open = v; XB.let_go() end }
+    local signs = { kind = 'buttons', of = {} }
+    for n, q in ipairs({ { 'auto', 'Automatic' }, { 'ps', 'PlayStation' }, { 'xbox', 'Xbox' }, { 'switch', 'Nintendo' } }) do signs.of[n] = { q[2], function () o.look = q[1] end, id = 'crossbar.look.' .. q[1], gold = o.look == q[1] } end
+    return { { nil, { { kind = 'custom', id = 'crossbar.preview', h = function (_, k) return 210 * k end, draw = function (_, g, x, y, w, h) XB.preview(g.dl, x, y + 4 * g.k, w, h - 8 * g.k, g.k, o) end },
+        note('For a controller. Hold L2 or R2, then press the D-pad or a button. Press an empty box to put something on it.') }, wide = true },
+        setups(),
+        { 'Buttons', { open, note('They no longer open the macros on the controller. Ctrl and Alt on the keyboard still do.'), switch(o, 'crossbar', 'both', 'Both together: eight more'), bars, note('While you hold it, the other two shoulder buttons go through the sets.') } },
+        { 'Changing it', { note('Hold L2 or R2 and press Create (Share, Back), then the box you want to change.'), switch(o, 'crossbar', 'ask', 'An empty box asks what to put there', 'Never while you fight.'), switch(o, 'crossbar', 'lock', 'Lock it', 'Nothing on it can be changed until you turn this off.'),
+            switch(data.hotbar, 'crossbar', 'per_job', 'Each job has its own', 'Off: one for every job. The keyboard hotbar follows this too.') } },
+        { 'Looks', { note('Which buttons are drawn:'), signs, switch(o, 'crossbar', 'keys', 'Button signs on the boxes'), switch(o, 'crossbar', 'names', 'Names'), switch(o, 'crossbar', 'frame', 'Decorated frame', 'Each skin has its own. The FFXIV style has none, as in the real one.'), switch(o, 'crossbar', 'hide', 'Only show it while you hold a button') } } }
+end
 function tab.bag(o)
     return { { 'What it shows', { switch(o, 'bag', 'grid', 'A square for each place'), slide(o, 'bag', 'warn', 'Turn yellow with this many left', 0, 30, 'It turns red when it is full.') } },
         { 'Count these too', { switch(o, 'bag', 'satchel', 'Mog Satchel'), switch(o, 'bag', 'sack', 'Mog Sack'), switch(o, 'bag', 'case', 'Mog Case') } } }
@@ -234,7 +248,7 @@ end
 C.GROUPS = {
     { 'Start', { { 'home', 'Home', 'menu/house' }, { 'skins', 'Skins', 'menu/synthesis' }, { 'layout', 'Layout', 'menu/config' } } },
     { 'On screen', { { 'you', 'You', 'menu/status', { 'vitals', 'status', 'cast', 'xp' } }, { 'party', 'Party', 'menu/party', { 'party' } }, { 'target', 'Target', 'markers/enemy', { 'target', 'foe', 'chain' } },
-        { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'macros' } },
+        { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'crossbar', 'macros' } },
         { 'bag', 'Bag and gil', 'menu/items', { 'bag', 'gil', 'loot' } }, { 'battle', 'Battle', 'menu/attack', { 'cooldowns', 'meter', 'hate', 'dyna', 'rush' } } } },
     { 'Game menus', { { 'menus', 'Menus and shops', 'menu/bazaar', { 'menu', 'help' } } } },
     { 'More', { { 'radio', 'Radio', 'note', { 'radio' } }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'updates', 'Updates', 'down' } } },
@@ -243,7 +257,7 @@ local SAYS = { party = 'Your party and its status icons.', target = 'Who you are
     chat = 'The chat window and its tabs.', chat2 = 'A window of its own for battle, linkshell or tells.', menu = "The game's own menus, drawn in your skin.", cast = 'What you are casting.', xp = 'How far to the next level.',
     help = 'The explanation of what the cursor is on.', macros = 'Your macros while Ctrl or Alt is held.', cooldowns = 'What you have to wait for.', chain = 'Which weapon skill closes the skillchain.', vitals = 'You: HP, MP and TP.',
     radio = 'Music while you play.', foe = 'What a monster is weak to.', meter = 'Who does how much damage.', hate = 'Who the monster is after.', dyna = 'The time left in Dynamis.', loot = 'What you just got, on the screen.',
-    hotbar = 'Spells, abilities, items and macros for keyboard and mouse.', bag = 'How many places are left in your bag.', gil = 'How much gil you have.', rush = 'The next boss, blessings and what to do about its tricks.' }
+    hotbar = 'Spells, abilities, items and macros for keyboard and mouse.', crossbar = 'Spells, abilities, items and macros for a controller.', bag = 'How many places are left in your bag.', gil = 'How much gil you have.', rush = 'The next boss, blessings and what to do about its tricks.' }
 local function name(id) return id == 'rush' and 'Boss Rush' or Y.pieces[id].name end
 local function entry(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do if e[1] == id then return e end end end end
 function C.go(page, sub) C.renaming, C.name[1], C.spot = nil, '', nil; C.page, C.find[1], C.typing, P.scroll = page, '', nil, 0; if sub then C.sub[page] = sub end end
@@ -268,7 +282,7 @@ local function gallery(data, across, big)
             return hit
         end }
 end
-local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'macros', 'chat', 'chat2', 'hotbar', 'cooldowns', 'meter', 'hate', 'loot', 'dyna', 'rush', 'menu', 'help', 'radio' }
+local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'macros', 'chat', 'chat2', 'hotbar', 'crossbar', 'cooldowns', 'meter', 'hate', 'loot', 'dyna', 'rush', 'menu', 'help', 'radio' }
 local function tiles(data)                         -- every piece, on or off
     return { kind = 'custom', id = 'on', reclaim = true, h = function (_, k) return math.ceil(#TILES / 3) * 48 * k end,
         draw = function (P, g, x, y, w)
@@ -572,10 +586,10 @@ local function welcome(data, sw, sh)
     framed(dl, x, y, w, h, k)
     L.text(dl, 'Welcome to Mistglass', x + w / 2, y + 24 * k, 40 * k, L.GOLD, 0.5)
     L.text(dl, 'Three quick choices. You can change all of them later: type /mist', x + w / 2, y + 70 * k, 23 * k, L.SOFT, 0.5, false, 1, true)
-    local b, xiv = data.hotbar, data.before ~= nil
+    local b, cb, xiv = data.hotbar, data.crossbar, data.before ~= nil
     local hit = P.page(plain({ { '1. Pick a skin', { gallery(data, 5) }, wide = true },
         { '2. Where things go', { { kind = 'buttons', of = { { 'Mistglass', function () Y.back(data) end, id = 'hello.own', gold = not xiv }, { 'Like FFXIV', function () if not xiv then Y.xiv(data) end end, id = 'hello.xiv', gold = xiv } } }, note('Move and resize anything later with /mist edit.') } },
-        { '3. How you play', { { kind = 'buttons', of = { { 'Controller', function () b.on = false end, id = 'hello.pad', gold = not b.on }, { 'Keyboard and mouse', function () b.on = true end, id = 'hello.keys', gold = b.on } } }, note('Keyboard and mouse adds a hotbar. Right click a box to put something on it.') } } }), x + 34 * k, y + 108 * k, w - 68 * k, h - 190 * k)
+        { '3. How you play', { { kind = 'buttons', of = { { 'Controller', function () b.on, cb.on = false, true end, id = 'hello.pad', gold = not b.on }, { 'Keyboard and mouse', function () b.on, cb.on = true, false end, id = 'hello.keys', gold = b.on } } }, note('Each has a hotbar of its own. Controller: hold L2 or R2 and press a button. Mouse: right click a box.') } } }), x + 34 * k, y + 108 * k, w - 68 * k, h - 190 * k)
     if P.button('hello.done', 'Start playing', x + w / 2 - 130 * k, y + h - 70 * k, 260 * k, 44 * k, true) then C.bye = true end
     L.text(dl, 'or press Escape', x + w / 2 + 146 * k, y + h - 60 * k, 20 * k, L.SOFT, 0, false, 1, true)
     return hit and 'reclaim'

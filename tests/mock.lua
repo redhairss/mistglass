@@ -252,6 +252,7 @@ if arg[2] == 'equip' then
     if arg[3] == 'pick' then FIRE('menuwind', 'cancel', 2); local Q2 = require('mist.equip'); Q2.open.list = nil; FIRE('menuwind', 'select', 2) end
     for i = 1, 80 do skipped = skipped + 0.02; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'crossbar' then CROSS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, bits = bits }; REAL = real; raw_dofile('tests/crossbar.lua'); return end
 if arg[2] == 'outfits' then OUTFITS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/outfits.lua'); return end
 if arg[2] == 'lists' then
     JOB = 8; local d = store.data
@@ -1983,7 +1984,7 @@ do -- the settings window
             assert(n == 1 or i.id:find('%.[xy]$'), i.id .. ' changes ' .. n); i.set(v); if i.id:find('^gil%.[xy]$') then d.gil.follow = true end
         end end end end end; CF.kinds = 'all'
     local missing = {}; for k2 in pairs(flat(Y2.defaults(), '')) do local top, key = k2:match('^([^.]+)%.?(.*)$')
-        if not reached[k2] and not (key == 'on' and Y2.pieces[top]) and (Y2.pieces[top] and not ({ ax = 1, ay = 1, x = 1, y = 1, placed = 1, picture = 1 })[key] or ({ scale = 1, outline = 1, snap = 1, rush = 1 })[top] or ({ ['update.check'] = 1, ['prestige.stars'] = 1, ['squad.button'] = 1 })[k2]) then missing[#missing + 1] = k2 end end
+        if not reached[k2] and k2 ~= 'crossbar.set' and k2 ~= 'crossbar.look' and not (key == 'on' and Y2.pieces[top]) and (Y2.pieces[top] and not ({ ax = 1, ay = 1, x = 1, y = 1, placed = 1, picture = 1 })[key] or ({ scale = 1, outline = 1, snap = 1, rush = 1 })[top] or ({ ['update.check'] = 1, ['prestige.stars'] = 1, ['squad.button'] = 1 })[k2]) then missing[#missing + 1] = k2 end end
     assert(#missing == 0, 'nothing on any page for ' .. table.concat(missing, ', '))
     -- every page in every skin: its words stay inside the window, and everything on it can be pressed
     cmd('/mist reset'); d = store.data; d.squad.seen = true; frame(); local cap; local add2 = dl.AddText; dl.AddText = function(self, p, c, s) if cap then cap[#cap + 1] = { p[1], p[2], imgui.CalcTextSize(s), s } end return add2(self, p, c, s) end
@@ -1997,7 +1998,7 @@ do -- the settings window
     dl.AddText = add2; d.skin = 'glass'
     for _, p in ipairs(pages) do OPENPAGE(p[1], p[2]); frame(); local all, s = {}, 0; repeat P.scroll = s; frame(); for id in pairs(P.hits) do all[id] = true end; s = s + 200 until s > P.most + 200
         for id in pairs(all) do if not ({ close = 1, move = 1, find = 1, scroll = 1, clear = 1, ['Move everything'] = 1, ['Open my outfits'] = 1, ['Yes, reset'] = 1, ['No'] = 1 })[id] and not id:find('^page%.') and not id:find('^sub%.') and not id:find('^to%.') then
-            OPENPAGE(p[1], p[2]); if SEEK(id, frame) then PRESS(id, frame); pressed = pressed + 1; if CF.sure then PRESS('No', frame) end end end end end
+            OPENPAGE(p[1], p[2]); if SEEK(id, frame) then PRESS(id, frame); pressed = pressed + 1; if tostring(CF.sure):find('^setup%.') then CF.sure = nil elseif CF.sure then PRESS('No', frame) end end end end end
     assert(pressed > 230, pressed); assert(CHECKED and LOOKED and told == 0 and CF.open[1], 'all pressed, nothing stopped'); assert(CLIPS == 0)
     -- one press saves once; a pulled slider saves once, when it's let go, and keeps hold outside the window
     cmd('/mist reset'); d = store.data; d.party.picture = nil; OPENPAGE('party'); local s0 = saves; PRESS('party.tp', frame); assert(saves == s0 + 1 and not d.party.tp)

@@ -125,7 +125,9 @@ ROW.choice = {                                     -- one of a few, side by side
     draw = function (i, x, y, w)
         local k, n, v, hit = g.k, #i.of, i.get(), nil
         L.text(g.dl, i.label, x, y + 8 * k, SIZE * k, L.WHITE, 0, false, 1, true)
-        local bw = math.min(64 * k, w * 0.5 / n)
+        local widest = 0
+        for _, o in ipairs(i.of) do widest = math.max(widest, L.width(o[2], SIZE * k) + 22 * k) end
+        local bw = math.min(math.max(64 * k, widest), w * (n < 4 and 0.62 or 0.5) / n)
         for j, o in ipairs(i.of) do if P.button(i.id .. '.' .. j, o[2], x + w - (n - j + 1) * bw, y + 5 * k, bw - 4 * k, 34 * k, o[1] == v) and o[1] ~= v then i.set(o[1]); hit = true end end
         return hit
     end }

@@ -3,7 +3,7 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'bag', 'gil' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'crossbar', 'bag', 'gil' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, size = function () if L.xiv then return L.xiv.PW, L.xiv.PH end return 820, 336 end, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, click = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94, size = function () if L.xiv then return L.xiv.TW, L.xiv.TH end return 472, 94 end,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
@@ -29,6 +29,8 @@ Y.pieces = {
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true, split = true, placed = false }) },
     hotbar = { name = 'Hotbar', w = 372, h = 124, size = function (o) return require('mist.hotbar').size(o) end,
         d = { on = true, scale = 0.85, alpha = 1, ax = 0.5, ay = 1, x = -93, y = -92, bars = 1, per_row = 6, names = true, keys = true, press = true, per_job = true, lock = false, tips = true, tray = true } },
+    crossbar = { name = 'Cross hotbar', w = 832, h = 150, size = function () return require('mist.crossbar').size() end,
+        d = { on = false, scale = 0.85, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -76, names = true, keys = true, frame = true, both = true, hide = false, ask = true, lock = false, sets = 2, set = 1, open = 'two', look = 'auto', placed = false } },
     bag    = { name = 'Bag space', w = 330, h = 54, size = function (o) return require('mist.bag').size(o) end,
         d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -4, grid = true, warn = 5, satchel = false, sack = false, case = false } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
@@ -93,6 +95,7 @@ function Y.fill(data)                         -- settings saved by an older vers
         end
         data.version = 6
     end
+    if type(data.crossbar) == 'table' and data.crossbar.tray ~= nil then local c = data.crossbar; c.tray, c.placed, c.x, c.y, c.scale = nil, false, 0, -76, 0.85 end      -- (tried before it had a frame: it finds its place again, with room for that)
     Y.boxes(data)
     local v = data.vitals
     if data.gil == nil and type(v) == 'table' then                 -- 0.21: gil is a piece of its own; it stays under the portrait until it's moved
@@ -119,12 +122,34 @@ function Y.beside(data)
         b.y = math.floor(foot - a.height * s - 12)
     end
 end
+-- the cross hotbar's first place: between what stands left and right of it at the bottom, over the XP bar. A party list nobody moved goes up for it
+function Y.settle(data, sw, sh)
+    local o, p, x = data.crossbar, data.party, data.xp
+    if not o.on or o.placed then return end
+    o.placed = true
+    if data.before or o.x ~= 0 or o.y ~= -76 or o.scale ~= 0.85 then return end
+    if p.on and p.ax == 1 and p.ay == 1 and p.x == -30 and p.y == -62 then p.y = -230 end
+    local u, foot = sh / 1080, sh - 12 * sh / 1080
+    if x.on then local _, xy = Y.box(data, 'xp', sw, sh); if xy > sh * 0.8 then foot = xy - 6 * u end end
+    local lo, hi = 0, sw
+    for _, id in ipairs({ 'chat', 'chat2', 'party', 'bag', 'gil' }) do
+        if data[id].on then
+            local l, t, w, h = Y.box(data, id, sw, sh)
+            if t < foot and t + h > foot - 150 * u then if l + w / 2 < sw / 2 then lo = math.max(lo, l + w) else hi = math.min(hi, l) end end
+        end
+    end
+    local q = o.frame and L.tray_of()                                        -- (the frame stands out round the boxes)
+    local s = q and 62 / q.each or 0
+    local wide = Y.pieces.crossbar.size() + (q and q.edge[1] * s * 2 or 0)
+    o.scale = math.floor(math.max(0.6, math.min(1.2, 0.8 / data.scale, (hi - lo) * 0.98 / (wide * u * data.scale))) * 100) / 100
+    o.x, o.y = math.floor(((lo + hi) / 2 - sw / 2) / u), -math.floor((sh - foot) / u + (q and q.edge[3] * s * o.scale * data.scale or 0))
+end
 -- every piece where FFXIV has it, and back again to how it was. What is on or off stays so.
 local XIV = {
     party = { 0, 0, 20, 20, 1, grow_up = false }, target = { 0.5, 0, -74, 58, 1 }, status = { 0.5, 0, -64, 128, 1, right = false }, map = { 1, 0, -28, 22, 1 },
     foe = { 0, 0, 20, 424, 1 }, chain = { 0.5, 0, 0, 284, 1 }, help = { 0.5, 0, 0, 4, 1 }, menu = { 0, 0.5, 590, 10, 1 },
     chat = { 0, 1, 24, -14, 1, width = 560, height = 290 }, chat2 = { 0, 1, 24, -316, 1, width = 560 },
-    vitals = { 0.5, 1, 0, -54, 1, face = false }, hotbar = { 0.5, 1, 0, -114, 0.92, bars = 2, per_row = 12 }, macros = { 0.5, 1, 0, -112, 0.7 }, xp = { 0.5, 1, 0, -4, 0.72 },
+    vitals = { 0.5, 1, 0, -54, 1, face = false }, hotbar = { 0.5, 1, 0, -114, 0.92, bars = 2, per_row = 12 }, crossbar = { 0.5, 1, 0, -108, 0.92 }, macros = { 0.5, 1, 0, -112, 0.7 }, xp = { 0.5, 1, 0, -4, 0.72 },
     cast = { 0.5, 1, 0, -246, 1 }, loot = { 0.5, 1, 0, -345, 1.35 }, bag = { 1, 1, -20, -8, 1 }, gil = { 1, 1, -20, -64, 1, follow = false },
 }
 function Y.xiv(data)

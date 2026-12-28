@@ -4,6 +4,7 @@ local L = require('mist.lib')
 local A = require('mist.action')
 local S = { open = nil, kinds = {}, ids = {}, memory = {} }
 local bit = require('bit')
+local K = require('mist.keys')
 local KIND = { magic = 'magic', abilities = 'abilities', items = 'items', trust = 'trust' }
 local SPELLS = { { 'white', 'White Magic' }, { 'black', 'Black Magic' }, { 'song', 'Songs' }, { 'ninjutsu', 'Ninjutsu' }, { 'summoning', 'Summoning' },
     { 'blue', 'Blue Magic' }, { 'geomancy', 'Geomancy' }, { 'trust', 'Trust' } }
@@ -280,8 +281,8 @@ function S.events()
         if xinput then return (n >= 12 and n <= 15) and n or 13 end
         return 48 + ((n >= 0 and n < 32) and n or 2)
     end
-    vana.on('dinput_button', function (e) if (e.button or 0) >= 48 and (S.open or S.modal or held.pad) and e.button == button(false) then local down = (e.state or 0) >= 128; if cancel('pad', down) and down then return true end end end)
-    vana.on('xinput_button', function (e) if (S.open or S.modal or held.xpad) and e.button == button(true) then local down = (e.state or 0) ~= 0; if cancel('xpad', down) and down then return true end end end)
+    vana.on('dinput_button', function (e) if (e.button or 0) >= 48 and (S.open or S.modal or held.pad) and e.button == button(false) then local down = (e.state or 0) >= 128; if down and K.cross and K.cross() then return end if cancel('pad', down) and down then return true end end end)
+    vana.on('xinput_button', function (e) if (S.open or S.modal or held.xpad) and e.button == button(true) then local down = (e.state or 0) ~= 0; if down and K.cross and K.cross() then return end if cancel('xpad', down) and down then return true end end end)
 end
 local ICON = { magic = 'menu/magic', abilities = 'menu/abilities', items = 'menu/items', trust = 'menu/party' }
 local L_PLAIN = { 1, 1, 1 }

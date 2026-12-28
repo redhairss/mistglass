@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.26.0 (28 December 2026)
+
+- New: a cross hotbar for controllers, like FFXIV's. Hold L2 or R2 and press the D-pad or a button. Both together give eight more. Turn it on with `/mist crossbar`
+- New: up to four sets. While you hold L2 or R2, press L1 or R1 to switch
+- New: fill it with only the controller. Press an empty box and pick a spell, ability, item, macro or command. To change one, hold L2 or R2, press Create (Share, Back), then the box
+- New: it has a frame in every skin, and the side you hold glows in the skin's color
+- New: saved setups work for it too: `/mist crossbar save Raid` and `/mist crossbar load Raid`, or in its settings
+- New: copy your macros over in one go: open an empty bar's box and pick "Fill the bar from my macros"
+- Good to know: while it is on, L2 and R2 no longer open the macros. Ctrl and Alt on a keyboard still do. You can use L1 and R1 instead, in `/mist` > Hotbar > Cross hotbar
+
 ## 0.25.0 (28 December 2026)
 
 - New: outfits. Look the way you want, whatever you wear. Save outfits with names and change any piece while you see yourself in it. Open it with the Outfits button on the equipment screen, or `/mist outfits`

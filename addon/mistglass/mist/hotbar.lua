@@ -24,6 +24,9 @@ local function slots(make)
     return all[id] or {}
 end
 B.slots = slots
+-- (the cross hotbar's boxes, mist/crossbar.lua, are 101 and up)
+local PAD = 100
+local function bare(pad) for k in pairs(slots()) do local n = tonumber(k:match('%d+')) or 0; if (n > PAD) == pad then return false end end return true end
 local function put(i, s) slots(true)['b' .. i] = s; if B.save then B.save() end end
 local function get(i) return slots()['b' .. i] end
 B.get, B.put = get, put
@@ -109,7 +112,7 @@ end
 function B.fresh() names = nil end
 -- can it be used: seconds left, or 'mp', 'tp', 'none' (out of them, or not one of yours now)
 local function has(bits, n) local b = bits and bits:byte(math.floor(n / 8) + 1); return b ~= nil and bit.band(b, bit.lshift(1, n % 8)) ~= 0 end
-local function look(st, now)
+local function look(st, now)            -- (B.look below)
     if B.looked and now - B.looked < 0.1 and now >= B.looked then return end
     B.looked = now
     local function ask(what, ...) local ok, v = pcall(vana.game[what], ...); return ok and v or nil end      -- (between zones the game can't always say)
@@ -125,6 +128,7 @@ local function look(st, now)
         B.r.bag = any and n or nil
     end
 end
+B.look = look
 local function castable(d)                                          -- by your job or support job, at its level
     local p = B.st and B.st.player
     if d.type == 'trust' or not p or not d.jobs then return true end
@@ -252,9 +256,10 @@ function B.edit(i)
     shut()
     local s = get(i)
     B.pick = { i = i, pages = {}, at = os.clock() }
-    local rows = { { 'Magic', 'magic', 'menu/magic' }, { 'Abilities', 'abilities', 'menu/abilities' }, { 'Items', 'items', 'menu/items' }, { 'A macro of this page', 'macro', 'menu/macros' }, { 'Other commands', 'more', 'menu/status' }, { 'Type it yourself', 'type', 'menu/linkshell' }, { 'Its key', 'key', 'menu/config', B.label(B.key(i), true) .. (B.taken[i] and ' (in use)' or '') } }
+    local rows = { { 'Magic', 'magic', 'menu/magic' }, { 'Abilities', 'abilities', 'menu/abilities' }, { 'Items', 'items', 'menu/items' }, { 'A macro of this page', 'macro', 'menu/macros' }, { 'Other commands', 'more', 'menu/status' }, { 'Type it yourself', 'type', 'menu/linkshell' } }
+    if i <= PAD then rows[#rows + 1] = { 'Its key', 'key', 'menu/config', B.label(B.key(i), true) .. (B.taken[i] and ' (in use)' or '') } elseif s then rows[#rows + 1] = { 'Swap with another box', 'swap', 'menu/config' } end
     if s then rows[#rows + 1] = { 'Empty this box', 'clear', 'menu/exit' } end
-    if not next(slots()) then rows[#rows + 1] = { 'Fill the bar from my macros', 'fill', 'menu/macros' } end
+    if bare(i > PAD) then rows[#rows + 1] = { 'Fill the bar from my macros', 'fill', 'menu/macros' } end
     push(s and s.name or 'What should it do?', rows)
 end
 local function tell(t) B.pick.said, B.pick.said_at = t, os.clock() end
@@ -272,6 +277,7 @@ local function choose()
         push('On whom?', TARGETS); top().final = true
     elseif r.rows then push(r.name, r.rows)
     elseif r[2] == 'clear' then put(p.i, nil); shut()
+    elseif r[2] == 'swap' then local i = p.i; shut(); B.swap_from(i)
     elseif r[2] == 'more' then push('Other commands', COMMANDS)
     elseif r[2] == 'type' then local s = get(p.i); p.type = { box = { s and s.lines and #s.lines == 1 and s.lines[1] or '' }, focus = true }
     elseif r[2] == 'key' then
@@ -279,7 +285,9 @@ local function choose()
     elseif r[2] == 'macro' then local m = macros(); if #m == 0 then tell('This macro page is empty.') else push('Copy a macro', m) end
     elseif r[2] == 'fill' then
         local m, n = macros(), 0
-        for _, e in ipairs(m) do local i = e.i < 10 and e.i + 1 or B.EACH + e.i - 9; if i <= B.data.hotbar.bars * B.EACH then slots(true)['b' .. i] = { name = e.name, lines = e.lines }; n = n + 1 end end
+        for _, e in ipairs(m) do local i = e.i < 10 and e.i + 1 or B.EACH + e.i - 9
+            if p.i > PAD then local m10 = e.i % 10 + 1; i = PAD + (m10 <= 8 and (e.i < 10 and 0 or 8) + m10 or 16 + (e.i < 10 and 0 or 2) + m10 - 8) end      -- (Ctrl's are L2's, Alt's are R2's, each one's 9 and 0 are on both)
+            if p.i > PAD or i <= B.data.hotbar.bars * B.EACH then slots(true)['b' .. i] = { name = e.name, lines = e.lines }; n = n + 1 end end
         if n == 0 then tell('This macro page is empty.') else B.save(); shut() end
     elseif r[2] == 'magic' or r[2] == 'abilities' or r[2] == 'items' then
         local ok, cats = pcall(S.build, r[2], B.st)
@@ -298,13 +306,13 @@ function B.act(what)
     local p = B.pick
     if not p or p.capture then return end
     if what == 'back' then return back() end
-    if p.type or os.clock() - (p.typed_at or -9) < 0.2 then return end
+    if p.type or os.clock() - (p.typed_at or -9) < 0.2 or p.i > PAD and os.clock() - p.at < 0.2 then return end      -- (a pad's press can come twice: the one that opened this isn't for it)
     local t = top()
-    if what == 'up' then t.at = (t.at - 2) % #t.rows + 1 elseif what == 'down' then t.at = t.at % #t.rows + 1 elseif what == 'select' then choose() end
+    if what == 'up' then t.at = (t.at - 2) % #t.rows + 1 elseif what == 'down' then t.at = t.at % #t.rows + 1 elseif what == 'left' then t.at = math.max(1, t.at - 9) elseif what == 'right' then t.at = math.min(#t.rows, t.at + 9) elseif what == 'select' then choose() end
 end
 local function typing() return B.pick and B.pick.type and not K.chatting() end
 function B.events()
-    keys = K.new(function () return B.pick ~= nil and not B.pick.capture end, function (w) B.act(w) end, { up = true, down = true, select = true, back = true })
+    keys = K.new(function () return B.pick ~= nil and not B.pick.capture end, function (w) B.act(w) end, { up = true, down = true, left = true, right = true, select = true, back = true })
     vana.on('key_data', function (e) if e.down and typing() then return true end end)
     vana.on('key_state', function (e) if typing() then pcall(function () local all = ffi.cast('uint8_t*', e.data_raw); for i = 0, 255 do all[i] = 0 end end) end end)
 end
@@ -368,6 +376,7 @@ local function box(dl, i, x, y, z, k, o, now, lit, ghost)
     if keyed then L.text(dl, keyed, x + 6 * k, y + 3 * k, 17 * k, B.taken[i] and L.GREY or L.xiv and L.WHITE or L.GOLD, 0, true, s and 1 or 0.6) end
     if on then for g = 0, 1 do dl:AddRect({ x + g, y + g }, { x + z - g, y + z - g }, L.rgba(1, 0.86, 0.45, 0.95), 6 * k) end end
 end
+B.box = box
 local function inside(x, y, k, o, w, h)              -- (the tray's rim stays on the screen)
     local q = o.tray and L.tray_of()
     if q then
@@ -403,7 +412,7 @@ function B.draw(dl, x, y, k, st, o, w, h, editing)
         box(dl, i, bx + gap / 2, by + gap / 2, z - gap, k, o, now, over == i, g and g.far and g.i == i)
     end
     if editing then return end
-    if not next(slots()) then L.text(dl, 'Right click a box to choose what it does', x + w / 2, y + h / 2 - 12 * k, 21 * k, L.WHITE, 0.5) end
+    if bare(false) then L.text(dl, 'Right click a box to choose what it does', x + w / 2, y + h / 2 - 12 * k, 21 * k, L.WHITE, 0.5) end
     if g then
         g.far = g.far or not o.lock and math.abs(mx - g.x) + math.abs(my - g.y) > 12 * k
         if g.far and get(g.i) then picture(dl, get(g.i), mx - 20 * k, my - 20 * k, 40 * k, 0.9) end
@@ -437,7 +446,9 @@ local INPUT = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256
 function B.draw_over(dl, sw, sh, scale, o)
     if keys then keys.tick() end
     step()
-    local a, p = B.at, B.pick
+    local p = B.pick
+    local pad = (p and p.i or B.hot or 0) > PAD
+    local a = pad and require('mist.crossbar').at or not pad and B.at
     if not a or not B.st then return end
     local k = sh / 1080 * scale
     if not p then
@@ -449,7 +460,7 @@ function B.draw_over(dl, sw, sh, scale, o)
         if s.cmd == '/ws' then more[#more + 1] = '1000 TP' end
         if s.lines then more[#more + 1] = #s.lines == 1 and s.lines[1] or #s.lines .. ' lines' end
         local key = B.label(B.key(B.hot), true)
-        more[#more + 1] = B.taken[B.hot] and key .. ' is used by another bind' or key == 'No key' and key or 'Key: ' .. key
+        more[#more + 1] = B.hot > PAD and B.pad_label(B.hot) or B.taken[B.hot] and key .. ' is used by another bind' or key == 'No key' and key or 'Key: ' .. key
         local t = table.concat(more, '    ')
         local w = math.max(L.width(s.name, 28 * k), L.width(t, 22 * k)) + 60 * k
         local x, y = math.max(4, math.min(sw - w - 4, a.x + a.w / 2 - w / 2)), a.y > 96 * k and a.y - 90 * k or a.y + a.h + 8 * k
@@ -483,7 +494,8 @@ function B.draw_over(dl, sw, sh, scale, o)
     end
     if t.first > 1 then L.image(dl, 'glass/scroll_up', x + w - 46 * k, y + 44 * k, 18 * k, 11 * k) end
     if t.first + n - 1 < #t.rows then L.image(dl, 'glass/scroll_down', x + w - 46 * k, y + h - 48 * k, 18 * k, 11 * k) end
-    local foot = p.capture and 'Press the key you want. Escape: no change.' or p.said and now - p.said_at < 3 and p.said or p.type and 'Enter keeps it, Escape goes back.' or #p.pages > 1 and 'Right click: back' or 'Right click: close'
+    local foot = p.capture and 'Press the key you want. Escape: no change.' or p.said and now - p.said_at < 3 and p.said or p.type and 'Enter keeps it, Escape goes back.' or p.i > PAD and '' or #p.pages > 1 and 'Right click: back' or 'Right click: close'
+    if foot == '' then foot = 'Confirm: choose.  Cancel: ' .. (#p.pages > 1 and 'back.' or 'close.') .. '  Left, right: faster.' end
     L.text(dl, foot, x + w / 2, y + h - 37 * k, 21 * k, p.capture and L.GOLD or L.SOFT, 0.5)
     if p.type then
         local iy = y + 62 * k + (t.at - t.first) * rh
@@ -506,6 +518,6 @@ function B.draw_over(dl, sw, sh, scale, o)
         return
     end
     if chosen then choose() elseif hover and right then back()
-    elseif not hover and now - p.at > 0.2 and not p.capture and imgui.IsMouseClicked(0) and not (B.at and select(1, imgui.GetMousePos()) >= a.x and select(1, imgui.GetMousePos()) < a.x + a.w and select(2, imgui.GetMousePos()) >= a.y and select(2, imgui.GetMousePos()) < a.y + a.h) then shut() end
+    elseif not hover and now - p.at > 0.2 and not p.capture and imgui.IsMouseClicked(0) and not (a and select(1, imgui.GetMousePos()) >= a.x and select(1, imgui.GetMousePos()) < a.x + a.w and select(2, imgui.GetMousePos()) >= a.y and select(2, imgui.GetMousePos()) < a.y + a.h) then shut() end
 end
 return B

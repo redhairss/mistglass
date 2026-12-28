@@ -1,10 +1,11 @@
 {
-"version": "0.25.0",
+"version": "0.26.0",
 "notes": [
-"New: outfits. Look the way you want, whatever you wear. Save outfits with names and change any piece while you see yourself in it. Open it with the Outfits button on the equipment screen, or `/mist outfits`",
-"New: give a job its own outfit and it goes on when you change to that job. Other jobs keep the outfit you had on. You can turn that off in `/mist` > Outfits",
-"New: `/mist outfit NAME` wears an outfit from a macro, `/mist outfit off` shows your real gear",
-"Good to know: outfits use the game's own Style Lock. You can only show pieces you own that one of your jobs can wear, and a weapon can only look like another one of its kind"
+"New: a cross hotbar for controllers, like FFXIV's. Hold L2 or R2 and press the D-pad or a button. Both together give eight more. Turn it on with `/mist crossbar`",
+"New: up to four sets. While you hold L2 or R2, press L1 or R1 to switch",
+"New: fill it with only the controller. Press an empty box and pick a spell, ability, item, macro or command. To change one, hold L2 or R2, press Create (Share, Back), then the box",
+"New: it has a frame in every skin, and the side you hold glows in the skin's color",
+"New: saved setups work for it too: `/mist crossbar save Raid` and `/mist crossbar load Raid`, or in its settings"
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-11275,
-"9a8d3677be95cad1bba4262012c1e5a75eb96633d4a092a2fac6096167c166b5"
+11729,
+"b640a653cccd62b93d7b91ddbd2160ef5b452a715071586f336f83e61e77aa98"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3004,12 +3005,16 @@
 "8abeaafdd3ae282930b1f156af24f58cb209467a70f2f185d2d3e5d0f1414317"
 ],
 "mist/config.lua": [
-50690,
-"0948576f5edf7ed38c7b8af5626e0a22070b1c9e00b6895ade5fed6e42be7983"
+53217,
+"1727bbf2bc4daf8424915b638265cb5fa9ca9693616a3b85fd89debe09541a9a"
 ],
 "mist/cooldowns.lua": [
 7385,
 "0c93d48d953a5925aab4c58de64f630fbd85b8322b91e10c4bdc44b418ec602c"
+],
+"mist/crossbar.lua": [
+16598,
+"9987e12b6208a36182d6d4a084aae10714a74d5b3a8eabf345574f5d554857f6"
 ],
 "mist/dyna.lua": [
 5953,
@@ -3040,28 +3045,28 @@
 "5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
 ],
 "mist/hotbar.lua": [
-32727,
-"d347232cec7d55497a413c2386ec4d3923d2cc160cf9081890cc6e946a15566d"
+34015,
+"b82682346fbbab71a3320541065e6e9816948a1c0385ba60b9eb8fa93633e9c3"
 ],
 "mist/hud.lua": [
 14400,
 "1461e318879598ec321d47d9ab1721544bb56493f3b9eb950c145628328aed4c"
 ],
 "mist/keys.lua": [
-4129,
-"ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
+4304,
+"54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-21559,
-"fb6a99e0d0af8c5a444940d109cd330472ffb9b08b51a8b9bb718e3c2814534f"
+23696,
+"6a1ec824c0783629220eedba7c70c5b4dbf12d1099c678b21b1b866061e4b6e8"
 ],
 "mist/lib.lua": [
 21005,
 "4fdf8fe988e3f814b2a29cf9dcdfb26a7d38b6c2268c447d1a12bb1cc116e2c7"
 ],
 "mist/list.lua": [
-20821,
-"ba666791325f09173291f2159304bc25b2f6ab9aafe8782359472da6b3055d3c"
+20952,
+"e974afd6ad3bad15d7b2ab17eb48b2b48711fd225dff79b7c33a006f9b0c5781"
 ],
 "mist/locks.lua": [
 3049,
@@ -3076,8 +3081,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-30470,
-"044147c3a82b795ff840def08fbd2b01e6efa337de6c9fc675caea0510cd0e67"
+31319,
+"f1ca315ba384102302d2281e1002d492f0d6d14564b83afc5e62206e0a906cc0"
 ],
 "mist/mates.lua": [
 3648,
@@ -3108,8 +3113,8 @@
 "9f323cea4c786815f14e399ad64d3beafab3aa6edb7cbe71736b08cff96c0a5f"
 ],
 "mist/panel.lua": [
-12983,
-"5c1001e9a0a8376705b9154cfc83968e9f947f762f605c56f025536e5b1de7cd"
+13146,
+"6c7f63e4e3653c5e689523812f6009f3f1087ca2a2811c19d8d6bd7e7eab0bdf"
 ],
 "mist/panes.lua": [
 26873,
@@ -3197,7 +3202,7 @@
 ],
 "mistglass.lua": [
 537,
-"8db0b9eb5f08554e2463dc408631cf9f2096e9096431606e24c2729b52d098e4"
+"012e74d2cd687cf72846773e69b7425c03e8f609cc0802a9eea915a56011d1d3"
 ]
 }
 }

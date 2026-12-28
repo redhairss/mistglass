@@ -20,6 +20,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Loot**: items, gil and key items you get, shown for a few seconds in the lower middle of the screen. What your party gets can be shown too. On a server with the Boss Rush add-on, the Relic Marks you earn show here, and a banner adds them up when the run ends.
 - **Second chat window**: off until you ask for it. `/mist split battle` puts battle lines in a window of their own; it also takes `linkshell`, `party` and `tells`, and `/mist` lets you pick any mix.
 - **Hotbar**: for keyboard and mouse. Right click a box to put a spell, ability, item, macro or command on it, then click it or press its key (1 to =). It shows cooldowns, what you're out of MP or TP for, and how many of an item you have. Drag a box onto another to swap them. Each job has its own, and every skin has its own frame around it. `/mist hotbar` turns it off. Save a bar as a setup with a name and use it on any job: `/mist` > Hotbar > Saved setups.
+- **Cross hotbar for controllers**: hold L2 or R2 and press the D-pad or a button, like in FFXIV. Both together give eight more, and L1 and R1 go through up to four sets. Each job has its own, with cooldowns on the boxes, and you can fill it with only the controller. Turn it on with `/mist crossbar`.
 - **Outfits**: choose how you look, whatever you wear. Save outfits with names, change any piece while you see yourself in it, and give each job its own. Open it with the Outfits button on the equipment screen or `/mist outfits`. It uses the game's own Style Lock, so other players see it too, and you can only show pieces you own.
 - **Party with the mouse**: click someone in the party list to target them. Right click for more: target what they fight, follow, check, and for other players a tell or, if you lead, party leader and remove. The switch is in `/mist` > Party.
 - **A welcome the first time**: pick a skin, a layout and whether you want the hotbar. `/mist welcome` brings it back.
@@ -45,7 +46,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.25.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
+1. Download `mistglass-0.26.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -72,6 +73,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `gil`, `helpline`, `macros`) |
 | `/mist help` | List every command |
 | `/mist welcome` | The first choices again: skin, layout, hotbar |
+| `/mist crossbar` | The controller's cross hotbar, on or off. `/mist crossbar save Raid`, `load`, `delete`, `undo` and `list` work as for the hotbar |
 | `/mist hotbar save Raid` | Save the hotbar you have now as a setup called Raid. `load`, `delete` and a name, `undo` and `list` work too |
 | `/mist split battle` | A second chat window for battle lines (also `linkshell`, `party`, `tells`); `/mist split off` puts it away |
 | `/mist dps reset` | Start the damage count over |

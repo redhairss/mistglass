@@ -47,12 +47,14 @@ function K.new(up, act, only)
     end)
     vana.on('dinput_button', function (e)
         if e.button == 32 then
+            if K.cross and K.cross() then return end
             local what = POV[e.state]
             local ours = not (what and down['pad' .. what]) and let_go('pad')
             if not up() then return end
             if what then return hear(what, true, 'pad') end
             return ours or nil                                      -- (a direction let go that the game saw pressed: it hears that too)
         end
+        if K.cross and K.cross() then return end                    -- (it's the cross hotbar's)
         local what = only.select and e.button == bound('confirm') and 'select' or only.back and e.button == bound('cancel') and 'back'
         if what then
             if (e.state or 0) >= 128 then if up() then return hear(what, true, 'pad') end else return hear(what, false, 'pad') and up() or nil end
@@ -60,7 +62,7 @@ function K.new(up, act, only)
     end)
     vana.on('xinput_button', function (e)
         local what = XPAD[e.button] or only.select and e.button == bound('confirm', true) and 'select' or only.back and e.button == bound('cancel', true) and 'back' or nil
-        if not what then return end
+        if not what or K.cross and K.cross() then return end
         if (e.state or 0) == 0 then return hear(what, false, 'xpad') and up() or nil end
         if up() then return hear(what, true, 'xpad') end
     end)
