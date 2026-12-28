@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.25.0 (28 December 2026)
+
+- New: outfits. Look the way you want, whatever you wear. Save outfits with names and change any piece while you see yourself in it. Open it with the Outfits button on the equipment screen, or `/mist outfits`
+- New: give a job its own outfit and it goes on when you change to that job. Other jobs keep the outfit you had on. You can turn that off in `/mist` > Outfits
+- New: `/mist outfit NAME` wears an outfit from a macro, `/mist outfit off` shows your real gear
+- Good to know: outfits use the game's own Style Lock. You can only show pieces you own that one of your jobs can wear, and a weapon can only look like another one of its kind
+
 ## 0.24.0 (28 December 2026)
 
 - New: use the party list with the mouse. Click someone to target them, right click for more: target what they fight, follow, check or send a tell. You can turn it off in `/mist` > Party

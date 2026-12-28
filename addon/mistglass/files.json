@@ -1,11 +1,10 @@
 {
-"version": "0.24.0",
+"version": "0.25.0",
 "notes": [
-"New: use the party list with the mouse. Click someone to target them, right click for more: target what they fight, follow, check or send a tell. You can turn it off in `/mist` > Party",
-"New: name and rename your hotbar setups right in the window, in `/mist` > Hotbar. No command needed",
-"New: the first time you use Mistglass, a welcome window lets you pick a skin, a layout and the hotbar. `/mist welcome` brings it back",
-"Fixed: the item search behind shops, the auction house and loot did too much at once and filled VanaCore's log. It now does a little each frame",
-"Changed: `/mist help` lists the commands. To switch the help line, type `/mist helpline`"
+"New: outfits. Look the way you want, whatever you wear. Save outfits with names and change any piece while you see yourself in it. Open it with the Outfits button on the equipment screen, or `/mist outfits`",
+"New: give a job its own outfit and it goes on when you change to that job. Other jobs keep the outfit you had on. You can turn that off in `/mist` > Outfits",
+"New: `/mist outfit NAME` wears an outfit from a macro, `/mist outfit off` shows your real gear",
+"Good to know: outfits use the game's own Style Lock. You can only show pieces you own that one of your jobs can wear, and a weapon can only look like another one of its kind"
 ],
 "files": {
 "CREDITS.md": [
@@ -17,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-10803,
-"1cc04e0487e28542e8b2e2181e88704e29f032bbcb0379a0e2c5c571adef7050"
+11275,
+"9a8d3677be95cad1bba4262012c1e5a75eb96633d4a092a2fac6096167c166b5"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3005,8 +3004,8 @@
 "8abeaafdd3ae282930b1f156af24f58cb209467a70f2f185d2d3e5d0f1414317"
 ],
 "mist/config.lua": [
-49798,
-"6c985fc580d1d2c824b72a43cd3b9d5dd5bb3adc19c6c624f23a226aa7b44781"
+50690,
+"0948576f5edf7ed38c7b8af5626e0a22070b1c9e00b6895ade5fed6e42be7983"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3021,8 +3020,8 @@
 "b249960432786af8fa7990727d6e91dba5e11970e94aca804d2698089c2e420f"
 ],
 "mist/equip.lua": [
-23894,
-"5e8fcfbac590679fe9064d099207c4afcf970515c008dfb3112003ba2840d60e"
+24813,
+"43a9a262a9903c0d85a4acb69a33e24a362377529e3ad6942f39cece4f082b48"
 ],
 "mist/fancy.lua": [
 4860,
@@ -3053,8 +3052,8 @@
 "ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
-21464,
-"0c9bccbccbc6f9463ba360d3a1d28caf63ec360b12bee11119e626a3de01dcb3"
+21559,
+"fb6a99e0d0af8c5a444940d109cd330472ffb9b08b51a8b9bb718e3c2814534f"
 ],
 "mist/lib.lua": [
 21005,
@@ -3077,8 +3076,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-29255,
-"00bde9db5098f8605d1a4d4805286cc7febe915cd91009921c120dfa88b376e8"
+30470,
+"044147c3a82b795ff840def08fbd2b01e6efa337de6c9fc675caea0510cd0e67"
 ],
 "mist/mates.lua": [
 3648,
@@ -3099,6 +3098,14 @@
 "mist/moves.lua": [
 20291,
 "1c664118a708ae0af2bfff36c900286caad4282162ef786935ac7b1047009c27"
+],
+"mist/outfitpage.lua": [
+15602,
+"6ec3e5aa4e8b0c2c2b8492d7dde7059674e41879b586440ba3f3a03d5b748f33"
+],
+"mist/outfits.lua": [
+12712,
+"9f323cea4c786815f14e399ad64d3beafab3aa6edb7cbe71736b08cff96c0a5f"
 ],
 "mist/panel.lua": [
 12983,
@@ -3190,7 +3197,7 @@
 ],
 "mistglass.lua": [
 537,
-"ebdcdd1e39d75c61cfb745e61512a02e2ef72e0a9dfe3072c57ae2427097c139"
+"8db0b9eb5f08554e2463dc408631cf9f2096e9096431606e24c2729b52d098e4"
 ]
 }
 }

@@ -174,6 +174,8 @@ local function camera(q, sh)
     end
 end
 
+E.camera, E.camera_on, E.camera_off = camera, camera_on, camera_off           -- (the Outfits page looks at you the same way)
+
 -- opening, keys --------------------------------------------------------------------------------------------------------
 local function off(ids) for _, id in ipairs(ids) do pcall(vana.gameui.off, id) end end
 function E.close(why)
@@ -183,7 +185,7 @@ function E.close(why)
     camera_off(q); off(q.ids)
     vana.log('mistglass equip: closed, ' .. (why or 'cancel'))
 end
-local function slot() local q = E.open; return SIDES[q.side][q.row] end
+local function slot() local q = E.open; return SIDES[q.side][q.row] end          -- (nil on the Outfits button, the row under both sides)
 function E.back()
     local q = E.open
     if not q then return end
@@ -204,7 +206,8 @@ function E.act(what)
             if e and e.lock then G.toggle(slot()) elseif e and not e.on then wear(slot(), e); q.flash = os.clock() end
             q.list = nil
         end
-    elseif what == 'up' then q.row = (q.row - 2) % 8 + 1 elseif what == 'down' then q.row = q.row % 8 + 1
+    elseif what == 'up' or what == 'down' then local n = E.outfits and 9 or 8; q.row = what == 'up' and (q.row - 2) % n + 1 or q.row % n + 1
+    elseif q.row == 9 then if what == 'select' then E.outfits() end
     elseif what == 'left' or what == 'right' then q.side = 3 - q.side
     elseif what == 'select' then
         local ok, list = pcall(E.fits, slot(), E.st)
@@ -267,6 +270,7 @@ function E.help()
     local q = E.open
     if not q then return nil end
     if q.none and os.clock() - q.none < 1.8 then return 'You have nothing you can wear there.' end
+    if q.row == 9 then return 'Outfits: how you look, whatever you wear.' end
     local e = q.list and q.list[q.at] or worn(slot())
     if e and e.none then return 'Take off what you wear there.' end
     if e and e.lock then return G.locked(slot()) and 'Auto-gear may change this slot again.' or 'Auto-gear will leave this slot alone until you unlock it.' end
@@ -363,6 +367,15 @@ function E.draw(dl, st, sw, sh, scale)
     local pw, ph = math.min(sw * 0.62, 1060 * k), 138 * k
     local x, py, p = (sw - pw) / 2, sh - 138 * k - 26 * k, st.player or {}
     box(dl, x, py, pw, ph, k)
+    if E.outfits and not q.list then
+        local bw, bh, on = 230 * k, 44 * k, q.row == 9
+        local bx, by = (sw - bw) / 2, py - 62 * k
+        local hover, click = L.mouse('outfits button', bx, by, bw, bh)
+        L.image(dl, on and 'glass/tab_on' or 'glass/tab_off', bx, by, bw, bh)
+        if on or hover then L.image(dl, 'glass/row_pick', bx, by, bw, bh, on and 0.8 or 0.5) end
+        L.text(dl, 'Outfits', bx + bw / 2, by + 8 * k, 26 * k, on and L.WHITE or L.SOFT, 0.5)
+        if click then L.a = 1; E.outfits(); return end
+    end
     local e = q.list and q.list[q.at]
     if e and e.lock then L.text(dl, E.help(), x + pw / 2, py + 50 * k, 30 * k, L.SOFT, 0.5)
     elseif e then
