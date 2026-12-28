@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0 (27 December 2026)
+
+- New: a hotbar for keyboard and mouse. Right click a box and pick a spell, ability, item, macro or command, then click it or press its key. The first bar has the keys 1 to =, and any box can have another key.
+- The hotbar shows cooldowns, dims what you can't use right now, and counts your items. Drag a box onto another to swap them. Each job has its own bar, up to three bars of 12, and it can be locked.
+- New: bag space. A number and a small square for each place show how full your inventory is. It turns yellow when it's nearly full and red when it is.
+- Play with a controller? `/mist hotbar` turns the hotbar off. An empty box never takes a key, and keys you've bound yourself stay yours.
+- `/mist bag` turns the bag counter off, and `/mist edit` moves both.
+
 ## 0.19.0 (27 December 2026)
 
 - New: on a server with the Boss Rush add-on, the Relic Marks you earn pop up after each boss, with how many you have now.

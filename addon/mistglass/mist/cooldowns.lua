@@ -60,6 +60,8 @@ local function icon(name, spell)                  -- the status it gives, if the
     return id and 'status/' .. S[id][1] or spell and 'menu/magic' or 'menu/abilities'
 end
 
+D.icon = icon
+
 local function look(o, now)
     local r = vana.game.recasts() or {}
     local bits, live = vana.game.abilities(), {}

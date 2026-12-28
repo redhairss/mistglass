@@ -1,10 +1,11 @@
 {
-"version": "0.19.0",
+"version": "0.20.0",
 "notes": [
-"New: on a server with the Boss Rush add-on, the Relic Marks you earn pop up after each boss, with how many you have now.",
-"New: when a Boss Rush run ends, a banner shows all the Relic Marks it paid, bonuses included, and how many you have. A run you lose shows what you earned too.",
-"New: Battle Marks pop up the same way, on a server that pays them.",
-"The pop-ups can be turned off in `/mist` under Loot. The banner goes with the Boss Rush banners."
+"New: a hotbar for keyboard and mouse. Right click a box and pick a spell, ability, item, macro or command, then click it or press its key. The first bar has the keys 1 to =, and any box can have another key.",
+"The hotbar shows cooldowns, dims what you can't use right now, and counts your items. Drag a box onto another to swap them. Each job has its own bar, up to three bars of 12, and it can be locked.",
+"New: bag space. A number and a small square for each place show how full your inventory is. It turns yellow when it's nearly full and red when it is.",
+"Play with a controller? `/mist hotbar` turns the hotbar off. An empty box never takes a key, and keys you've bound yourself stay yours.",
+"`/mist bag` turns the bag counter off, and `/mist edit` moves both."
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-8029,
-"bd491cce260849280154c306b36b586450b402f3ace50e7096f99d31b62d50b2"
+8583,
+"0ba0c8932e325d695cb331c07a1b2e9dffca67597c2e1948197ea688e00dc805"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2795,6 +2796,10 @@
 39642,
 "9cb4c7558ca83b6e8a2d1a8fa8d4ead31e96e64d310dee564a54e6eedc5a396d"
 ],
+"mist/bag.lua": [
+2903,
+"462b49bcc443b845639e8b580ae31a82d305de5164ae964ed5fffeada02883ae"
+],
 "mist/bars.lua": [
 6701,
 "581e8b14be7866c9d41ecf996ae72cb8a92f6a2de2e4a3f26522e1ff5426ed35"
@@ -2808,12 +2813,12 @@
 "5626818a40cc790aa5f8cbcb6193855f40dc593805f78eac4ec0d2a0b0425209"
 ],
 "mist/config.lua": [
-20500,
-"e4d21c9894560681ee1a804b78677423921607eb1ae1bf0013963bb990dde7d2"
+21842,
+"597130d6e33e8ff17f3973342611caf1d64721ab292cccbdba34c4c61648b509"
 ],
 "mist/cooldowns.lua": [
-7370,
-"bff4228b6367ebc8ce4532e02193e3ea4aca9b2be76982b035cf5bcae21975e9"
+7385,
+"0c93d48d953a5925aab4c58de64f630fbd85b8322b91e10c4bdc44b418ec602c"
 ],
 "mist/dyna.lua": [
 5953,
@@ -2839,6 +2844,10 @@
 6484,
 "5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
 ],
+"mist/hotbar.lua": [
+26989,
+"582992430b68ac471dfd16735418fba75dfcedf7e10beaaffedd3007cb55bbf8"
+],
 "mist/hud.lua": [
 11066,
 "b0e499e4d4e7c6098bcc0e8d96682d47f271f29e17c7d99f3304e38ed64e5665"
@@ -2848,12 +2857,12 @@
 "ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
-11921,
-"03af316efd8908c64c0c88f11d6e36534cac796a3537ffc7f055536949c17c0f"
+12683,
+"5a15aecbc32503467e23eeba13b923c68da80ace182f28b2bf744a1507c0b120"
 ],
 "mist/lib.lua": [
-18441,
-"4304af9f78991fceed64cff30ba3c9aba52e2150d9a48e77657dd9be58537de0"
+18534,
+"1b4daa77967d4951b69301d61a01440b12aafe6277561f4a8eaec4a98584f497"
 ],
 "mist/list.lua": [
 20821,
@@ -2868,12 +2877,12 @@
 "51972a5b865b8019a146990be5cdaeef372e254abca2def37b17925869b48b0d"
 ],
 "mist/macros.lua": [
-30979,
-"0d8bd821d23e78f37ca299e41429ff4ef04e050fe244c2deb582ff0227069b06"
+30998,
+"fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-22898,
-"e73fe1b2714c007ff87260a69003e833a29060245073be99adea1085ba5f67fa"
+24297,
+"dbaafc2350e30b90ab8fdee31c29a3b91dc73831ffbb2f1e7a4684226cb76a26"
 ],
 "mist/menu.lua": [
 23978,
@@ -2965,7 +2974,7 @@
 ],
 "mistglass.lua": [
 537,
-"7cc043f711cf0ec26fea61ed79205626c02cee51188c1011bb696e80feda8dfd"
+"eeb281e1d6665da40cdaee137e35393cac6cae7be5ba2a1f439917f9ad333703"
 ]
 }
 }

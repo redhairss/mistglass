@@ -27,7 +27,7 @@ local imgui = { GetForegroundDrawList = function() return dl end,
     BeginTabBar = function() return true end, EndTabBar = function() end, BeginTabItem = function() return true end, EndTabItem = function() end,
     InvisibleButton = function() return UI.click ~= nil and now_win == UI.over end, GetMousePos = function() local c = UI.click or UI.mouse or { 0, 0 }; return c[1], c[2] end,
     CollapsingHeader = function() return true end, IsItemActive = function() return now_win == 'Mistglass macro line' or UI.drag ~= nil and now_win == 'Mistglass move ' .. UI.drag[1] end,
-    IsItemHovered = function() return now_win == UI.over end, IsMouseClicked = function() return UI.click ~= nil end, GetMouseDragDelta = function() if UI.drag then return UI.drag[2], UI.drag[3] end return 0, 0 end,
+    IsItemHovered = function() return now_win == UI.over end, IsMouseClicked = function(b) return UI.click ~= nil and (UI.button or 0) == (b or 0) end, IsMouseDown = function() return UI.down == true end, GetMouseDragDelta = function() if UI.drag then return UI.drag[2], UI.drag[3] end return 0, 0 end,
     GetIO = function() return { MouseWheel = UI.wheel } end, Button = function(l) return UI.press[l] end, BeginPopup = function() return UI.popup end,
     PushStyleColor = function() UI.colors = UI.colors + 1 end, PopStyleColor = function(n) UI.colors = UI.colors - n end,
     PushStyleVar = function(i) assert(i, 'unknown style name'); UI.vars = UI.vars + 1 end, PopStyleVar = function(n) UI.vars = UI.vars - n end,
@@ -301,6 +301,19 @@ if arg[2] == 'marks' then            -- marks [own]: the last boss down, a run's
     for _, s in ipairs({ 'Duke Malvorath falls! +4 Relic Marks (you have 50).', 'Grade S pays 3 more: you have 53.', 'All five are down! That is clear number 7. You go back in 20 seconds.' }) do hear(1, '[Boss Rush] ' .. s) end
     hear(121, 'Notorious monster defeated: 25 Battle Marks (total: 537).')
     for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'hotbar' then           -- hotbar [own|pick|tip]: a mage's hotbar and the bag counter
+    if arg[3] == 'own' then place_small() end; L.item = function(d2, id, x, y, z, a) L.image(d2, 'menu/items', x, y, z, z, a); return true end
+    local HB = require('mist.hotbar'); HB.data, HB.save = store.data, function() end; skipped = 1; frame()
+    local function m(n, enemy) return { cmd = '/ma', name = n, on = 'auto', who = { enemy = enemy, self = not enemy, ally = not enemy } } end
+    local function j(n, enemy) return { cmd = '/ja', name = n, on = 'auto', who = { enemy = enemy, self = not enemy, ally = false } } end
+    for i, v in pairs({ m('Cure'), m('Cure IV'), m('Stone', true), m('Fire', true), m('Dia II', true), j('Provoke', true), j('Berserk'), { cmd = '/ws', name = 'Fast Blade', on = 'auto', who = { enemy = true } }, { cmd = '/item', name = 'Potion', id = 4112, on = 'auto', who = { self = true } }, { name = 'Nuke', lines = { '/ma "Stone" <t>', '/wait 2' } }, { name = 'Rest', lines = { '/heal' } } }) do HB.put(i, v) end
+    vana.game.spells = function() return bits(128, { 1, 4, 24, 144, 159 }) end; vana.game.abilities = function() return bits(224, { 32, 512 + 31, 512 + 35 }) end
+    local bag = { capacity = 81 }; for i = 1, 63 do bag[i] = { id = i == 1 and 4112 or 500, count = i == 1 and 7 or 1 } end; vana.game.container = function(b) return b == 0 and bag or b == 5 and { capacity = 81, [1] = { id = 5, count = 1 } } or nil end
+    RECAST = { abilities = { [5] = 60 * 12 }, spells = { [144] = 60 * 3 } }
+    for i = 1, 5 do skipped = skipped + 0.6; frame() end; RECAST.abilities[5], RECAST.spells[144] = 60 * 7, 60
+    if arg[3] == 'pick' then HB.edit(12); HB.act('down') elseif arg[3] == 'tip' then UI.over, UI.mouse = 'Mistglass hotbar', { HB.at.x + 70 * HB.at.k, HB.at.y + 20 * HB.at.k } end
+    for i = 1, 5 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
 if arg[2] == 'loot' then             -- loot [own]: what you just got, and the second chat window
     if arg[3] then place_small() end; L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
@@ -1733,5 +1746,75 @@ do -- Errol's list: typing, whose keys they are, the item box, words past a wind
     for _, n in ipairs({ 'mcresed', 'faqsub' }) do WIN = {}; wait(1); local d = store.data.vitals; local ax, ay, vx, vy, on = d.ax, d.ay, d.x, d.y, d.on; d.ax, d.ay, d.x, d.y, d.on = 0, 0, 20, 20, true; assert(drawn().Adventurer, 'the portrait is up')
         local had = drawn()['HP']; WIN = { [n] = GAME[n] }; wait(); t = drawn(); assert(not V[n], n .. ' is not hidden'); assert(had and not (t['HP'] and t['HP'].x < 400 and t['HP'].y < 240), n .. ': the portrait makes room'); WIN = {}; wait(); assert(drawn()['HP'], 'and comes back'); d.ax, d.ay, d.x, d.y, d.on = ax, ay, vx, vy, on end
     WIN = {}; wait(1); JOB = nil
+end
+do -- the hotbar and the bag counter
+    local HB, BG, L, CF, Y2 = require('mist.hotbar'), require('mist.bag'), require('mist.lib'), require('mist.config'), require('mist.layout')
+    local function wait(s) for _ = 1, 4 do skipped = skipped + (s or 0.4) / 4; frame() end end
+    local function cmd(c) for _, f in ipairs(h.command) do f({ command = c }) end end
+    local d = store.data; local o = d.hotbar
+    vana.game.container = function(b) return b == 0 and { capacity = 81, [1] = { id = 4112, count = 3 }, [3] = { id = 4112, count = 2 } } or {} end
+    WIN, TYPED, JOB = {}, nil, nil; CF.open[1] = false; UI.over, UI.click, UI.mouse, UI.down = nil, nil, nil, nil; require('mist.prestige').close(); require('mist.squad').close(); wait(1)
+    assert(o.on and d.bag.on and next(d.hotbars.sets) == nil, 'on and empty to begin with')
+    local mine = {}                                              -- a pretend VanaCore's binds: the player has 3 already
+    local function spec(s) return (s:gsub('^%%', '')) end
+    vana.binds = { add = function(s, c) assert(not mine[spec(s)], 'over somebody else\'s: ' .. s); mine[spec(s)] = c; return true end, remove = function(s) if type(s) == 'table' then s = s.spec end local was = mine[spec(s)]; mine[spec(s)] = nil; return was ~= nil end,
+        list = function() local t = {}; for s, c in pairs(mine) do t[#t + 1] = { key = s:gsub('^[%^!%+]*', ''):upper(), shift = s:find('^%+') ~= nil, ctrl = s:find('%^') ~= nil, command = c, spec = s, when = 'closed' } end return t end,
+        capture_begin = function() CAP = {} end, capture_end = function() CAP = nil end, capture = function() return CAP end }
+    mine['3'] = '/heal'; HB.sig = nil; wait(); local n = 0; for _ in pairs(mine) do n = n + 1 end; assert(n == 1, 'an empty bar takes no key')
+    -- by hand: a right click on the first box, Magic, a spell, whoever fits
+    local function at(i) local a, c = HB.at, (i - 1) % o.per_row; return { a.x + (c + 0.5) * HB.BOX * a.k, a.y + (math.floor((i - 1) / o.per_row) + 0.5) * HB.BOX * a.k } end
+    local function mouse(i, button) UI.over, UI.click, UI.mouse, UI.button = 'Mistglass hotbar', at(i), at(i), button; UI.down = button == 0; frame(); UI.click = nil end
+    local function go(word) local p = HB.pick; local t = p.pages[#p.pages]; for i, r in ipairs(t.rows) do if (r.name or r[1]) == word then t.at = i; skipped = skipped + 0.3; HB.act('select'); return end end local all = {}; for _, r in ipairs(t.rows) do all[#all + 1] = r.name or r[1] end; error('not offered: ' .. word .. ' in ' .. t.title .. ': ' .. table.concat(all, ', ') .. ' ' .. tostring(p.said)) end
+    mouse(1, 1); assert(HB.pick and HB.pick.i == 1); go('Magic'); go('White Magic'); go('Cure'); go('Whoever fits'); assert(not HB.pick)
+    local s = HB.get(1); assert(s.cmd == '/ma' and s.name == 'Cure' and s.on == 'auto' and s.who.ally); wait()
+    assert(mine['1'] == '/mist press 1' and mine['3'] == '/heal' and not mine['2'], 'only a filled box has its key')
+    -- pressed: the target when it's a person, else you pick one
+    RAN = {}; cmd('/mist press 1'); assert(RAN[1] == '/ma "Cure" <stpc>', RAN[1]); cmd('/mist press 1'); assert(#RAN == 1, 'twice in a moment is once'); wait(); cmd('/mist press 2'); assert(#RAN == 1, 'an empty box does nothing')
+    HB.put(2, { cmd = '/ma', name = 'Stone', on = 'auto', who = { enemy = true } }); HB.put(3, { cmd = '/ja', name = 'Berserk', on = 'auto', who = { self = true } }); wait()
+    RAN = {}; cmd('/mist press 2'); cmd('/mist press 3'); assert(RAN[1] == '/ma "Stone" <t>' and RAN[2] == '/ja "Berserk" <me>', RAN[2])
+    assert(mine['3'] == '/heal' and HB.taken[3], 'the player\'s own bind is left alone')
+    -- a click uses it as the button comes up; dragged onto another they swap, dragged off nothing happens
+    RAN = {}; wait(); mouse(1, 0); assert(#RAN == 0); UI.down = false; frame(); assert(RAN[1] == '/ma "Cure" <stpc>')
+    wait(); mouse(1, 0); UI.mouse = at(2); frame(); UI.down = false; frame(); assert(HB.get(1).name == 'Stone' and HB.get(2).name == 'Cure' and #RAN == 1, 'swapped')
+    mouse(1, 0); UI.mouse = { 5, 5 }; frame(); UI.down = false; frame(); assert(HB.get(1).name == 'Stone' and #RAN == 1)
+    mouse(1, 0); UI.mouse = at(7); frame(); UI.down = false; frame(); assert(not HB.get(1) and HB.get(7).name == 'Stone'); wait(); assert(not mine['1'] and mine['7'], 'the keys go along')
+    o.lock = true; mouse(7, 0); UI.mouse = at(8); frame(); UI.down = false; frame(); assert(HB.get(7) and not HB.get(8)); mouse(7, 1); assert(not HB.pick, 'locked'); o.lock = false; UI.over, UI.mouse = nil, nil; wait()
+    -- no key while anything is typed, moved or set
+    local io = imgui.GetIO; imgui.GetIO = function() return { MouseWheel = 0, WantTextInput = true } end; frame(); assert(not mine['7'] and mine['3'] == '/heal', 'typing'); imgui.GetIO = io; frame(); assert(mine['7'])
+    CF.open[1] = true; frame(); frame(); assert(not mine['7']); CF.open[1] = false; frame(); frame(); assert(mine['7'])
+    o.press = false; frame(); assert(not mine['7']); o.press = true; frame(); assert(mine['7'])
+    -- ready or not
+    vana.game.recasts = function() return RECAST end; RECAST = { abilities = {}, spells = {} }; wait(); local why = HB.state(HB.get(2)); assert(why == nil, tostring(why))
+    RECAST.spells[1] = 60 * 8; wait(); local w2, left = HB.state(HB.get(2)); assert(w2 == 'wait' and left == 8); RECAST.spells[1] = nil
+    local me = party.members[1]; local mp = me.mp; me.mp = 3; wait(); assert(HB.state(HB.get(2)) == 'mp'); me.mp = mp; HB.put(9, { cmd = '/ma', name = 'Cure VI', on = 'auto', who = {} }); wait(); assert(HB.state(HB.get(9)) == 'none', 'not learned'); HB.put(9, { cmd = '/ma', name = 'Cure IV', on = 'auto', who = {} }); assert(HB.state(HB.get(9)) == 'none', 'learned, but not at this level'); HB.put(9, nil)
+    HB.put(10, { cmd = '/item', name = 'Potion', id = 4112, on = 'auto', who = { self = true } }); wait(0.8); local _, _, many = HB.state(HB.get(10)); assert(many == 5, tostring(many)); RAN = {}; cmd('/mist press 10'); assert(RAN[1] == '/item "Potion" <me>')
+    -- lines of a macro: one after another, with their waits
+    HB.put(11, { name = 'Two', lines = { '/ja "Berserk" <me> <wait 2>', '/echo a', '/wait 3', '/echo b' } }); RAN = {}; cmd('/mist press 11'); assert(#RAN == 1 and RAN[1] == '/ja "Berserk" <me>', RAN[1])
+    skipped = skipped + 1.5; frame(); assert(#RAN == 1); skipped = skipped + 0.7; frame(); assert(RAN[2] == '/echo a'); wait(0.4); assert(#RAN == 2); wait(2); assert(#RAN == 2, 'still waiting'); wait(2); assert(RAN[3] == '/echo b' and #RAN == 3); wait(3); assert(#RAN == 3)
+    -- a line typed; the game hears none of it
+    HB.edit(12); go('Type it yourself'); assert(HB.pick.type); local took; for _, f in ipairs(h.key_data) do took = f({ key = 0x11, down = true }) or took end; assert(took, 'W stays here'); UI.typed = 'heal'; frame(); assert(HB.get(12).lines[1] == '/heal' and not HB.pick)
+    took = nil; for _, f in ipairs(h.key_data) do took = f({ key = 0x11, down = true }) or took end; assert(not took)
+    -- another key: Ctrl + F5; the one that had it loses it
+    HB.edit(12); go('Its key'); assert(CAP); frame(); CAP = { done = true, key = 'F5', ctrl = true }; frame(); assert(not CAP and HB.key(12) == '^f5' and HB.label('^f5') == 'CF5' and HB.label('^f5', true) == 'Ctrl + F5'); HB.shut(); wait(); assert(mine['^f5'] == '/mist press 12')
+    HB.edit(7); go('Its key'); CAP = { done = true, key = 'F5', ctrl = true }; frame(); HB.shut(); wait(); assert(HB.key(7) == '^f5' and HB.key(12) == '' and mine['^f5'] == '/mist press 7')
+    HB.edit(7); go('Its key'); CAP = { cancelled = true }; frame(); assert(HB.key(7) == '^f5' and HB.pick); HB.act('back'); assert(not HB.pick)
+    -- each job its own, and back
+    JOB = 8; wait(); assert(not HB.get(7)); wait(); assert(not mine['^f5'], 'another job, other keys'); HB.edit(1); go('Fill the bar from my macros'); assert(HB.get(1) and HB.get(1).lines or HB.pick.said, 'from the macros'); HB.shut(); JOB = nil; wait(); assert(HB.get(7).name == 'Stone')
+    o.per_job = false; wait(); assert(not HB.get(7)); o.per_job = true
+    -- every shape stays on the screen; three bars; a reset keeps what's on it
+    for bars = 1, 3 do for per = 1, 12 do o.bars, o.per_row = bars, per; frame(); local _, _, bw, bh = Y2.box(d, 'hotbar', 1920, 1080); assert(math.abs(bw / HB.at.k - per * 62) < 0.01 and math.abs(bh / HB.at.k - math.ceil(12 / per) * bars * 62) < 0.01) end end; o.bars, o.per_row = 1, 6
+    Y2.reset(d); o = d.hotbar; assert(HB.get(7), 'a reset leaves the boxes'); frame()
+    -- the game's macro bar comes up in its place
+    WIN = { mcr1long = { name = 'mcr1long', drawn = true, focused = true, cursor = 1 } }; frame(); frame(); assert(HB.hot == nil); WIN = {}; wait()
+    -- the bag
+    local con = vana.game.container; local bag = { capacity = 81, [0] = { id = 65535, count = 9 }, [3] = { id = 4112, count = 2 }, [80] = { id = 5, count = 1 }, [4] = { id = 0, count = 0 } }
+    vana.game.container = function(b) return b == 0 and bag or b == 5 and { capacity = 31 } or b == 6 and { capacity = 0 } or nil end
+    local c = BG.count(0); assert(c.used == 2 and c.room == 80, 'gil and empty places don\'t count'); assert(BG.count(5).room == 30 and BG.count(5).used == 0 and not BG.count(6) and not BG.count(7))
+    local function text() local t, w3 = {}, out; out = function(k, _, _, _, _, col, s2) if k == 'TXT' then t[tostring(s2)] = tonumber(col) end end; frame(); out = w3; return t end
+    wait(0.8); assert(text()['2/80']); for i = 1, 80 do bag[i] = { id = 500, count = 1 } end; wait(0.8); local t = text(); assert(t['80/80'] and t['80/80'] % 256 == 255 and math.floor(t['80/80'] / 256) % 256 < 130, 'red when full')
+    d.bag.satchel, d.bag.sack = true, true; wait(0.8); t = text(); assert(t.Satchel and t['0/30'] and t.Sack and t['-']); d.bag.satchel, d.bag.sack = false, false; vana.game.container = function() error('not yet') end; wait(0.8); vana.game.container = con
+    -- off: no keys, nothing drawn, nothing pressed; unloaded: the keys are the player's
+    wait(); assert(mine['^f5']); cmd('/mist hotbar'); assert(not d.hotbar.on); wait(); local left2 = 0; for _ in pairs(mine) do left2 = left2 + 1 end; assert(left2 == 1 and mine['3'] == '/heal'); RAN = {}; cmd('/mist press 7'); assert(#RAN == 0)
+    cmd('/mist hotbar'); cmd('/mist inventory'); assert(d.hotbar.on and not d.bag.on); d.bag.on = true; wait(); assert(mine['^f5']); HB.unload(); assert(not mine['^f5'] and mine['3'] == '/heal'); vana.binds = nil; HB.sig = nil; wait()
 end
 io.stderr:write('ALL TESTS PASSED\n')

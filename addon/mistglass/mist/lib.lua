@@ -180,7 +180,7 @@ function L.shadow(dl, x, y, w, h, k)             -- a soft shadow under a panel
         dl:AddRectFilled({ x - g + 3 * k, y - g + 6 * k }, { x + w + g + 3 * k, y + h + g + 6 * k }, L.rgba(0, 0.02, 0.06, 0.09), 14 * k + g)
     end
 end
--- a bare window over our drawing, so the mouse can use it: hover, click, wheel, mouse x, y
+-- a bare window over our drawing, so the mouse can use it: hover, click, wheel, mouse x, y, right click
 local FLAGS = 1 + 2 + 4 + 8 + 16 + 32 + 128 + 256 + 4096 + 8192 + 65536 + 131072   -- it never takes the keyboard
 -- a line to type in: true once Enter is pressed (64 is "Enter ends it" in this ImGui; it was 32, which now means something
 -- else, so a box shut after every letter)
@@ -191,15 +191,16 @@ end
 function L.mouse(name, x, y, w, h)
     imgui.SetNextWindowPos({ x, y }, 1); imgui.SetNextWindowSize({ w, h }, 1)
     imgui.PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 })
-    local hover, click, wheel, mx, my = false, false, 0, 0, 0
+    local hover, click, wheel, mx, my, right = false, false, 0, 0, 0, false
     if imgui.Begin('Mistglass ' .. name, { true }, FLAGS) then
         imgui.InvisibleButton(name, { w, h })
         hover = imgui.IsItemHovered()
         click = hover and imgui.IsMouseClicked(0) or false        -- as the button goes down, not once it's let go
+        right = hover and imgui.IsMouseClicked(1) or false
         if hover or click then wheel = imgui.GetIO().MouseWheel or 0; mx, my = imgui.GetMousePos() end
     end
     imgui.End(); imgui.PopStyleVar(1)
-    return hover, click, wheel, mx, my
+    return hover, click, wheel, mx, my, right
 end
 
 -- a press handed to the game's window. It takes none for a moment after another one: tried again each frame until it does

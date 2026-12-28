@@ -483,6 +483,7 @@ function X.draw_bar(dl, x, y, k, st, o, w, h, editing)
     for r = 1, 2 do for _, n in ipairs(BAR[r]) do local ok, win = pcall(vana.gameui.window, n); if ok and win and not win.closing then rows[#rows + 1] = r; rows['w' .. r] = win; break end end end
     if #rows == 0 then if editing then rows = { 1 } else return end end
     local cw, now = (w - 100 * k) / 10, os.clock()
+    X.bar_up = now
     if not X.bar or now - X.bar.at > 0.25 or X.open then             -- (read again a few times a second)
         X.bar = { at = now }
         if g.get_fsmacro() ~= 0 then for i = 0, 19 do X.bar[i] = show(g.get_name(i)); if X.bar[i] == '' then X.bar[i] = show(g.get_line(i, 0)):gsub('^/%a+%s*', ''):gsub('"', '') end end end

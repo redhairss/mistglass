@@ -237,6 +237,25 @@ function tab.loot(o)
     c = toggle(o, 'others', 'What others in my party get too') or c
     return toggle(o, 'grow_up', 'Newest at the bottom') or c
 end
+function tab.hotbar(o)
+    imgui.TextUnformatted('Click a box to use it, right click to choose what it does,\ndrag one onto another to swap them. For keyboard and mouse.')
+    local c = slide(o, 'bars', 'Bars of 12', 1, 3, true)
+    c = slide(o, 'per_row', 'Boxes in a row', 1, 12, true) or c
+    c = toggle(o, 'press', 'Use it with the keyboard', "The first bar has the keys 1 to =, the second Shift with them. Right click a box and pick Its key for another one.\nOnly boxes with something on them take a key, never while you type, and a key you've bound yourself stays yours.") or c
+    c = toggle(o, 'keys', 'Show the keys') or c
+    c = toggle(o, 'names', 'Show the names') or c
+    c = toggle(o, 'tips', 'Say what it is under the mouse') or c
+    c = toggle(o, 'per_job', 'Each job has its own', 'Off: one hotbar for every job.') or c
+    return toggle(o, 'lock', 'Lock it', "Nothing on it can be changed or moved until you turn this off.") or c
+end
+function tab.bag(o)
+    local c = toggle(o, 'grid', 'Show a square for each place')
+    c = slide(o, 'warn', 'Turn yellow with this many places left', 0, 30, true) or c
+    imgui.TextUnformatted('It turns red when it is full. Count these too:')
+    c = toggle(o, 'satchel', 'Mog Satchel') or c
+    c = toggle(o, 'sack', 'Mog Sack') or c
+    return toggle(o, 'case', 'Mog Case') or c
+end
 function tab.chat2(o)
     local c = false
     imgui.TextUnformatted('Show in this window:')

@@ -3,7 +3,7 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'bag' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
@@ -26,10 +26,14 @@ Y.pieces = {
     loot   = { name = 'Loot', w = 460, h = 230, d = { on = true, scale = 1.35, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -315, rows = 5, stay = 5, items = true, gil = true, marks = true, others = false, grow_up = true } },
     chat2  = { name = 'Second chat', w = 640, h = 220, d = chat.defaults2({ on = false, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -364, width = 640, height = 220, size = 24,
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true, split = true, placed = false }) },
+    hotbar = { name = 'Hotbar', w = 372, h = 124, size = function (o) return require('mist.hotbar').size(o) end,
+        d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = -93, y = -64, bars = 1, per_row = 6, names = true, keys = true, press = true, per_job = true, lock = false, tips = true } },
+    bag    = { name = 'Bag space', w = 330, h = 54, size = function (o) return require('mist.bag').size(o) end,
+        d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -4, grid = true, warn = 5, satchel = false, sack = false, case = false } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
-    local out = { scale = 1, outline = 1, skin = 'glass', snap = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true } }
+    local out = { scale = 1, outline = 1, skin = 'glass', snap = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, hotbars = { sets = {}, keys = {} } }
     for id, p in pairs(Y.pieces) do out[id] = {}; for k, v in pairs(p.d) do out[id][k] = v end end
     return out
 end
@@ -89,11 +93,12 @@ function Y.beside(data)
 end
 function Y.reset(data, id)
     local d = Y.defaults()
-    if id then data[id] = d[id] else for k, v in pairs(d) do data[k] = v end end
+    if id then data[id] = d[id] else for k, v in pairs(d) do if k ~= 'hotbars' then data[k] = v end end end      -- (what you put on the hotbar stays)
 end
 function Y.box(data, id, sw, sh)              -- left, top, width, height, pixels per unit
     local p, o, u = Y.pieces[id], data[id], sh / 1080
     local k = u * data.scale * o.scale
+    if p.size then local a, b = p.size(o); p = { w = a, h = b } end
     local w, h = (o.width or p.w) * k, (o.height or (id == 'cooldowns' and o.rows * 36) or (id == 'chain' and 86 + o.rows * 29) or ((id == 'meter' or id == 'hate') and 44 + o.rows * 34) or p.h) * k
     local x, y = (sw - w) * o.ax + o.x * u, (sh - h) * o.ay + o.y * u
     return math.max(0, math.min(math.max(0, sw - w), x)), math.max(0, math.min(math.max(0, sh - h), y)), w, h, k

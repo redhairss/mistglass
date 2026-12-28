@@ -30,6 +30,8 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Radio**: shuffles the VanaSync albums that come with XI: Forever Offline, and your own MP3s, inside the game. The game's own music is silent while it plays. `/mist radio play`, `pause`, `next` or `back`.
 - **Loot**: items, gil and key items you get, shown for a few seconds in the lower middle of the screen. What your party gets can be shown too. On a server with the Boss Rush add-on, the Relic Marks you earn show here, and a banner adds them up when the run ends.
 - **Second chat window**: off until you ask for it. `/mist split battle` puts battle lines in a window of their own; it also takes `linkshell`, `party` and `tells`, and `/mist` lets you pick any mix.
+- **Hotbar**: for keyboard and mouse. Right click a box to put a spell, ability, item, macro or command on it, then click it or press its key (1 to =). It shows cooldowns, what you're out of MP or TP for, and how many of an item you have. Drag a box onto another to swap them. Each job has its own. `/mist hotbar` turns it off.
+- **Bag space**: how full your inventory is, as a number and a square for each place. Yellow when it's nearly full, red when it is. The Mog Satchel, Sack and Case can be counted too. `/mist bag` turns it off.
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. Drag to turn, wheel to zoom.
 - **Minimap**: your game's own maps, map packs like Remapster included, in a slim ring. Mistglass's engraved maps are a switch away. Your map square, Vana'diel's time and the weather are underneath.
@@ -48,7 +50,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.19.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.20.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -70,7 +72,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 |---|---|
 | `/mist` | Settings |
 | `/mist edit` | Move pieces by dragging, resize them with the wheel |
-| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `help`, `macros`) |
+| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `help`, `macros`) |
 | `/mist split battle` | A second chat window for battle lines (also `linkshell`, `party`, `tells`); `/mist split off` puts it away |
 | `/mist dps reset` | Start the damage count over |
 | `/mist prestige` | The prestige page (on a server with the Prestige add-on) |
