@@ -177,6 +177,7 @@ vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(
 vana.on('present', function ()
     fill()                                    -- (another character's settings may just have been read)
     L.outline = store.data.outline
+    L.lettering(store.data.font, store.data.words)
     K.use(store.data.skin)
     L.pressing(); L.turn(); if not (C.open[1] or Y.edit or C.hello) then L.cover = MT.rect() end
     HB.data, O.data = store.data, store.data.outfits
@@ -391,6 +392,13 @@ vana.on('command', function (e)
         local id = K.find(want)
         if id then store.data.skin = id; save(); say('skin: ' .. K.names[id] .. '.')
         else local t = {}; for i, s in ipairs(K.order) do t[i] = K.names[s] end; say((want and want ~= '' and "there's no skin called " .. want .. '. ' or '') .. 'Skins: ' .. table.concat(t, ', ') .. '. Type /mist skin and a name.') end
+    elseif a == 'font' then                          -- a name from the list, or a text size: /mist font inter, /mist font 120
+        local want = (e.command:match('^%S+%s+%S+%s+(.-)%s*$') or ''):lower()
+        local n, hit, names = tonumber((want:gsub('%%$', ''))), nil, {}
+        for i, f in ipairs(L.FONTS) do names[i] = f[2]; if want ~= '' and not hit and (f[2]:lower():find(want, 1, true) or f[1]:lower() == want) then hit = f end end
+        if n then store.data.words = math.max(80, math.min(150, n)) / 100; save(); say(('text size: %d%%.'):format(store.data.words * 100 + 0.5))
+        elseif hit then store.data.font = hit[1]; save(); say('font: ' .. hit[2] .. '.')
+        else say((want ~= '' and "there's no font called " .. want .. '. ' or '') .. 'Fonts: ' .. table.concat(names, ', ') .. '. Type /mist font and a name, or a text size from 80 to 150.') end
     elseif a == 'layout' then
         local what = e.command:lower():match('^/mist%s+layout%s+(%S+)')
         if what == 'ffxiv' or what == 'xiv' then Y.xiv(store.data); reclaim(); save(); say('every piece is where FFXIV has it. /mist layout back brings yours back; /mist skin ffxiv gives it the look.')
@@ -433,7 +441,7 @@ vana.on('command', function (e)
         if a ~= 'commands' then say("there is no /mist " .. a .. '. These work:') end
         for _, t in ipairs({ '/mist opens the settings. /mist edit moves and resizes the pieces.',
             'On or off: /mist party, target, status, map, chat, menu, cast, xp, cooldowns, skillchains, monster, dps, enmity, dynamis, portrait, radio, loot, hotbar, crossbar, bag, gil, macros, helpline',
-            'Looks: /mist skin NAME, /mist layout ffxiv or back',
+            'Looks: /mist skin NAME, /mist font NAME or a size like 120, /mist layout ffxiv or back',
             'Hotbar setups: /mist hotbar save, load, delete, undo or list',
             'Outfits: /mist outfits, /mist outfit NAME, off, list or save NAME',
             'Second chat: /mist split battle, linkshell, party, tells or off',

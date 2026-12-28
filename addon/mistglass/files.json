@@ -1,22 +1,23 @@
 {
-"version": "0.26.1",
+"version": "0.27.0",
 "notes": [
-"Fixed: after you used an item, spell or ability, the command menu went back to its first row (Chat) every time. It now opens where you were, so using many items in a row is just pressing confirm. It lasts half a minute, on the same target: a new enemy still starts on Attack",
-"Fixed: when you used the last of a stack, the item list jumped to the top. It now stays where it was",
-"You can turn it off in `/mist` > Menus and shops: \"Remember your place\""
+"New: pick your font. Ten easy-to-read ones, each shown in its own letters: `/mist` > Skins > Font, or `/mist font` and a name. The font you know stays until you pick another",
+"New: text size, from 80% to 150%, for all the words in Mistglass: the same place, or `/mist font 120`. Numbers in tight places, like the party's HP and the status timers, shrink to fit",
+"New: Secret Code, a joke font that turns letters into little pictures. Numbers stay readable. `/mist font mistglass` brings you back",
+"Fixed: a long item name could run into its number in the loot messages"
 ],
 "files": {
 "CREDITS.md": [
-1414,
-"ea52222db1663f53a45c989fffe22cb1bb7f39efd8d90265efedce2deb0fe9f8"
+1773,
+"331b32e076b929dd279176e62b196c4a20ba98f45c84b8bca054a6dd9dcdef90"
 ],
 "LICENSE": [
 35147,
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-11729,
-"895ace445c8f39c2deaf8068bdb476ca4cdbfd8873f283aa4e410f1d1c40dd3b"
+11924,
+"ed97f86b1c550faf31460c71ea13284a92dcd5d41124409534fb8c6b27474166"
 ],
 "art/glass/cast.png": [
 67774,
@@ -1754,6 +1755,54 @@
 128382,
 "0528c860821ae0ffc642fca3204ffa880ca51cdc28afa31c93c7ba15cafd098e"
 ],
+"fonts/MistglassClear-Bold.ttf": [
+26368,
+"914ff5ff2f227fae248d0a1116038a6e08f77240089206ca2ff150ecb5a490e3"
+],
+"fonts/MistglassClear-Medium.ttf": [
+26404,
+"a90c8fc3b17dd4200162209a3c1e8534b2dc7c6a10b400e792354ae1c6db6fec"
+],
+"fonts/MistglassJournal-Bold.ttf": [
+46020,
+"d3df58303fbbef12de8be936ccbefd8bcb2512ddfd95fea4a97167f3aa050ead"
+],
+"fonts/MistglassJournal-Medium.ttf": [
+45908,
+"342732ba6f71161df2c7d1822ae8e11cebc55f3ab5ee0fbddcdbd4e5eec5e4ca"
+],
+"fonts/MistglassOpen-Bold.ttf": [
+42328,
+"9dea18cb8ea9e8c384b6d6da812194a42f932124a62b9dfdfd48b4b3d591a827"
+],
+"fonts/MistglassOpen-Medium.ttf": [
+42228,
+"bce18e2bb6ef8356dabb32ba6d4a0ede8155476f2cc1689d28751326eccb9b99"
+],
+"fonts/MistglassPlain-Bold.ttf": [
+78000,
+"138ec1825ccf7aff8eeb5c0f2f24685afd954afdae1bdc268095c22f4976bb9a"
+],
+"fonts/MistglassPlain-Medium.ttf": [
+78156,
+"5d9f5f77c14825d2b07f94620623da868f9ffcef30429cc8979d417291831796"
+],
+"fonts/MistglassPrimer-Bold.ttf": [
+75684,
+"7566fa596e3260670cc81a82481add19ec9d199b25e899049f6501bd33e3b26f"
+],
+"fonts/MistglassPrimer-Medium.ttf": [
+75368,
+"173f99ec6c2edf6972437b4472af8d0348dc879cb1bfc72f9b724e412db2ec3c"
+],
+"fonts/MistglassRound-Bold.ttf": [
+69976,
+"f3d50de74bc3ad91bc0266bfe681e2599c9e674fa5e91de4c063a55f5ea9a0c3"
+],
+"fonts/MistglassRound-Medium.ttf": [
+70092,
+"317096613b8198c447fe08ff3a646ea7fa8ce1f1fc41c6aa006228c7832d0b0d"
+],
 "fonts/MistglassSans-Bold.ttf": [
 263948,
 "11842b1a3f9e764fbe39b80d189d50ab04c69cc19e820be7029e910023ef053a"
@@ -1762,6 +1811,46 @@
 261664,
 "093c895032dd3e7bf6bedb01480ac0484d4b8d151518e4faca5718182a8160f4"
 ],
+"fonts/MistglassScholar-Bold.ttf": [
+66716,
+"09a3ec45b3b75a1191905aa9a7ef0624b3bafc9746a6c4c066f8cf1d51c1ceba"
+],
+"fonts/MistglassScholar-Medium.ttf": [
+66660,
+"f184c588bc83b867b68d3ac2bfeb82adfc205f3d6a78f729f1c0abdcd0b5c748"
+],
+"fonts/MistglassScreen-Bold.ttf": [
+69100,
+"7e792a71b4670e81ef6d138f189488a3a8b43f99754c5da0bd4682b8ebd96e57"
+],
+"fonts/MistglassScreen-Medium.ttf": [
+68552,
+"352261f11d94769d58f613be80a51f3d3cedfff5a746e8240d01398bba3a62c2"
+],
+"fonts/MistglassSecretCode-Bold.ttf": [
+90812,
+"17d5ce8fc50276aca809d399f19e7fc2127cfc468dfea8022d0c63045c9ef5d7"
+],
+"fonts/MistglassSecretCode-Medium.ttf": [
+90932,
+"2388ebd834ae3946daaf40122ae11ab0490104fcc397be57e6eeff39f53dc468"
+],
+"fonts/MistglassSoft-Bold.ttf": [
+56288,
+"be07c9a24444e54731b6737056f1567e7639bc41a441eabf0b568d2fe743db3c"
+],
+"fonts/MistglassSoft-Medium.ttf": [
+56388,
+"6dc715fa79f9377503342654769d1e7cf1d90704f8168eb717ac1616c68847dd"
+],
+"fonts/MistglassSturdy-Bold.ttf": [
+67048,
+"faf71d6b36322085956a01c720f0f73f32637e42f7193b8432d0e4f8675ae847"
+],
+"fonts/MistglassSturdy-Medium.ttf": [
+67088,
+"a89beebf6b6f23bd7622945101556d40663a2a10e58b22292fe09afc89dc3779"
+],
 "fonts/MistglassWide-Medium.ttf": [
 135556,
 "7133f6e0685ef38a64ef6749dcd4a4d63bb1dbc932512bc10ddf3131349f994b"
@@ -1769,6 +1858,10 @@
 "fonts/OFL.txt": [
 4405,
 "0677891e6a143f297350d260ad766ad33bfc18ed5fa4f213acf648d6b597ec1a"
+],
+"fonts/OTHER_FONTS.txt": [
+2008,
+"dc4961a8a790e980d1b1934dad806b3eb2f64990d93f8aacee07f1c196fa84e4"
 ],
 "maps/0.png": [
 717484,
@@ -2983,8 +3076,8 @@
 "ef98e0f2436f5aca991aa007ea2105fb0b7bca60463ad7d5a5624d01af6a4e52"
 ],
 "mist/auction.lua": [
-39642,
-"9cb4c7558ca83b6e8a2d1a8fa8d4ead31e96e64d310dee564a54e6eedc5a396d"
+39696,
+"be7ae71446eeddf68887cdb91f60c9d2850e53b3fd398a6363b19131b4269333"
 ],
 "mist/bag.lua": [
 2903,
@@ -2999,12 +3092,12 @@
 "dd4098c9da7621342d5ba14ffcdbd85a2f30d556cd9bc8076d65e22b7c151ecd"
 ],
 "mist/chat.lua": [
-17064,
-"8abeaafdd3ae282930b1f156af24f58cb209467a70f2f185d2d3e5d0f1414317"
+17122,
+"49420f87f8896570067bbb4fb2b436c73a8ab4e26c51419ad0bfc9827ccca4c1"
 ],
 "mist/config.lua": [
-53393,
-"7c115b38e7adcd94f676df3ae353aabd989086270c2e81aa6bc047d733ef437f"
+54776,
+"c6af8a2c910294b89ce51cbab27f0856a4c179d85d3e5d350f5b6768829e9762"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3023,16 +3116,16 @@
 "b249960432786af8fa7990727d6e91dba5e11970e94aca804d2698089c2e420f"
 ],
 "mist/equip.lua": [
-24813,
-"43a9a262a9903c0d85a4acb69a33e24a362377529e3ad6942f39cece4f082b48"
+24925,
+"837fb4b44bd6042dd27e9de8430a47240014adb7adeb941295ca199d7e816260"
 ],
 "mist/fancy.lua": [
 4860,
 "fefaf80b117b7eeb0fdda4008a6cdabf09ff70d34ec5ef97ba7abaae41f506c0"
 ],
 "mist/foe.lua": [
-6440,
-"68dc2f1f6b8a91b452f898f6caa23cd0a796f07bef16c0a20851fe7196ce2e22"
+6549,
+"bb6465ebcf1d26116513f6be0bb176869897106a711aa0b455077215ee34d416"
 ],
 "mist/gamemap.lua": [
 7057,
@@ -3047,20 +3140,20 @@
 "b82682346fbbab71a3320541065e6e9816948a1c0385ba60b9eb8fa93633e9c3"
 ],
 "mist/hud.lua": [
-14400,
-"1461e318879598ec321d47d9ab1721544bb56493f3b9eb950c145628328aed4c"
+14612,
+"9e6463d9d08761713ef4f36bb946e5308860a01c0100f338dc7f9af8be9b344c"
 ],
 "mist/keys.lua": [
 4304,
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-23710,
-"1ad6cea4d7cbd5866eb70466d3f0686ccc3d7a06bdb16d28e6dacb24d7735dd3"
+23736,
+"60ce7daf5303c869b6076fed9580dd1525e4b52a73b27b3dec1cf0a9385ea4cc"
 ],
 "mist/lib.lua": [
-21005,
-"4fdf8fe988e3f814b2a29cf9dcdfb26a7d38b6c2268c447d1a12bb1cc116e2c7"
+22701,
+"0f6497c1e7af99f0e60696e9f7dc3d874242de7dd6f277d5a9c187c4268cc9cc"
 ],
 "mist/list.lua": [
 22865,
@@ -3071,16 +3164,16 @@
 "e2e11f4b02dc39beeb43680531e3e95974d488d027b7dc87482761523ba611fc"
 ],
 "mist/loot.lua": [
-8541,
-"e8c2c2b36b22a7b9d950fc535f8fa24885a7702e9cb035bf1656e3547a481010"
+8482,
+"e6eef921b367d59ae3c92cb755af085a50c04419347a490d9f45f8150ba9d3a5"
 ],
 "mist/macros.lua": [
 30998,
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-31319,
-"f1ca315ba384102302d2281e1002d492f0d6d14564b83afc5e62206e0a906cc0"
+32279,
+"87b6e3693449e6aa7a373a739be8926310514cf68d1b439edc4b25cc54003a9c"
 ],
 "mist/mates.lua": [
 3648,
@@ -3200,7 +3293,7 @@
 ],
 "mistglass.lua": [
 537,
-"de6f196cfd026ce21a7c1a9b0eb7c545cb46f19e32efaa0929918073eb06df12"
+"64647acababe2e68949f38c5d38ade775e66e64330830b61d409915fd051b927"
 ]
 }
 }

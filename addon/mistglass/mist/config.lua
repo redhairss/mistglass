@@ -282,6 +282,23 @@ local function gallery(data, across, big)
             return hit
         end }
 end
+local function letterings(data)                    -- each name in its own lettering, so it's always readable here
+    return { kind = 'custom', id = 'font', find = 'font lettering letters words text readable', h = function (_, k) return math.ceil(#L.FONTS / 3) * 50 * k end,
+        draw = function (P, g, x, y, w)
+            local k, hit = g.k, nil
+            local bw = (w - 20 * k) / 3
+            for i, f in ipairs(L.FONTS) do
+                local bx, by, on = x + (i - 1) % 3 * (bw + 10 * k), y + math.floor((i - 1) / 3) * 50 * k, L.font == f[1]
+                local over = P.over('font.' .. f[1], bx, by, bw, 42 * k)
+                local face, z = { f[1] == 'SecretCode' and 'Sans' or f[1] }, 24 * k
+                while z > 12 * k and L.width(f[2], z, face) > bw - 20 * k do z = z - k end
+                L.well(g.dl, bx, by, bw, 42 * k, on, on and 0.55 or over and 0.8 or 0.5, 7 * k); P.edge(bx, by, bw, 42 * k, on or over, on and 1 or over and 0.8 or 0.35)
+                L.text(g.dl, f[2], bx + bw / 2, by + 21 * k - z * 0.58, z, on and L.GOLD or L.WHITE, 0.5, face, 1, true)
+                if g.click and over and not on then data.font = f[1]; hit = true end
+            end
+            return hit
+        end }
+end
 local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'macros', 'chat', 'chat2', 'hotbar', 'crossbar', 'cooldowns', 'meter', 'hate', 'loot', 'dyna', 'rush', 'menu', 'help', 'radio' }
 local function tiles(data)                         -- every piece, on or off
     return { kind = 'custom', id = 'on', reclaim = true, h = function (_, k) return math.ceil(#TILES / 3) * 48 * k end,
@@ -312,7 +329,7 @@ function fixed.home(data)
         { 'Place and size', { percent(data, 'all', 'scale', 'Size of everything', 0.5, 2), move_buttons(data) }, wide = true } }
 end
 function fixed.skins(data)
-    return { { 'Pick a skin', { gallery(data, 3, true) }, wide = true }, { 'Words', { percent(data, 'all', 'outline', 'Text outline', 0, 1, 'The dark edge that keeps words readable on a bright background.') }, wide = true } }
+    return { { 'Pick a skin', { gallery(data, 3, true) }, wide = true }, { 'Font', { letterings(data), percent(data, 'all', 'words', 'Text size', 0.8, 1.5, 'Only the words, everywhere. The chat window also has a size of its own.'), percent(data, 'all', 'outline', 'Text outline', 0, 1, 'The dark edge that keeps words readable on a bright background.') }, wide = true } }
 end
 function fixed.layout(data)
     local reset = C.sure and buttons({ 'Yes, reset', function () C.sure = nil; Y.reset(data) end, gold = true }, { 'No', function () C.sure = nil end }) or buttons({ 'Reset everything', function () C.sure = true end })

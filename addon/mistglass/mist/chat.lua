@@ -75,7 +75,7 @@ end
 
 -- a line cut to the box's width; kept until the width or the size changes
 local function wrap(line, width, size, stamp, two)                  -- (each window keeps its own)
-    local key = width .. ':' .. size .. (stamp and 't' or '')
+    local key = width .. ':' .. size .. L.font .. L.words .. (stamp and 't' or '')
     if two then line.two = line.two or {}; if line.two.key == key then return line.two.rows end
     elseif line.key == key then return line.rows end
     local rows, now, used = {}, '', 0
@@ -214,7 +214,7 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full, v)
     end
     -- lines, newest at the bottom
     local size = o.size * k
-    local lh, bottom, top = size * 1.12, foot - (L.xiv and 12 or 24) * k, py + (L.xiv and 10 or 22) * k
+    local lh, bottom, top = size * 1.12 * L.words, foot - (L.xiv and 12 or 24) * k, py + (L.xiv and 10 or 22) * k
     if typing or picked then bottom = bottom - 38 * k end
     local fit = math.max(1, math.floor((bottom - top) / lh))
     local width, skip, drawn = w - pad * 2 - 14 * k, v.scroll, 0
@@ -234,7 +234,7 @@ function C.draw(dl, x, y, k, st, o, w, h, editing, full, v)
     v.more, v.fits = more, fit
     for n = 1, math.min(fit, #rows) do
         local line, j, s = rows[n][1], rows[n][2], rows[n][3]
-        local ly = bottom - n * lh
+        local ly = bottom - n * lh + size * (L.words - 1) / 2
         local born = math.min(1, (now - line.at) / 0.25)         -- a new line slides in
         local lx = x + pad + (1 - born) * 14 * k
         if j == 1 and line.head > 0 then                         -- the speaker in full colour, the words softer

@@ -115,10 +115,10 @@ function O.draw(dl, x, y, k, st, o, w, h, editing)
         local text = r.gil and commas(r.n) .. ' gil' or r.mark and ('+%s %s%s'):format(commas(r.n), MARK[r.mark][1], r.n == 1 and '' or 's') or r.shown or title(r.name)
         if r.who then text = r.who .. ': ' .. text end
         local many = r.mark and 'you have ' .. commas(r.total) or not r.gil and r.n > 1 and 'x' .. r.n or nil
-        local size, inner = 27 * k, w - 74 * k - (many and L.width(many, 25 * k) + 14 * k or 0)
-        local wide = L.width(text, size)
-        if wide > inner then size = math.max(16 * k, size * inner / wide); wide = math.min(inner, L.width(text, size)) end
-        local bw = wide + (many and L.width(many, 25 * k) + 14 * k or 0) + 74 * k
+        local size, inner = 27 * k, w - 74 * k - (many and L.width(many, 25 * k, true) + 14 * k or 0)
+        size = L.fit(text, size, inner, true)
+        local wide = L.width(text, size, true)
+        local bw = wide + (many and L.width(many, 25 * k, true) + 14 * k or 0) + 74 * k
         local bx = x + (w - bw) / 2 + (1 - math.min(1, age / 0.15)) * 20 * k
         L.a = base * a
         L.image(dl, 'glass/row_dark', bx - 26 * k, ry + 1 * k, bw + 52 * k, rh - 3 * k, 0.95)

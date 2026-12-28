@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.0 (28 December 2026)
+
+- New: pick your font. Ten easy-to-read ones, each shown in its own letters: `/mist` > Skins > Font, or `/mist font` and a name. The font you know stays until you pick another
+- New: text size, from 80% to 150%, for all the words in Mistglass: the same place, or `/mist font 120`. Numbers in tight places, like the party's HP and the status timers, shrink to fit
+- New: Secret Code, a joke font that turns letters into little pictures. Numbers stay readable. `/mist font mistglass` brings you back
+- Fixed: a long item name could run into its number in the loot messages
+
 ## 0.26.1 (28 December 2026)
 
 - Fixed: after you used an item, spell or ability, the command menu went back to its first row (Chat) every time. It now opens where you were, so using many items in a row is just pressing confirm. It lasts half a minute, on the same target: a new enemy still starts on Attack

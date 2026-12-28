@@ -23,6 +23,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 ## What it does
 
 - **Skins**: blue glass, Dynamis, Bastok, Shadow Lord, Old Parchment, FFXIV style, and four painted ones: Wyrmking, Sky Temple, Sunken Cathedral and Star Tree. Pick one on the first page of `/mist`, or type `/mist skin` and its name.
+- **Fonts**: ten easy-to-read ones and a text size of your own, in `/mist` > Skins.
 - **FFXIV layout**: one button puts every piece where FFXIV has it, and another brings your own layout back (`/mist` > Layout). It goes with the FFXIV style skin and works with the others too.
 - **Settings**: `/mist` opens a window with a page for each part of the screen and a search box. It wears the skin you picked.
 - **Move and resize**: `/mist edit`, then drag a piece to move it or one of its corners to resize it. A chat window can also be pulled wider or taller by its sides. Undo puts it all back.
@@ -64,7 +65,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.26.1.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.27.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -87,6 +88,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist` | Settings |
 | `/mist edit` | Move pieces by dragging, resize them by their corners or with the wheel |
 | `/mist skin ffxiv` | Change the skin (also `glass`, `dynamis`, `bastok`, `shadow`, `parchment`, `wyrmking`, `sky`, `cathedral`, `startree`) |
+| `/mist font inter` | Change the font, or the text size with a number from 80 to 150, like `/mist font 120` |
 | `/mist layout ffxiv` | Every piece where FFXIV has it; `/mist layout back` brings your own layout back |
 | `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `gil`, `helpline`, `macros`) |
 | `/mist help` | List every command |

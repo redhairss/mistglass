@@ -15,6 +15,10 @@ def over(im,x,y):
         if c<=a or e<=b:return
         im=im.crop((a-x,b-y,c-x,e-y));x,y=a,b
     W.alpha_composite(im,(max(0,x),max(0,y)),(max(0,-x),max(0,-y))) if x<1920 and y<1080 and x>-im.width and y>-im.height else None
+def part(p):                                    # the letters' own size in the size asked for, as ImGui does it
+    import struct
+    b=open(p,'rb').read();T={b[12+i*16:16+i*16]:struct.unpack('>I',b[20+i*16:24+i*16])[0] for i in range(struct.unpack('>H',b[4:6])[0])}
+    u=struct.unpack('>H',b[T[b'head']+18:T[b'head']+20])[0];a,e=struct.unpack('>hh',b[T[b'hhea']+4:T[b'hhea']+8]);return u/(a-e)
 count={}
 L=open(calls,encoding='utf-8').read().split('\n')
 if 'CUT' in L:L=L[L.index('CUT')+1:]
@@ -33,7 +37,7 @@ for line in filter(None,L):
         r,g,b,a=col(p[10]);im=ImageChops.multiply(im,Image.new('RGBA',im.size,(r,g,b,a)));over(im,X0,Y0)
     else:
         if p[0]=='TXT':
-            s=float(p[2]);f=F.setdefault((p[1],round(s)),ImageFont.truetype(p[1],round(s*.84)));x,y=float(p[3]),float(p[4])
+            s=float(p[2]);f=F.get((p[1],round(s))) or F.setdefault((p[1],round(s)),ImageFont.truetype(p[1],s*part(p[1])));x,y=float(p[3]),float(p[4])
             w=int(f.getlength(p[6]))+8;im=Image.new('RGBA',(w,int(s*1.5)));ImageDraw.Draw(im).text((2,0),p[6],font=f,fill=col(p[5]));over(im,round(x)-2,round(y))
         else:
             v=list(map(float,p[1:]));xy=v[:6] if p[0]=='TRI' else v[:4]

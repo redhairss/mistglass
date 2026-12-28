@@ -401,8 +401,8 @@ function E.draw(dl, st, sw, sh, scale)
             local cx = x + 44 * k + (i - 1) * cw
             local lw = L.text(dl, n:upper(), cx, py + 82 * k, 23 * k, L.SOFT)
             local plus = m[n] or 0
-            local vw = L.text(dl, s[n] or '-', cx + lw + 8 * k, py + 79 * k, 28 * k, L.WHITE)
-            if plus ~= 0 then L.text(dl, ('%+d'):format(plus), cx + lw + vw + 14 * k, py + 82 * k, 23 * k, plus > 0 and { 0.50, 1, 0.62 } or L.RED) end
+            local vw = L.text(dl, s[n] or '-', cx + lw + 8 * k, py + 79 * k, L.fit(s[n] or '-', 28 * k, cw - lw - (plus ~= 0 and 58 or 16) * k), L.WHITE)
+            if plus ~= 0 then L.text(dl, ('%+d'):format(plus), cx + lw + vw + 14 * k, py + 82 * k, L.fit(('%+d'):format(plus), 23 * k, cw - lw - vw - 20 * k), plus > 0 and { 0.50, 1, 0.62 } or L.RED) end
         end
     end
     local says = E.help()

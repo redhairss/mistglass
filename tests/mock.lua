@@ -11,6 +11,7 @@ bit = require('bit')
 local h, size = {}, 20
 local function out(...) local t = { ... }; for i = 1, #t do t[i] = tostring(t[i]) end; io.stdout:write(table.concat(t, '\t'), '\n') end
 print = function(...) io.stderr:write(table.concat({ ... }, ' '), '\n') end
+GLYPHS = raw_dofile('tests/widths.lua')
 local dl = {}
 function dl:AddImage(t, a, b, u, v, c) out('IMG', t, a[1], a[2], b[1], b[2], u[1], u[2], v[1], v[2], c) end
 function dl:PushClipRect(a, b, c) assert(c == true); CLIPS = (CLIPS or 0) + 1; out('CLIP', a[1], a[2], b[1], b[2]) end
@@ -37,7 +38,7 @@ local imgui = { GetForegroundDrawList = function() return dl end,
     Checkbox = function(l, t) if UI.set[l] ~= nil then t[1] = UI.set[l]; return true end return false end,
     SliderInt = function(l, t) if UI.set[l] ~= nil then t[1] = UI.set[l]; return true end return false end, SetTooltip = function() end,
     GetBackgroundDrawList = function() return dl end, AddFontFromFileTTF = function(f) return fix(f) end,
-    PushFont = function(f, s) FONT, size = f, s end, PopFont = function() end, CalcTextSize = function(s) local w = 0; for i = 1, #s do w = w + (WIDTHS[s:byte(i)] or 0.47) * (FONT and FONT:find('Wide') and not s:sub(i, i):find('[%l ]') and 1.24 or 1) end return w * size * 0.84, size end }
+    PushFont = function(f, s) FONT, size = f, s end, PopFont = function() end, CalcTextSize = function(s) local w = 0; local real = FONT and GLYPHS[FONT:match('[^/]+$')]; if real then for i = 1, #s do w = w + (real[s:byte(i)] or 0.5) end return w * size, size end for i = 1, #s do w = w + (WIDTHS[s:byte(i)] or 0.47) * (FONT and FONT:find('Wide') and not s:sub(i, i):find('[%l ]') and 1.24 or 1) end return w * size * 0.84, size end }
 for _, n in ipairs({ 'SetCursorScreenPos', 'SetNextWindowFocus', 'SetKeyboardFocusHere', 'PushItemWidth', 'PopItemWidth' }) do imgui[n] = function() end end
 imgui.InputText = function(_, b, _, flags) if UI.letter then b[1] = b[1] .. UI.letter; UI.letter = nil; return bit.band(flags, 64) == 0 end if UI.typed then b[1] = UI.typed; UI.typed = nil; return true end return false end
 package.loaded.imgui, package.loaded.d3d8, package.loaded.common = imgui, {}, true
@@ -121,6 +122,7 @@ vana.fs.write = function(f, b) local x = raw_open(fix(f), 'wb'); if not x then r
 end
 imgui.GetCursorScreenPos = function() return 700, 300 end; imgui.GetWindowDrawList = function() return dl end
 require('mist.main'); FRESH = store.data.welcome; if arg[2] ~= 'welcome' then store.data.welcome = '' end; require('mist.radio').found = true        -- (its songs are looked for in its own test)
+if os.getenv('MISTFONT') then store.data.font, store.data.words = os.getenv('MISTFONT'), tonumber(os.getenv('MISTWORDS') or 1); store.data.skin = os.getenv('MISTSKIN') or store.data.skin end      -- (pictures in another lettering)
 for _, f in ipairs(h.load) do f() end
 -- a party effects packet, as the server lays it out
 local pk = { string.rep('\0', 4) }
@@ -347,6 +349,9 @@ if arg[2] == 'effect' then           -- effect <id> [party]: the mouse on a stat
     vana.gamedata.status_effects = raw_dofile(GD .. 'status_effects.lua'); skipped = 1; frame(); local at, H = nil, require('mist.hud')
     for _, s in ipairs(H.spots) do if s[4] == tonumber(arg[3]) and (s[5] ~= nil) == (arg[4] == nil) then at = at or s end end
     UI.mouse = { at[1] + 5, at[2] + 5 }; skipped = 2; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'page' then             -- page <page> [sub] [scroll]: a page of the settings
+    skipped = 1; frame(); OPENPAGE(arg[3], arg[4] ~= '-' and arg[4] or nil); for i = 1, 20 do skipped = skipped + 0.1; frame() end; require('mist.panel').scroll = tonumber(arg[5] or 0); frame(); out('CUT'); frame(); return
 end
 if arg[2] == 'setups' then           -- the settings' Hotbar page with saved setups
     local HB = require('mist.hotbar'); vana.gamedata.jobs[8].short = 'DRK'; HB.data, HB.save = store.data, function() end; JOB = 8; skipped = 1; frame()
@@ -731,6 +736,19 @@ do
     local me = party.members[1].id; assert(me and me ~= 0, 'who we are'); S.timing = { name = 'Cure', at = os.clock(), sent = os.clock() }
     local ears = require('mist.action').ears; for _, f in ipairs(ears) do pcall(f, { actor = me + 1, kind = 8, targets = {} }); pcall(f, { actor = me, kind = 1, targets = {} }) end; assert(timed() == 0 and S.timing, 'not somebody else, not a swing')
     for _, f in ipairs(ears) do pcall(f, { actor = me, kind = 8, targets = {} }) end; assert(timed() == 1 and not S.timing, 'timed once'); vana.log = real; skipped = skipped + 0.3; frame()
+end
+-- letterings and text size: every font is there, picked in the window or by name, and bigger words measure bigger
+do
+    local lib = require('mist.lib'); local d, was = store.data, { store.data.font, store.data.words }
+    for _, f in ipairs(lib.FONTS) do for _, w in ipairs({ 'Medium', 'Bold' }) do local h2 = io.open(dir .. '/fonts/Mistglass' .. f[1] .. '-' .. w .. '.ttf', 'rb'); assert(h2, f[1] .. w); h2:close() end end
+    d.font, d.words = 'Sans', 1; frame(); local one = lib.width('Abilities', 20)
+    OPENPAGE('skins'); PRESS('font.Open', frame); assert(d.font == 'Open', 'picked'); frame(); assert(lib.font == 'Open' and lib.width('Abilities', 20) > one, 'wider')
+    PRESS('font.SecretCode', frame); frame(); PRESS('font.Sans', frame); frame(); assert(d.font == 'Sans' and lib.width('Abilities', 20) == one, 'and back out of the joke'); require('mist.config').open[1] = false
+    cmd({ command = '/mist font inter' }); assert(d.font == 'Screen'); cmd({ command = '/mist font 130%' }); assert(d.words == 1.3 and d.font == 'Screen'); frame(); assert(lib.words == 1.3)
+    cmd({ command = '/mist font 900' }); assert(d.words == 1.5); cmd({ command = '/mist font nothing' }); assert(d.font == 'Screen' and d.words == 1.5); cmd({ command = '/mist font mistglass' }); assert(d.font == 'Sans')
+    d.font = 'Gone'; frame(); assert(lib.font == 'Sans', 'an unknown one: our own'); d.font, d.words = 'Sans', 1; frame()
+    assert(lib.fit(12345, 20, 1000) == 20 and lib.width(12345, lib.fit(12345, 20, 30)) <= 30.01, 'fits, a number too'); d.font, d.words = was[1], was[2]; frame()
+    print('letterings: all fine')
 end
 -- the command menu opens where you were: only after something was used, for a while, on the same target, and it never chooses
 do

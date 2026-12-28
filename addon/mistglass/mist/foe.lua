@@ -93,10 +93,11 @@ function F.draw(dl, x, y, k, st, o, w, h, editing)
     if r.level then tx = tx + L.text(dl, r.level, x, y, 25 * k, L.WHITE, 0, true) + 12 * k end
     if r.nm then tx = tx + L.text(dl, 'NM', tx, y, 25 * k, L.GOLD, 0, true) + 12 * k end
     if o.traits and r.traits then L.text(dl, L.cut(r.traits, small, x + w - tx), tx, y + 3 * k, small, r.aggro and { 1, 0.78, 0.68 } or L.SOFT) end
+    local side = 74 * k; for _, l in ipairs(lines) do side = math.max(side, L.width(l[1], small) + 10 * k) end
     for i, l in ipairs(lines) do
         local ly = y + (32 + (i - 1) * 31) * k
         L.text(dl, l[1], x, ly + 3 * k, small, L.SOFT)
-        local px, stop = x + 74 * k, x + w
+        local px, stop = x + side, x + w
         if type(l[2]) == 'string' then L.text(dl, L.cut(l[2], small, stop - px), px, ly + 3 * k, small, L.YELLOW)
         else
             for _, v in ipairs(l[2]) do

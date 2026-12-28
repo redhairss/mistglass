@@ -6,6 +6,7 @@
 - **The game's own maps on the minimap** are read from your install; none are included. Finding the game's map table and floor check follows [boussole](https://github.com/loonsies/boussole) by loonsies and YunaUI (GPL-3.0).
 - **Auction house**: the idea of one searchable window is from CatsEyeXI's auction house add-on by Carver; the code here is its own.
 - **Lettering**: Mistglass Sans, which is [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) by The Alegreya Sans Project Authors with same-width digits, and a wider cut of it for the FFXIV style skin. SIL Open Font License 1.1: `addon/mistglass/fonts/OFL.txt`.
+- **More letterings**: changed and renamed copies of Atkinson Hyperlegible Next, Lexend, Inter, Nunito, Source Sans 3 ("Scholar"), Fira Sans, Noto Sans, Rubik, Andika ("Primer") and Merriweather Sans ("Journal"); the joke one is made from Noto Sans, Noto Sans Symbols and Noto Emoji. All SIL Open Font License 1.1; the authors are in `fonts/OTHER_FONTS.txt`.
 - **VanaCore** and **Ashita**, whose add-on interfaces this runs on. The macro editor uses Ashita's own macro library from your install.
 
 Mistglass is a fan project. It isn't made, approved or supported by Square Enix. FINAL FANTASY is a trademark of Square Enix Holdings Co., Ltd.

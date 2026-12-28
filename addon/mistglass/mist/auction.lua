@@ -584,7 +584,7 @@ function A.draw(dl, st, sw, sh, scale)
             tx = tx + cwid + 10 * k
         end
     end
-    L.text(dl, gil(q.gil) .. ' gil', x + mw - 34 * k, y + 85 * k, 25 * k, L.GOLD, 1)
+    local have = gil(q.gil) .. ' gil'; L.text(dl, have, x + mw - 34 * k, y + 85 * k, L.fit(have, 25 * k, x + mw - 44 * k - tx), L.GOLD, 1)
     local ly, lh = y + 128 * k, 46 * k
     local fits = math.floor((h - 128 * k - 28 * k) / lh)
     local wheel

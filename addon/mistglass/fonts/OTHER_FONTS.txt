@@ -1,0 +1,24 @@
+The other letterings of Mistglass are changed copies of the fonts below: fewer signs, other measures, same-width digits and
+names of their own. All are under the SIL Open Font License 1.1, whose full text is in OFL.txt.
+
+Mistglass Clear: from Atkinson Hyperlegible Next. Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+
+Mistglass Open: from Lexend. Copyright 2018 The Lexend Project Authors (https://github.com/googlefonts/lexend), with Reserved Font Name “RevReading Lexend”.
+
+Mistglass Screen: from Inter. Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+Mistglass Round: from Nunito. Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+Mistglass Scholar: from Source Sans 3. Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.
+
+Mistglass Sturdy: from Fira Sans. Copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A.
+
+Mistglass Plain: from Noto Sans. Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+
+Mistglass Soft: from Rubik. Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+
+Mistglass Primer: from Andika. Copyright (c) 2004-2022 SIL International  (http://www.sil.org/) with Reserved Font Names "Andika" and "SIL".
+
+Mistglass Journal: from Merriweather Sans. Copyright 2019 The Merriweather Project Authors (https://github.com/SorkinType/Merriweather-Sans) with Reserved Font Name 'Merriweather' Merriweather is a trademark of Sorkin Type Co.
+
+Mistglass Secret Code: from Noto Sans (Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)), Noto Sans Symbols and Noto Sans Symbols 2 (Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)) and Noto Emoji (Copyright 2013 Google LLC).

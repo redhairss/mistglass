@@ -305,20 +305,41 @@ function L.item(dl, id, x, y, size, a)
     return icons[id] and true or false
 end
 
-local font = {}
-function L.fonts()
-    for k, f in pairs({ text = 'MistglassSans-Medium.ttf', bold = 'MistglassSans-Bold.ttf', wide = 'MistglassWide-Medium.ttf' }) do
-        local ok, r = pcall(imgui.AddFontFromFileTTF, root .. 'fonts\\' .. f, 24)
-        font[k] = ok and r or nil
-    end
+-- the letterings to pick from: key (its files are Mistglass<key>-Medium and -Bold), the name shown. The first is Mistglass's own.
+L.FONTS = { { 'Sans', 'Mistglass' }, { 'Clear', 'Atkinson Hyperlegible' }, { 'Open', 'Lexend' }, { 'Screen', 'Inter' }, { 'Round', 'Nunito' }, { 'Scholar', 'Scholar' }, { 'Sturdy', 'Fira Sans' },
+    { 'Plain', 'Noto Sans' }, { 'Soft', 'Rubik' }, { 'Primer', 'Primer' }, { 'Journal', 'Journal' }, { 'SecretCode', 'Secret Code (joke)' } }
+L.font, L.words = 'Sans', 1                   -- the one in use, and how big words are (1 = as drawn)
+local font, tried = {}, {}
+local function load(k, f)
+    if not tried[k] then tried[k] = true; local ok, r = pcall(imgui.AddFontFromFileTTF, root .. 'fonts\\' .. f, 24); font[k] = ok and r or nil end
+    return font[k]
 end
-local function face(bold) return font[bold == 'wide' and 'wide' or bold and 'bold' or 'text'] or font.text end      -- ('wide' = numbers and capitals of the FFXIV-style skin)
+local function own(key, bold) return load(key .. (bold and '+' or ''), 'Mistglass' .. key .. (bold and '-Bold.ttf' or '-Medium.ttf')) end
+function L.fonts() own('Sans'); own('Sans', true); load('wide', 'MistglassWide-Medium.ttf') end
+-- bold: true, 'wide' (numbers and capitals of the FFXIV-style skin, in Mistglass's own lettering), or { key } for that lettering whatever is picked
+local function face(bold)
+    if type(bold) == 'table' then return own(bold[1]) or font.Sans end
+    if bold == 'wide' and L.font == 'Sans' then return font.wide or font.Sans end
+    bold = bold == true
+    return own(L.font, bold) or own('Sans', bold) or font.Sans
+end
+function L.lettering(key, words)              -- what the settings say; anything unknown is Mistglass's own
+    local known = false
+    for _, f in ipairs(L.FONTS) do known = known or f[1] == key end
+    L.font, L.words = known and key or 'Sans', math.max(0.8, math.min(1.5, tonumber(words) or 1))
+end
 function L.width(s, size, bold)
     local f = face(bold)
+    s, size = tostring(s), size * L.words
     local pushed = f and pcall(imgui.PushFont, f, size)
     local w = imgui.CalcTextSize(s)
     if pushed then imgui.PopFont() end
     return w
+end
+-- a size that fits the room there is: for numbers in tight places, when words are set bigger or another lettering is wider
+function L.fit(s, size, room, bold)
+    local w = L.width(s, size, bold)
+    return w > room and size * math.max(0.3, room / w) or size
 end
 -- words shortened to the room there is
 function L.cut(s, size, room, bold)
@@ -332,6 +353,7 @@ local GLOW = { { -2.3, 0 }, { 2.3, 0 }, { 0, -2.3 }, { 0, 2.6 } }
 function L.text(dl, s, x, y, size, col, align, bold, a, light)
     s = tostring(s)
     local f = face(bold)
+    y, size = y - size * (L.words - 1) / 2, size * L.words          -- (bigger words grow around their middle)
     local pushed = f and pcall(imgui.PushFont, f, size)
     local w = imgui.CalcTextSize(s)
     x = math.floor(x - w * (align or 0) + 0.5); y = math.floor(y + 0.5)

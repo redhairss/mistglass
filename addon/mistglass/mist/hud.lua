@@ -149,10 +149,12 @@ function H.party(dl, bx, by, k, st, opt, _, _, editing)
                 H.icon(dl, id, x + 292 * k + n * step, ry + 6 * k, z, a); n = n + 1
             end
             local hp = math.floor(L.ease('hp' .. m.id, m.hp, 9) + 0.5)
-            L.text(dl, hp, x + 552 * k, ry - 1 * k, 39 * k, hp_color(m.hpp), 1)
-            L.text(dl, (i == 1 and st.hp_max) or m.hp_max or (m.hpp .. '%'), x + 560 * k, ry + 8 * k, 28 * k, L.SOFT)
-            L.text(dl, 'MP', x + 648 * k, ry + 11 * k, 24 * k, L.SOFT)
-            L.text(dl, math.floor(L.ease('mp' .. m.id, m.mp, 9) + 0.5), x + w - 48 * k, ry - 1 * k, 39 * k, (m.mpp <= 25 and m.mp > 0) and L.YELLOW or L.WHITE, 1)
+            local most, mp = (i == 1 and st.hp_max) or m.hp_max or (m.hpp .. '%'), math.floor(L.ease('mp' .. m.id, m.mp, 9) + 0.5)
+            L.text(dl, hp, x + 552 * k, ry - 1 * k, L.fit(hp, 39 * k, 86 * k), hp_color(m.hpp), 1)
+            L.text(dl, most, x + 560 * k, ry + 8 * k, L.fit(most, 28 * k, 82 * k), L.SOFT)
+            local big = L.fit(mp, 39 * k, w - 726 * k)
+            L.text(dl, 'MP', x + 648 * k, ry + 11 * k, L.fit('MP', 24 * k, w - 701 * k - L.width(mp, big)), L.SOFT)
+            L.text(dl, mp, x + w - 48 * k, ry - 1 * k, big, (m.mpp <= 25 and m.mp > 0) and L.YELLOW or L.WHITE, 1)
             -- lines under the row: TP in three gold steps of 1000, then HP, then MP
             local ly = ry + rh - 15 * k
             if opt.tp then
@@ -234,7 +236,7 @@ function H.status(dl, bx, by, k, st, opt)
         local a = (left and left < 10) and (0.6 + 0.4 * math.sin(os.clock() * 6)) or 1
         if i == on then mark = { x, y, id, left } end
         H.icon(dl, id, x, y, z, on and i ~= on and a * 0.6 or i == on and 1 or a, left)
-        if left and opt.timers then L.text(dl, clock(left), x + z / 2, y + z, 21 * k, left < 10 and L.RED or L.WHITE, 0.5) end
+        if left and opt.timers then L.text(dl, clock(left), x + z / 2, y + z, L.fit(clock(left), 21 * k, z + gap - 4 * k), left < 10 and L.RED or L.WHITE, 0.5) end
     end
     if mark then                                                     -- a gold frame and its name
         gold(dl, mark[1], mark[2], z, k)
