@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.0 (28 December 2026)
+
+- New in the radio: make your own albums. A folder of MP3s inside `VanaCore\settings\addons\mistglass\music` becomes an album with that folder's name, with its own switch in `/mist` > Radio. Name songs `Artist - Title.mp3` and the player shows both
+
 ## 0.21.1 (28 December 2026)
 
 - Fixed: parts of the settings window that couldn't be clicked, like the skins on the right, Home or Move everything. It happened when VanaCore had scaled or moved the add-on's windows. Clicks now land where you see the button, in every Mistglass window

@@ -1541,6 +1541,21 @@ do  -- the radio: a pretend player, the kit's real album list
         os.time = time; local n = 0; for _ in pairs(firsts) do n = n + 1 end
         assert(kinds == 12 and n >= 6, 'the same order again: ' .. kinds .. ' orders, ' .. n .. ' first songs'); orders, mode = {}, 'stopped'
     end
+    do  -- your own songs: loose ones, and a folder is an album of its own
+        local fs0, own = vana.fs, RD.own()
+        local FOLDERS = { [own] = { "Vana'pop", 'Empty' }, }
+        local INSIDE = { [own] = { 'Loose one.mp3', 'notes.txt' }, [own .. "\\Vana'pop"] = { 'LINKSHELL - Two Hour.mp3', 'Home Point.MP3', 'cover.png' } }
+        vana.fs = { exists = function() return false end, is_dir = function(p) return p == own or INSIDE[p] ~= nil or p == own .. '\\Empty' end, list = function(p, filter, which) assert(filter == ''); return (which == 'folders' and FOLDERS or INSIDE)[p] or {} end }
+        RD.find(); vana.fs = fs0
+        local by = {}; for _, x in ipairs(RD.albums) do by[x.id] = x end
+        assert(by.mine.n == 1 and by["own/Vana'pop"].n == 2 and by["own/Vana'pop"].name == "Vana'pop" and not by['own/Empty'], 'a folder is an album, an empty one is not')
+        local s = RD.songs["file/Vana'pop/LINKSHELL - Two Hour.mp3"]
+        assert(s.title == 'Two Hour' and s.artist == 'LINKSHELL' and s.album == "Vana'pop" and s.path == own .. "\\Vana'pop\\LINKSHELL - Two Hour.mp3")
+        s = RD.songs["file/Vana'pop/Home Point.MP3"]; assert(s.title == 'Home Point' and s.artist == '')
+        RD.songs = { [s.id] = s }; RD.round, RD.at = {}, 0; RD.go(o, 1); assert(RD.song() == s and RD.state == 'playing', 'it is in the shuffle'); RD.stop()
+        o["album_own/Vana'pop"] = false; RD.go(o, 1); assert(RD.state == 'stopped' and RD.note:find('ticked'), 'unticked: out of it'); o["album_own/Vana'pop"] = nil
+        RD.round, RD.at, RD.note, orders, mode, V2 = {}, 0, nil, {}, 'stopped', {}
+    end
     RD.found = true; RD.albums = { { id = 'A', name = 'First', n = 3 }, { id = 'B', name = 'Second', n = 2 } }
     RD.songs = {}; for i = 1, 5 do RD.songs['s' .. i] = { id = 's' .. i, path = 'p' .. i, title = 'Song ' .. i, artist = 'Band', album = i < 4 and 'First' or 'Second', of = i < 4 and 'A' or 'B' } end
     local function run(sec) for _ = 1, math.ceil(sec / 0.3) do skipped = skipped + 0.3; frame() end end

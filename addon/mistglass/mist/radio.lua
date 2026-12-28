@@ -81,6 +81,18 @@ function R.find()
     for _, n in ipairs(folder(R.own())) do
         if n:lower():match('%.mp3$') then add(a, 'file/' .. n, R.own() .. '\\' .. n, words(n:sub(1, -5), 'Untitled'), '') end
     end
+    -- a folder in there is an album of its own, by its name; a song is "Title.mp3" or "Artist - Title.mp3"
+    local own = vana.fs.is_dir(R.own()) and vana.fs.list(R.own(), '', 'folders') or {}
+    table.sort(own)
+    for _, f in ipairs(own) do
+        a = album('own/' .. f, words(f, 'My album'))
+        for _, n in ipairs(folder(R.own() .. '\\' .. f)) do
+            if n:lower():match('%.mp3$') then
+                local who, title = n:sub(1, -5):match('^(.-) %- (.+)$')
+                add(a, 'file/' .. f .. '/' .. n, R.own() .. '\\' .. f .. '\\' .. n, words(title or n:sub(1, -5), 'Untitled'), words(who))
+            end
+        end
+    end
     R.albums = {}
     for _, x in ipairs(albums) do if x.n > 0 then R.albums[#R.albums + 1] = x end end
     R.songs, R.found = songs, true

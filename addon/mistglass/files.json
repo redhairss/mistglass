@@ -1,8 +1,7 @@
 {
-"version": "0.21.1",
+"version": "0.22.0",
 "notes": [
-"Fixed: parts of the settings window that couldn't be clicked, like the skins on the right, Home or Move everything. It happened when VanaCore had scaled or moved the add-on's windows. Clicks now land where you see the button, in every Mistglass window",
-"Fixed: the hotbar's decorated frame no longer lies over the pieces beside it"
+"New in the radio: make your own albums. A folder of MP3s inside `VanaCore\\settings\\addons\\mistglass\\music` becomes an album with that folder's name, with its own switch in `/mist` > Radio. Name songs `Artist - Title.mp3` and the player shows both"
 ],
 "files": {
 "CREDITS.md": [
@@ -14,8 +13,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-9556,
-"4a9050a8487d0312413276eb7eb4ee2d015f0cac7c63a0807c6e17ef2bfc456e"
+9642,
+"ac731f17d79284613a019b6e8f20026d92f9f7a6a81dd45c39b2a674a9d236fb"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3002,8 +3001,8 @@
 "eb31d70c026be31ea95a1d198ee68a7394a36feffa57f0e67b09ad4a79c81f2b"
 ],
 "mist/config.lua": [
-42667,
-"88b47559f48ae519b0bfff1655cf24214d07809037a092345e723718f037a6e6"
+42709,
+"dfd838e1b0436542fd1ff5f5c87382493650594b6bb1bbb09d06502546ec3cfd"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3110,8 +3109,8 @@
 "51f83ab2a336784c5fb8fb10aff3941957ec35d3923905795a4ab91df1157d33"
 ],
 "mist/radio.lua": [
-13732,
-"0293b746807efef30d69ea0b6e7e562e33930ca219fe0399433f6d72b846a4aa"
+14383,
+"b0ec30a104741a6d6871fde0c461fb6f1c9a9d0b2bd8716277babb03a5644639"
 ],
 "mist/record.lua": [
 5413,
@@ -3175,7 +3174,7 @@
 ],
 "mistglass.lua": [
 537,
-"fc764c7fbc0e5b12c49cbcc6cbf07ee1292d77d9620a9e3e99fafdbe298d2418"
+"4e1421e8f62f7d85f16f1b3967c204006a44ec58bb08598350525367c0502f37"
 ]
 }
 }

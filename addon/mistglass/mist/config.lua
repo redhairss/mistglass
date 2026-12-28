@@ -93,7 +93,7 @@ function tab.radio(o)
     end
     if #s == 0 then s[1] = note('No songs found.') end
     s[#s + 1] = buttons({ 'Look for songs again', function () vana.fs.create_dir(RD.own()); RD.find() end })
-    s[#s + 1] = note("The albums are VanaSync's. Your own MP3s go in VanaCore\\settings\\addons\\mistglass\\music")
+    s[#s + 1] = note("The albums are VanaSync's. Your own MP3s go in VanaCore\\settings\\addons\\mistglass\\music. A folder in there becomes its own album.")
     return { { 'Playing', t }, { 'Albums to shuffle', s } }
 end
 local listed = 0
