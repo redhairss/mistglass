@@ -14,7 +14,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Enmity**: who the monster last went for. On a server that also runs `server/mistglass_enmity.lua` from the repository, how much it wants each of you, with a warning when you get close to the top.
 - **Dynamis**: inside Dynamis, how much time is left, how much can still be added, and which monsters add time, checked off as they go down. Needs a server that also runs `server/mistglass_dynamis.lua` from the repository.
 - **Radio**: shuffles the VanaSync albums that come with XI: Forever Offline, and your own MP3s, inside the game. The game's own music is silent while it plays. `/mist radio play`, `pause`, `next` or `back`.
-- **Loot**: items, gil and key items you get, shown for a few seconds in the lower middle of the screen. What your party gets can be shown too.
+- **Loot**: items, gil and key items you get, shown for a few seconds in the lower middle of the screen. What your party gets can be shown too. On a server with the Boss Rush add-on, the Relic Marks you earn show here, and a banner adds them up when the run ends.
 - **Second chat window**: off until you ask for it. `/mist split battle` puts battle lines in a window of their own; it also takes `linkshell`, `party` and `tells`, and `/mist` lets you pick any mix.
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. Drag to turn, wheel to zoom.
@@ -34,7 +34,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.18.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
+1. Download `mistglass-0.19.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 

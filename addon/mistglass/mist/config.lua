@@ -233,6 +233,7 @@ function tab.loot(o)
     c = slide(o, 'rows', 'Most at once', 1, 10, true) or c
     c = toggle(o, 'items', 'Items and key items') or c
     c = toggle(o, 'gil', 'Gil') or c
+    c = toggle(o, 'marks', 'Relic Marks and Battle Marks', 'On a server that pays them: how many you earned, and how many you have now.') or c
     c = toggle(o, 'others', 'What others in my party get too') or c
     return toggle(o, 'grow_up', 'Newest at the bottom') or c
 end
@@ -294,7 +295,7 @@ function C.draw(data, sw, sh, save, claim)
                 imgui.SameLine(); imgui.TextUnformatted('You have ' .. addon.version)
                 imgui.Separator()
                 changed = toggle(data.prestige, 'stars', 'Prestige stars by my name', 'On a server with the Prestige add-on: a star by your name for every few jobs you prestige. /mist prestige shows the page.') or changed
-                changed = toggle(data.rush, 'on', 'Boss Rush banners', 'On a server with the Boss Rush add-on: the next boss, the blessing picked, and what to do about a boss\'s tricks, across the screen.') or changed
+                changed = toggle(data.rush, 'on', 'Boss Rush banners', 'On a server with the Boss Rush add-on: the next boss, the blessing picked, what to do about a boss\'s tricks, and at the end the Relic Marks you earned, across the screen.') or changed
                 if data.squad.seen and toggle(data.squad, 'button', 'Squad in the main menu', 'A Squad button at the end of the game\'s main menu. /mist squad opens the page too.') then changed, reclaim = true, true end
                 imgui.Separator()
                 if imgui.Button('Reset everything') then imgui.OpenPopup('sure') end

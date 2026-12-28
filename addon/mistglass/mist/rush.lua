@@ -2,7 +2,9 @@
 -- server: these are the add-on's own chat lines, which stay in the log.
 local L = require('mist.lib')
 local Y = require('mist.layout')
+local O = require('mist.loot')
 local B = { big = nil, coming = nil, act = nil, move = nil }
+local TOTAL = 12                     -- seconds the run's marks stay
 local LAST, SOON = 6, 5              -- seconds a banner stays; the next boss is shown again for its last few
 local function clean(s) return (s:gsub('[\30\31].', ''):gsub('\127.', ''):gsub('[%c]', '')) end
 local function big(head, sub) B.big = { head = head, sub = sub, at = os.clock() } end
@@ -44,6 +46,15 @@ function B.text_in(e)
     if not s:find('[Boss Rush] ', 1, true) then return end
     s = clean(s):match('^%s*%[Boss Rush%] (.+)$')      -- (at the start: not somebody quoting it)
     if not s then return end
+    local kind, paid, all = O.mark(e.message)
+    if kind == 'relic' then local r = B.run or { n = 0 }; r.n, r.all, B.run = r.n + paid, all, r; return end
+    if s:find('^Boss 1 of ') then B.run, B.sum = nil, nil end
+    -- the run is over: what it paid (the bonuses for a full clear come before this line)
+    if s:find('^All five are down') or s:find('^Your squad has fallen%. You keep') or s:find('^Time is up') or s:find(' won this time%. You keep') or s:find('The run is over; your marks', 1, true) then
+        local r = B.run
+        if r and r.n > 0 then B.sum = { head = ('+%d Relic Mark%s'):format(r.n, r.n == 1 and '' or 's'), sub = ('earned this run.  You have %d now.'):format(r.all), at = os.clock() } end
+        B.run = nil
+    end
     local name, sec = s:match('^Rest: .- healed%. (.+) comes in (%d+) seconds')
     if name then
         B.fight, B.rivals, B.act, B.move = nil, nil, nil, nil
@@ -88,6 +99,7 @@ function B.draw(dl, sw, sh, data)
     if B.big and now - B.big.at >= LAST then B.big = nil end
     if B.act and now >= B.act.ends then B.act = nil end
     if B.move and now - B.move.at >= 4 then B.move = nil end
+    if B.sum and now - B.sum.at >= TOTAL then B.sum = nil end
     if not data.rush.on then return end
     local k = sh / 1080 * math.max(0.72, math.min(1.15, (data.scale or 1) * 1.2))
     local y, m = top(data, sw, sh, k), B.move
@@ -102,6 +114,10 @@ function B.draw(dl, sw, sh, data)
     if m then                       -- (before the boss's own introduction)
         L.a = math.min(1, (now - m.at) / 0.15, (4 - (now - m.at)) / 0.5)
         return banner(dl, sw, y, k, m.what, m.who, L.WHITE)
+    end
+    if B.sum then
+        L.a = math.min(1, (now - B.sum.at) / 0.3, (TOTAL - (now - B.sum.at)) / 0.6)
+        return banner(dl, sw, y, k, B.sum.head, B.sum.sub, L.GOLD)
     end
     local b = B.big
     local left = B.coming and math.max(0, math.ceil(B.coming.ends - now))

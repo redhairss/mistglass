@@ -294,6 +294,14 @@ if arg[2] == 'moogle' then           -- moogle <moogle|places|receive|send|stora
     JOB = 8; if arg[4] then place_small() end; for n2, w2 in pairs(raw_dofile('tests/moogle.lua')[arg[3]]) do WIN[n2] = w2 end; L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
     require('mist.slots').gil.post1[1] = 217; for i = 1, 40 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'marks' then            -- marks [own]: the last boss down, a run's Relic Marks
+    if arg[3] then place_small() end; L.item = function() return false end
+    for _, s in ipairs({ "Boss 1 of 5: Zu'Vho Ironback! It waits for your first hit.", "Zu'Vho Ironback falls! +1 Relic Mark (you have 41).", 'Skarnwing falls! +5 Relic Marks (you have 46).' }) do hear(1, '[Boss Rush] ' .. s) end
+    for i = 1, 200 do skipped = skipped + 0.05; frame() end
+    for _, s in ipairs({ 'Duke Malvorath falls! +4 Relic Marks (you have 50).', 'Grade S pays 3 more: you have 53.', 'All five are down! That is clear number 7. You go back in 20 seconds.' }) do hear(1, '[Boss Rush] ' .. s) end
+    hear(121, 'Notorious monster defeated: 25 Battle Marks (total: 537).')
+    for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
 if arg[2] == 'loot' then             -- loot [own]: what you just got, and the second chat window
     if arg[3] then place_small() end; L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
     hear(9, 'Wren : Anyone up for the Gusgen Mines run tonight?'); hear(14, '<Halden> Selling two stacks of fire crystals in Bastok, cheap.'); hear(28, 'Aldric hits the Goblin Smithy for 91 points of damage.')
@@ -1124,6 +1132,25 @@ do -- Boss Rush: banners from its own chat lines, which stay in the log
     BR.act = nil; for _, l in ipairs({ 'Stun it now! (Duke Malvorath)', 'Next: Duke Malvorath, in 25 seconds.', 'Blessing picked, Vigor: Max HP +5%.', 'Quillon is still standing!' }) do local was = BR.big; hear(14, '[Boss Rush] ' .. l); assert(not BR.act and BR.big == was, 'no second banner: ' .. l) end
     hear(1, '[Boss Rush] See this run again with !bossrush report.'); assert(not BR.fight and not BR.act, 'over')
     wait(9); hear(1, 'Bob : [Boss Rush] Boss 1 of 5: Nobody! It waits'); wait(1); seen(); assert(not said['Nobody'] and not BR.big, 'only the server itself')
+    -- Relic Marks: a row for each payment, and the run's total at the end
+    do local O, o = require('mist.loot'), store.data.loot; wait(9); O.rows = {}
+        local function row(kind) for _, r in ipairs(O.rows) do if r.mark == kind then return r end end end
+        hear(1, "[Boss Rush] Boss 1 of 5: Zu'Vho Ironback! It waits for your first hit."); hear(1, "[Boss Rush] Zu'Vho Ironback falls! +1 Relic Mark (you have 41)."); wait(0.5); seen()
+        assert(row('relic').n == 1 and row('relic').total == 41 and said['+1 Relic Mark'] and said['you have 41'], 'the first boss'); assert(not BR.sum, 'not over yet')
+        wait(9); frame(); assert(not row('relic'), 'gone again')
+        hear(1, '[Boss Rush] Skarnwing falls! +2 Relic Marks (you have 43).'); hear(1, '[Boss Rush] Duke Malvorath falls! +4 Relic Marks (you have 47).'); hear(1, '[Boss Rush] Grade S! Five fights in 13:22, nobody fell.')
+        hear(1, '[Boss Rush] Grade S pays 3 more: you have 50.'); hear(1, '[Boss Rush] No blessings all run: 2 more marks, you have 52.'); hear(1, '[Boss Rush] Your first full clear as PLD: 60 more marks, you have 112.')
+        hear(1, '[Boss Rush] All five are down! That is clear number 7. You go back in 20 seconds.'); hear(1, '[Boss Rush] See this run again with !bossrush report.'); wait(0.5); seen()
+        assert(row('relic').n == 71 and row('relic').total == 112, 'added up'); assert(said['+72 Relic Marks'] and said['earned this run.  You have 112 now.'], 'the whole run'); wait(13); seen(); assert(not BR.sum and not said['+72 Relic Marks'])
+        hear(1, '[Boss Rush] Boss 1 of 5: Old Tidebreaker! It waits for your first hit.'); hear(1, '[Boss Rush] Your squad has fallen. You keep every mark you earned, and the next run is a little easier.'); assert(not BR.sum, 'nothing earned')
+        hear(1, '[Boss Rush] Old Tidebreaker falls! +2 Relic Marks (you have 114).'); hear(1, '[Boss Rush] Your squad has fallen. You keep every mark you earned, and the next run is a little easier.'); assert(BR.sum.head == '+2 Relic Marks', 'a lost run'); wait(13); frame()
+        hear(1, '[Boss Rush] You have 114 Relic Marks and 7 full clears.'); hear(1, '[Boss Rush] That takes 40 marks. You have 14.'); hear(1, '[Boss Rush] Aegis: now stage 2! You have 74 marks left.'); assert(not row('relic'), 'spending and asking are not earning')
+        hear(1, '[Boss Rush] Old Tidebreaker falls! That was practice, so no marks. You go back in 20 seconds.'); assert(not row('relic') and not BR.run)
+        O.rows = {}; hear(121, 'You earned 99 Battle Marks (total: 512).'); hear(121, 'Notorious monster defeated: 25 Battle Marks (total: 537).'); hear(121, '10 Battle Marks from your last 100 kills (total: 547).'); hear(121, 'First win of the day! You earned 60 Battle Marks (total: 607).'); hear(121, '[Prestige] You earned 100 Battle Marks (707 now).'); hear(121, 'Dark Knight level 50: 5 Battle Marks (total: 712).')
+        assert(row('battle').n == 299 and row('battle').total == 712 and #O.rows == 1, 'battle marks'); hear(121, 'Dark Knight level 50: 5 Battle Marks (total: 712).'); assert(row('battle').n == 299, 'one line twice')
+        hear(1, 'Bob : 5 Battle Marks (total: 5).'); hear(1, 'Bob : [Boss Rush] X falls! +9 Relic Marks (you have 9).'); assert(row('battle').n == 299 and not row('relic'), 'only the server itself')
+        O.rows = {}; o.marks = false; hear(121, 'You earned 99 Battle Marks (total: 811).'); assert(#O.rows == 0, 'turned off'); o.marks = true; wait(9); frame()
+    end
     store.data.rush.on = false; hear(1, '[Boss Rush] Boss 1 of 5: Zu\'Vho Ironback! It waits for your first hit.'); wait(1); seen(); assert(not said["Zu'Vho Ironback"], 'turned off'); store.data.rush.on = true; wait(9); frame()
 end
 do -- prestige: the server's lines kept out of the chat, asked only once it answers, the page and its keys

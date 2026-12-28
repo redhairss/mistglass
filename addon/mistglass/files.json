@@ -1,11 +1,10 @@
 {
-"version": "0.18.0",
+"version": "0.19.0",
 "notes": [
-"New: a loot pop-up. Items, gil and key items you get show for a few seconds in the lower middle of the screen, so you don't have to read the chat. The same item again adds to its number. `/mist loot` turns it off.",
-"New: a second chat window, to keep battle, linkshell, party or tells apart from the rest. Type `/mist split battle` (or `linkshell`, `party`, `tells`), and `/mist split off` for one window again. Any other mix can be picked in `/mist`.",
-"New: the Mog House moogle's menu and its list of storage places are in Mistglass style, and your storage and your bag stand side by side.",
-"Fixed: gil in the delivery box, such as what the auction house sends, said \"Empty\". It shows how much it is now.",
-"The gardening and furniture layout menus are in Mistglass style too, but nobody has tried those in the game yet. Tell me if one looks wrong."
+"New: on a server with the Boss Rush add-on, the Relic Marks you earn pop up after each boss, with how many you have now.",
+"New: when a Boss Rush run ends, a banner shows all the Relic Marks it paid, bonuses included, and how many you have. A run you lose shows what you earned too.",
+"New: Battle Marks pop up the same way, on a server that pays them.",
+"The pop-ups can be turned off in `/mist` under Loot. The banner goes with the Boss Rush banners."
 ],
 "files": {
 "CREDITS.md": [
@@ -17,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-7909,
-"cebd6d7fadba6ad7632beed5a7cc856059e81b1ad5dca8395d9fd6931dda65ed"
+8029,
+"bd491cce260849280154c306b36b586450b402f3ace50e7096f99d31b62d50b2"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2809,8 +2808,8 @@
 "5626818a40cc790aa5f8cbcb6193855f40dc593805f78eac4ec0d2a0b0425209"
 ],
 "mist/config.lua": [
-20318,
-"6d15a38a65d5cc8b99add933e77bf8708c8c6d7915700810a451ecb257708a7d"
+20500,
+"e4d21c9894560681ee1a804b78677423921607eb1ae1bf0013963bb990dde7d2"
 ],
 "mist/cooldowns.lua": [
 7370,
@@ -2849,8 +2848,8 @@
 "ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
-11907,
-"940456a54b7bb5acf84476487cdbadf6d2fbe6adaeb026f33c40e4e73caf39d4"
+11921,
+"03af316efd8908c64c0c88f11d6e36534cac796a3537ffc7f055536949c17c0f"
 ],
 "mist/lib.lua": [
 18441,
@@ -2865,8 +2864,8 @@
 "e2e11f4b02dc39beeb43680531e3e95974d488d027b7dc87482761523ba611fc"
 ],
 "mist/loot.lua": [
-6174,
-"9d001ca0a911aa091fadabd5830f71193fd5973bcb6f8378f39a01f05339b1cc"
+8407,
+"51972a5b865b8019a146990be5cdaeef372e254abca2def37b17925869b48b0d"
 ],
 "mist/macros.lua": [
 30979,
@@ -2917,8 +2916,8 @@
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
 ],
 "mist/rush.lua": [
-6927,
-"0bb90bd74c57ce84f25b42ee6e30f069d0f23d8a150068bf8d8d94cdd0c9c063"
+8014,
+"1cdb91643231439a880be39fa5a12eac53b77c97a7cdcb15804bd9ed6588f32e"
 ],
 "mist/skins.lua": [
 5869,
@@ -2966,7 +2965,7 @@
 ],
 "mistglass.lua": [
 537,
-"f3b24cf550a98cb639b523559f5cf52634548e46bdfbad10886a293df09824a7"
+"7cc043f711cf0ec26fea61ed79205626c02cee51188c1011bb696e80feda8dfd"
 ]
 }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.0 (27 December 2026)
+
+- New: on a server with the Boss Rush add-on, the Relic Marks you earn pop up after each boss, with how many you have now.
+- New: when a Boss Rush run ends, a banner shows all the Relic Marks it paid, bonuses included, and how many you have. A run you lose shows what you earned too.
+- New: Battle Marks pop up the same way, on a server that pays them.
+- The pop-ups can be turned off in `/mist` under Loot. The banner goes with the Boss Rush banners.
+
 ## 0.18.0 (27 December 2026)
 
 - New: a loot pop-up. Items, gil and key items you get show for a few seconds in the lower middle of the screen, so you don't have to read the chat. The same item again adds to its number. `/mist loot` turns it off.
