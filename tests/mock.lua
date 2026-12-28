@@ -120,7 +120,7 @@ vana.fs.create_dir = function(d) return os.execute('mkdir -p "' .. fix(d) .. '"'
 vana.fs.write = function(f, b) local x = raw_open(fix(f), 'wb'); if not x then return nil, 'no' end x:write(b); x:close(); return true end
 end
 imgui.GetCursorScreenPos = function() return 700, 300 end; imgui.GetWindowDrawList = function() return dl end
-require('mist.main'); require('mist.radio').found = true        -- (its songs are looked for in its own test)
+require('mist.main'); FRESH = store.data.welcome; if arg[2] ~= 'welcome' then store.data.welcome = '' end; require('mist.radio').found = true        -- (its songs are looked for in its own test)
 for _, f in ipairs(h.load) do f() end
 -- a party effects packet, as the server lays it out
 local pk = { string.rep('\0', 4) }
@@ -335,6 +335,11 @@ if arg[2] == 'hotbar' then           -- hotbar [own|pick|tip]: a mage's hotbar a
     for i = 1, 5 do skipped = skipped + 0.6; frame() end; RECAST.abilities[5], RECAST.spells[144] = 60 * 7, 60
     if arg[3] == 'pick' then HB.edit(12); HB.act('down') elseif arg[3] == 'tip' then UI.over, UI.mouse = 'Mistglass hotbar', { HB.at.x + 70 * HB.at.k, HB.at.y + 20 * HB.at.k } end
     for i = 1, 5 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+if arg[2] == 'welcome' then skipped = 1; for i = 1, 20 do skipped = skipped + 0.1; frame() end out('CUT'); frame(); return end
+if arg[2] == 'partymenu' then place_small(); skipped = 1; party.members[4].target_index = party.members[4].target_index or 0; for i = 1, 30 do skipped = skipped + 0.1; frame() end      -- partymenu: right clicked someone in the party list
+    local q = SPOT['Mistglass party']; UI.over, UI.click, UI.button = 'Mistglass party', { q[1] + q[3] * 0.3, q[2] + q[4] * 0.4 }, 1; frame(); UI.click, UI.button = nil, nil; skipped = skipped + 0.1; frame()
+    local o = require('mist.mates').on; UI.over, UI.mouse = 'Mistglass party menu', { o.box[1] + 60, o.box[2] + 100 * 0.72 }; out('CUT'); frame(); return
 end
 if arg[2] == 'effect' then           -- effect <id> [party]: the mouse on a status icon
     vana.gamedata.status_effects = raw_dofile(GD .. 'status_effects.lua'); skipped = 1; frame(); local at, H = nil, require('mist.hud')
@@ -647,6 +652,7 @@ assert(cmd({ command = '/mist' }) and not cmd({ command = '/mistake' }) and not 
 frame()
 cmd({ command = '/mist target' }); assert(not store.data.target.on and not V.target_window, 'turning a piece off gives the game its own back')
 cmd({ command = '/mist target' }); assert(V.target_window)
+do local n = #T.lines; assert(n >= 2 and T.lines[n - 1].text:find('/mist target brings it back', 1, true) and T.lines[n].text:find(': on.', 1, true), 'a piece switched off says how to get it back'); table.remove(T.lines); table.remove(T.lines) end
 -- moving: from bottom right to near the top left, then a bigger screen keeps the corner
 local D = store.data
 cmd({ command = '/mist edit' }); frame()
@@ -665,7 +671,7 @@ UI.over, UI.wheel = 'Mistglass chat', 1; for i = 1, 200 do frame() end; assert(T
 UI.wheel = -1; for i = 1, 200 do frame() end; assert(T.scroll == 0); UI.wheel = 0
 require('mist.config').open[1] = false; frame(); local cx, cy = Y.box(D, 'chat', 1920, 1080); UI.click = { cx + 44 + 110 * 4 + 20, cy + 10 }; frame(); assert(T.tab == 5, 'clicking a tab'); UI.click, UI.over = nil, nil
 T.tab = 1; TYPED = ('long '):rep(60); frame(); TYPED = nil; cmd({ command = '/mist edit' }); frame()
-D.version, D.outline, D.party.icons = nil, 0.62, 9; frame(); assert(D.outline == 1 and D.party.icons == 6, 'old settings moved to the new look')
+D.version, D.outline, D.party.icons = nil, 0.62, 9; frame(); D.welcome = ''; require('mist.config').hello = nil; assert(D.outline == 1 and D.party.icons == 6, 'old settings moved to the new look')
 UI.over, UI.wheel = 'Mistglass move map', 1; frame(); UI.over, UI.wheel = nil, 0; assert(math.abs(D.map.scale - 1.05) < 0.001, 'wheel')
 OPENPAGE('party'); PRESS('party.alpha', frame, 0.4445); OPENPAGE('map'); PRESS('map.alpha', frame, 0.4445); assert(D.party.alpha == 0.5 and D.map.alpha == 0.5, 'sliders')
 OPENPAGE('layout'); PRESS('Reset everything', frame); assert(D.party.alpha == 0.5, 'asks first'); PRESS('Yes, reset', frame); require('mist.config').open[1] = false; frame()
@@ -673,7 +679,7 @@ assert(D.party.alpha == 1 and D.party.ax == 1 and D.map.scale == 1, 'reset')
 D.party.icons, D.map.zone = nil, nil; frame(); assert(D.party.icons == 6 and D.map.zone == true, 'old settings filled in')
 for _, n in ipairs({ 'tp', 'grow_up' }) do D.party[n] = false end; D.party.icons = 0; D.status.right = true; D.map.cone = false; D.target.percent = false; frame()
 -- menus: words from the buttons or from what was written; the mouse; a window that can't be read goes back to the game
-win('playermo', { 'Attack', 'Magic' }, 2, true); assert(not V.playermo); frame(); assert(V.playermo, 'hidden once it can be read'); assert(W.up.playermo.rows[2].text == 'Magic' and W.up.playermo.rows[2].cursor); frame()
+win('playermo', { 'Attack', 'Magic' }, 2, true); assert(V.playermo, 'still hidden before it opens, after a reset'); frame(); assert(V.playermo); assert(W.up.playermo.rows[2].text == 'Magic' and W.up.playermo.rows[2].cursor); frame()
 Y.edit = false; Y.reset(D); local mx, my, mw, mh, mk = Y.box(D, 'menu', 1920, 1080); UI.over, UI.click = 'Mistglass menu', { mx + 50, my + mh - 22 - 60 }; frame(); assert(PRESSED == 'playermo1', tostring(PRESSED)); UI.over, UI.click = nil, nil
 local many = {}; for i = 1, 30 do many[i] = 'Row ' .. i end; win('menuwind', many, 29); WIN.playermo = nil; frame()
 assert(W.up.menuwind.rows[29].cursor)
@@ -2119,5 +2125,88 @@ do local ent, cfg, vis = vana.game.entity, {}, true; local st = 0; local d = sto
     cfg = { ['hide.cutscenes'] = '1' }; ours('the setting alone'); st = 4; games('hidden by VanaCore'); cfg['cutscene.addon.mistglass'] = '1'; ours('kept visible'); cfg['cutscene.addon.mistglass'] = '0'; games('hidden by choice')
     d.chat.on = false; st = 0; wait(); assert(not V.chat_log, 'a chat turned off stays the game\'s'); d.chat.on = true; for _, f in ipairs(h.command) do f({ command = '/mist chat' }); f({ command = '/mist chat' }) end; ours('at the end')
     vana.config = nil; st = 4; ours('an older VanaCore'); st = 0; vana.game.entity = ent; wait()
+end
+do -- the review pass: party clicks, the help list, looking through every item, stopped pieces
+    local H, P, LB, ME = require('mist.hud'), require('mist.panes'), require('mist.lib'), require('mist.menu')
+    local D, run, sent = store.data, vana.chat.run, {}
+    require('mist.config').open[1] = false; WIN = {}; UI.click, UI.over, UI.mouse, UI.down, UI.wheel, UI.button = nil, nil, nil, false, 0, nil
+    local function go(n) for _ = 1, n or 2 do skipped = skipped + 0.2; frame() end end
+    vana.chat.run = function (c) sent[#sent + 1] = c end
+    for _, skin in ipairs({ 'glass', 'xiv' }) do
+        cmd({ command = '/mist skin ' .. skin }); D.party.on, D.party.click = true, true; go(3)
+        local r = SPOT['Mistglass party']; assert(r, 'the party list takes the mouse: ' .. skin)
+        local n = 0; for i = 1, 6 do local m = party.members[i]; if m and m.active then n = n + 1 end end
+        local rh = r[4] / n
+        for i = 1, n do sent = {}; UI.over, UI.click = 'Mistglass party', { r[1] + 30, r[2] + (i - 0.5) * rh }; frame(); UI.click = nil; frame(); assert(#sent == 1 and sent[1]:match('^/target <p[0-5]>$'), skin .. ' row ' .. i .. ': ' .. tostring(sent[1])); if i == 1 then assert(sent[1] == '/target <p0>') end end
+        sent = {}; D.party.click = false; UI.over, UI.click = 'Mistglass party', { r[1] + 30, r[2] + rh / 2 }; SPOT['Mistglass party'] = nil; frame(); assert(#sent == 0 and not SPOT['Mistglass party'], 'switched off: the click is the game\'s')
+        D.party.click = true; UI.click = { r[1] + 30, r[2] + rh / 2 }; Y.edit = true; frame(); assert(#sent == 0, 'not while moving pieces'); Y.edit = false; UI.click = nil
+        UI.over = 'Mistglass party'; UI.mouse = { r[1] + 30, r[2] + 5 }; frame(); D.party.on = false; frame(); assert(not H.held, 'let go of when the list is off'); D.party.on = true; UI.over, UI.mouse = nil, nil
+    end
+    -- /mist help lists; it switches nothing
+    local on, T2 = D.help.on, require('mist.chat'); local a = #T2.lines
+    cmd({ command = '/mist help' }); assert(D.help.on == on, 'help switches nothing'); local all = ''; for i = math.max(1, #T2.lines - 8), #T2.lines do all = all .. T2.lines[i].text .. '\n' end
+    assert(all:find('/mist hotbar save', 1, true) and all:find('helpline', 1, true), 'the list'); cmd({ command = '/mist helpline' }); assert(D.help.on ~= on); cmd({ command = '/mist helpline' }); assert(D.help.on == on)
+    -- every item looked through: in reach, few slow reads a frame, nothing in the log
+    local items, item, log, said, slow = vana.gamedata.items, vana.game.item, vana.log, 0, 0
+    local was, lib, bags = package.loaded['mist.panes'], package.loaded['mist.lib'], vana.game.container; package.loaded['mist.panes'], package.loaded['mist.lib'] = nil, nil; P = require('mist.panes'); package.loaded['mist.panes'], package.loaded['mist.lib'] = was, lib      -- (one that has looked at nothing yet)
+    vana.game.container = function () return {} end
+    vana.gamedata.items = setmetatable({}, { __index = function (_, id) if id == 9000 then return { name = 'Far Off Thing' } end end })
+    vana.game.item = function () slow = slow + 1 end; vana.log = function (t) if t:find('mistglass item') then said = said + 1 end end
+    P.on = true; local most, found, took = 0, nil, 0
+    for _ = 1, 4000 do took = took + 1; skipped = skipped + 0.02; slow = 0; P.names_wanted = true; P.read(); most = math.max(most, slow); found = P.number('Far Off Thing'); if found then break end end
+    assert(found == 9000, 'found by its name'); io.stderr:write('review: item 9000 after ', took, ' frames, ', most, ' slow reads at most\n'); assert(took < 60 and most == 0, 'slow reads in one frame: ' .. most); assert(said == 0, 'log lines: ' .. said)
+    vana.game.item = function (id) slow = slow + 1; return id == 20000 and { name = 'Server Made Thing' } or nil end; found = nil
+    for _ = 1, 4000 do skipped = skipped + 0.02; slow = 0; P.names_wanted = true; P.read(); most = math.max(most, slow); found = P.number('Server Made Thing'); if found then break end end
+    assert(found == 20000 and most == 12 and said == 0, 'and what only the game knows, a few at a time: ' .. tostring(found) .. ' ' .. most .. ' ' .. said)
+    vana.gamedata.items, vana.game.item, vana.log, vana.game.container = items, item, log, bags; P.names_wanted = false
+    -- letting go of the menus and taking them again
+    ME.release(); assert(rawget(_G, 'all') == nil and #ME.names() > 3, 'the names come back'); local hid = 0; for _, v in pairs(ME.hid) do if v then hid = hid + 1 end end; assert(hid > 0, 'and are hidden again')
+    vana.chat.run = run
+end
+do -- 0.24: the first time, a name for a setup, right click in the party list
+    local C, HB, MT, D = require('mist.config'), require('mist.hotbar'), require('mist.mates'), store.data
+    local run, sent, tells = vana.chat.run, {}, {}
+    local function go(n) for _ = 1, n or 2 do skipped = skipped + 0.1; frame() end end
+    local function cmd(c) for _, f in ipairs(h.command) do f({ command = c }) end end
+    local function key(k) local eaten; for _, f in ipairs(h.key_data or {}) do if f({ down = true, key = k }) then eaten = true end end return eaten end
+    C.open[1], WIN = false, {}; go(3)
+    -- the welcome: only for settings that are brand new
+    assert(FRESH == 'new', 'a new install is welcomed'); assert(D.welcome == '' and not C.hello, 'nobody else is')
+    local old = { version = 6, party = {}, hotbars = {} }; Y.fill(old); assert(old.welcome == '', 'an update is no new install')
+    cmd('/mist welcome'); go(3); assert(C.hello and SPOT['Mistglass welcome'], ('shown: %s %s %s %s'):format(tostring(C.hello), D.welcome, tostring(C.open[1]), tostring(Y.edit)))
+    local PN = require('mist.panel')
+    local function hit(id) local q = PN.hits[id]; assert(q, 'nothing called ' .. id); UI.over, UI.button, UI.down, UI.click = 'Mistglass welcome', 0, true, { q[1] + q[3] / 2, q[2] + q[4] / 2 }; frame(); UI.click, UI.down, UI.over = nil, false, nil; frame() end
+    assert((PN.most or 0) == 0, 'all of it fits: ' .. tostring(PN.most))
+    local skin, at, on = D.skin, D.party.x, D.hotbar.on
+    for _, id in ipairs(require('mist.skins').order) do hit('skin.' .. id); assert(D.skin == id, 'skin ' .. id) end; hit('skin.glass')
+    hit('hello.xiv'); assert(D.before and D.party.ax == 0); hit('hello.xiv'); hit('hello.own'); assert(not D.before and D.party.x == at, 'and back')
+    hit('hello.keys'); assert(D.hotbar.on); hit('hello.pad'); assert(not D.hotbar.on); hit('hello.keys'); hit('hello.done'); assert(D.welcome == '' and not C.hello and D.hotbar.on, 'done'); SPOT['Mistglass welcome'] = nil; go(3); assert(not SPOT['Mistglass welcome'], 'and gone')
+    cmd('/mist welcome'); go(2); assert(key(0x01)); go(2); assert(not C.hello and D.welcome == '', 'Escape'); assert(not key(0x01), 'Escape is the game\'s again')
+    cmd('/mist welcome'); go(2); cmd('/mist'); go(2); assert(C.open[1] and not C.hello and D.welcome == '', '/mist leaves it'); C.open[1] = false; D.skin, D.hotbar.on = skin, on; go(2)
+    -- a setup's name, typed in the window
+    D.hotbar.per_job, D.hotbar.lock, D.hotbars, HB.was = true, false, { sets = {}, keys = {}, saved = {} }, nil; go(); HB.put(1, { cmd = '/ma', name = 'Cure' })
+    OPENPAGE('hotbar', 'hotbar'); go(); PRESS('setup.name', frame); assert(C.typing and C.typed_in == 'name'); assert(key(0x10), 'typing stays out of the game')
+    UI.letter = 'R'; frame(); assert(C.name[1] == 'R' and #HB.setups() == 0, 'a letter saves nothing'); UI.typed = 'Raid night'; frame(); go(); assert(#HB.setups() == 1 and HB.setups()[1].name == 'Raid night' and not C.typing and C.name[1] == '', 'Enter saves it'); assert(not key(0x10))
+    PRESS('setup.name', frame); UI.letter = 'Solo'; frame(); PRESS('setup.save', frame); assert(#HB.setups() == 2 and HB.setups()[2].name == 'Solo', 'the button too: ' .. tostring(#HB.setups()))
+    PRESS('setup.save', frame); assert(HB.setups()[3].name == 'RDM 1', 'no name: numbered')
+    PRESS('setup.Solo.name', frame); assert(C.renaming == 'Solo' and C.name[1] == 'Solo'); UI.typed = 'raid NIGHT'; frame(); go(); assert(#HB.setups() == 3 and HB.setups()[2].name == 'Solo' and C.said:find('already'), 'a name in use')
+    C.name[1] = 'Healing'; PRESS('setup.save', frame); assert(HB.setups()[2].name == 'Healing' and #HB.setups() == 3 and not C.renaming, 'renamed'); PRESS('setup.Healing.name', frame); PRESS('setup.cancel', frame); assert(not C.renaming and HB.setups()[2].name == 'Healing')
+    PRESS('find', frame); assert(C.typing and C.typed_in ~= 'name', 'the search still types'); UI.typed = 'timer'; frame(); go(); assert(C.find[1] == 'timer' and #HB.setups() == 3); C.find[1] = ''; C.open[1] = false; go()
+    -- right click in the party list
+    vana.chat.run = function (c) sent[#sent + 1] = c end; local si = vana.chat.set_input; vana.chat.set_input = function (t) tells[#tells + 1] = t; return true end
+    local ent = vana.game.entity; D.party.on, D.party.click = true, true; go(3)
+    local function open(i) local q, n = SPOT['Mistglass party'], 0; for j = 1, 6 do if party.members[j] and party.members[j].active then n = n + 1 end end; UI.over, UI.button, UI.click = 'Mistglass party', 1, { q[1] + 20, q[2] + (i - 0.5) * q[4] / n }; frame(); UI.click, UI.button = nil, nil; go(2) end
+    local function pick(n) local b = MT.on.box; local kk = require('mist.panel') and (b[3] / 340); UI.over, UI.button, UI.click = 'Mistglass party menu', 0, { b[1] + 40, b[2] + (56 + (n - 0.5) * 38) * kk }; frame(); UI.click, UI.button = nil, nil; frame() end
+    open(2); assert(MT.on and MT.on.place == 1, 'opened'); pick(1); assert(sent[1] == '/target <p1>' and not MT.on, tostring(sent[1]))
+    for n, c in ipairs({ '/target <p1>', '/assist <p1>', '/follow <p1>', '/check <p1>' }) do sent = {}; open(2); pick(n); assert(#sent == 1 and sent[1] == c, n .. ' ' .. tostring(sent[1])) end
+    -- squad mates get nothing that is only for players; players do, and leaving someone out asks first
+    local me, mate = party.members[1], party.members[2]; local lead, auto = party.party_leaders, mate.auto
+    vana.game.entity = function (i) local e = ent(i); if i == mate.target_index and i ~= 0 then e = setmetatable({ is_pc = PLAYER }, { __index = e or {} }) end return e end
+    local ti = mate.target_index; if ti == 0 then mate.target_index = 77 end; party.party_leaders = { me.id }
+    PLAYER = false; go(4); sent = {}; open(2); local short = MT.on.box[4]; MT.close(); PLAYER = true; go(4); open(2); local b = MT.on.box; assert(b[4] > short, 'more for a player')
+    pick(5); assert(tells[1] == '/tell ' .. mate.name .. ' ' and #sent == 0 and not MT.on, 'a tell is only begun'); open(2); pick(7); assert(#sent == 0 and MT.on, 'asks first'); pick(7); assert(sent[1] == '/pcmd kick ' .. mate.name, tostring(sent[1]))
+    party.party_leaders = { mate.id }; go(4); open(2); assert(MT.on.box[4] < b[4], 'only the leader can'); UI.over, UI.click = 'elsewhere', { 3, 3 }; go(4); UI.over, UI.click = nil, nil; assert(not MT.on, 'a click beside it closes it')
+    open(1); sent = {}; pick(2); assert(sent[1] == '/heal'); open(2); cmd('/mist edit'); go(); assert(not MT.on, 'not while moving pieces'); cmd('/mist edit'); open(2); mate.active = false; go(); assert(not MT.on, 'they left'); mate.active = true
+    party.party_leaders, mate.target_index, mate.auto, vana.game.entity, vana.chat.run, vana.chat.set_input = lead, ti, auto, ent, run, si; C.open[1] = false; go(3)
 end
 io.stderr:write('ALL TESTS PASSED\n')

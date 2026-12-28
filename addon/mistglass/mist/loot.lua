@@ -107,7 +107,7 @@ function O.draw(dl, x, y, k, st, o, w, h, editing)
     for n = 0, most - 1 do                                         -- the newest at the bottom (or the top)
         local r = list[#list - n]
         find(r)
-        waiting = waiting or not (r.id or r.gil or r.key or r.mark)
+        waiting = waiting or not (r.id or r.gil or r.key or r.mark) and (r.who ~= nil or now - (r.born or now) > 2)      -- (yours is in your bag in a moment: no need to go through every item there is)
         local age, left = now - (r.born or 0), r.at and stay + 0.5 - (now - r.at) or 9
         local a = math.min(1, age / 0.15, math.max(0, left / 0.5))
         r.leaving = left < 0.5

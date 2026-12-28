@@ -77,6 +77,17 @@ function B.others()                                                -- the other 
 end
 function B.can_undo() return B.data ~= nil and B.was ~= nil and B.was.id == whose() end
 function B.undo() if B.can_undo() then return swap(B.was.boxes) end end      -- (again: forward)
+function B.rename(name, new)
+    local s = B.data and find(name)
+    new = (new or ''):gsub('[^\32-\126]', ''):gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', ''):sub(1, 24):gsub(' $', '')
+    if not s then return nil, "there's no setup called " .. name .. '.' end
+    if new == '' then return nil, 'type the new name first.' end
+    local other = find(new)
+    if other and other ~= s then return nil, 'there is already a setup called ' .. other.name .. '.' end
+    s.name = new
+    if B.save then B.save() end
+    return new
+end
 function B.drop(name)
     local s, i = nil, nil
     if B.data then s, i = find(name) end

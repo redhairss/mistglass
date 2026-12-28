@@ -7,14 +7,18 @@ local U, A, R = require('mist.update'), require('mist.atlas'), require('mist.rec
 local H2, K = require('mist.auction'), require('mist.skins')
 local PR, SQ = require('mist.prestige'), require('mist.squad')
 local store = vana.settings.register({ defaults = Y.defaults() })
-Y.fill(store.data)
+local function fill()                              -- (settings with no version yet are brand new: that's who the welcome is for)
+    if store.data.version == nil then store.data.welcome = 'new' end
+    Y.fill(store.data)
+end
+fill()
 local GL = require('mist.locks')
 local N, RD = require('mist.chain'), require('mist.radio')
 local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 local AC, FO, ME, HA = require('mist.action'), require('mist.foe'), require('mist.meter'), require('mist.hate')
 local DY, BR, LO = require('mist.dyna'), require('mist.rush'), require('mist.loot')
 local HB, BG = require('mist.hotbar'), require('mist.bag')
-local SC = require('mist.scene')
+local SC, MT = require('mist.scene'), require('mist.mates')
 DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
 HA.on_known = function () if not store.data.enmity.seen then store.data.enmity.seen = true; store:save() end end
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
@@ -44,6 +48,11 @@ end
 
 local function say(t) print('Mistglass: ' .. t); T.add(255, 'Mistglass: ' .. t) end   -- (our own prints don't come back to our chat)
 local st, next_read = { mine = {}, left = {}, mates = {} }, 0
+local told = {}
+local function try(what, f, ...)                        -- (a piece that stops says why in the log, once)
+    local ok, why = pcall(f, ...)
+    if not ok and not told[what] then told[what] = true; vana.log('mistglass ' .. what .. ': ' .. tostring(why)) end
+end
 local EPOCH, WRAP = 0x3C307D70, 4294967296 / 60
 local function read()
     local g = vana.game
@@ -163,15 +172,15 @@ vana.on('unload', function () pcall(HB.unload); X.close('unloaded'); X.listen(fa
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
 vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
-    Y.fill(store.data)                        -- (another character's settings may just have been read)
+    fill()                                    -- (another character's settings may just have been read)
     L.outline = store.data.outline
     K.use(store.data.skin)
-    L.pressing(); L.turn(); if not (C.open[1] or Y.edit) then L.cover = nil end
+    L.pressing(); L.turn(); if not (C.open[1] or Y.edit or C.hello) then L.cover = MT.rect() end
     HB.data = store.data
     do                                        -- (its keys are the player's own again while anything can be typed or is in the way)
         local o, ok, io = store.data.hotbar, pcall(imgui.GetIO)
         local free = o.on and o.press and not failed.hotbar and st.on and not (Y.edit or C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or HB.pick or T.mode)
-        pcall(HB.keys, free and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false)
+        try('hotbar keys', HB.keys, free and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false)
         if not o.on then HB.shut() end
     end
     if not RD.broken then                     -- (first: the music goes on behind every screen, and between zones)
@@ -181,14 +190,14 @@ vana.on('present', function ()
     if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); A.close('the interface is hidden'); H2.close('the interface is hidden'); return end
     local now = os.clock()
     if now >= next_read then next_read = now + 0.1; read() end
-    pcall(PR.tick, st, store.data.prestige.seen)
+    try('prestige', PR.tick, st, store.data.prestige.seen)
     GL.known = GL.known or store.data.autogear.seen
     if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); PR.close(); SQ.quiet(); return end
     if SC.unseen(st.event) ~= lent then lend(not lent) end
     if lent then return end
-    pcall(SQ.tick, st)
-    pcall(HA.tick, st, store.data.enmity.seen, store.data.hate.on or store.data.foe.on)
-    pcall(DY.tick, st, store.data.dynamis.seen, store.data.dyna.on)
+    try('squad', SQ.tick, st)
+    try('enmity', HA.tick, st, store.data.enmity.seen, store.data.hate.on or store.data.foe.on)
+    try('dynamis', DY.tick, st, store.data.dynamis.seen, store.data.dyna.on)
     if not U.looked then                         -- (once, a little after you're in)
         U.since = U.since or now
         if now - U.since > 8 then
@@ -327,13 +336,19 @@ vana.on('present', function ()
         okp, whyp = pcall(SQ.draw, dl, st, sw, sh, store.data.scale)
         if not okp then L.a = 1; SQ.close(); say('the squad page stopped: ' .. tostring(whyp)); vana.log('mistglass squad: ' .. tostring(whyp)) end
     end
-    if store.data.status.tips and not failed.tips and not Y.edit and not C.open[1] then
+    if MT.on and (Y.edit or C.open[1] or C.hello or chart or not store.data.party.on or not store.data.party.click) then MT.close() end
+    if MT.on then
+        local ok, bad = pcall(MT.draw, dl, st, sw, sh, store.data.scale)
+        if not ok then L.a = 1; MT.close(); vana.log('mistglass party menu: ' .. tostring(bad)) end
+    end
+    if store.data.status.tips and not failed.tips and not Y.edit and not C.open[1] and not C.hello and not MT.on then
         local ok, bad = pcall(H.point, dl, sh / 1080 * store.data.scale, sw, sh)
         if not ok then L.a = 1; failed.tips = true; vana.log('mistglass status help: ' .. tostring(bad)) end
     end
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
     R.draw(dl, sw, sh)
     C.me, C.race = st.name, st.race
+    if store.data.welcome == 'new' and st.event ~= true then C.hello = true end
     local okc, whyc = pcall(C.draw, store.data, sw, sh, save, reclaim)
     if not okc then say('the settings window stopped: ' .. tostring(whyc)); vana.log('mistglass settings: ' .. tostring(whyc)) end
     C.file(store.data, save)
@@ -342,6 +357,8 @@ end)
 vana.on('command', function (e)
     local a = e.command:lower():match('^/mist%s*$') and '' or e.command:lower():match('^/mist%s+(%S+)')
     if not a then return end
+    local typed = a
+    if a == 'helpline' then a = 'help' elseif a == 'help' then a = 'commands' end      -- (help is what someone new types: it doesn't switch anything)
     if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' elseif a == 'inventory' or a == 'bags' then a = 'bag' elseif a == 'hotbars' then a = 'hotbar' elseif a == 'dynamis' then a = 'dyna' end
     if a == '' or a == 'config' then if Y.edit then Y.edit = false; C.open[1] = true else C.open[1] = not C.open[1] end
     elseif a == 'edit' or a == 'move' then C.moving(store.data, not Y.edit)
@@ -349,6 +366,7 @@ vana.on('command', function (e)
     elseif a == 'record' then if R.on then R.stop(say) else R.start(say) end
     elseif a == 'ah' or a == 'auction' then if H2.open then H2.close('command') elseif H2.on then H2.show() else say('the auction house window is turned off in /mist, under Command menu.') end
     elseif a == 'later' then U.later()
+    elseif a == 'welcome' then C.open[1], Y.edit, store.data.welcome = false, false, 'new'
     elseif a == 'prestige' then if PR.open then PR.close() else SQ.close(); PR.show() end
     elseif a == 'skin' then
         local want = e.command:match('^%S+%s+%S+%s+(.-)%s*$')
@@ -385,7 +403,19 @@ vana.on('command', function (e)
         if what == 'off' or (not what and o.on) then o.on = false; reclaim(); save(); say('one chat window again.')
         elseif not what or T.split(o, what) then o.on = true; reclaim(); save(); say('second chat window: ' .. T.name2(o) .. '. /mist edit moves it, /mist split off puts it away.')
         else say('/mist split battle | linkshell | party | tells | off. More choices in /mist, under Second chat.') end
-    elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | dynamis | portrait | radio | loot | hotbar | bag | gil | help (on or off), /mist split battle | linkshell | party | tells | off (a second chat window), /mist hotbar save | load | delete | undo | list (hotbar setups), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
+    elseif Y.pieces[a] then
+        local o = store.data[a]
+        o.on = not o.on; reclaim(); save()
+        say(('%s: %s'):format(Y.pieces[a].name, o.on and 'on.' or 'off. /mist ' .. typed .. ' brings it back.'))
+    else
+        if a ~= 'commands' then say("there is no /mist " .. a .. '. These work:') end
+        for _, t in ipairs({ '/mist opens the settings. /mist edit moves and resizes the pieces.',
+            'On or off: /mist party, target, status, map, chat, menu, cast, xp, cooldowns, skillchains, monster, dps, enmity, dynamis, portrait, radio, loot, hotbar, bag, gil, macros, helpline',
+            'Looks: /mist skin NAME, /mist layout ffxiv or back',
+            'Hotbar setups: /mist hotbar save, load, delete, undo or list',
+            'Second chat: /mist split battle, linkshell, party, tells or off',
+            'Pages: /mist ah, squad, prestige. Radio: /mist radio play, pause, next or back',
+            'More: /mist welcome (the first choices again), /mist dps reset, /mist update, /mist record, /mist reset' }) do say(t) end
+    end
     return true
 end)

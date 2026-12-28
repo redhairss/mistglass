@@ -5,7 +5,7 @@ local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
 local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'bag', 'gil' } }
 Y.pieces = {
-    party  = { name = 'Party list',   w = 820, h = 336, size = function () if L.xiv then return L.xiv.PW, L.xiv.PH end return 820, 336 end, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
+    party  = { name = 'Party list',   w = 820, h = 336, size = function () if L.xiv then return L.xiv.PW, L.xiv.PH end return 820, 336 end, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, click = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94, size = function () if L.xiv then return L.xiv.TW, L.xiv.TH end return 472, 94 end,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
     status = { name = 'Status icons', w = 660, h = 148, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 34, y = 284, per_row = 12, timers = true, tips = true, right = false } },
     map    = { name = 'Minimap',      w = 300, h = 436, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -28, y = 22, range = 110, enemies = true, allies = true, cone = true, zone = true, round = true, real = true, place = true, clock = true, weather = true, pc_time = false } },
@@ -34,7 +34,7 @@ Y.pieces = {
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
-    local out = { scale = 1, outline = 1, skin = 'glass', snap = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, hotbars = { sets = {}, keys = {}, saved = {} } }
+    local out = { welcome = '', scale = 1, outline = 1, skin = 'glass', snap = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, hotbars = { sets = {}, keys = {}, saved = {} } }
     for id, p in pairs(Y.pieces) do out[id] = {}; for k, v in pairs(p.d) do out[id][k] = v end end
     return out
 end

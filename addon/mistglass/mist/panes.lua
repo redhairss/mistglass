@@ -69,10 +69,10 @@ function P.words(w)
 end
 -- an item's number from its name, out of what the player has
 local names, named_at = {}, -99
-local function item(name)
+local function item(name, soon)
     local now = os.clock()
     name = name:lower()
-    if not names[name] and now - named_at > 2 then
+    if not names[name] and now - named_at > (soon and 0.5 or 2) then
         named_at = now
         for b = 0, 16 do
             local ok, bag = pcall(vana.game.container, b)
@@ -88,16 +88,21 @@ Z.find = function (name) return item(utf8(name)) end
 Z.know = function (id) local i = id and L.itemdata(id); for _, n in ipairs(i and { i.name, i.log_name } or {}) do names[n:lower()] = id end end
 -- a shop's or the auction house's goods aren't in anyone's bag: every item's name, learned a few at a time while one is open
 -- (and while something you just got isn't known by its name: loot.lua)
-local scan = 1
+local scan, gaps, gap = 1, {}, 1
 local function know(id, i) for _, n in ipairs({ i.name, i.log_name, i.log_plural }) do if n and n ~= '' and not names[n:lower()] then names[n:lower()] = id end end end
-function P.number(name) return item(name) end
+function P.number(name) return item(name, true) end
 local function learn()
-    if scan > 30000 or not (P.up.shop or P.up.auclist or P.names_wanted) then return end
-    for id = scan, scan + 249 do
-        local ok, i = pcall(function () return L.itemdata(id) end)
-        if ok and i then know(id, i) end
+    if not (P.up.shop or P.up.auclist or P.names_wanted) then return end
+    if scan <= 30000 then                              -- VanaCore's own tables first: quick
+        for id = scan, scan + 249 do
+            local i = L.listed(id)
+            if i then know(id, i) else gaps[#gaps + 1] = id end
+        end
+        scan = scan + 250
+    else                                               -- then what isn't in them, from the game's files: a few each frame
+        for n = gap, math.min(#gaps, gap + 11) do local i = L.itemdata(gaps[n], true); if i then know(gaps[n], i) end end
+        gap = math.min(#gaps + 1, gap + 12)
     end
-    scan = scan + 250
 end
 local function tint(c, lit)
     local r, g, b = (c or ''):match('^#(%x%x)(%x%x)(%x%x)')

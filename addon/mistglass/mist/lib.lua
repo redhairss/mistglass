@@ -253,7 +253,7 @@ local function note(id, what)
     told[id .. what] = true
     pcall(vana.log, string.format('mistglass item %d: %s', id, what))
 end
-function L.itemdata(id)
+function L.itemdata(id, quiet)                     -- quiet: one of many looked through, so nothing about it goes in the log
     if not id or id <= 0 or id >= 65535 then return nil end
     local ok, i = pcall(function () return vana.gamedata.items[id] end)
     if ok and i then return i end
@@ -265,9 +265,9 @@ function L.itemdata(id)
             g.category = (g.slots or 0) ~= 0 and (((g.damage or 0) > 0 or (g.skill or 0) > 0) and 'weapon' or 'armor') or g.category
             g.own = true
             own[id] = g
-            note(id, string.format('not in VanaCore\'s tables; from the game\'s own files: "%s" slots %s level %s jobs %s',
-                g.name, tostring(g.slots), tostring(g.level), tostring(g.jobs)))
-        else
+            if not quiet then note(id, string.format('not in VanaCore\'s tables; from the game\'s own files: "%s" slots %s level %s jobs %s',
+                g.name, tostring(g.slots), tostring(g.level), tostring(g.jobs))) end
+        elseif not quiet then
             note(id, 'in neither VanaCore\'s tables nor the game\'s own files (' .. tostring(okG and g or 'error') .. ')')
         end
     end
@@ -283,6 +283,7 @@ local function icon_from(bytes, size)
     local keep = d3d.gc_safe_release(ffi.cast('IDirect3DTexture8*', ptr[0]))
     return { keep = keep, ptr = tonumber(ffi.cast('uint32_t', keep)) }
 end
+function L.listed(id) local ok, i = pcall(function () return vana.gamedata.items[id] end); return ok and i or nil end      -- (in VanaCore's own tables: quick to ask)
 function L.item(dl, id, x, y, size, a)
     if icons[id] == nil then
         icons[id] = false

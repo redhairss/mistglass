@@ -57,10 +57,11 @@ end
 
 Z.ROW, Z.PW, Z.PH = 59, 540, 59 * 6 + 32
 local hit = {}
-function Z.party(dl, bx, by, k, st, opt, rows, boss, H)
+function Z.party(dl, bx, by, k, st, opt, rows, boss, H, editing)
     local now, me, rh = os.clock(), rows[1], Z.ROW * k
     local x, y = bx + 12 * k, by + 30 * k + (opt.grow_up and (6 - #rows) * rh or 0)
     if opt.frame then veil(dl, bx, y - 32 * k, Z.PW * k, #rows * rh + 34 * k, 0.55 * opt.plain) end
+    H.pick(dl, 'glass/row_pick', bx, y, Z.PW * k, rh, rows, opt, editing)
     L.text(dl, 'PARTY', x, y - 28 * k, 19 * k, L.GOLD, 0, 'wide')
     for i, m in ipairs(rows) do
         local ry, here = y + (i - 1) * rh, m.zone == me.zone

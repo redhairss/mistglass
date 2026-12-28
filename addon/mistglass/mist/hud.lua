@@ -59,12 +59,13 @@ local function gold(dl, x, y, z, k)
 end
 function H.point(dl, k, sw, sh)                                  -- (after everything else is drawn; the mouse is only looked at, clicks stay the game's)
     local mx, my = imgui.GetMousePos()
+    local held = H.held; H.held = false                          -- (the party list says so again each frame it's drawn)
     if not mx or not my then return end
     for i = #H.spots, 1, -1 do                                   -- (the last one drawn lies on top)
         local s = H.spots[i]
         if mx >= s[1] and mx < s[1] + s[3] and my >= s[2] and my < s[2] + s[3] then
             local ok, over = pcall(imgui.IsWindowHovered, 4)     -- (a window lies over it)
-            if ok and over then return end
+            if ok and over and not held then return end
             gold(dl, s[1], s[2], s[3], k * 0.6)
             return H.tell(dl, s[4], s[5], s[1], s[2], s[3], k, sw, sh)
         end
@@ -92,14 +93,25 @@ end
 local function hp_color(p) return p <= 25 and L.RED or p <= 50 and L.YELLOW or L.WHITE end
 
 local hit = {}
-function H.party(dl, bx, by, k, st, opt)
+-- the row under the mouse lights up; a click targets who is on it, a right click asks what to do with them (mates.lua). x, y = the first row
+function H.pick(dl, name, x, y, w, rh, rows, opt, editing)
+    H.held = false
+    if not opt.click or editing or #rows == 0 then return end
+    local hover, click, _, mx, my, right = L.mouse('party', x, y, w, #rows * rh)
+    if not hover then return end
+    H.held = true                                                -- (that window is ours: the icons under it still answer)
+    local n = math.max(1, math.min(#rows, math.floor((my - y) / rh) + 1))
+    L.image(dl, name, x, y + (n - 1) * rh - 3 * rh / 48, w, rh * 50 / 48, 0.35)
+    if click then vana.chat.run('/target <p' .. rows[n].place .. '>') elseif right then require('mist.mates').show(rows[n], mx, y + (n - 1) * rh) end
+end
+function H.party(dl, bx, by, k, st, opt, _, _, editing)
     local p = st.party
     if not p then return end
     local boss = p.party_leaders and p.party_leaders[1] or 0
     if boss == 0 then boss = p.leader end
     local rows = {}
-    for i = 1, 6 do if p.members[i] and p.members[i].active then rows[#rows + 1] = p.members[i] end end
-    if L.xiv then return L.xiv.party(dl, bx, by, k, st, opt, rows, boss, H) end
+    for i = 1, 6 do if p.members[i] and p.members[i].active then rows[#rows + 1] = p.members[i]; p.members[i].place = i - 1 end end
+    if L.xiv then return L.xiv.party(dl, bx, by, k, st, opt, rows, boss, H, editing) end
     local w, rh, now = 792 * k, 48 * k, os.clock()
     local pad = 24 * k
     local x, y = bx + 14 * k, by + pad + (opt.grow_up and (6 - #rows) * rh or 0)
@@ -107,6 +119,7 @@ function H.party(dl, bx, by, k, st, opt)
         L.shadow(dl, bx, y - pad, w + 28 * k, #rows * rh + pad * 2, k)
         L.frame(dl, 'glass/frame_dark', bx, y - pad, w + 28 * k, #rows * rh + pad * 2, 0.126, 0.183, 42 * k, nil, opt.plain)
     end
+    H.pick(dl, 'glass/row_pick', x, y, w, rh, rows, opt, editing)
     local me = rows[1]
     for i, m in ipairs(rows) do
         local ry = y + (i - 1) * rh

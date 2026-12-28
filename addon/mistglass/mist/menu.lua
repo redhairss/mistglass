@@ -162,9 +162,9 @@ local function set_hidden(name, on)
     local ok = pcall(vana.gameui[on and 'hide' or 'show'], name)
     if ok then M.hid[name] = on end
 end
+local all                                          -- (the windows' names, once they're hidden)
 function M.release() S.release(); for n in pairs(M.hid) do set_hidden(n, false) end; all = nil; M.up, M.root, M.said = {}, nil, {} end
 -- the windows we draw: the three commands' and their children, each hidden as soon as it's known
-local all
 function M.names()
     if not all then all = {}; for _, n in ipairs(M.WINDOWS) do all[#all + 1] = n; set_hidden(n, true) end; for n in pairs(M.CHILDREN) do all[#all + 1] = n; set_hidden(n, M.children_on) end end
     return all

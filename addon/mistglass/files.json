@@ -1,11 +1,11 @@
 {
-"version": "0.23.0",
+"version": "0.24.0",
 "notes": [
-"Fixed: the hotbar was empty after an update or a restart. Your boxes were still saved but weren't found again. They come back with this version, and each job keeps its own bar",
-"New: saved hotbar setups. Save the bar you have under a name and use it on any job, copy another job's bar, or undo. In `/mist` > Hotbar, or `/mist hotbar save Raid` and `/mist hotbar load Raid`",
-"New: point at a status icon to see its name, what it does and how long it lasts. It works on your own icons and in the party list",
-"Fixed: chests and NPCs showed the same line two or three times when another add-on puts the time in front, like `[3:14:21am]`",
-"Fixed: no dialogue in cutscenes when add-ons are hidden during them. The game's own chat and questions now come back until the cutscene ends"
+"New: use the party list with the mouse. Click someone to target them, right click for more: target what they fight, follow, check or send a tell. You can turn it off in `/mist` > Party",
+"New: name and rename your hotbar setups right in the window, in `/mist` > Hotbar. No command needed",
+"New: the first time you use Mistglass, a welcome window lets you pick a skin, a layout and the hotbar. `/mist welcome` brings it back",
+"Fixed: the item search behind shops, the auction house and loot did too much at once and filled VanaCore's log. It now does a little each frame",
+"Changed: `/mist help` lists the commands. To switch the help line, type `/mist helpline`"
 ],
 "files": {
 "CREDITS.md": [
@@ -17,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-10332,
-"216b887824e8f20522f396111a8974717dbdcf26201909f7dfd13703488b27cf"
+10803,
+"1cc04e0487e28542e8b2e2181e88704e29f032bbcb0379a0e2c5c571adef7050"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3005,8 +3005,8 @@
 "8abeaafdd3ae282930b1f156af24f58cb209467a70f2f185d2d3e5d0f1414317"
 ],
 "mist/config.lua": [
-44706,
-"52b587de8189cc935806de05244210db3ee561701d555eb77c211e4cb1ff23fa"
+49798,
+"6c985fc580d1d2c824b72a43cd3b9d5dd5bb3adc19c6c624f23a226aa7b44781"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3041,24 +3041,24 @@
 "5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
 ],
 "mist/hotbar.lua": [
-32201,
-"edac7e823039961b8c4f9efcbd8c54c8462ef8519a16df8eaa43329de5e5f03a"
+32727,
+"d347232cec7d55497a413c2386ec4d3923d2cc160cf9081890cc6e946a15566d"
 ],
 "mist/hud.lua": [
-13321,
-"c22c997228112d296401667f42f563fcdeb9c1dad0364e1a3b9463490f318c39"
+14400,
+"1461e318879598ec321d47d9ab1721544bb56493f3b9eb950c145628328aed4c"
 ],
 "mist/keys.lua": [
 4129,
 "ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
-21436,
-"0f8e3fa54450673a7259f5d8a8db089f91d28b60e6226992f5a7cebb987f7a11"
+21464,
+"0c9bccbccbc6f9463ba360d3a1d28caf63ec360b12bee11119e626a3de01dcb3"
 ],
 "mist/lib.lua": [
-20698,
-"718ef184a7f18d7a21275dd3b32ff2aa2898b97d3f184991edf6c3bde8a0dfe9"
+21005,
+"4fdf8fe988e3f814b2a29cf9dcdfb26a7d38b6c2268c447d1a12bb1cc116e2c7"
 ],
 "mist/list.lua": [
 20821,
@@ -3069,20 +3069,24 @@
 "e2e11f4b02dc39beeb43680531e3e95974d488d027b7dc87482761523ba611fc"
 ],
 "mist/loot.lua": [
-8407,
-"51972a5b865b8019a146990be5cdaeef372e254abca2def37b17925869b48b0d"
+8541,
+"e8c2c2b36b22a7b9d950fc535f8fa24885a7702e9cb035bf1656e3547a481010"
 ],
 "mist/macros.lua": [
 30998,
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-27524,
-"9d3ca491b4cf8cf4b5fefb5fc47473f84b69ff9b68f89d828a9a8717dc9b9c9d"
+29255,
+"00bde9db5098f8605d1a4d4805286cc7febe915cd91009921c120dfa88b376e8"
+],
+"mist/mates.lua": [
+3648,
+"052fe6a27acc6ea5d4f9a74284e9b1b48a0875612300f42150802d2f1f13aabd"
 ],
 "mist/menu.lua": [
-23978,
-"feb38a5f25e85884c7dc54898bb41e5a5bf1af463ebca4cef3c300e12ea865cf"
+24064,
+"c5b91841c8bfc92ac16a9c645431f3104c4d699ea8063a77a9ceae656ff2817f"
 ],
 "mist/meter.lua": [
 5625,
@@ -3101,8 +3105,8 @@
 "5c1001e9a0a8376705b9154cfc83968e9f947f762f605c56f025536e5b1de7cd"
 ],
 "mist/panes.lua": [
-26448,
-"23dafe40656b076366ceb077bcfee5faf351656d1bd47f8cc9b283198c0e77c8"
+26873,
+"d7ceab7fd37c9930980435a322bde406d1b6d211d249baa31997cdd577898997"
 ],
 "mist/pi.lua": [
 8542,
@@ -3181,12 +3185,12 @@
 "6055096f54af0e7edd66aa7e20018f27bfb736412ca3a13e483fa8d9aae1197b"
 ],
 "mist/xiv.lua": [
-12573,
-"e2d0422f9882590d5d5a2f41f615e705a9dc040b2cf4d8e6f4b28716800c687c"
+12656,
+"75ec049080cb2fb56569bf724a0cf150299b0e5899b91d3f957ccb7e79166db5"
 ],
 "mistglass.lua": [
 537,
-"b920db09cb29ff0ee1b8e59c2ec8802e158527538a8c831325da7eeded574699"
+"ebdcdd1e39d75c61cfb745e61512a02e2ef72e0a9dfe3072c57ae2427097c139"
 ]
 }
 }

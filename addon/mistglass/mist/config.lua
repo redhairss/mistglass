@@ -25,7 +25,7 @@ local tab = {}
 function tab.party(o)
     return { { 'What it shows', {
         slide(o, 'party', 'icons', 'Status icons per member', 0, 12), switch(o, 'party', 'tp', 'TP bars'), switch(o, 'party', 'gauges', 'HP and MP lines'),
-        switch(o, 'party', 'gambit', 'Gold G on squad members') } },
+        switch(o, 'party', 'gambit', 'Gold G on squad members'), switch(o, 'party', 'click', 'Use it with the mouse', 'Click someone to target them, right click for more: follow, check, assist, tell. Off: clicks go through to the game.') } },
         { 'Look', { percent(o, 'party', 'plain', 'Bar darkness', 0, 1), switch(o, 'party', 'frame', 'Metal frame around the party'),
         switch(o, 'party', 'grow_up', 'Small parties sit at the bottom', 'Off: they sit at the top of the space.') } } }
 end
@@ -169,24 +169,50 @@ function tab.loot(o)
     return { { 'What it shows', { switch(o, 'loot', 'items', 'Items and key items'), switch(o, 'loot', 'gil', 'Gil'), switch(o, 'loot', 'marks', 'Relic Marks and Battle Marks', 'On a server that pays them: how many you earned, and how many you have now.'), switch(o, 'loot', 'others', 'What others in my party get too') } },
         { 'List', { seconds(slide(o, 'loot', 'stay', 'Stays for', 2, 15)), slide(o, 'loot', 'rows', 'Most at once', 1, 10), switch(o, 'loot', 'grow_up', 'Newest at the bottom') } } }
 end
+C.name = { '' }                                    -- the setup's name, as it's typed
+function C.has(all, name) for _, s in ipairs(all) do if s.name == name then return true end end end
+function C.namebox(keep)
+    return { kind = 'custom', id = 'setup.name', find = 'name', h = function (_, k) return 48 * k end,
+        draw = function (P, g, x, y, w)
+            local k, h, mine = g.k, 38 * g.k, C.typing and C.typed_in == 'name'
+            local by = y + 4 * k
+            local over = P.over('setup.name', x, by, w, h)
+            L.well(g.dl, x, by, w, h, false, 0.7, 7 * k); P.edge(x, by, w, h, mine or over, mine and 1 or 0.6)
+            C.spot = { x + 12 * k, by + h / 2 - 12, w - 24 * k }
+            C.spot.seen = not g.top or by >= g.top and by + h <= g.foot
+            local empty = not C.name[1]:find('%S')
+            if not mine then L.text(g.dl, L.cut(empty and 'Click here to type a name (Raid, Solo, Healing)' or C.name[1], 22 * k, w - 30 * k), x + 14 * k, by + 6 * k, 22 * k, empty and L.SOFT or L.WHITE, 0, false, 1, true) end
+            if C.entered then C.entered = nil; keep(); return true end
+            if over and g.click and not mine then C.typing, C.typed_in, C.said = 'new', 'name', nil end
+        end }
+end
 local function setups()                            -- the hotbar's saved setups
     local HB = require('mist.hotbar')
     local job, all, t = HB.whose(), HB.setups(), nil
     local function go(fn, a) return function () local ok, why = fn(a); C.said = not ok and why and why:sub(1, 1):upper() .. why:sub(2) or nil; C.sure = nil end end
-    local top = { { 'Save this bar', go(HB.store), id = 'setup.save', gold = true } }
-    if HB.can_undo() then top[2] = { 'Undo', go(HB.undo), id = 'setup.undo' } end
-    t = { note(job and 'Each job keeps its own bar by itself: this one is for ' .. job .. '. Save it as a setup to have more than one, or to use it on another job.' or 'One bar for every job. Save it as a setup to have more than one.'), { kind = 'buttons', of = top } }
+    if C.renaming and not C.has(all, C.renaming) then C.renaming = nil end
+    local function keep()                                -- the name in the box: a new setup, or the one being renamed
+        local ok, why
+        if C.renaming then ok, why = HB.rename(C.renaming, C.name[1]) else ok, why = HB.store(C.name[1]) end
+        C.said, C.sure = not ok and why and why:sub(1, 1):upper() .. why:sub(2) or ok and (C.renaming and 'It is called ' or 'Saved as ') .. ok .. '.' or nil, nil
+        if ok then C.name[1], C.renaming = '', nil end
+        C.typing = nil
+    end
+    local top = { { C.renaming and 'Rename it' or 'Save this bar', keep, id = 'setup.save', gold = true } }
+    if C.renaming then top[2] = { 'Cancel', function () C.renaming, C.name[1], C.typing = nil, '', nil end, id = 'setup.cancel' } end
+    if HB.can_undo() then top[#top + 1] = { 'Undo', go(HB.undo), id = 'setup.undo' } end
+    t = { note(job and 'Each job keeps its own bar by itself: this one is for ' .. job .. '. Save it as a setup to have more than one, or to use it on another job.' or 'One bar for every job. Save it as a setup to have more than one.'), C.namebox(keep), { kind = 'buttons', of = top } }
     if C.said then t[#t + 1] = note(C.said, true) end
     for _, s in ipairs(all) do
         t[#t + 1] = note(s.name .. '   (' .. (s.job and s.job .. ', ' or '') .. s.n .. (s.n == 1 and ' box)' or ' boxes)'))
         local id = 'setup.' .. s.name
         t[#t + 1] = C.sure == id and buttons({ 'Yes, delete it', go(HB.drop, s.name), id = id .. '.yes', gold = true }, { 'No', function () C.sure = nil end, id = id .. '.no' })
-            or buttons({ 'Use it', go(HB.wear, s.name), id = id .. '.use' }, { 'Save this bar over it', go(HB.store, s.name), id = id .. '.over' }, { 'Delete', function () C.sure = id end, id = id .. '.drop' })
+            or buttons({ 'Use it', go(HB.wear, s.name), id = id .. '.use' }, { 'Save this bar over it', go(HB.store, s.name), id = id .. '.over' }, { 'Rename', function () C.renaming, C.name[1], C.sure, C.said, C.typing, C.typed_in = s.name, s.name, nil, nil, 'new', 'name' end, id = id .. '.name' }, { 'Delete', function () C.sure = id end, id = id .. '.drop' })
     end
     local from = {}
     for i, j in ipairs(HB.others()) do from[i] = { j.name, go(HB.from, j.id), id = 'setup.from.' .. j.id } end
     if #from > 0 then t[#t + 1] = note("Copy another job's bar to this one:"); t[#t + 1] = { kind = 'buttons', of = from } end
-    t[#t + 1] = note('/mist hotbar save Raid gives a setup its own name, /mist hotbar load Raid puts it on.')
+    t[#t + 1] = note('In a macro or in chat: /mist hotbar load Raid puts the setup called Raid on.')
     return { 'Saved setups', t }
 end
 function tab.hotbar(o)
@@ -220,7 +246,7 @@ local SAYS = { party = 'Your party and its status icons.', target = 'Who you are
     hotbar = 'Spells, abilities, items and macros for keyboard and mouse.', bag = 'How many places are left in your bag.', gil = 'How much gil you have.', rush = 'The next boss, blessings and what to do about its tricks.' }
 local function name(id) return id == 'rush' and 'Boss Rush' or Y.pieces[id].name end
 local function entry(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do if e[1] == id then return e end end end end
-function C.go(page, sub) C.page, C.find[1], C.typing, P.scroll = page, '', nil, 0; if sub then C.sub[page] = sub end end
+function C.go(page, sub) C.renaming, C.name[1], C.spot = nil, '', nil; C.page, C.find[1], C.typing, P.scroll = page, '', nil, 0; if sub then C.sub[page] = sub end end
 local function show_piece(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do for _, p in ipairs(e[4] or {}) do if p == id then C.go(e[1], id) end end end end end
 
 local function gallery(data, across, big)
@@ -285,7 +311,7 @@ end
 function fixed.updates(data)
     return { { 'New versions', { note('You have Mistglass ' .. tostring(addon.version) .. '.'), switch(data.update, 'update', 'check', 'Tell me when a new version is out', 'Looks on GitHub once each time Mistglass loads. Nothing is installed until you say so.'),
         buttons({ 'Check for updates', function () C.check() end }) } },
-        { 'Good to know', { note('/mist opens and closes this window.\n/mist edit moves and resizes pieces.\n/mist commands lists every command.') } } }
+        { 'Good to know', { note('/mist opens and closes this window.\n/mist edit moves and resizes pieces.\n/mist help lists every command.') } } }
 end
 local function cards_of(data, id, sw, sh)            -- a piece's cards: where and how big first, always the same
     if id == 'rush' then return { { 'What it shows', { switch(data.rush, 'rush', 'on', 'Boss Rush banners', "On a server with the Boss Rush add-on: the next boss, the blessing picked, what to do about a boss's tricks, and at the end the Relic Marks you earned.") }, wide = true } } end
@@ -371,11 +397,14 @@ local function events(name, x, y, w, h, field)
     imgui.PushStyleVar(ImGuiStyleVar_WindowPadding, { 0, 0 }); imgui.PushStyleColor(7, { 0, 0, 0, 0 }); imgui.PushStyleColor(0, { L.WHITE[1], L.WHITE[2], L.WHITE[3], 1 })
     local hover, click, wheel = false, false, 0
     if imgui.Begin(name, { true }, FLAGS) then
+        local naming = C.typed_in == 'name'
+        if naming then field = C.spot; if C.typing and not (field and field.seen) then C.typing = nil end end
         if field and C.typing then
             imgui.SetCursorScreenPos({ field[1], field[2] })
             if C.typing == 'new' then C.typing = 'wait'; imgui.SetKeyboardFocusHere() end
             imgui.PushItemWidth(field[3])
-            local done = L.typed('##mistfind', C.find, 40)
+            local done = L.typed(naming and '##mistname' or '##mistfind', naming and C.name or C.find, naming and 25 or 40)
+            if done and naming then C.entered = true end
             imgui.PopItemWidth()
             if imgui.IsItemActive() then C.typing = 'live' elseif C.typing == 'live' then done = true end
             if done then C.typing = nil end
@@ -391,8 +420,9 @@ local function events(name, x, y, w, h, field)
     return hover, click, wheel, mx, my
 end
 local function typing() return C.typing and C.open[1] and not Y.edit end
+local function leaving(key, down) if key == 0x01 and C.hello and not C.open[1] and not Y.edit then if down then C.bye = true end return true end end
 function C.events()                                -- (what's typed in the search doesn't reach the game)
-    vana.on('key_data', function (e) if e.down and typing() then return true end end)
+    vana.on('key_data', function (e) if e.down and (typing() or leaving(e.key, true)) then return true end end)
     vana.on('key_state', function (e) if typing() then pcall(function () local all = require('ffi').cast('uint8_t*', e.data_raw); for i = 0, 255 do all[i] = 0 end end) end end)
 end
 local function gold(a) local c = L.ink and L.ink(L.GOLD) or L.GOLD; return L.rgba(c[1], c[2], c[3], a) end      -- (ink on paper)
@@ -472,12 +502,13 @@ local function window(data, sw, sh)
     dl:AddRectFilled({ sx + side + 14 * k, y + 88 * k }, { sx + side + 15.5 * k, y + h - 26 * k }, L.rgba(line[1], line[2], line[3], 0.6), 0)
     -- the left: search, and the pages
     local over = P.over('find', sx, sy, side, 40 * k)
-    L.well(dl, sx, sy, side, 40 * k, false, 0.7, 7 * k); P.edge(sx, sy, side, 40 * k, C.typing or over, C.typing and 1 or 0.6)
+    local seeking = C.typing and C.typed_in ~= 'name'
+    L.well(dl, sx, sy, side, 40 * k, false, 0.7, 7 * k); P.edge(sx, sy, side, 40 * k, seeking or over, seeking and 1 or 0.6)
     L.image(dl, 'menu/search', sx + 7 * k, sy + 9 * k, 22 * k, 22 * k, 0.9)
     local empty = not C.find[1]:find('%S')
-    if not C.typing then L.text(dl, L.cut(empty and 'Search settings' or C.find[1], 22 * k, side - 80 * k), sx + 36 * k, sy + 7 * k, 22 * k, empty and L.SOFT or L.WHITE, 0, false, 1, true) end
+    if not seeking then L.text(dl, L.cut(empty and 'Search settings' or C.find[1], 22 * k, side - 80 * k), sx + 36 * k, sy + 7 * k, 22 * k, empty and L.SOFT or L.WHITE, 0, false, 1, true) end
     if not empty and cross('clear', sx + side - 34 * k, sy + 7 * k, 26 * k) then C.find[1], C.typing = '', nil
-    elseif over and click and not C.typing then C.typing = 'new' end
+    elseif over and click and not seeking then C.typing, C.typed_in = 'new', nil end
     if C.found ~= C.find[1] then C.found = C.find[1]; P.scroll = 0 end
     local ly = sy + 48 * k
     for _, g in ipairs(C.GROUPS) do
@@ -523,9 +554,36 @@ local function window(data, sw, sh)
     local hit = P.page(cards, px, py, pw, y + h - 30 * k - py)
     return changed or hit
 end
+-- the first time: a skin, a layout and the hotbar, in one window. data.welcome is 'new' until it's closed
+local function welcome(data, sw, sh)
+    local dl, k = imgui.GetBackgroundDrawList(), math.min(sh / 1080, sw * 0.94 / 1000, sh * 0.92 / 860)
+    local w, h = 1000 * k, 770 * k
+    local x, y = (sw - w) / 2, (sh - h) / 2
+    local hover, click, _, mx, my = events('Mistglass welcome', x, y, w, h)
+    P.begin(dl, k, hover, click, mx, my); P.dark = nil
+    framed(dl, x, y, w, h, k)
+    L.text(dl, 'Welcome to Mistglass', x + w / 2, y + 24 * k, 40 * k, L.GOLD, 0.5)
+    L.text(dl, 'Three quick choices. You can change all of them later: type /mist', x + w / 2, y + 70 * k, 23 * k, L.SOFT, 0.5, false, 1, true)
+    local b, xiv = data.hotbar, data.before ~= nil
+    local hit = P.page(plain({ { '1. Pick a skin', { gallery(data, 5) }, wide = true },
+        { '2. Where things go', { { kind = 'buttons', of = { { 'Mistglass', function () Y.back(data) end, id = 'hello.own', gold = not xiv }, { 'Like FFXIV', function () if not xiv then Y.xiv(data) end end, id = 'hello.xiv', gold = xiv } } }, note('Move and resize anything later with /mist edit.') } },
+        { '3. How you play', { { kind = 'buttons', of = { { 'Controller', function () b.on = false end, id = 'hello.pad', gold = not b.on }, { 'Keyboard and mouse', function () b.on = true end, id = 'hello.keys', gold = b.on } } }, note('Keyboard and mouse adds a hotbar. Right click a box to put something on it.') } } }), x + 34 * k, y + 108 * k, w - 68 * k, h - 190 * k)
+    if P.button('hello.done', 'Start playing', x + w / 2 - 130 * k, y + h - 70 * k, 260 * k, 44 * k, true) then C.bye = true end
+    L.text(dl, 'or press Escape', x + w / 2 + 146 * k, y + h - 60 * k, 20 * k, L.SOFT, 0, false, 1, true)
+    return hit and 'reclaim'
+end
 function C.draw(data, sw, sh, save, claim)
     local shown = C.open[1] or Y.edit
     L.cover = nil
+    if C.hello and (shown or C.bye) then C.hello, C.bye, data.welcome = nil, nil, ''; save() end       -- (/mist or /mist edit: they found their way)
+    if C.hello then
+        local a = L.a; L.a = 1
+        local ok, hit = pcall(welcome, data, sw, sh)
+        L.a = a
+        if not ok then C.hello, data.welcome = nil, ''; save(); error(hit, 0) end
+        if hit then claim(); save() end
+        return
+    end
     if not shown then
         if C.was then C.was, C.typing, C.sure, P.drag = nil, nil, nil, nil; F.drop(); if C.dirty then C.dirty = nil; save() end end
         return

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.0 (28 December 2026)
+
+- New: use the party list with the mouse. Click someone to target them, right click for more: target what they fight, follow, check or send a tell. You can turn it off in `/mist` > Party
+- New: name and rename your hotbar setups right in the window, in `/mist` > Hotbar. No command needed
+- New: the first time you use Mistglass, a welcome window lets you pick a skin, a layout and the hotbar. `/mist welcome` brings it back
+- Fixed: the item search behind shops, the auction house and loot did too much at once and filled VanaCore's log. It now does a little each frame
+- Changed: `/mist help` lists the commands. To switch the help line, type `/mist helpline`
+- Fixed: the game's own menu could show for a moment after you changed a setting
+- Switching a piece off now says how to get it back
+
 ## 0.23.0 (28 December 2026)
 
 - Fixed: the hotbar was empty after an update or a restart. Your boxes were still saved but weren't found again. They come back with this version, and each job keeps its own bar
