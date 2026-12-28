@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1 (27 December 2026)
+
+- Fixed: something an NPC said could show up two or three times in the chat. It shows once now, and talking to the same NPC again still shows the line again.
+
 ## 0.17.0 (26 December 2026)
 
 - New: four painted skins with shapes of their own. Wyrmking (a dragon round the minimap, horns, claws, spikes), Sky Temple (marble columns, wings, golden suns), Sunken Cathedral (spires and stained glass) and Star Tree (branches, flowers, mushrooms and a tree on the party window). Pick one at the top of `/mist`, or type `/mist skin` and its name.

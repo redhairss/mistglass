@@ -1,8 +1,7 @@
 {
-"version": "0.17.0",
+"version": "0.17.1",
 "notes": [
-"New: four painted skins with shapes of their own. Wyrmking (a dragon round the minimap, horns, claws, spikes), Sky Temple (marble columns, wings, golden suns), Sunken Cathedral (spires and stained glass) and Star Tree (branches, flowers, mushrooms and a tree on the party window). Pick one at the top of `/mist`, or type `/mist skin` and its name.",
-"Their horns, wings and spires stand out past the windows. The portrait and the minimap move a little when they would leave the screen."
+"Fixed: something an NPC said could show up two or three times in the chat. It shows once now, and talking to the same NPC again still shows the line again."
 ],
 "files": {
 "CREDITS.md": [
@@ -15,7 +14,7 @@
 ],
 "README.md": [
 7317,
-"640586ff21eafe843923ba24d95b7fdb6fc99843c7f5a643bbb1baf7f94e2b4d"
+"3b19434aa0ca37560e0157955de7c4f84ce7ffc8d9070d340c33727c17b8c5a6"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2802,8 +2801,8 @@
 "dd4098c9da7621342d5ba14ffcdbd85a2f30d556cd9bc8076d65e22b7c151ecd"
 ],
 "mist/chat.lua": [
-13045,
-"938f985ea5d146d05c414df203a4dc24399b9ad1f507a78b49fab35468f109c8"
+13770,
+"c80cb2f47861eb457571a593462f2be6d0fddd8e91900c5c0e238569e540fe39"
 ],
 "mist/config.lua": [
 18623,
@@ -2959,7 +2958,7 @@
 ],
 "mistglass.lua": [
 537,
-"9d11483a22e868c011a6905d112b2a7a05489e851f6e9ebcfb1abb7852cd25a1"
+"7f3aad0f159ad84bf6e1b91421b3b2b6246c263077bae23632728110bdf58597"
 ]
 }
 }

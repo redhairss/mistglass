@@ -923,6 +923,17 @@ do
     WIN = {}; look(); assert(not T.mode and T.scroll == 0); D.chat.on = false; WIN = { logwindo = { name = 'logwindo', focused = true } }; look(); assert(not T.mode, 'chat turned off: the game\'s own'); D.chat.on = true
     WIN = { buff = { name = 'buff', focused = true, cursor = 2 } }; look(); assert(seen.Shell and not seen.Protect, 'the second icon'); WIN.buff.cursor = 1; look(); assert(seen.Protect); WIN.buff.cursor = 32; look(); assert(not seen.Protect); WIN.buff.focused = false; WIN.buff.cursor = 1; look(); assert(not seen.Protect); WIN = {}; look()
 end
+-- an NPC's line comes again for the log, in a mode of its own (190; timestamp's list has it): shown once
+do local T = require('mist.chat'); local said = "Brutus : How am I supposed to work with you standin' there, huh?"
+    local function n(mode, s) local a = T.seen; hear(mode, s); return T.seen - a end
+    assert(n(150, '\30\81[17:51:51]\30\01   ' .. said .. '\127\49') == 1); assert(n(190, '[17:51:51]   ' .. said) == 0, 'the copy'); assert(n(190, '[17:51:51]   ' .. said) == 0, 'the second copy')
+    assert(n(190, said) == 0, 'without the stamp'); assert(n(190, '[17:52:03] ' .. said) == 0, 'stamped later')
+    assert(n(151, '[17:52:10] ' .. said) == 1, 'talked to again'); assert(n(190, '[17:52:10] ' .. said) == 0)
+    assert(n(190, 'Brutus : Something else.') == 1, 'a line not heard yet stays'); assert(n(9, said) == 1 and n(9, said) == 1, 'said by people: always')
+    assert(n(150, 'One line.\7Another line.') == 2 and n(190, 'One line.\7Another line.') == 0, 'a line of two'); assert(n(190, 'Another line.\7A third.') == 1, 'only the part heard')
+    for i = 1, 60 do hear(150, 'Guide : Page ' .. i) end; assert(n(190, 'Guide : Page 60') == 0 and n(190, said) == 1, 'only the last ones are kept')
+    skipped = skipped + 400; assert(n(190, 'Guide : Page 60') == 1, 'long ago')
+end
 -- under the minimap: Vana'diel's time, the weather, the square
 do
     local K, G = require('mist.sky'), require('mist.gamemap')
