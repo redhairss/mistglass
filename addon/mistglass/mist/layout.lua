@@ -7,7 +7,7 @@ local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, size = function () if L.xiv then return L.xiv.PW, L.xiv.PH end return 820, 336 end, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94, size = function () if L.xiv then return L.xiv.TW, L.xiv.TH end return 472, 94 end,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
-    status = { name = 'Status icons', w = 660, h = 148, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 34, y = 284, per_row = 12, timers = true, right = false } },
+    status = { name = 'Status icons', w = 660, h = 148, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 34, y = 284, per_row = 12, timers = true, tips = true, right = false } },
     map    = { name = 'Minimap',      w = 300, h = 436, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -28, y = 22, range = 110, enemies = true, allies = true, cone = true, zone = true, round = true, real = true, place = true, clock = true, weather = true, pc_time = false } },
     chat   = { name = 'Chat', w = 640, h = 290, d = chat.defaults({ on = true, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -62, width = 640, height = 290, size = 24,
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true }) },
@@ -34,9 +34,21 @@ Y.pieces = {
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
-    local out = { scale = 1, outline = 1, skin = 'glass', snap = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, hotbars = { sets = {}, keys = {} } }
+    local out = { scale = 1, outline = 1, skin = 'glass', snap = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, hotbars = { sets = {}, keys = {}, saved = {} } }
     for id, p in pairs(Y.pieces) do out[id] = {}; for k, v in pairs(p.d) do out[id][k] = v end end
     return out
+end
+function Y.boxes(data)                        -- the hotbar's boxes, as 'b1', 'b2', ... (up to 0.22 they were '1', '2', ..., which came back as numbers and weren't found)
+    local h = data.hotbars
+    if type(h) ~= 'table' then return end
+    local all = { type(h.keys) == 'table' and h.keys or nil }
+    for _, t in pairs(type(h.sets) == 'table' and h.sets or {}) do if type(t) == 'table' then all[#all + 1] = t end end
+    for _, t in ipairs(all) do
+        local old
+        for k, v in pairs(t) do local n = tonumber(k); if n then old = old or {}; old[#old + 1] = { k, n, v } end end
+        if old then table.sort(old, function (a, b) return type(a[1]) == 'string' and type(b[1]) ~= 'string' end)      -- (both there: the text one was put there later)
+        for _, o in ipairs(old) do t[o[1]] = nil; local id = 'b' .. o[2]; if t[id] == nil then t[id] = o[3] end end end
+    end
 end
 function Y.fill(data)                         -- settings saved by an older version get the new options
     if data.version == nil then               -- 0.1's looks, redrawn in 0.2
@@ -81,6 +93,7 @@ function Y.fill(data)                         -- settings saved by an older vers
         end
         data.version = 6
     end
+    Y.boxes(data)
     local v = data.vitals
     if data.gil == nil and type(v) == 'table' then                 -- 0.21: gil is a piece of its own; it stays under the portrait until it's moved
         data.gil = { on = v.on ~= false and v.gil ~= false, scale = v.scale, alpha = v.alpha }

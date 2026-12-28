@@ -33,7 +33,7 @@ function tab.target(o)
     return { { 'What it shows', { switch(o, 'target', 'distance', 'Distance'), switch(o, 'target', 'percent', 'HP percent') } } }
 end
 function tab.status(o)
-    return { { 'What it shows', { slide(o, 'status', 'per_row', 'Icons per row', 4, 32), switch(o, 'status', 'timers', 'Time left'), switch(o, 'status', 'right', 'Line up on the right') } } }
+    return { { 'What it shows', { slide(o, 'status', 'per_row', 'Icons per row', 4, 32), switch(o, 'status', 'timers', 'Time left'), switch(o, 'status', 'tips', 'What they do', "Point at an icon with the mouse, here or in the party list, or pick one with the game's cursor."), switch(o, 'status', 'right', 'Line up on the right') } } }
 end
 function tab.map(o, data)
     return { { 'Which maps', {
@@ -169,10 +169,31 @@ function tab.loot(o)
     return { { 'What it shows', { switch(o, 'loot', 'items', 'Items and key items'), switch(o, 'loot', 'gil', 'Gil'), switch(o, 'loot', 'marks', 'Relic Marks and Battle Marks', 'On a server that pays them: how many you earned, and how many you have now.'), switch(o, 'loot', 'others', 'What others in my party get too') } },
         { 'List', { seconds(slide(o, 'loot', 'stay', 'Stays for', 2, 15)), slide(o, 'loot', 'rows', 'Most at once', 1, 10), switch(o, 'loot', 'grow_up', 'Newest at the bottom') } } }
 end
+local function setups()                            -- the hotbar's saved setups
+    local HB = require('mist.hotbar')
+    local job, all, t = HB.whose(), HB.setups(), nil
+    local function go(fn, a) return function () local ok, why = fn(a); C.said = not ok and why and why:sub(1, 1):upper() .. why:sub(2) or nil; C.sure = nil end end
+    local top = { { 'Save this bar', go(HB.store), id = 'setup.save', gold = true } }
+    if HB.can_undo() then top[2] = { 'Undo', go(HB.undo), id = 'setup.undo' } end
+    t = { note(job and 'Each job keeps its own bar by itself: this one is for ' .. job .. '. Save it as a setup to have more than one, or to use it on another job.' or 'One bar for every job. Save it as a setup to have more than one.'), { kind = 'buttons', of = top } }
+    if C.said then t[#t + 1] = note(C.said, true) end
+    for _, s in ipairs(all) do
+        t[#t + 1] = note(s.name .. '   (' .. (s.job and s.job .. ', ' or '') .. s.n .. (s.n == 1 and ' box)' or ' boxes)'))
+        local id = 'setup.' .. s.name
+        t[#t + 1] = C.sure == id and buttons({ 'Yes, delete it', go(HB.drop, s.name), id = id .. '.yes', gold = true }, { 'No', function () C.sure = nil end, id = id .. '.no' })
+            or buttons({ 'Use it', go(HB.wear, s.name), id = id .. '.use' }, { 'Save this bar over it', go(HB.store, s.name), id = id .. '.over' }, { 'Delete', function () C.sure = id end, id = id .. '.drop' })
+    end
+    local from = {}
+    for i, j in ipairs(HB.others()) do from[i] = { j.name, go(HB.from, j.id), id = 'setup.from.' .. j.id } end
+    if #from > 0 then t[#t + 1] = note("Copy another job's bar to this one:"); t[#t + 1] = { kind = 'buttons', of = from } end
+    t[#t + 1] = note('/mist hotbar save Raid gives a setup its own name, /mist hotbar load Raid puts it on.')
+    return { 'Saved setups', t }
+end
 function tab.hotbar(o)
     local bars = { kind = 'choice', id = 'hotbar.bars', label = 'Bars of 12', of = { { 1, '1' }, { 2, '2' }, { 3, '3' } }, get = function () return o.bars end, set = function (v) o.bars = v end }
     return { { nil, { { kind = 'custom', id = 'hotbar.preview', h = function (_, k) return 190 * k end, draw = function (_, g, x, y, w, h) require('mist.hotbar').preview(g.dl, x, y + 4 * g.k, w, h - 8 * g.k, g.k, o) end },
         note('Click a box to use it, right click to choose what it does, drag one onto another to swap them.') }, wide = true },
+        setups(),
         { 'Boxes', { bars, slide(o, 'hotbar', 'per_row', 'Boxes in a row', 1, 12), switch(o, 'hotbar', 'tray', 'Decorated tray', 'Each skin has its own. Off: only the boxes.'), switch(o, 'hotbar', 'names', 'Names'), switch(o, 'hotbar', 'keys', 'Keys'), switch(o, 'hotbar', 'tips', 'Say what it is under the mouse') } },
         { 'Keyboard', { switch(o, 'hotbar', 'press', 'Use it with the keyboard', "The first bar has the keys 1 to =, the second Shift with them. Right click a box and pick Its key for another one. Only boxes with something on them take a key, never while you type, and a key you've bound yourself stays yours."),
         switch(o, 'hotbar', 'per_job', 'Each job has its own', 'Off: one hotbar for every job.'), switch(o, 'hotbar', 'lock', 'Lock it', 'Nothing on it can be changed or moved until you turn this off.') } } }
@@ -466,7 +487,7 @@ local function window(data, sw, sh)
             if on or hot then L.well(dl, sx, ly, side, 36 * k, on, on and 0.8 or 0.5, 7 * k); P.edge(sx, ly, side, 36 * k, true, on and 0.95 or 0.4) end
             icon(dl, e[3], sx + 10 * k, ly + 5 * k, 26 * k, on and 1 or 0.88)
             L.text(dl, e[2], sx + 46 * k, ly + 5 * k, 23 * k, on and not L.ink and L.GOLD or L.WHITE, 0, false, 1, true)
-            if hot and click then C.go(e[1]); C.sure = nil end
+            if hot and click then C.go(e[1]); C.sure, C.said = nil, nil end
             ly = ly + 39 * k
         end
         ly = ly + 6 * k

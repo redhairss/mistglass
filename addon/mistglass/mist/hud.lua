@@ -1,7 +1,8 @@
 -- Party list, target bar and your status icons.
 local L, S = require('mist.lib'), require('mist.statuses')
-local bit = require('bit')
-local H = { buffs = {} }
+local bit, imgui = require('bit'), require('imgui')
+local FX = require('mist.effects')
+local H = { buffs = {}, spots = {} }
 
 -- the other members' effects: the server sends them in packet 0x076
 function H.packet(e)
@@ -25,7 +26,53 @@ function H.packet(e)
     H.buffs = out
 end
 
-function H.icon(dl, id, x, y, z, a)
+-- pointed at: what it is, what it does and how long it lasts
+local function lasts(s)
+    if s >= 3600 then return ('%d h %d min left'):format(math.floor(s / 3600), math.floor(s % 3600 / 60)) end
+    return s >= 60 and ('%d min %d s left'):format(math.floor(s / 60), math.floor(s % 60)) or ('%d s left'):format(math.floor(s))
+end
+function H.tell(dl, id, left, x, y, z, k, sw, sh, short)         -- x, y, z = the icon; k = pixels per unit
+    local name, s, rows = FX.name(id), 25 * k, {}
+    local says, small, room, line = not short and FX.says(id), 21 * k, 400 * k, nil
+    for word in (says or ''):gmatch('%S+') do
+        local more = line and line .. ' ' .. word or word
+        if line and L.width(more, small) > room then rows[#rows + 1] = line; line = word else line = more end
+    end
+    rows[#rows + 1] = line
+    local time = not short and left and lasts(left) or nil
+    local w = L.width(name, s)
+    for _, r in ipairs(rows) do w = math.max(w, L.width(r, small)) end
+    if time then w = math.max(w, L.width(time, small)) end
+    w = w + 28 * k
+    local h = (34 + (#rows + (time and 1 or 0)) * 25 + ((#rows > 0 or time) and 8 or 0)) * k
+    local tx, ty = math.max(4 * k, math.min(x + z / 2 - w / 2, sw - w - 4 * k)), y + z + 24 * k
+    if ty + h > sh - 4 then ty = y - h - 8 * k end
+    dl:AddRectFilled({ tx, ty }, { tx + w, ty + h }, L.rgba(0.02, 0.10, 0.20, 0.96), 6 * k)
+    dl:AddRect({ tx, ty }, { tx + w, ty + h }, L.rgba(1, 0.86, 0.45, 0.8), 6 * k)
+    L.text(dl, name, tx + w / 2, ty + 4 * k, s, L.WHITE, 0.5)
+    for i, r in ipairs(rows) do L.text(dl, r, tx + w / 2, ty + (11 + i * 25) * k, small, L.SOFT, 0.5) end
+    if time then L.text(dl, time, tx + w / 2, ty + (36 + #rows * 25) * k, small, L.GOLD, 0.5) end
+end
+local function gold(dl, x, y, z, k)
+    local g = 0.82 + 0.18 * math.sin(os.clock() * 5)
+    for i = 1, 4 do dl:AddRect({ x - i * k, y - i * k }, { x + z + i * k, y + z + i * k }, L.rgba(1, 0.86, 0.45, i == 4 and g * 0.4 or g), 5 * k) end
+end
+function H.point(dl, k, sw, sh)                                  -- (after everything else is drawn; the mouse is only looked at, clicks stay the game's)
+    local mx, my = imgui.GetMousePos()
+    if not mx or not my then return end
+    for i = #H.spots, 1, -1 do                                   -- (the last one drawn lies on top)
+        local s = H.spots[i]
+        if mx >= s[1] and mx < s[1] + s[3] and my >= s[2] and my < s[2] + s[3] then
+            local ok, over = pcall(imgui.IsWindowHovered, 4)     -- (a window lies over it)
+            if ok and over then return end
+            gold(dl, s[1], s[2], s[3], k * 0.6)
+            return H.tell(dl, s[4], s[5], s[1], s[2], s[3], k, sw, sh)
+        end
+    end
+end
+
+function H.icon(dl, id, x, y, z, a, left)
+    H.spots[#H.spots + 1] = { x, y, z, id, left }
     local s = S[id]
     L.image(dl, 'status/' .. (s and s[1] or 'generic'), x, y, z, z, a)
     local m = s and s[2]
@@ -172,23 +219,14 @@ function H.status(dl, bx, by, k, st, opt)
         if opt.right then x = bx + 660 * k - z - c * (z + gap) end
         local left = st.left[i]
         local a = (left and left < 10) and (0.6 + 0.4 * math.sin(os.clock() * 6)) or 1
-        if i == on then mark = { x, y, id } end
-        H.icon(dl, id, x, y, z, on and i ~= on and a * 0.6 or i == on and 1 or a)
+        if i == on then mark = { x, y, id, left } end
+        H.icon(dl, id, x, y, z, on and i ~= on and a * 0.6 or i == on and 1 or a, left)
         if left and opt.timers then L.text(dl, clock(left), x + z / 2, y + z, 21 * k, left < 10 and L.RED or L.WHITE, 0.5) end
     end
     if mark then                                                     -- a gold frame and its name
-        local x, y, now = mark[1], mark[2], os.clock()
-        local g = 0.82 + 0.18 * math.sin(now * 5)
-        for i = 1, 4 do dl:AddRect({ x - i * k, y - i * k }, { x + z + i * k, y + z + i * k }, L.rgba(1, 0.86, 0.45, i == 4 and g * 0.4 or g), 5 * k) end
-        local e = vana.gamedata.status_effects and vana.gamedata.status_effects[mark[3]]
-        local name = e and e.name or 'Status ' .. mark[3]
-        name = name:sub(1, 1):upper() .. name:sub(2)
-        local s = 25 * k
-        local nw = L.width(name, s) + 28 * k
-        local nx, ny = math.max(4 * k, math.min(x + z / 2 - nw / 2, (vana.ui.screen()) - nw - 4 * k)), y + z + 24 * k
-        dl:AddRectFilled({ nx, ny }, { nx + nw, ny + 34 * k }, L.rgba(0.02, 0.10, 0.20, 0.94), 6 * k)
-        dl:AddRect({ nx, ny }, { nx + nw, ny + 34 * k }, L.rgba(1, 0.86, 0.45, 0.8), 6 * k)
-        L.text(dl, name, nx + nw / 2, ny + 4 * k, s, L.WHITE, 0.5)
+        gold(dl, mark[1], mark[2], z, k)
+        local sw, sh = vana.ui.screen()
+        H.tell(dl, mark[3], mark[4], mark[1], mark[2], z, k, sw, sh, not opt.tips)
     end
 end
 return H

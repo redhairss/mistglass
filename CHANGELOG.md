@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.0 (28 December 2026)
+
+- Fixed: the hotbar was empty after an update or a restart. Your boxes were still saved but weren't found again. They come back with this version, and each job keeps its own bar
+- New: saved hotbar setups. Save the bar you have under a name and use it on any job, copy another job's bar, or undo. In `/mist` > Hotbar, or `/mist hotbar save Raid` and `/mist hotbar load Raid`
+- New: point at a status icon to see its name, what it does and how long it lasts. It works on your own icons and in the party list
+- Fixed: chests and NPCs showed the same line two or three times when another add-on puts the time in front, like `[3:14:21am]`
+- Fixed: no dialogue in cutscenes when add-ons are hidden during them. The game's own chat and questions now come back until the cutscene ends
+
 ## 0.22.0 (28 December 2026)
 
 - New in the radio: make your own albums. A folder of MP3s inside `VanaCore\settings\addons\mistglass\music` becomes an album with that folder's name, with its own switch in `/mist` > Radio. Name songs `Artist - Title.mp3` and the player shows both

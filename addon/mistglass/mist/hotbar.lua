@@ -1,6 +1,8 @@
 -- A hotbar for keyboard and mouse: boxes with spells, abilities, items, macros and commands on them. Click one or press its
 -- key; right click to choose what it does; drag one onto another to swap them. Each job has its own.
 -- What's on it is kept in the settings under hotbars: sets[job][box] = { cmd, name, on, ... } or { lines = {}, name }, and keys[box].
+-- saved = whole bars under a name.
+-- A box is 'b1', 'b2', ...: VanaCore reads a key that is only a number ("1") back as a number, and the box would be lost.
 local imgui, bit, ffi = require('imgui'), require('bit'), require('ffi')
 local L, S, K, D, X = require('mist.lib'), require('mist.list'), require('mist.keys'), require('mist.cooldowns'), require('mist.macros')
 local B = { bound = {}, full = {}, taken = {} }
@@ -22,9 +24,67 @@ local function slots(make)
     return all[id] or {}
 end
 B.slots = slots
-local function put(i, s) slots(true)[tostring(i)] = s; if B.save then B.save() end end
-local function get(i) return slots()[tostring(i)] end
+local function put(i, s) slots(true)['b' .. i] = s; if B.save then B.save() end end
+local function get(i) return slots()['b' .. i] end
 B.get, B.put = get, put
+-- saved setups: a whole bar under a name, to put on any job. hotbars.saved = { { name, job, boxes }, ... }
+local function copy(t) local o = {}; for k, v in pairs(t) do o[k] = type(v) == 'table' and copy(v) or v end return o end
+local function count(t) local n = 0; for _ in pairs(t) do n = n + 1 end return n end
+local function short(j) local r = vana.gamedata.jobs and vana.gamedata.jobs[j]; return r and r.short or nil end
+local function whose() return B.data.hotbar.per_job and 'job' .. job(B.st) or 'all' end
+function B.whose() return B.data and B.data.hotbar.per_job and short(job(B.st)) or nil end      -- (nil: one bar for every job)
+local function find(name)
+    name = name:lower()
+    for i, s in ipairs(B.data.hotbars.saved) do if s.name:lower() == name then return s, i end end
+end
+function B.setups() local t = {}; for i, s in ipairs(B.data and B.data.hotbars.saved or {}) do t[i] = { name = s.name, job = s.job, n = count(s.boxes or {}) } end return t end
+function B.store(name)                                             -- this bar, under a name (none: the job's, with a number); the same name again replaces it
+    if not B.data or not next(slots()) then return nil, 'there is nothing on the hotbar to save.' end
+    name = (name or ''):gsub('[^\32-\126]', ''):gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', ''):sub(1, 24):gsub(' $', '')
+    if name == '' then
+        local base, n = B.whose() or 'Setup', 1
+        while find(base .. ' ' .. n) do n = n + 1 end
+        name = base .. ' ' .. n
+    end
+    local s = find(name)
+    if not s then
+        if #B.data.hotbars.saved >= 40 then return nil, 'there are 40 setups already. Delete one first.' end
+        s = { name = name }; table.insert(B.data.hotbars.saved, s)
+    end
+    s.job, s.boxes = B.whose(), copy(slots())
+    if B.save then B.save() end
+    return s.name
+end
+local function swap(boxes)
+    if B.data.hotbar.lock then return nil, 'the hotbar is locked. Turn that off in /mist first.' end
+    local id = whose()
+    B.pick, B.was = nil, { id = id, boxes = B.data.hotbars.sets[id] or {} }
+    B.data.hotbars.sets[id] = copy(boxes)
+    if B.save then B.save() end
+    return true
+end
+function B.wear(name)
+    local s = B.data and find(name)
+    if not s then return nil, "there's no setup called " .. name .. '.' end
+    local ok, why = swap(s.boxes or {})
+    return ok and s.name or nil, why
+end
+function B.from(id) local t = B.data and B.data.hotbars.sets[id]; if not t then return nil, 'that job has no hotbar yet.' end return swap(t) end
+function B.others()                                                -- the other jobs with something on their bar
+    local t = {}
+    if B.data and B.data.hotbar.per_job then for j = 1, 22 do local id = 'job' .. j; local s = B.data.hotbars.sets[id]; if id ~= whose() and s and next(s) then t[#t + 1] = { id = id, name = short(j) or 'Job ' .. j } end end end
+    return t
+end
+function B.can_undo() return B.data ~= nil and B.was ~= nil and B.was.id == whose() end
+function B.undo() if B.can_undo() then return swap(B.was.boxes) end end      -- (again: forward)
+function B.drop(name)
+    local s, i = nil, nil
+    if B.data then s, i = find(name) end
+    if not s then return nil, "there's no setup called " .. name .. '.' end
+    table.remove(B.data.hotbars.saved, i)
+    if B.save then B.save() end
+    return s.name
+end
 local names                                                        -- name -> the spell, ability or weapon skill
 local function known(cmd, name)
     if not names then
@@ -109,7 +169,7 @@ end
 -- its keys ------------------------------------------------------------------------------------------------------------------------
 -- VanaCore's own key binds, only for boxes with something on them, only while the chat is closed and nothing of ours is typed in
 function B.key(i)
-    local own = B.data and B.data.hotbars.keys[tostring(i)]
+    local own = B.data and B.data.hotbars.keys['b' .. i]
     if own ~= nil then return own end
     local bar, n = math.floor((i - 1) / B.EACH), (i - 1) % B.EACH + 1
     return bar == 0 and ROW[n] or bar == 1 and '+' .. ROW[n] or ''
@@ -208,7 +268,7 @@ local function choose()
     elseif r[2] == 'macro' then local m = macros(); if #m == 0 then tell('This macro page is empty.') else push('Copy a macro', m) end
     elseif r[2] == 'fill' then
         local m, n = macros(), 0
-        for _, e in ipairs(m) do local i = e.i < 10 and e.i + 1 or B.EACH + e.i - 9; if i <= B.data.hotbar.bars * B.EACH then slots(true)[tostring(i)] = { name = e.name, lines = e.lines }; n = n + 1 end end
+        for _, e in ipairs(m) do local i = e.i < 10 and e.i + 1 or B.EACH + e.i - 9; if i <= B.data.hotbar.bars * B.EACH then slots(true)['b' .. i] = { name = e.name, lines = e.lines }; n = n + 1 end end
         if n == 0 then tell('This macro page is empty.') else B.save(); shut() end
     elseif r[2] == 'magic' or r[2] == 'abilities' or r[2] == 'items' then
         local ok, cats = pcall(S.build, r[2], B.st)
@@ -245,8 +305,8 @@ local function captured()                                           -- "press a 
     if c.done and c.key then
         local spec = (c.ctrl and '^' or '') .. (c.alt and '!' or '') .. (c.shift and '+' or '') .. (c.win and '@' or '') .. tostring(c.key):lower()
         local all = B.data.hotbars.keys
-        for i = 1, 3 * B.EACH do if i ~= p.i and B.key(i) == spec then all[tostring(i)] = '' end end        -- (one key, one box)
-        all[tostring(p.i)] = spec
+        for i = 1, 3 * B.EACH do if i ~= p.i and B.key(i) == spec then all['b' .. i] = '' end end        -- (one key, one box)
+        all['b' .. p.i] = spec
         B.sig = nil; B.save()
     end
     p.pages = {}; B.edit(p.i)

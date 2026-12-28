@@ -1,7 +1,11 @@
 {
-"version": "0.22.0",
+"version": "0.23.0",
 "notes": [
-"New in the radio: make your own albums. A folder of MP3s inside `VanaCore\\settings\\addons\\mistglass\\music` becomes an album with that folder's name, with its own switch in `/mist` > Radio. Name songs `Artist - Title.mp3` and the player shows both"
+"Fixed: the hotbar was empty after an update or a restart. Your boxes were still saved but weren't found again. They come back with this version, and each job keeps its own bar",
+"New: saved hotbar setups. Save the bar you have under a name and use it on any job, copy another job's bar, or undo. In `/mist` > Hotbar, or `/mist hotbar save Raid` and `/mist hotbar load Raid`",
+"New: point at a status icon to see its name, what it does and how long it lasts. It works on your own icons and in the party list",
+"Fixed: chests and NPCs showed the same line two or three times when another add-on puts the time in front, like `[3:14:21am]`",
+"Fixed: no dialogue in cutscenes when add-ons are hidden during them. The game's own chat and questions now come back until the cutscene ends"
 ],
 "files": {
 "CREDITS.md": [
@@ -13,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-9642,
-"ac731f17d79284613a019b6e8f20026d92f9f7a6a81dd45c39b2a674a9d236fb"
+10332,
+"216b887824e8f20522f396111a8974717dbdcf26201909f7dfd13703488b27cf"
 ],
 "art/glass/cast.png": [
 67774,
@@ -2997,12 +3001,12 @@
 "dd4098c9da7621342d5ba14ffcdbd85a2f30d556cd9bc8076d65e22b7c151ecd"
 ],
 "mist/chat.lua": [
-16650,
-"eb31d70c026be31ea95a1d198ee68a7394a36feffa57f0e67b09ad4a79c81f2b"
+17064,
+"8abeaafdd3ae282930b1f156af24f58cb209467a70f2f185d2d3e5d0f1414317"
 ],
 "mist/config.lua": [
-42709,
-"dfd838e1b0436542fd1ff5f5c87382493650594b6bb1bbb09d06502546ec3cfd"
+44706,
+"52b587de8189cc935806de05244210db3ee561701d555eb77c211e4cb1ff23fa"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3011,6 +3015,10 @@
 "mist/dyna.lua": [
 5953,
 "6014971de1099dd8e7c798b2fba2b087991e25eee64037b12547f5aabc091029"
+],
+"mist/effects.lua": [
+8209,
+"b249960432786af8fa7990727d6e91dba5e11970e94aca804d2698089c2e420f"
 ],
 "mist/equip.lua": [
 23894,
@@ -3033,20 +3041,20 @@
 "5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
 ],
 "mist/hotbar.lua": [
-28713,
-"15cb6f04d6780c7be596e84538e490038cab64c7bfbdc56f4b1459ea9b3a2372"
+32201,
+"edac7e823039961b8c4f9efcbd8c54c8462ef8519a16df8eaa43329de5e5f03a"
 ],
 "mist/hud.lua": [
-11212,
-"e7e9ad36ff843cc6e2644d27395772f2c7a410d89ab059b1f50d496833ec72ed"
+13321,
+"c22c997228112d296401667f42f563fcdeb9c1dad0364e1a3b9463490f318c39"
 ],
 "mist/keys.lua": [
 4129,
 "ac86e1e14eb1be7fc623e71834b1ed5714433d752b4da24515e04dfffa610e93"
 ],
 "mist/layout.lua": [
-20503,
-"ddcd6b899123f7bc28390abab1324f479a76ad57d2a48666b81a2c4be82e9279"
+21436,
+"0f8e3fa54450673a7259f5d8a8db089f91d28b60e6226992f5a7cebb987f7a11"
 ],
 "mist/lib.lua": [
 20698,
@@ -3069,8 +3077,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-25211,
-"5aa103248fe0ed9cb40604551c280a414cba85a0b936a7dd08b77f685c067a3d"
+27524,
+"9d3ca491b4cf8cf4b5fefb5fc47473f84b69ff9b68f89d828a9a8717dc9b9c9d"
 ],
 "mist/menu.lua": [
 23978,
@@ -3119,6 +3127,10 @@
 "mist/rush.lua": [
 8014,
 "1cdb91643231439a880be39fa5a12eac53b77c97a7cdcb15804bd9ed6588f32e"
+],
+"mist/scene.lua": [
+1211,
+"c92d50e9955c676165cbc32f146a09a22e58550c29432c80ec26ea06628b933d"
 ],
 "mist/skins.lua": [
 7595,
@@ -3174,7 +3186,7 @@
 ],
 "mistglass.lua": [
 537,
-"4e1421e8f62f7d85f16f1b3967c204006a44ec58bb08598350525367c0502f37"
+"b920db09cb29ff0ee1b8e59c2ec8802e158527538a8c831325da7eeded574699"
 ]
 }
 }

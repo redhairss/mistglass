@@ -14,6 +14,7 @@ local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist
 local AC, FO, ME, HA = require('mist.action'), require('mist.foe'), require('mist.meter'), require('mist.hate')
 local DY, BR, LO = require('mist.dyna'), require('mist.rush'), require('mist.loot')
 local HB, BG = require('mist.hotbar'), require('mist.bag')
+local SC = require('mist.scene')
 DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
 HA.on_known = function () if not store.data.enmity.seen then store.data.enmity.seen = true; store:save() end end
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
@@ -69,6 +70,7 @@ local function read()
     AC.look(st)
     local self = first.target_index ~= 0 and g.entity(first.target_index)
     st.race = self and self.race or st.race
+    st.event = SC.event(self)
     if p and (p.main_job_level or 0) > 0 then B.track(p) end
     st.mine, st.left, st.slot, st.hp_max = {}, {}, {}, p and p.hp_max
     if p then
@@ -123,6 +125,14 @@ local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes 
     end
 end
 local function save() store:save() end
+local lent = false                                -- the game has its own chat and questions for now (see scene.lua)
+local function lend(on)
+    lent = on
+    vana.log('mistglass: add-ons are hidden in a cutscene: the game\'s own chat is ' .. (on and 'back' or 'ours again'))
+    if not on then claim(); return end
+    T.look(false); X.close('a cutscene'); W.release(); P.release()
+    for _, n in ipairs({ 'chat', 'help' }) do for _, w in ipairs(PIECES[n]) do pcall(function () vana.gameui.show(w) end) end end
+end
 RD.changed = save
 HB.save = save
 W.learned = function (name, title) store.data.learned = store.data.learned or {}; store.data.learned[name] = title; save() end
@@ -174,6 +184,8 @@ vana.on('present', function ()
     pcall(PR.tick, st, store.data.prestige.seen)
     GL.known = GL.known or store.data.autogear.seen
     if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); PR.close(); SQ.quiet(); return end
+    if SC.unseen(st.event) ~= lent then lend(not lent) end
+    if lent then return end
     pcall(SQ.tick, st)
     pcall(HA.tick, st, store.data.enmity.seen, store.data.hate.on or store.data.foe.on)
     pcall(DY.tick, st, store.data.dynamis.seen, store.data.dyna.on)
@@ -225,6 +237,7 @@ vana.on('present', function ()
         R.draw(dl, sw, sh)
         return
     end
+    H.spots = {}
     -- the game's big maps fill the screen: our pieces make room, and glass goes round the edge
     room()
     local chart
@@ -314,6 +327,10 @@ vana.on('present', function ()
         okp, whyp = pcall(SQ.draw, dl, st, sw, sh, store.data.scale)
         if not okp then L.a = 1; SQ.close(); say('the squad page stopped: ' .. tostring(whyp)); vana.log('mistglass squad: ' .. tostring(whyp)) end
     end
+    if store.data.status.tips and not failed.tips and not Y.edit and not C.open[1] then
+        local ok, bad = pcall(H.point, dl, sh / 1080 * store.data.scale, sw, sh)
+        if not ok then L.a = 1; failed.tips = true; vana.log('mistglass status help: ' .. tostring(bad)) end
+    end
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
     R.draw(dl, sw, sh)
     C.me, C.race = st.name, st.race
@@ -344,6 +361,16 @@ vana.on('command', function (e)
         elseif what == 'back' then if Y.back(store.data) then reclaim(); save(); say('your own layout is back.') else say('this is your own layout already.') end
         else say('/mist layout ffxiv puts every piece where FFXIV has it, /mist layout back brings yours back.') end
     elseif a == 'squad' then if SQ.open then SQ.close() else PR.close(); SQ.show() end
+    elseif a == 'hotbar' and e.command:match('^%S+%s+%S+%s+%S') then
+        local what, name = e.command:match('^%S+%s+%S+%s+(%S+)%s*(.-)%s*$')
+        what, HB.data = what:lower(), store.data
+        local done, why
+        if what == 'save' then done, why = HB.store(name); say(done and 'this hotbar is saved as "' .. done .. '".' or why)
+        elseif what == 'load' and name ~= '' then done, why = HB.wear(name); say(done and '"' .. done .. '" is on the hotbar' .. (HB.whose() and ' for ' .. HB.whose() or '') .. '. /mist hotbar undo brings the last one back.' or why)
+        elseif what == 'delete' and name ~= '' then done, why = HB.drop(name); say(done and 'the setup "' .. done .. '" is deleted.' or why)
+        elseif what == 'undo' then done, why = HB.undo(); say(done and 'the hotbar is back as it was.' or why or 'there is nothing to bring back.')
+        elseif what == 'list' then local t = {}; for i, s in ipairs(HB.setups()) do t[i] = s.name .. (s.job and ' (' .. s.job .. ')' or '') end; say(#t > 0 and 'hotbar setups: ' .. table.concat(t, ', ') .. '.' or 'no hotbar setups saved yet. /mist hotbar save and a name saves this one.')
+        else say('/mist hotbar save NAME | load NAME | delete NAME | undo | list. Only /mist hotbar turns it on or off.') end
     elseif a == 'press' then local n = tonumber(e.command:match('(%d+)%s*$')); if n and store.data.hotbar.on and not failed.hotbar then HB.press(n) end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif a == 'radio' and e.command:lower():match('^/mist%s+radio%s+%S') then
@@ -359,6 +386,6 @@ vana.on('command', function (e)
         elseif not what or T.split(o, what) then o.on = true; reclaim(); save(); say('second chat window: ' .. T.name2(o) .. '. /mist edit moves it, /mist split off puts it away.')
         else say('/mist split battle | linkshell | party | tells | off. More choices in /mist, under Second chat.') end
     elseif Y.pieces[a] then store.data[a].on = not store.data[a].on; reclaim(); save()
-    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | dynamis | portrait | radio | loot | hotbar | bag | gil | help (on or off), /mist split battle | linkshell | party | tells | off (a second chat window), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
+    else say('/mist (settings), /mist edit (move pieces), /mist party | target | status | map | chat | menu | cast | xp | cooldowns | skillchains | monster | dps | enmity | dynamis | portrait | radio | loot | hotbar | bag | gil | help (on or off), /mist split battle | linkshell | party | tells | off (a second chat window), /mist hotbar save | load | delete | undo | list (hotbar setups), /mist ah (auction house), /mist radio play | pause | next | back, /mist dps reset, /mist prestige, /mist squad, /mist update, /mist reset') end
     return true
 end)

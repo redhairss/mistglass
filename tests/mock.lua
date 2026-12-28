@@ -336,6 +336,17 @@ if arg[2] == 'hotbar' then           -- hotbar [own|pick|tip]: a mage's hotbar a
     if arg[3] == 'pick' then HB.edit(12); HB.act('down') elseif arg[3] == 'tip' then UI.over, UI.mouse = 'Mistglass hotbar', { HB.at.x + 70 * HB.at.k, HB.at.y + 20 * HB.at.k } end
     for i = 1, 5 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'effect' then           -- effect <id> [party]: the mouse on a status icon
+    vana.gamedata.status_effects = raw_dofile(GD .. 'status_effects.lua'); skipped = 1; frame(); local at, H = nil, require('mist.hud')
+    for _, s in ipairs(H.spots) do if s[4] == tonumber(arg[3]) and (s[5] ~= nil) == (arg[4] == nil) then at = at or s end end
+    UI.mouse = { at[1] + 5, at[2] + 5 }; skipped = 2; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'setups' then           -- the settings' Hotbar page with saved setups
+    local HB = require('mist.hotbar'); vana.gamedata.jobs[8].short = 'DRK'; HB.data, HB.save = store.data, function() end; JOB = 8; skipped = 1; frame()
+    HB.put(1, { cmd = '/ja', name = 'Souleater' }); HB.put(2, { cmd = '/ja', name = 'Berserk' }); JOB = nil; skipped = 2; frame()
+    for i, n in ipairs({ 'Cure', 'Dia', 'Stone', 'Blind', 'Bio' }) do HB.put(i, { cmd = '/ma', name = n, on = 'auto' }) end; HB.store('Solo'); HB.store('Raid night'); HB.wear('Solo'); require('mist.config').sure = 'setup.Solo'
+    OPENPAGE('hotbar', 'hotbar'); require('mist.config').sure = 'setup.Solo'; for i = 1, 20 do skipped = skipped + 0.1; frame() end; if arg[3] then require('mist.panel').scroll = tonumber(arg[3]) end; frame(); out('CUT'); frame(); return
+end
 if arg[2] == 'loot' then             -- loot [own]: what you just got, and the second chat window
     if arg[3] then place_small() end; L.item = function(d2, id, x, y, z) L.image(d2, 'menu/equipment', x, y, z, z, 1); return true end
     hear(9, 'Wren : Anyone up for the Gusgen Mines run tonight?'); hear(14, '<Halden> Selling two stacks of fire crystals in Bastok, cheap.'); hear(28, 'Aldric hits the Goblin Smithy for 91 points of damage.')
@@ -984,6 +995,10 @@ do local T = require('mist.chat'); local said = "Brutus : How am I supposed to w
     assert(n(151, '[17:52:10] ' .. said) == 1, 'talked to again'); assert(n(190, '[17:52:10] ' .. said) == 0)
     assert(n(190, 'Brutus : Something else.') == 1, 'a line not heard yet stays'); assert(n(9, said) == 1 and n(9, said) == 1, 'said by people: always')
     assert(n(150, 'One line.\7Another line.') == 2 and n(190, 'One line.\7Another line.') == 0, 'a line of two'); assert(n(190, 'Another line.\7A third.') == 1, 'only the part heard')
+    -- any add-on's way to write the time
+    for i, t in ipairs({ '[3:14:21am]', '[03:14:21 PM]', '[03:14]', '(3:14 pm)', '<03:14:21>', '03:14:21', '3:14am -', '[2026-12-28 03:14:21]', '\30\81[3:14:21am]\30\01' }) do local w = 'The chest is locked, number ' .. i .. '.'
+        assert(n(150, w) == 1 and n(190, t .. ' ' .. w) == 0 and n(121, t .. ' ' .. w) >= 0 and n(190, t .. ' ' .. w) == 0, 'stamped ' .. t); assert(n(190, t .. ' ' .. w .. ' More.') == 1, 'another line ' .. t) end
+    assert(n(150, '[3:15:02am] It appears.') == 1 and n(190, '[3:15:02am] It appears.') == 0, 'both stamped')
     for i = 1, 60 do hear(150, 'Guide : Page ' .. i) end; assert(n(190, 'Guide : Page 60') == 0 and n(190, said) == 1, 'only the last ones are kept')
     skipped = skipped + 400; assert(n(190, 'Guide : Page 60') == 1, 'long ago')
 end
@@ -2037,5 +2052,72 @@ do -- VanaCore's Addon Scale, or our windows moved in its layout: the clicks sta
         frame(); dl.AddImage = ai
         if id ~= 'xiv' then assert(tray and other and slot and tray < other and tray < slot, id .. ': the frame is drawn first ' .. table.concat(seen, ' ', 1, 6)) else assert(not tray and slot) end end
     cmd('/mist reset'); frame()
+end
+-- the hotbar after its settings were read again: VanaCore's JSON gives a key that is only a number back as a number
+do local HB, d = require('mist.hotbar'), store.data
+    local function again(t) local o = {}; for k, v in pairs(t) do o[tonumber(k) or k] = type(v) == 'table' and again(v) or v end return o end
+    local function wait() for _ = 1, 4 do skipped = skipped + 0.1; frame() end end
+    d.hotbar.on, d.hotbar.per_job, d.hotbars, JOB = true, true, { sets = {}, keys = {} }, nil; wait()
+    HB.put(1, { cmd = '/ma', name = 'Cure', on = 'auto' }); HB.put(12, { cmd = '/ma', name = 'Stone', on = 'auto' }); HB.put(13, { name = 'Mine', lines = { '/wave' } }); d.hotbars.keys.b12 = '^g'
+    JOB = 8; wait(); assert(not HB.get(1), 'another job, another bar'); HB.put(1, { cmd = '/ja', name = 'Souleater', on = '<me>' })
+    d.hotbars = again(d.hotbars); wait(); assert(HB.get(1).name == 'Souleater' and not HB.get(12), 'the Dark Knight\'s, after a restart'); JOB = nil; wait()
+    assert(HB.get(1).name == 'Cure' and HB.get(12).name == 'Stone' and HB.get(13).lines[1] == '/wave' and HB.key(12) == '^g', 'the Red Mage\'s, after a restart')
+    -- what 0.20 to 0.22 left in the file comes back, a list or not; a box filled later counts more
+    d.hotbars = again({ sets = { job5 = { ['1'] = { cmd = '/ma', name = 'Dia' }, ['2'] = { cmd = '/ma', name = 'Bio' } }, all = { ['7'] = { cmd = '/ma', name = 'Aero' } } }, keys = { ['2'] = '+x' } })
+    d.hotbars.sets.job5['2'] = { cmd = '/ma', name = 'Water' }; wait(); assert(HB.get(1).name == 'Dia' and HB.get(2).name == 'Water' and HB.key(2) == '+x' and next(d.hotbars.keys) == 'b2', 'the old file')
+    d.hotbar.per_job = false; wait(); assert(HB.get(7).name == 'Aero'); d.hotbar.per_job = true; d.hotbars = { sets = {}, keys = {} }; wait()
+end
+-- saved setups: a bar under a name, on any job
+do local HB, CF, d = require('mist.hotbar'), require('mist.config'), store.data
+    local function wait() for _ = 1, 4 do skipped = skipped + 0.1; frame() end end
+    local function cmd(c) for _, f in ipairs(h.command) do f({ command = c }) end end
+    d.hotbar.per_job, d.hotbar.lock, d.hotbars, JOB, HB.was = true, false, { sets = {}, keys = {} }, nil, nil; wait(); assert(type(d.hotbars.saved) == 'table', 'an older file gets the list')
+    local on = d.hotbar.on; cmd('/mist hotbar save Raid'); assert(#HB.setups() == 0 and d.hotbar.on == on, 'an empty bar is not saved, and the bar stays on')
+    HB.put(1, { cmd = '/ma', name = 'Cure', on = 'auto', who = { ally = true } }); HB.put(14, { name = 'Mine', lines = { '/wave' } }); local n = saves; cmd('/mist hotbar save  Raid night '); assert(saves > n, 'written at once')
+    local s = HB.setups(); assert(#s == 1 and s[1].name == 'Raid night' and s[1].job == 'RDM' and s[1].n == 2)
+    HB.put(1, { cmd = '/ma', name = 'Dia' }); assert(d.hotbars.saved[1].boxes.b1.name == 'Cure', 'a copy'); assert(HB.store() == 'RDM 1' and HB.store() == 'RDM 2'); cmd('/mist hotbar delete rdm 2'); assert(#HB.setups() == 2)
+    JOB = 8; wait(); assert(not HB.get(1)); HB.put(2, { cmd = '/ja', name = 'Souleater' }); cmd('/mist hotbar load raid NIGHT'); assert(HB.get(1).name == 'Cure' and HB.get(14).lines[1] == '/wave' and not HB.get(2), 'on another job')
+    HB.put(1, nil); assert(d.hotbars.saved[1].boxes.b1, 'the setup stays as it was'); cmd('/mist hotbar undo'); assert(HB.get(2).name == 'Souleater' and not HB.get(14), 'back'); JOB = nil; wait(); assert(HB.get(1).name == 'Dia' and not HB.can_undo(), 'the first job kept its own'); assert(not HB.undo())
+    cmd('/mist hotbar load nothing'); cmd('/mist hotbar load'); cmd('/mist hotbar what'); cmd('/mist hotbar list'); assert(HB.get(1).name == 'Dia' and d.hotbar.on == on)
+    d.hotbar.lock = true; cmd('/mist hotbar load Raid night'); assert(HB.get(1).name == 'Dia', 'locked'); d.hotbar.lock = false
+    local o = {}; for k, v in pairs(d.hotbars.saved[1].boxes) do o[k] = v end; assert(o.b1 and o.b14 and not o['1'], 'names that survive the file')
+    -- the same with the mouse, in the settings
+    local function hit(id) PRESS(id, frame) end
+    OPENPAGE('hotbar', 'hotbar'); frame(); hit('setup.Raid night.use'); assert(HB.get(1).name == 'Cure'); hit('setup.undo'); assert(HB.get(1).name == 'Dia'); hit('setup.save'); assert(#HB.setups() == 3)
+    hit('setup.Raid night.over'); assert(d.hotbars.saved[1].boxes.b1.name == 'Dia' and #HB.setups() == 3); hit('setup.from.job8'); assert(HB.get(2).name == 'Souleater' and not HB.get(1)); hit('setup.undo')
+    hit('setup.Raid night.drop'); assert(#HB.setups() == 3, 'asked first'); hit('setup.Raid night.no'); hit('setup.Raid night.drop'); hit('setup.Raid night.yes'); assert(#HB.setups() == 2 and HB.setups()[1].name == 'RDM 1')
+    d.hotbar.per_job = false; wait(); assert(HB.whose() == nil and #HB.others() == 0); HB.put(3, { cmd = '/ma', name = 'Blink' }); assert(HB.store() == 'Setup 1'); d.hotbar.per_job = true
+    CF.open[1] = false; d.hotbars = { sets = {}, keys = {}, saved = {} }; HB.was = nil; cmd('/mist hotbar'); assert(d.hotbar.on == not on, 'alone it is still the switch'); cmd('/mist hotbar'); wait()
+end
+-- what a status effect does: under the mouse, in your icons and in the party list
+do local H, FX = require('mist.hud'), require('mist.effects'); local d, raw = store.data, vana.gamedata.status_effects
+    local ok, real = pcall(raw_dofile, GD .. 'status_effects.lua'); if ok then vana.gamedata.status_effects = real end
+    WIN = {}; UI.over, UI.click, UI.mouse = nil, nil, { 1, 1 }
+    local function texts() local t, o = {}, out; out = function(k, a, b, c, e, f, s) if k == 'TXT' then t[tostring(s)] = true end end; frame(); out = o; return t end
+    for _, skin in ipairs({ 'glass', 'xiv' }) do d.skin = skin; skipped = skipped + 1; UI.mouse = { 1, 1 }; frame(); assert(not texts()['Raises your defense.'])
+        assert(#H.spots > 11, 'yours and the party\'s'); local n = 0
+        for _, s in ipairs({ unpack(H.spots) }) do if s[4] == 40 then n = n + 1; UI.mouse = { s[1] + s[3] / 2, s[2] + s[3] / 2 }; local t = texts(); assert(t.Protect and t['Raises your defense.'], 'what Protect does, ' .. skin); if s[5] then local left; for w in pairs(t) do left = left or w:match('^%d+ min %d+ s left$') end; assert(left, 'how long it lasts') end end end
+        assert(n >= 2, 'in both places: ' .. n); d.status.tips = false; assert(not texts()['Raises your defense.'], 'turned off'); d.status.tips = true
+        local over = imgui.IsWindowHovered; imgui.IsWindowHovered = function() return true end; assert(not texts()['Raises your defense.'], 'not through a window'); imgui.IsWindowHovered = over end
+    d.skin = 'glass'; UI.mouse = nil
+    WIN = { buff = { name = 'buff', focused = true, cursor = 1 } }; assert(texts()['Raises your defense.'], 'with the game\'s cursor'); d.status.tips = false; local t = texts(); assert(t.Protect and not t['Raises your defense.']); d.status.tips = true; WIN = {}; frame()
+    if ok then local none = {}; for id, e in pairs(real) do local s = FX.says(id); if s then assert(#s > 5 and #s < 420 and not s:find('nil'), id .. s) elseif id < 512 then none[#none + 1] = id .. ' ' .. e.name end end
+        io.stderr:write('effects without a text: ', #none, ': ', table.concat(none, ', '), '\n'); assert(FX.says(80) == 'Your STR is higher.' and FX.says(175) == 'Your magic attack is lower.' and FX.says(293) == 'Protects you from petrification.' and FX.says(56):find('attack')) end
+    assert(FX.says(9999) == nil and FX.name(9999) == 'Status 9999'); vana.gamedata.status_effects = raw
+end
+-- a cutscene with add-ons hidden: the game's own chat and questions are back until it ends
+do local ent, cfg, vis = vana.game.entity, {}, true; local st = 0; local d = store.data
+    vana.game.entity = function(i) local e = ent(i); if e then e = setmetatable({ status = st }, { __index = e }) end return e end
+    vana.config = { get = function(_, k) return cfg[k] end }; vana.ashita.gui_visible = function() return vis end
+    local function wait() for _ = 1, 4 do skipped = skipped + 0.6; frame() end end
+    local function drew() local n, o = 0, out; out = function() n = n + 1 end; frame(); out = o; return n > 0 end
+    local function ours(what) wait(); assert(V.chat_log and V.logwindo and V.query and drew(), what) end
+    local function games(what) wait(); assert(not V.chat_log and not V.logwindo and not V.fulllog and not V.query and not drew(), what); assert(V.party_list, 'only what is said') end
+    cfg, st, vis = {}, 0, true; d.menu.npc = true; ours('to begin with'); st = 4; ours('a cutscene, nothing hidden: Mistglass stays')
+    vis = false; games('hidden by an add-on'); local T = require('mist.chat'); local n = T.seen; hear(150, 'Said in the cutscene.'); assert(T.seen == n + 1, 'kept for later'); vis, st = true, 0; ours('and ours again')
+    vis = false; ours('hidden outside a cutscene: nothing changes'); vis = true
+    cfg = { ['hide.cutscenes'] = '1' }; ours('the setting alone'); st = 4; games('hidden by VanaCore'); cfg['cutscene.addon.mistglass'] = '1'; ours('kept visible'); cfg['cutscene.addon.mistglass'] = '0'; games('hidden by choice')
+    d.chat.on = false; st = 0; wait(); assert(not V.chat_log, 'a chat turned off stays the game\'s'); d.chat.on = true; for _, f in ipairs(h.command) do f({ command = '/mist chat' }); f({ command = '/mist chat' }) end; ours('at the end')
+    vana.config = nil; st = 4; ours('an older VanaCore'); st = 0; vana.game.entity = ent; wait()
 end
 io.stderr:write('ALL TESTS PASSED\n')

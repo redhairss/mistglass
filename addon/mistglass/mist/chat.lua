@@ -45,10 +45,18 @@ function C.clean(raw)                -- the game's codes taken out, line breaks 
     return (good and type(u) == 'string') and u or s
 end
 local heard = {}                     -- what NPCs said last: the game sends it again for its log, in a mode of its own
+local function plain(s)                -- without another add-on's time in front, however it writes it: [17:51:51], [3:14:21am], (03:14 PM), 28.12. 03:14 -
+    s = s:gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', '')
+    for _, p in ipairs({ '^%[[^%[%]]*%d:%d%d[^%[%]]*%] ?', '^%([^%(%)]*%d:%d%d[^%(%)]*%) ?', '^<[^<>]*%d:%d%d[^<>]*> ?', '^[%d%./-]* ?%d%d?:%d%d[:%d%.]* ?[AaPp]?%.?[Mm]?%.? ?[|>:-]* ' }) do
+        local r, n = s:gsub(p, '', 1)
+        if n > 0 and #s - #r <= 32 then return r end
+    end
+    return s
+end
 local function again(mode, text)
     local kind = kind_of(mode)
     if kind ~= 'npc' and kind ~= 'other' then return false end
-    local s = text:gsub('^%s*%[%d+:%d+:?%d*%]', ''):gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', '')      -- (timestamp's stamp off)
+    local s = plain(text)
     if s == '' then return false end
     if kind == 'npc' then
         heard[#heard + 1] = { s, os.clock() }
