@@ -19,6 +19,7 @@ local AC, FO, ME, HA = require('mist.action'), require('mist.foe'), require('mis
 local DY, BR, LO = require('mist.dyna'), require('mist.rush'), require('mist.loot')
 local HB, BG = require('mist.hotbar'), require('mist.bag')
 local XB = require('mist.crossbar')
+local SH = require('mist.shortcuts')
 local SC, MT = require('mist.scene'), require('mist.mates')
 local O, OP = require('mist.outfits'), require('mist.outfitpage')
 DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
@@ -145,6 +146,7 @@ local function lend(on)
     for _, n in ipairs({ 'chat', 'help' }) do for _, w in ipairs(PIECES[n]) do pcall(function () vana.gameui.show(w) end) end end
 end
 RD.changed = save
+SH.st, SH.tell = st, say
 HB.save, O.save = save, save
 W.learned = function (name, title) store.data.learned = store.data.learned or {}; store.data.learned[name] = title; save() end
 P.learned = function (name) store.data.panes = store.data.panes or {}; store.data.panes[name] = true; save() end
@@ -171,7 +173,7 @@ vana.on('load', function ()
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
 XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); L.events()
-vana.on('unload', function () pcall(HB.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
+vana.on('unload', function () pcall(HB.unload); pcall(SH.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
 vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
@@ -190,6 +192,13 @@ vana.on('present', function ()
         XB.free = XB.on and not (C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or T.mode) and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false
         if not xo.on then XB.change, XB.swap = nil, nil end
         try('hotbar keys', HB.keys, free and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false)
+        SH.data = store.data
+        if SH.asking and not C.open[1] then SH.quiet() end
+        SH.captured(save)
+        local t = st.on and vana.game.target() or {}
+        local ours = st.on and not st.event and not (Y.edit or C.open[1] or C.hello or H2.open or X.open or PR.open or SQ.open or OP.open or HB.pick or T.mode) and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden())
+        try('keys', SH.keys, ours and not t.sub_cursor or false, store.data.aim.on and not t.menu_open)
+        try('menu keys', SH.tick)
         if HB.pick and not (HB.pick.i > 100 and xo or o).on then HB.shut() end
     end
     if not RD.broken then                     -- (first: the music goes on behind every screen, and between zones)
@@ -419,6 +428,12 @@ vana.on('command', function (e)
         elseif what == 'undo' then done, why = HB.undo(); say(done and 'the hotbar is back as it was.' or why or 'there is nothing to bring back.')
         elseif what == 'list' then local t = {}; for i, s in ipairs(HB.setups()) do t[i] = s.name .. (s.job and ' (' .. s.job .. ')' or '') end; say(#t > 0 and 'hotbar setups: ' .. table.concat(t, ', ') .. '.' or 'no hotbar setups saved yet. /mist hotbar save and a name saves this one.')
         else say('/mist ' .. a .. ' save NAME | load NAME | delete NAME | undo | list. Only /mist ' .. a .. ' turns it on or off.') end
+    elseif a == 'onkey' or a == 'open' then
+        local what = e.command:lower():match('^%S+%s+%S+%s+(%S+)')
+        SH.data = store.data
+        if not what or not SH.go(what) then local t = {}; for i, q in ipairs(SH.LIST) do t[i] = q[1] end; say('/mist open and one of these: ' .. table.concat(t, ', ') .. '.') end
+    elseif a == 'tab' then SH.data = store.data; SH.go(e.command:lower():match('^%S+%s+%S+%s+back') and 'back' or 'next')
+    elseif a == 'keys' then C.open[1], Y.edit = true, false; C.go('keys')
     elseif a == 'press' then local n = tonumber(e.command:match('(%d+)%s*$')); if n and store.data.hotbar.on and not failed.hotbar then HB.press(n) end
     elseif a == 'reset' then Y.reset(store.data); reclaim(); save(); say('everything is back to its first settings.')
     elseif a == 'radio' and e.command:lower():match('^/mist%s+radio%s+%S') then
@@ -443,6 +458,7 @@ vana.on('command', function (e)
             'On or off: /mist party, target, status, map, chat, menu, cast, xp, cooldowns, skillchains, monster, dps, enmity, dynamis, portrait, radio, loot, hotbar, crossbar, bag, gil, macros, helpline',
             'Looks: /mist skin NAME, /mist font NAME or a size like 120, /mist layout ffxiv or back',
             'Hotbar setups: /mist hotbar save, load, delete, undo or list',
+            'Keys: /mist keys. In a macro: /mist open equipment, /mist tab, /mist tab back',
             'Outfits: /mist outfits, /mist outfit NAME, off, list or save NAME',
             'Second chat: /mist split battle, linkshell, party, tells or off',
             'Pages: /mist ah, squad, prestige. Radio: /mist radio play, pause, next or back',

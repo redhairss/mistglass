@@ -42,6 +42,8 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Cross hotbar for controllers**: hold L2 or R2 and press the D-pad or a button, like in FFXIV. Both together give eight more, and L1 and R1 go through up to four sets. Each job has its own, with cooldowns on the boxes, and you can fill it with only the controller. Turn it on with `/mist crossbar`.
 - **Outfits**: choose how you look, whatever you wear. Save outfits with names, change any piece while you see yourself in it, and give each job its own. Open it with the Outfits button on the equipment screen or `/mist outfits`. It uses the game's own Style Lock, so other players see it too, and you can only show pieces you own.
 - **Party with the mouse**: click someone in the party list to target them. Right click for more: target what they fight, follow, check, and for other players a tell or, if you lead, party leader and remove. The switch is in `/mist` > Party.
+- **Keys of your own**: open Equipment, Items, the map and other menus with one key each (`/mist keys`). The same key closes it again. Off until you pick a key.
+- **Tab your way**: Tab goes to the nearest enemy, then chests, then NPCs, or any order you set. Healer jobs have an order of their own that starts with the party member who has the least HP. Off until you turn it on in `/mist keys`.
 - **A welcome the first time**: pick a skin, a layout and whether you want the hotbar. `/mist welcome` brings it back.
 - **What a status effect does**: point at an icon, yours or a party member's, to see its name, what it does and how long yours still lasts.
 - **Cutscenes**: if you hide add-ons during cutscenes (VanaCore's switch, or an add-on like cleancs), the game's own chat and questions come back until the cutscene ends. To see Mistglass's chat there instead with VanaCore's switch on, right click Mistglass in `/vana` > Addons and turn on Keep visible during cutscene.
@@ -65,7 +67,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.27.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.28.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -92,6 +94,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist layout ffxiv` | Every piece where FFXIV has it; `/mist layout back` brings your own layout back |
 | `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `gil`, `helpline`, `macros`) |
 | `/mist help` | List every command |
+| `/mist keys` | Pick keys for menus and set up Tab. In a macro: `/mist open equipment`, `/mist tab`, `/mist tab back` |
 | `/mist welcome` | The first choices again: skin, layout, hotbar |
 | `/mist crossbar` | The controller's cross hotbar, on or off. `/mist crossbar save Raid`, `load`, `delete`, `undo` and `list` work as for the hotbar |
 | `/mist hotbar save Raid` | Save the hotbar you have now as a setup called Raid. `load`, `delete` and a name, `undo` and `list` work too |

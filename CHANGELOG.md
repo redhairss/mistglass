@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.28.0 (28 December 2026)
+
+- New: open menus with a key of your own, like C for Equipment, I for Items and M for the map. 17 things to choose from. The same key closes it again. Pick them in `/mist` > Keys and Tab, or type `/mist keys`. No key is taken until you pick one
+- New: Tab picks targets in your order: the nearest enemy first, then chests, then the rest, or however you set it. Shift+Tab goes back. Turn it on in `/mist` > Keys and Tab
+- New: healers get their own Tab order: your party first, whoever has the least HP on top, then enemies. You choose which jobs count as healers
+- New: for macros: `/mist open equipment`, `/mist tab` and `/mist tab back`
+
 ## 0.27.0 (28 December 2026)
 
 - New: pick your font. Ten easy-to-read ones, each shown in its own letters: `/mist` > Skins > Font, or `/mist font` and a name. The font you know stays until you pick another

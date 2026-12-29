@@ -254,6 +254,7 @@ if arg[2] == 'equip' then
     if arg[3] == 'pick' then FIRE('menuwind', 'cancel', 2); local Q2 = require('mist.equip'); Q2.open.list = nil; FIRE('menuwind', 'select', 2) end
     for i = 1, 80 do skipped = skipped + 0.02; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'keys' then KEYS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir }; raw_dofile('tests/shortcuts.lua'); return end
 if arg[2] == 'crossbar' then CROSS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, bits = bits }; REAL = real; raw_dofile('tests/crossbar.lua'); return end
 if arg[2] == 'outfits' then OUTFITS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/outfits.lua'); return end
 if arg[2] == 'lists' then

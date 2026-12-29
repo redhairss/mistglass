@@ -1,10 +1,10 @@
 {
-"version": "0.27.0",
+"version": "0.28.0",
 "notes": [
-"New: pick your font. Ten easy-to-read ones, each shown in its own letters: `/mist` > Skins > Font, or `/mist font` and a name. The font you know stays until you pick another",
-"New: text size, from 80% to 150%, for all the words in Mistglass: the same place, or `/mist font 120`. Numbers in tight places, like the party's HP and the status timers, shrink to fit",
-"New: Secret Code, a joke font that turns letters into little pictures. Numbers stay readable. `/mist font mistglass` brings you back",
-"Fixed: a long item name could run into its number in the loot messages"
+"New: open menus with a key of your own, like C for Equipment, I for Items and M for the map. 17 things to choose from. The same key closes it again. Pick them in `/mist` > Keys and Tab, or type `/mist keys`. No key is taken until you pick one",
+"New: Tab picks targets in your order: the nearest enemy first, then chests, then the rest, or however you set it. Shift+Tab goes back. Turn it on in `/mist` > Keys and Tab",
+"New: healers get their own Tab order: your party first, whoever has the least HP on top, then enemies. You choose which jobs count as healers",
+"New: for macros: `/mist open equipment`, `/mist tab` and `/mist tab back`"
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-11924,
-"ed97f86b1c550faf31460c71ea13284a92dcd5d41124409534fb8c6b27474166"
+13487,
+"89a41c4c52e8a1cc8513f4ea80df46f357245b20e17a635f4f3817efe659867d"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3096,8 +3096,8 @@
 "49420f87f8896570067bbb4fb2b436c73a8ab4e26c51419ad0bfc9827ccca4c1"
 ],
 "mist/config.lua": [
-54776,
-"c6af8a2c910294b89ce51cbab27f0856a4c179d85d3e5d350f5b6768829e9762"
+58318,
+"53302877b19285e8af9976f6186715def83e67dc14e956c75b45aecfc082e3fb"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3148,8 +3148,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-23736,
-"60ce7daf5303c869b6076fed9580dd1525e4b52a73b27b3dec1cf0a9385ea4cc"
+23848,
+"8c2ce1ef6c837bca2fc3efd5101caf2027202e66979d3a886a0ad37e759d1c35"
 ],
 "mist/lib.lua": [
 22701,
@@ -3172,8 +3172,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-32279,
-"87b6e3693449e6aa7a373a739be8926310514cf68d1b439edc4b25cc54003a9c"
+33539,
+"1f35f95aa478d9773bb30c574dcd8665711e285165e92b254070680fb5d668b0"
 ],
 "mist/mates.lua": [
 3648,
@@ -3239,6 +3239,10 @@
 1211,
 "c92d50e9955c676165cbc32f146a09a22e58550c29432c80ec26ea06628b933d"
 ],
+"mist/shortcuts.lua": [
+15395,
+"9bb1348409003501805a363be4a6586244a43a4714dc83b9959dba683b6ce610"
+],
 "mist/skins.lua": [
 7595,
 "853d648f6ba9382c7c458a761151616aba9b2b56c5a5a45b84eb7c18454ad773"
@@ -3293,7 +3297,7 @@
 ],
 "mistglass.lua": [
 537,
-"64647acababe2e68949f38c5d38ade775e66e64330830b61d409915fd051b927"
+"aa2627907d41265b324ebc9f381d5c2b6d5975ca9ff67bc6f25988e28a02cc2e"
 ]
 }
 }

@@ -251,7 +251,7 @@ C.GROUPS = {
         { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'crossbar', 'macros' } },
         { 'bag', 'Bag and gil', 'menu/items', { 'bag', 'gil', 'loot' } }, { 'battle', 'Battle', 'menu/attack', { 'cooldowns', 'meter', 'hate', 'dyna', 'rush' } } } },
     { 'Game menus', { { 'menus', 'Menus and shops', 'menu/bazaar', { 'menu', 'help' } } } },
-    { 'More', { { 'radio', 'Radio', 'note', { 'radio' } }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'updates', 'Updates', 'down' } } },
+    { 'More', { { 'keys', 'Keys and Tab', 'menu/search' }, { 'radio', 'Radio', 'note', { 'radio' } }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'updates', 'Updates', 'down' } } },
 }
 local SAYS = { party = 'Your party and its status icons.', target = 'Who you are fighting or talking to.', status = 'What is on you, and for how long.', map = 'The map in the corner, and the full one.',
     chat = 'The chat window and its tabs.', chat2 = 'A window of its own for battle, linkshell or tells.', menu = "The game's own menus, drawn in your skin.", cast = 'What you are casting.', xp = 'How far to the next level.',
@@ -346,6 +346,37 @@ function fixed.outfits(data)
             buttons({ 'Open my outfits', function () if C.outfits then C.outfits() end end, gold = true }), note('The Outfits button on the equipment screen opens them too.') } },
         { 'Changing jobs', { switch(o, 'outfits', 'keep', 'Keep my outfit on', 'A job change takes every look off. This puts it back. A job with an outfit of its own gets that one either way.') } },
         { 'In a macro', { note('/mist outfit NAME puts one on, /mist outfit off shows your real gear.' .. (#t > 0 and '\nYours: ' .. table.concat(t, ', ') .. '.' or '')) } } }
+end
+local function keyrow(a, off)                      -- a name, its key, and a cross to take it away
+    local SH, HB = require('mist.shortcuts'), require('mist.hotbar')
+    local id = 'key.' .. a[1]
+    return { kind = 'custom', id = id, find = a[2] .. ' key keyboard shortcut bind', h = function (_, k) return 44 * k end, draw = function (P, g, x, y, w)
+        local k, key, ask = g.k, SH.data.keys[a[1]], SH.asking == a[1]
+        local clash = not ask and key ~= '' and SH.taken[a[1]]
+        L.text(g.dl, L.cut(a[2] .. (clash and ' (key in use)' or ''), 24 * k, w - 226 * k), x, y + 8 * k, 24 * k, clash and L.GOLD or L.WHITE, 0, false, 1, true)
+        if P.button(id, ask and 'Press a key' or HB.label(key, true), x + w - 218 * k, y + 4 * k, 174 * k, 35 * k, ask, off) then if ask then SH.quiet() else SH.quiet(); SH.ask(a[1]) end end
+        if P.button(id .. '.none', 'x', x + w - 38 * k, y + 4 * k, 38 * k, 35 * k, false, key == '') and key ~= '' then SH.quiet(); SH.set(a[1], ''); return true end
+    end }
+end
+function fixed.keys(data)
+    local SH = require('mist.shortcuts')
+    SH.data = data
+    local o, open, tab = data.aim, {}, {}
+    open[1] = note('Click a key to change it. Works while the chat line is closed. The same key closes it again.')
+    if SH.said then open[2] = note(SH.said, true) end
+    open[#open + 1] = buttons({ 'Fill in C, I and M', SH.suggest, id = 'key.suggest', gold = true })
+    for _, a in ipairs(SH.LIST) do open[#open + 1] = keyrow(a) end
+    open[#open + 1] = { kind = 'choice', id = 'key.menukey', label = "The game's menu key", of = { { 'num', 'Numpad -' }, { 'minus', '-' } }, get = function () return data.keys.menukey end, set = function (v) data.keys.menukey = v end }
+    open[#open + 1] = note('Mistglass presses it for you to open a menu. Try the other one if nothing opens (the - beside 0 only works if your hotbar doesn\'t use it).')
+    local function order(p) local t = {}; for _, q in ipairs(SH.KINDS) do
+        t[#t + 1] = { kind = 'choice', id = 'aim.' .. p .. q[1], label = q[2], of = { { 1, '1' }, { 2, '2' }, { 3, '3' }, { 0, 'No' } }, get = function () return o[p .. q[1]] end, set = function (v) o[p .. q[1]] = v end } end return t end
+    tab = { switch(o, 'aim', 'on', 'Tab picks targets my way', "Off: Tab is the game's own."), keyrow(SH.TAB[1], not o.on), keyrow(SH.TAB[2], not o.on), slide(o, 'aim', 'range', 'How far, in yalms', 5, 50),
+        switch(o, 'aim', 'seen', 'Only what is on the screen', 'Your party is always included.'), switch(o, 'aim', 'mine', 'Enemies my party fights come first', 'Off: the nearest enemy comes first.'), switch(o, 'aim', 'others', 'Enemies other people are fighting too') }
+    local usual, heal, jobs = order('n_'), order('h_'), {}
+    table.insert(usual, 1, note('1 comes first, then 2, then 3. The nearest of each first.')); table.insert(heal, 1, note('For the jobs under "Healer jobs".'))
+    heal[#heal + 1] = switch(o, 'aim', 'hurt', 'Whoever has the least HP first', 'Off: the nearest one first.')
+    for i, j in ipairs(SH.HEALERS) do jobs[i] = switch(o, 'aim', 'job' .. j[1], j[2]) end
+    return { { 'Open with a key', open }, { 'Tab', tab }, { 'Tab order', usual }, { 'Tab order for healers', heal }, { 'Healer jobs', jobs } }
 end
 function fixed.updates(data)
     return { { 'New versions', { note('You have Mistglass ' .. tostring(addon.version) .. '.'), switch(data.update, 'update', 'check', 'Tell me when a new version is out', 'Looks on GitHub once each time Mistglass loads. Nothing is installed until you say so.'),
@@ -549,16 +580,19 @@ local function window(data, sw, sh)
     if not empty and cross('clear', sx + side - 34 * k, sy + 7 * k, 26 * k) then C.find[1], C.typing = '', nil
     elseif over and click and not seeking then C.typing, C.typed_in = 'new', nil end
     if C.found ~= C.find[1] then C.found = C.find[1]; P.scroll = 0 end
-    local ly = sy + 48 * k
+    local ly, pages = sy + 48 * k, 0
+    for _, g in ipairs(C.GROUPS) do pages = pages + #g[2] end
+    local step = math.min(39 * k, (y + h - 28 * k - ly - #C.GROUPS * 31 * k) / pages)          -- (however many there are, they stay inside)
+    local rh = step - 3 * k
     for _, g in ipairs(C.GROUPS) do
-        L.text(dl, g[1]:upper(), sx + 4 * k, ly + 5 * k, 17 * k, L.SOFT, 0, false, 1, true); ly = ly + 27 * k
+        L.text(dl, g[1]:upper(), sx + 4 * k, ly + 4 * k, 17 * k, L.SOFT, 0, false, 1, true); ly = ly + 25 * k
         for _, e in ipairs(g[2]) do
-            local on, hot = empty and C.page == e[1], P.over('page.' .. e[1], sx, ly, side, 36 * k)
-            if on or hot then L.well(dl, sx, ly, side, 36 * k, on, on and 0.8 or 0.5, 7 * k); P.edge(sx, ly, side, 36 * k, true, on and 0.95 or 0.4) end
-            icon(dl, e[3], sx + 10 * k, ly + 5 * k, 26 * k, on and 1 or 0.88)
-            L.text(dl, e[2], sx + 46 * k, ly + 5 * k, 23 * k, on and not L.ink and L.GOLD or L.WHITE, 0, false, 1, true)
+            local on, hot = empty and C.page == e[1], P.over('page.' .. e[1], sx, ly, side, rh)
+            if on or hot then L.well(dl, sx, ly, side, rh, on, on and 0.8 or 0.5, 7 * k); P.edge(sx, ly, side, rh, true, on and 0.95 or 0.4) end
+            icon(dl, e[3], sx + 10 * k, ly + rh / 2 - 13 * k, 26 * k, on and 1 or 0.88)
+            L.text(dl, e[2], sx + 46 * k, ly + rh / 2 - 13 * k, 23 * k, on and not L.ink and L.GOLD or L.WHITE, 0, false, 1, true)
             if hot and click then C.go(e[1]); C.sure, C.said = nil, nil end
-            ly = ly + 39 * k
+            ly = ly + step
         end
         ly = ly + 6 * k
     end

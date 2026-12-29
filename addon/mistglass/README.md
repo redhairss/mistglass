@@ -2,6 +2,24 @@
 
 A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need), inspired by the look of Final Fantasy XII. It redraws the HUD and almost every menu, and everything can be moved.
 
+![The HUD in a fight](docs/hud.png)
+
+![The four painted skins](docs/skins-painted.png)
+
+![The four other skins](docs/skins.png)
+
+![The FFXIV style skin in the FFXIV layout](docs/ffxiv.png)
+
+![The settings window](docs/settings.png)
+
+| | |
+|---|---|
+| ![Your squad and their gambits](docs/squad.png) | ![The auction house](docs/auction.png) |
+| ![Mistglass's own full map](docs/map.png) | ![The item bag](docs/items.png) |
+| ![The macro editor](docs/macros.png) | ![Magic beside the command menu](docs/magic.png) |
+
+*Previews drawn by the add-on's own test tools, with made-up characters.*
+
 ## What it does
 
 - **Skins**: blue glass, Dynamis, Bastok, Shadow Lord, Old Parchment, FFXIV style, and four painted ones: Wyrmking, Sky Temple, Sunken Cathedral and Star Tree. Pick one on the first page of `/mist`, or type `/mist skin` and its name.
@@ -24,6 +42,8 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Cross hotbar for controllers**: hold L2 or R2 and press the D-pad or a button, like in FFXIV. Both together give eight more, and L1 and R1 go through up to four sets. Each job has its own, with cooldowns on the boxes, and you can fill it with only the controller. Turn it on with `/mist crossbar`.
 - **Outfits**: choose how you look, whatever you wear. Save outfits with names, change any piece while you see yourself in it, and give each job its own. Open it with the Outfits button on the equipment screen or `/mist outfits`. It uses the game's own Style Lock, so other players see it too, and you can only show pieces you own.
 - **Party with the mouse**: click someone in the party list to target them. Right click for more: target what they fight, follow, check, and for other players a tell or, if you lead, party leader and remove. The switch is in `/mist` > Party.
+- **Keys of your own**: open Equipment, Items, the map and other menus with one key each (`/mist keys`). The same key closes it again. Off until you pick a key.
+- **Tab your way**: Tab goes to the nearest enemy, then chests, then NPCs, or any order you set. Healer jobs have an order of their own that starts with the party member who has the least HP. Off until you turn it on in `/mist keys`.
 - **A welcome the first time**: pick a skin, a layout and whether you want the hotbar. `/mist welcome` brings it back.
 - **What a status effect does**: point at an icon, yours or a party member's, to see its name, what it does and how long yours still lasts.
 - **Cutscenes**: if you hide add-ons during cutscenes (VanaCore's switch, or an add-on like cleancs), the game's own chat and questions come back until the cutscene ends. To see Mistglass's chat there instead with VanaCore's switch on, right click Mistglass in `/vana` > Addons and turn on Keep visible during cutscene.
@@ -31,7 +51,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Gil**: under your portrait until you move it. `/mist gil` turns it off.
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. Drag to turn, wheel to zoom.
-- **Minimap**: your game's own maps, map packs like Remapster included, in a slim ring. Mistglass's engraved maps are a switch away.
+- **Minimap**: your game's own maps, map packs like Remapster included, in a slim ring. Mistglass's engraved maps are a switch away. Your map square, Vana'diel's time and the weather are underneath.
 - **Macros**: see a whole page at once, and build lines by picking a spell, ability or item and who it's for. Your macro files are copied to a backup folder before the first change each day.
 - **Keys, controller and mouse** all work, with your own button settings.
 
@@ -47,7 +67,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.27.0.zip` from [Releases](https://github.com/redhairss/mistglass/releases) and unzip it.
+1. Download `mistglass-0.28.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -74,6 +94,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist layout ffxiv` | Every piece where FFXIV has it; `/mist layout back` brings your own layout back |
 | `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `gil`, `helpline`, `macros`) |
 | `/mist help` | List every command |
+| `/mist keys` | Pick keys for menus and set up Tab. In a macro: `/mist open equipment`, `/mist tab`, `/mist tab back` |
 | `/mist welcome` | The first choices again: skin, layout, hotbar |
 | `/mist crossbar` | The controller's cross hotbar, on or off. `/mist crossbar save Raid`, `load`, `delete`, `undo` and `list` work as for the hotbar |
 | `/mist hotbar save Raid` | Save the hotbar you have now as a setup called Raid. `load`, `delete` and a name, `undo` and `list` work too |
@@ -100,7 +121,18 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 
 ## Found a problem?
 
-Open an [issue](https://github.com/redhairss/mistglass/issues) and say what you were doing. A screenshot helps a lot. So do the lines with `mistglass` in them from `VanaCore\logs\vanacore.log`, but read them first: they can include your character's name.
+Open an [issue](../../issues) and say what you were doing. A screenshot helps a lot. So do the lines with `mistglass` in them from `VanaCore\logs\vanacore.log`, but read them first: they can include your character's name.
+
+## For developers
+
+The add-on is in `addon/mistglass`. The tests run it against a pretend game, outside FFXI, and need LuaJIT and an XI: Forever Offline folder for the game's tables:
+
+```sh
+export XIFOREVER=/path/to/XIForeverOffline
+luajit tests/mock.lua addon/mistglass test
+```
+
+`tests/render.py` draws what the add-on would put on the screen. The `make_*.py` scripts made the art, lettering and maps; the large source pictures aren't in the repository.
 
 ## Licence
 
