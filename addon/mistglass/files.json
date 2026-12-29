@@ -1,10 +1,7 @@
 {
-"version": "0.28.0",
+"version": "0.29.0",
 "notes": [
-"New: open menus with a key of your own, like C for Equipment, I for Items and M for the map. 17 things to choose from. The same key closes it again. Pick them in `/mist` > Keys and Tab, or type `/mist keys`. No key is taken until you pick one",
-"New: Tab picks targets in your order: the nearest enemy first, then chests, then the rest, or however you set it. Shift+Tab goes back. Turn it on in `/mist` > Keys and Tab",
-"New: healers get their own Tab order: your party first, whoever has the least HP on top, then enemies. You choose which jobs count as healers",
-"New: for macros: `/mist open equipment`, `/mist tab` and `/mist tab back`"
+"The Prestige page shows Dancer, Scholar, Geomancer and Rune Fencer on a server that has them switched on (Forever v0.5.10 with Prestige 0.5.0). Without them it looks the same as before"
 ],
 "files": {
 "CREDITS.md": [
@@ -17,7 +14,7 @@
 ],
 "README.md": [
 13487,
-"89a41c4c52e8a1cc8513f4ea80df46f357245b20e17a635f4f3817efe659867d"
+"9adaa0b2e98e6e61d520fd9460329be9e432b3114c834041ff002af6f15f4017"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3220,8 +3217,8 @@
 "76f6c43d549bf1dcf8c38b5058582f3c59a138ed72cf062d2549327256e6ad90"
 ],
 "mist/prestige.lua": [
-16722,
-"51f83ab2a336784c5fb8fb10aff3941957ec35d3923905795a4ab91df1157d33"
+17595,
+"d023ad3986745a4b8b02ebf8b1d91d929e7e93f8179eb410db65758651e7d9b9"
 ],
 "mist/radio.lua": [
 14383,
@@ -3297,7 +3294,7 @@
 ],
 "mistglass.lua": [
 537,
-"aa2627907d41265b324ebc9f381d5c2b6d5975ca9ff67bc6f25988e28a02cc2e"
+"114d01809ec43edd11540a88c3127c014526bed031fde1241803a885adcaa125"
 ]
 }
 }

@@ -3,11 +3,19 @@
 -- seen such a line (after /mist prestige, or the server's own), so a server without it never hears from us.
 local L, K = require('mist.lib'), require('mist.keys')
 local P = { data = nil, jobs = {}, open = nil, asked_zone = nil, asked_at = -99, flash = nil }
-P.JOBS = { 'WAR', 'MNK', 'WHM', 'BLM', 'RDM', 'THF', 'PLD', 'DRK', 'BST', 'BRD', 'RNG', 'SAM', 'NIN', 'DRG', 'SMN', 'BLU', 'COR', 'PUP' }
+P.JOBS = { 'WAR', 'MNK', 'WHM', 'BLM', 'RDM', 'THF', 'PLD', 'DRK', 'BST', 'BRD', 'RNG', 'SAM', 'NIN', 'DRG', 'SMN', 'BLU', 'COR', 'PUP', 'DNC', 'SCH', 'GEO', 'RUN' }
 P.NAMES = { 'Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Thief', 'Paladin', 'Dark Knight', 'Beastmaster', 'Bard',
-    'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster' }
+    'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster', 'Dancer', 'Scholar', 'Geomancer', 'Rune Fencer' }
 local INDEX = {}
 for i, j in ipairs(P.JOBS) do INDEX[j] = i end
+-- the jobs this server has: the 18, and those of the last four it sends a level for (-1: switched off; Prestige before 0.5.0 sends 18)
+function P.shown(d)
+    d = d or P.data
+    local t = {}
+    for i = 1, #P.JOBS do if i <= 18 or d and d.levels[i] and d.levels[i] >= 0 then t[#t + 1] = i end end
+    return t
+end
+local function half(list) return math.ceil(#list / 2) end
 
 local function nums(s) local t = {}; for v in (s or ''):gmatch('[^,]+') do t[#t + 1] = tonumber(v) or 0 end return t end
 local function job(name) local j = P.jobs[name]; if not j then j = { bonuses = {} }; P.jobs[name] = j end return j end
@@ -128,7 +136,10 @@ end
 local keys
 function P.show()
     if not P.data then P.ask(true); P.want_open = true; return end
-    P.open = P.open or { row = math.max(1, math.min(#P.JOBS, P.data.main > 0 and P.data.main or 1)), made = os.clock() }
+    if not P.open then
+        P.open = { row = 1, made = os.clock() }
+        for n, i in ipairs(P.shown()) do if i == P.data.main then P.open.row = n end end
+    end
     if not next(P.jobs) then P.ask(true) end
     if keys then keys.clear() end
 end
@@ -136,9 +147,10 @@ function P.close() P.open = nil end
 local function act(what)
     local q = P.open
     if not q then return end
-    if what == 'up' then q.row = (q.row - 2) % #P.JOBS + 1
-    elseif what == 'down' then q.row = q.row % #P.JOBS + 1
-    elseif what == 'left' or what == 'right' then q.row = q.row <= 9 and q.row + 9 or q.row - 9
+    local all = P.shown()
+    if what == 'up' then q.row = (q.row - 2) % #all + 1
+    elseif what == 'down' then q.row = q.row % #all + 1
+    elseif what == 'left' or what == 'right' then q.row = q.row <= half(all) and math.min(#all, q.row + half(all)) or q.row - half(all)
     else P.close() end
 end
 function P.events() keys = K.new(function () return P.open ~= nil end, act, { up = true, down = true, left = true, right = true, select = true }) end
@@ -210,7 +222,9 @@ function P.draw(dl, st, sw, sh, scale)
     if keys then keys.tick() end
     local q, d = P.open, P.data
     local now = os.clock()
-    local k = sh / 1080 * math.max(0.72, math.min(1.15, (scale or 1) * 1.2))
+    local all = P.shown(d)
+    local rows = math.max(9, half(all))
+    local k = sh / 1080 * math.max(0.72, math.min(rows > 9 and 1.1 or 1.15, (scale or 1) * 1.2))
     -- a new rank: a banner for a few seconds, page or no page
     if P.flash and now - P.flash.at < 7 then
         local f = P.flash
@@ -228,7 +242,8 @@ function P.draw(dl, st, sw, sh, scale)
     local s = P.summary(d)
     L.a = math.min(1, (now - q.made) / 0.2)
     dl:AddRectFilled({ 0, 0 }, { sw, sh }, L.rgba(0.01, 0.04, 0.10, 0.55), 0)
-    local w, h = 1240 * k, 820 * k
+    local rh = (rows > 9 and 594 / rows or 62) * k
+    local w, h = 1240 * k, 262 * k + rows * rh
     local x, y = (sw - w) / 2, (sh - h) / 2 + 20 * k
     L.shadow(dl, x, y, w, h, k); L.frame(dl, 'glass/frame', x, y, w, h, 0.155, 0.16, 46 * k, 0.078, 0.96)
     local tw = math.max(300 * k, L.width('Prestige', 30 * k) + 130 * k)
@@ -239,43 +254,44 @@ function P.draw(dl, st, sw, sh, scale)
     local sx = hx + s.max_stars * 46 * k + 20 * k
     L.text(dl, ('%d of %d stars'):format(s.stars, s.max_stars), sx, hy, 28 * k, L.GOLD, 0, true)
     L.text(dl, s.next_star and ('next star at %d jobs prestiged (%d now)'):format(s.next_star, s.jobs) or 'every star earned', sx, hy + 32 * k, 22 * k, L.SOFT)
-    L.text(dl, ('Jobs prestiged  %d / %d'):format(s.jobs, #P.JOBS), x + w - 44 * k, hy, 24 * k, L.WHITE, 1)
-    L.text(dl, ('Ranks  %d / %d'):format(s.ranks, #P.JOBS * 5) .. (d.marks >= 0 and ('     Battle Marks  %d'):format(d.marks) or ''), x + w - 44 * k, hy + 32 * k, 22 * k, L.SOFT, 1)
+    L.text(dl, ('Jobs prestiged  %d / %d'):format(s.jobs, #all), x + w - 44 * k, hy, 24 * k, L.WHITE, 1)
+    L.text(dl, ('Ranks  %d / %d'):format(s.ranks, #all * 5) .. (d.marks >= 0 and ('     Battle Marks  %d'):format(d.marks) or ''), x + w - 44 * k, hy + 32 * k, 22 * k, L.SOFT, 1)
     L.image(dl, 'glass/divider', x + 30 * k, y + 104 * k, w - 60 * k, 10 * k, 0.8)
-    -- 18 jobs in two columns
-    local top, rh, cw = y + 124 * k, 62 * k, (w - 88 * k) / 2
-    for i = 1, #P.JOBS do
-        local col, row = i <= 9 and 0 or 1, (i - 1) % 9
+    -- the jobs in two columns (more than 18: a little closer together)
+    local top, cw, tight = y + 124 * k, (w - 88 * k) / 2, rows > 9 and 3 * k or 0
+    q.row = math.min(q.row, #all)
+    for n, i in ipairs(all) do
+        local col, row = n <= rows and 0 or 1, (n - 1) % rows
         local rx, ry = x + 32 * k + col * (cw + 24 * k), top + row * rh
         local name, r, lv = P.JOBS[i], d.ranks[i] or 0, d.levels[i] or 0
         local j = P.jobs[name]
-        if i == q.row then L.image(dl, 'glass/row_pick', rx, ry, cw, rh - 4 * k, 0.75 + 0.15 * math.sin(now * 4))
+        if n == q.row then L.image(dl, 'glass/row_pick', rx, ry, cw, rh - 4 * k, 0.75 + 0.15 * math.sin(now * 4))
         elseif i == d.main then L.image(dl, 'glass/row_me', rx, ry, cw, rh - 4 * k, 0.55) end
-        L.text(dl, name, rx + 14 * k, ry + 8 * k, 26 * k, r >= 5 and L.GOLD or i == d.main and L.WHITE or L.SOFT, 0, true)
+        L.text(dl, name, rx + 14 * k, ry + 8 * k - tight, 26 * k, r >= 5 and L.GOLD or i == d.main and L.WHITE or L.SOFT, 0, true)
         -- level, and a thin bar of it
-        L.text(dl, ('Lv %d'):format(lv), rx + 86 * k, ry + 10 * k, 20 * k, lv >= d.at and L.GOLD or L.SOFT)
-        local bx, by, bw = rx + 86 * k, ry + 40 * k, 92 * k
+        L.text(dl, ('Lv %d'):format(lv), rx + 86 * k, ry + 10 * k - tight, 20 * k, lv >= d.at and L.GOLD or L.SOFT)
+        local bx, by, bw = rx + 86 * k, ry + 40 * k - 2 * tight, 92 * k
         dl:AddRectFilled({ bx, by }, { bx + bw, by + 5 * k }, L.rgba(0.08, 0.14, 0.26, 0.8), 2 * k)
         dl:AddRectFilled({ bx, by }, { bx + bw * math.min(1, lv / math.max(1, d.at)), by + 5 * k }, lv >= d.at and gold(0.95) or L.rgba(0.45, 0.72, 1.0, 0.9), 2 * k)
         -- the rank as five small stars
-        for n = 1, 5 do P.star(dl, rx + 204 * k + (n - 1) * 23 * k, ry + 22 * k, 9.5 * k, n <= r and gold() or dim(0.45), n <= r and navy(0.8) or nil) end
+        for n = 1, 5 do P.star(dl, rx + 204 * k + (n - 1) * 23 * k, ry + 22 * k - tight, 9.5 * k, n <= r and gold() or dim(0.45), n <= r and navy(0.8) or nil) end
         -- what it gives now (or would at Prestige 1), and its capstone
         local bt = j and bonus_text(j, r) or ''
         local tx, tmax = rx + 330 * k, cw - 340 * k
         if bt ~= '' then
             local size = math.min(21 * k, 21 * k * tmax / math.max(1, L.width(bt, 21 * k)))
-            L.text(dl, bt, tx, ry + 6 * k, size, r > 0 and L.WHITE or L.GREY)
+            L.text(dl, bt, tx, ry + 6 * k - tight, size, r > 0 and L.WHITE or L.GREY)
         end
         if j and j.cap then
             local ct = (r >= 5 and 'Capstone: ' or 'At 5: ') .. j.cap
             local size = math.min(18 * k, 18 * k * tmax / math.max(1, L.width(ct, 18 * k)))
-            L.text(dl, ct, tx, ry + 32 * k, size, r >= 5 and L.GOLD or L.GREY)
+            L.text(dl, ct, tx, ry + 32 * k - 2 * tight, size, r >= 5 and L.GOLD or L.GREY)
         end
     end
     -- the chosen job in full, and what its next rank needs
-    local fy = top + 9 * rh + 14 * k
+    local fy = top + rows * rh + 14 * k
     L.image(dl, 'glass/divider', x + 30 * k, fy - 8 * k, w - 60 * k, 10 * k, 0.8)
-    local i = q.row
+    local i = all[q.row]
     local j = P.jobs[P.JOBS[i]]
     local head = ('%s   Prestige %d of 5'):format(P.NAMES[i], d.ranks[i] or 0)
     L.text(dl, head, x + 44 * k, fy + 6 * k, 26 * k, L.WHITE, 0, true)

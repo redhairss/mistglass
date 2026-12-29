@@ -390,10 +390,11 @@ if arg[2] == 'prestige' then         -- prestige [page|name|new]: the Prestige s
     local S2 = raw_dofile(os.getenv('PRESTIGE_SETTINGS') or '../xi-prestige/mod/files/prestige/lua/prestige_settings.lua')
     local PR = require('mist.prestige')
     for _, name in ipairs(PR.JOBS) do
-        for _, b in ipairs(S2.BONUSES[name]) do hear(1, ('[MG:P]J|%s|%s|%s'):format(name, b[2], table.concat(b[3], ','))) end
-        hear(1, ('[MG:P]C|%s|%s'):format(name, S2.CAPSTONES[name][3]))
+        for _, b in ipairs(S2.BONUSES[name] or {}) do hear(1, ('[MG:P]J|%s|%s|%s'):format(name, b[2], table.concat(b[3], ','))) end
+        if S2.CAPSTONES[name] then hear(1, ('[MG:P]C|%s|%s'):format(name, S2.CAPSTONES[name][3])) end
     end
     hear(1, '[MG:P]R|1|0,0,0,0,0,2,0,5,0,0,0,0,0,1,0,0,0,0|1,7,1,1,1,75,1,12,1,1,1,1,1,75,1,1,1,1|1,3,5,8,12|75|1,3,6,10,18|8|2840|8,6,5,4,3|20')
+    if arg[4] == 'new4' then hear(1, '[MG:P]R|1|0,0,0,0,0,2,0,5,0,0,0,0,0,1,0,0,0,0,1,0,0,0|1,7,1,1,1,75,1,12,1,1,1,1,1,75,1,1,1,1,34,1,1,75|1,3,5,8,12|75|1,3,6,10,18|8|2840|8,6,5,4,3|20') end
     local ent2 = vana.game.entity; vana.game.entity = function(i) local e = ent2(i); if e and i == 0x401 then e.name, e.name_x, e.name_top, e.name_bottom = 'Adventurer', 960, 470, 488 end; return e end
     hear(1, ('[MG:P]H|DRK|%d,%d,%d,%d,%d|11520,9000,8100,7700,0|7700|3125'):format(os.time() - 86400 * 9, os.time() - 86400 * 6, os.time() - 86400 * 4, os.time() - 86400 * 2, os.time() - 3600))
     if arg[3] == 'page' then PR.show(); PR.open.row = 8 end
@@ -1293,6 +1294,13 @@ do -- prestige: the server's lines kept out of the chat, asked only once it answ
     hear(1, '[MG:P]DONE|DRK|1|-1|0'); assert(PR.flash.done and not PR.flash.took, 'an untimed run'); frame()
     assert(PR.duration(59) == 'under a minute' and PR.duration(3 * 3600 + 12 * 60) == '3h 12m')
     cmd({ command = '/mist prestige' }); frame(); PR.close()
+    -- the optional jobs (Prestige 0.5.0): 22 values, -1 for one that is switched off
+    local z18 = ('0,'):rep(18); local function r22(lv) hear(1, '[MG:P]R|1|' .. z18 .. '0,0,1,0|' .. ('1,'):rep(18) .. lv .. '|1,3,5,8,12|75|1,3,6,10,18|22|0|8,6,5,4,3|20') end
+    r22('-1,-1,40,75'); local all = PR.shown(); assert(#all == 20 and all[19] == 21 and all[20] == 22, 'only what is switched on'); assert(PR.summary().jobs == 1 and PR.summary().ready == 2, 'counted')
+    cmd({ command = '/mist prestige' }); assert(PR.open.row == 20, 'opens on the Rune Fencer'); frame(); press(0xD0); assert(PR.open.row == 1, 'round'); press(0xCD); assert(PR.open.row == 11, 'across'); press(0xCB); assert(PR.open.row == 1); PR.close()
+    r22('1,1,40,75'); assert(#PR.shown() == 22); cmd({ command = '/mist prestige' }); assert(PR.open.row == 22); press(0xCB); assert(PR.open.row == 11); frame()
+    hear(1, '[MG:P]J|DNC|AGI +%d|2,4,6,8,10'); assert(PR.jobs.DNC, 'its bonus is read')
+    hear(1, '[MG:P]R|1|' .. z18:sub(1, -2) .. '|' .. ('1,'):rep(17) .. '1|1,3,5,8,12|75|1,3,6,10,18|8|0|8,6,5,4,3|20'); PR.open.row = 22; frame(); assert(PR.open.row == 18 and #PR.shown() == 18, 'and 18 again'); PR.close()
     T.add = add
 end
 do -- squad: nothing asked until it's opened, the lines kept out of the chat, calls, merits and the keys

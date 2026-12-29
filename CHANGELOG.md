@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.0 (28 December 2026)
+
+- The Prestige page shows Dancer, Scholar, Geomancer and Rune Fencer on a server that has them switched on (Forever v0.5.10 with Prestige 0.5.0). Without them it looks the same as before
+
 ## 0.28.0 (28 December 2026)
 
 - New: open menus with a key of your own, like C for Equipment, I for Items and M for the map. 17 things to choose from. The same key closes it again. Pick them in `/mist` > Keys and Tab, or type `/mist keys`. No key is taken until you pick one
