@@ -8,7 +8,7 @@ K.LIST = {                                         -- id, name, the main menu's 
     { 'equipment', 'Equipment', 1, 2, 'c' }, { 'items', 'Items', 1, 4, 'i' }, { 'map', 'Map', 1, 12, 'm' }, { 'magic', 'Magic', 1, 3 }, { 'abilities', 'Abilities', 1, 5 },
     { 'status', 'Status', 1, 1 }, { 'party', 'Party', 1, 6 }, { 'search', 'Search', 1, 8 }, { 'linkshell', 'Linkshell', 1, 9 }, { 'synthesis', 'Synthesis', 1, 10 },
     { 'missions', 'Missions', 2, 1 }, { 'quests', 'Quests', 2, 2 }, { 'keyitems', 'Key items', 2, 3 }, { 'macros', 'Macros', 2, 6 }, { 'config', 'Config', 2, 7 },
-    { 'outfits', 'Outfits', '/mist outfits' }, { 'settings', 'Mistglass settings', '/mist' },
+    { 'gearsets', 'Gear sets', '/mist sets' }, { 'outfits', 'Outfits', '/mist outfits' }, { 'settings', 'Mistglass settings', '/mist' },
 }
 K.TAB = { { 'next', 'Next target', nil, nil, 'tab' }, { 'back', 'The one before', nil, nil, '+tab' } }
 local by = {}

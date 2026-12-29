@@ -22,6 +22,7 @@ local XB = require('mist.crossbar')
 local SH = require('mist.shortcuts')
 local SC, MT = require('mist.scene'), require('mist.mates')
 local O, OP = require('mist.outfits'), require('mist.outfitpage')
+local GS, GP = require('mist.gearsets'), require('mist.gearpage')
 DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
 HA.on_known = function () if not store.data.enmity.seen then store.data.enmity.seen = true; store:save() end end
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
@@ -148,12 +149,13 @@ local function lend(on)
 end
 RD.changed = save
 SH.st, SH.tell = st, say
-HB.save, O.save = save, save
+HB.save, O.save, GS.save, GS.tell = save, save, save, say
 W.learned = function (name, title) store.data.learned = store.data.learned or {}; store.data.learned[name] = title; save() end
 P.learned = function (name) store.data.panes = store.data.panes or {}; store.data.panes[name] = true; save() end
 P.keep = function (name) store.data.kept = store.data.kept or {}; store.data.kept[name] = true; if store.data.panes then store.data.panes[name] = nil end; save() end
 C.check = function () U.check(store.data, say, true) end
-C.outfits = function () SQ.close(); PR.close(); H2.close('outfits'); A.close('outfits'); C.open[1], Y.edit = false, false; OP.show() end
+C.outfits = function () SQ.close(); PR.close(); H2.close('outfits'); A.close('outfits'); GP.close(); C.open[1], Y.edit = false, false; OP.show() end
+C.sets = function () SQ.close(); PR.close(); H2.close('gear sets'); A.close('gear sets'); OP.close(); C.open[1], Y.edit = false, false; GP.show() end
 local function recall() for n in pairs(store.data.kept or {}) do P.off[n] = true end for n in pairs(store.data.panes or {}) do if not W.CHILDREN[n] then P.extra[n] = true end end for n, t in pairs(store.data.learned or {}) do if not W.CHILDREN[n] then W.CHILDREN[n] = t end end end
 local function reclaim() failed = {}; claim(); squad_button(); Q.close('settings'); A.close('settings'); H2.close('settings'); W.release(); P.release(); X.close('settings') end
 
@@ -173,7 +175,7 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); L.events()
+XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); GP.events(); L.events()
 vana.on('unload', function () pcall(HB.unload); pcall(SH.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
 vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
@@ -183,21 +185,21 @@ vana.on('present', function ()
     L.lettering(store.data.font, store.data.words)
     K.use(store.data.skin)
     L.pressing(); L.turn(); if not (C.open[1] or Y.edit or C.hello) then L.cover = MT.rect() end
-    HB.data, O.data = store.data, store.data.outfits
+    HB.data, O.data, GS.data = store.data, store.data.outfits, store.data.gearsets
     do                                        -- (its keys are the player's own again while anything can be typed or is in the way)
         local o, ok, io = store.data.hotbar, pcall(imgui.GetIO)
-        local free = o.on and o.press and not st.scene and not failed.hotbar and st.on and not (Y.edit or C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or HB.pick or T.mode)
+        local free = o.on and o.press and not st.scene and not failed.hotbar and st.on and not (Y.edit or C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or GP.open or HB.pick or T.mode)
         local xo = store.data.crossbar
         if xo.on and not xo.placed then try('crossbar place', Y.settle, store.data, vana.ui.screen()) end
         XB.on = xo.on and not failed.crossbar and st.on and not Y.edit or false
-        XB.free = XB.on and not st.scene and not (C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or T.mode) and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false
+        XB.free = XB.on and not st.scene and not (C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or GP.open or T.mode) and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false
         if not xo.on then XB.change, XB.swap = nil, nil end
         try('hotbar keys', HB.keys, free and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false)
         SH.data = store.data
         if SH.asking and not C.open[1] then SH.quiet() end
         SH.captured(save)
         local t = st.on and vana.game.target() or {}
-        local ours = st.on and not st.event and not (Y.edit or C.open[1] or C.hello or H2.open or X.open or PR.open or SQ.open or OP.open or HB.pick or T.mode) and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden())
+        local ours = st.on and not st.event and not (Y.edit or C.open[1] or C.hello or H2.open or X.open or PR.open or SQ.open or OP.open or GP.open or HB.pick or T.mode) and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden())
         try('keys', SH.keys, ours and not t.sub_cursor or false, store.data.aim.on and not t.menu_open)
         try('menu keys', SH.tick)
         if HB.pick and not (HB.pick.i > 100 and xo or o).on then HB.shut() end
@@ -206,17 +208,18 @@ vana.on('present', function ()
         local ok, why = pcall(RD.tick, store.data.radio, st.on)
         if not ok then RD.broken = true; pcall(RD.unload); say('the radio stopped: ' .. tostring(why)); vana.log('mistglass radio: ' .. tostring(why)) end
     end
-    if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); A.close('the interface is hidden'); H2.close('the interface is hidden'); OP.close(); return end
+    if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); A.close('the interface is hidden'); H2.close('the interface is hidden'); OP.close(); GP.close(); return end
     local now = os.clock()
     if now >= next_read then next_read = now + 0.1; read() end
     st.scene = st.on and store.data.scenes and not (Y.edit or C.open[1]) and SC.playing() or false
     try('prestige', PR.tick, st, store.data.prestige.seen)
     GL.known = GL.known or store.data.autogear.seen
-    if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); OP.close(); PR.close(); SQ.quiet(); return end
+    if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); OP.close(); GP.close(); PR.close(); SQ.quiet(); return end
     if SC.unseen(st.event) ~= lent then lend(not lent) end
     if lent then return end
     try('squad', SQ.tick, st)
     try('outfits', O.tick, st)
+    try('gear sets', GS.tick, st)
     try('enmity', HA.tick, st, store.data.enmity.seen, store.data.hate.on or store.data.foe.on)
     try('dynamis', DY.tick, st, store.data.dynamis.seen, store.data.dyna.on)
     if not U.looked then                         -- (once, a little after you're in)
@@ -250,6 +253,12 @@ vana.on('present', function ()
     if OP.open then
         local good, bad = pcall(OP.draw, dl, st, sw, sh, store.data.scale)
         if not good then L.a = 1; OP.close(); say('the outfits page stopped: ' .. tostring(bad)); vana.log('mistglass outfits: ' .. tostring(bad)) end
+        if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('wayfarer', 'quiet', 1) end) end
+        return
+    end
+    if GP.open then
+        local good, bad = pcall(GP.draw, dl, st, sw, sh, store.data.scale)
+        if not good then L.a = 1; GP.close(); say('the gear sets page stopped: ' .. tostring(bad)); vana.log('mistglass gear sets: ' .. tostring(bad)) end
         if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('wayfarer', 'quiet', 1) end) end
         return
     end
@@ -388,6 +397,7 @@ vana.on('command', function (e)
     if not a then return end
     local typed = a
     if OP.open and a ~= 'outfit' and a ~= 'outfits' and a ~= 'press' then OP.close() end
+    if GP.open and a ~= 'set' and a ~= 'sets' and a ~= 'press' then GP.close() end
     if a == 'helpline' then a = 'help' elseif a == 'help' then a = 'commands' end      -- (help is what someone new types: it doesn't switch anything)
     if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' elseif a == 'inventory' or a == 'bags' then a = 'bag' elseif a == 'hotbars' then a = 'hotbar' elseif a == 'cross' or a == 'controller' then a = 'crossbar' elseif a == 'dynamis' then a = 'dyna' end
     if a == '' or a == 'config' then if Y.edit then Y.edit = false; C.open[1] = true else C.open[1] = not C.open[1] end
@@ -420,6 +430,12 @@ vana.on('command', function (e)
         local rest = e.command:match('^%S+%s+%S+%s+(.-)%s*$')
         O.data = store.data.outfits
         if rest and rest ~= '' then say(O.command(rest)) elseif OP.open then OP.close() elseif not st.on then say('outfits need you in the world.') else C.outfits() end
+    elseif a == 'set' or a == 'sets' then
+        local rest = e.command:match('^%S+%s+%S+%s+(.-)%s*$')
+        GS.data = store.data.gearsets
+        if not st.on then say('gear sets need you in the world.')
+        elseif rest and rest ~= '' then local t = GS.command(rest); if t then say(t) end
+        elseif GP.open then GP.close() else C.sets() end
     elseif a == 'squad' then if SQ.open then SQ.close() else PR.close(); SQ.show() end
     elseif (a == 'hotbar' or a == 'crossbar') and e.command:match('^%S+%s+%S+%s+%S') then
         local what, name = e.command:match('^%S+%s+%S+%s+(%S+)%s*(.-)%s*$')
@@ -462,6 +478,7 @@ vana.on('command', function (e)
             'Looks: /mist skin NAME, /mist font NAME or a size like 120, /mist layout ffxiv or back',
             'Hotbar setups: /mist hotbar save, load, delete, undo or list',
             'Keys: /mist keys. In a macro: /mist open equipment, /mist tab, /mist tab back',
+            'Gear sets: /mist sets, /mist set NAME, list or save NAME',
             'Outfits: /mist outfits, /mist outfit NAME, off, list or save NAME',
             'Second chat: /mist split battle, linkshell, party, tells or off',
             'Pages: /mist ah, squad, prestige. Radio: /mist radio play, pause, next or back',

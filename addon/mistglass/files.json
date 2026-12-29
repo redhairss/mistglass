@@ -1,10 +1,11 @@
 {
-"version": "0.31.0",
+"version": "0.32.0",
 "notes": [
-"New: banners for the Dungeons mod (coming soon), like the ones for Boss Rush: the next fight and the way to it, what to do about each boss's tricks, and at the end your time and the coins you earned. Turn them off in `/mist` with the Boss Rush banners",
-"New: `/mist merits` switches between earning EXP and merit points on a level 75 job. The EXP bar shows which one you're on",
-"Changed: enemies that a server mod adds, like the ones in Boss Rush, should show as red dots on the minimap, drawn on top of your own marker. Not checked in every fight yet: tell me if you still miss some",
-"Fixed: characters that a server mod adds were missing from the map's list of people nearby"
+"New: gear sets. Save what you wear under a name and put all of it back on in one go. Each job has its own sets, up to 20. Open them with the Gear sets button on the equipment screen or `/mist sets`",
+"New: swap in a fight with `/mist set NAME` in a macro, or right click a hotbar box and pick Gear sets. Pieces you already wear aren't sent again, so a set with the same weapon keeps your TP",
+"New: change any piece of a set and see what it does to your numbers. A slot can also be left as it is. One set for each job can go on by itself when you change to that job",
+"If a piece isn't with you or your level is too low, Mistglass names it and puts the rest on",
+"On a server with auto-gear, the slots of a set you put on are locked, so auto-gear leaves them alone. \"Auto-gear's choice\" at the top of the list unlocks them all"
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-13702,
-"dcb03ae88253e338a867e65e97d74da58d34b58dcc93cc60ce05033c4aae3871"
+14213,
+"6d1ae1e5ce5c3caac4b5155e9f1602e398a2c773c5c50efd20e9e7c5f5caed2b"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3096,8 +3097,8 @@
 "49420f87f8896570067bbb4fb2b436c73a8ab4e26c51419ad0bfc9827ccca4c1"
 ],
 "mist/config.lua": [
-58461,
-"2b44e2782feb0710b98390a2720679a6732c1b0d67ea8349bdd6f5f3aa1d827f"
+59501,
+"59eedf2cdb964bbec5da48b2f4d64730719da71cec5f030188ca4b60935598d6"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3116,8 +3117,8 @@
 "b249960432786af8fa7990727d6e91dba5e11970e94aca804d2698089c2e420f"
 ],
 "mist/equip.lua": [
-24925,
-"837fb4b44bd6042dd27e9de8430a47240014adb7adeb941295ca199d7e816260"
+25390,
+"a9eaec70405b5345d6e05a1be6c2e887242daa51ab6ef2df3c45c07727c630fa"
 ],
 "mist/fancy.lua": [
 4860,
@@ -3131,13 +3132,21 @@
 7057,
 "c4d2b93f892a20cfa0f74a2f382d15bc7617eb842366caf8a0c172bdc41c39d9"
 ],
+"mist/gearpage.lua": [
+17932,
+"d1dc233fe87ff0a691fcc560cd61985465b9ff0324650e9787458d8be01a8923"
+],
+"mist/gearsets.lua": [
+14819,
+"5426406bf768c55e7dd0d17adc4cf244dfd08ed805f9ff584de88d77b15457d3"
+],
 "mist/hate.lua": [
 6484,
 "5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
 ],
 "mist/hotbar.lua": [
-34015,
-"b82682346fbbab71a3320541065e6e9816948a1c0385ba60b9eb8fa93633e9c3"
+34485,
+"82512f2e812006aa7f1ea255cc3570722a3d87abd791a0718d0f99d6895083a6"
 ],
 "mist/hud.lua": [
 14612,
@@ -3148,8 +3157,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-23863,
-"45ae042a3d05c6bddbfddbf3de65baf02151223cc30d8342d770be0297e86031"
+23933,
+"4073959c24718e0a90f0ad96bcb7ee1f8fa64a93878e369fd54c2255c9d540f1"
 ],
 "mist/lib.lua": [
 22701,
@@ -3172,8 +3181,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-34057,
-"c66d728480260ef38465d9ee6bd13b4c3ae976f8c53bcf5df00805a494b39e98"
+35355,
+"0e7126dec390fd34c723457b6793599182665bc323cb6bee460abd66e265dd4e"
 ],
 "mist/mates.lua": [
 3648,
@@ -3240,8 +3249,8 @@
 "7af60cd4a36d28d370bf47ce00e5f3f0b1903e0f526dd8b08258f5ce7ad5f173"
 ],
 "mist/shortcuts.lua": [
-15395,
-"9bb1348409003501805a363be4a6586244a43a4714dc83b9959dba683b6ce610"
+15438,
+"2a7ca3cf82968b7576f0daea3fbb09171ed594b094df9acc2214285857f1b2c4"
 ],
 "mist/skins.lua": [
 7595,
@@ -3297,7 +3306,7 @@
 ],
 "mistglass.lua": [
 537,
-"c6e51a984ccad24aee43fd92765f02a0522466c1a12af72cfaff182a85f40eea"
+"a2500afb7580bb749cfebac2efc9fa9f7afea1102c2dc5a21fbd44025cf87774"
 ]
 }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.32.0 (29 December 2026)
+
+- New: gear sets. Save what you wear under a name and put all of it back on in one go. Each job has its own sets, up to 20. Open them with the Gear sets button on the equipment screen or `/mist sets`
+- New: swap in a fight with `/mist set NAME` in a macro, or right click a hotbar box and pick Gear sets. Pieces you already wear aren't sent again, so a set with the same weapon keeps your TP
+- New: change any piece of a set and see what it does to your numbers. A slot can also be left as it is. One set for each job can go on by itself when you change to that job
+- If a piece isn't with you or your level is too low, Mistglass names it and puts the rest on
+- On a server with auto-gear, the slots of a set you put on are locked, so auto-gear leaves them alone. "Auto-gear's choice" at the top of the list unlocks them all
+
 ## 0.31.0 (29 December 2026)
 
 - New: banners for the Dungeons mod (coming soon), like the ones for Boss Rush: the next fight and the way to it, what to do about each boss's tricks, and at the end your time and the coins you earned. Turn them off in `/mist` with the Boss Rush banners

@@ -36,7 +36,7 @@ Y.pieces = {
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
-    local out = { welcome = '', scale = 1, outline = 1, font = 'Sans', words = 1, skin = 'glass', snap = true, scenes = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, hotbars = { sets = {}, keys = {}, saved = {} }, outfits = { list = {}, jobs = {}, on = '', keep = true } }
+    local out = { welcome = '', scale = 1, outline = 1, font = 'Sans', words = 1, skin = 'glass', snap = true, scenes = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, hotbars = { sets = {}, keys = {}, saved = {} }, outfits = { list = {}, jobs = {}, on = '', keep = true }, gearsets = { jobs = {}, lock = true } }
     for id, p in pairs(Y.pieces) do out[id] = {}; for k, v in pairs(p.d) do out[id][k] = v end end
     local SH = require('mist.shortcuts'); out.keys, out.aim = SH.defaults(), SH.aims()
     return out
@@ -173,7 +173,7 @@ end
 function Y.reset(data, id)
     local d = Y.defaults()
     if not id then data.before = nil end
-    if id then data[id] = d[id] else for k, v in pairs(d) do if k ~= 'hotbars' and k ~= 'outfits' and k ~= 'keys' then data[k] = v end end end      -- (what you put on the hotbar stays, and your outfits and keys)
+    if id then data[id] = d[id] else for k, v in pairs(d) do if k ~= 'hotbars' and k ~= 'outfits' and k ~= 'gearsets' and k ~= 'keys' then data[k] = v end end end      -- (what you put on the hotbar stays, and your outfits, gear sets and keys)
 end
 function Y.box(data, id, sw, sh)              -- left, top, width, height, pixels per unit
     local p, o, u = Y.pieces[id], data[id], sh / 1080

@@ -251,7 +251,7 @@ C.GROUPS = {
         { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'crossbar', 'macros' } },
         { 'bag', 'Bag and gil', 'menu/items', { 'bag', 'gil', 'loot' } }, { 'battle', 'Battle', 'menu/attack', { 'cooldowns', 'meter', 'hate', 'dyna', 'rush' } } } },
     { 'Game menus', { { 'menus', 'Menus and shops', 'menu/bazaar', { 'menu', 'help' } } } },
-    { 'More', { { 'keys', 'Keys and Tab', 'menu/search' }, { 'radio', 'Radio', 'note', { 'radio' } }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'updates', 'Updates', 'down' } } },
+    { 'More', { { 'keys', 'Keys and Tab', 'menu/search' }, { 'radio', 'Radio', 'note', { 'radio' } }, { 'gearsets', 'Gear sets', 'menu/equipment' }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'updates', 'Updates', 'down' } } },
 }
 local SAYS = { party = 'Your party and its status icons.', target = 'Who you are fighting or talking to.', status = 'What is on you, and for how long.', map = 'The map in the corner, and the full one.',
     chat = 'The chat window and its tabs.', chat2 = 'A window of its own for battle, linkshell or tells.', menu = "The game's own menus, drawn in your skin.", cast = 'What you are casting.', xp = 'How far to the next level.',
@@ -338,6 +338,15 @@ function fixed.layout(data)
         { 'Size', { percent(data, 'all', 'scale', 'Size of everything', 0.5, 2, 'Each piece also has a size of its own, on its page.') } },
         { 'About the FFXIV layout', { note('It puts every piece where FFXIV has it: party at the top left, two rows of hotbar at the bottom, slim HP, MP and TP bars under them. Made for the FFXIV style skin. Your own layout is kept, and one button brings it back.') } },
         { 'Start over', { note(C.sure and 'Put every piece and option back to how it first was? What you put on the hotbar stays.' or 'Puts every piece and option back to how it first was.', C.sure), reset } } }
+end
+function fixed.gearsets(data)
+    local o, t = data.gearsets, {}
+    for _, f in ipairs(require('mist.gearsets').mine().list) do t[#t + 1] = f.name end
+    local out = { { 'Gear sets', { note('Save what you wear under a name and put all of it back on in one go. Each job has its own sets.'),
+            buttons({ 'Open my gear sets', function () if C.sets then C.sets() end end, gold = true }), note('The Gear sets button on the equipment screen opens them too.') } },
+        { 'In a macro or on the hotbar', { note('/mist set NAME puts one on. On the hotbar: right click a box, then Gear sets. Another weapon costs you your TP, as always.' .. (#t > 0 and '\nThis job\'s: ' .. table.concat(t, ', ') .. '.' or '')) } } }
+    if data.autogear.seen then out[#out + 1] = { 'Auto-gear', { switch(o, 'gearsets', 'lock', 'Lock the slots of a set I put on', 'Otherwise auto-gear picks for them again in the next area. "Auto-gear\'s choice" on the page unlocks them all.') } } end
+    return out
 end
 function fixed.outfits(data)
     local o, t = data.outfits, {}

@@ -19,7 +19,7 @@ local function worn(slot)
 end
 local function name(e) local i = e and L.itemdata(e.id); return i and i.name or nil end
 -- what fits the slot and this character: job, level, race
-function E.fits(slot, st)
+function E.fits(slot, st, all)                               -- (all: for a gear set, so what you wear elsewhere counts too)
     local p, out, race = st.player, {}, (E.me or {}).race or 0
     local used = {}
     for s = 0, 15 do local w = worn(s); if w then used[w.bag * 1000 + w.index] = s end end
@@ -37,12 +37,12 @@ function E.fits(slot, st)
                 and bit.band(i.jobs or 0, bit.lshift(1, p.main_job)) ~= 0 and (race == 0 or bit.band(i.races or 510, bit.lshift(1, race)) ~= 0)
                 and not (slot == 1 and bit.band(i.slots, 1) ~= 0 and not two) then
                 local on = used[b * 1000 + n]
-                if on == nil or on == slot then out[#out + 1] = { id = e.id, index = n, bag = b, extra = e.extra, name = i.name, level = i.level or 0, on = on == slot, about = i.description } end
+                if all or on == nil or on == slot then out[#out + 1] = { id = e.id, index = n, bag = b, extra = e.extra, name = i.name, level = i.level or 0, on = on == slot, about = i.description } end
             end
         end
     end
     table.sort(out, function (a, c) if a.level ~= c.level then return a.level > c.level end if a.name ~= c.name then return a.name < c.name end return a.bag * 1000 + a.index < c.bag * 1000 + c.index end)
-    if worn(slot) then table.insert(out, 1, { none = true, name = 'Take off' }) end
+    if not all and worn(slot) then table.insert(out, 1, { none = true, name = 'Take off' }) end
     return out
 end
 -- an item's numbers, augments counted: { [label] = { value, percent } }
@@ -185,7 +185,7 @@ function E.close(why)
     camera_off(q); off(q.ids)
     vana.log('mistglass equip: closed, ' .. (why or 'cancel'))
 end
-local function slot() local q = E.open; return SIDES[q.side][q.row] end          -- (nil on the Outfits button, the row under both sides)
+local function slot() local q = E.open; return SIDES[q.side][q.row] end          -- (nil on the two buttons, the row under both sides)
 function E.back()
     local q = E.open
     if not q then return end
@@ -206,8 +206,8 @@ function E.act(what)
             if e and e.lock then G.toggle(slot()) elseif e and not e.on then wear(slot(), e); q.flash = os.clock() end
             q.list = nil
         end
-    elseif what == 'up' or what == 'down' then local n = E.outfits and 9 or 8; q.row = what == 'up' and (q.row - 2) % n + 1 or q.row % n + 1
-    elseif q.row == 9 then if what == 'select' then E.outfits() end
+    elseif what == 'up' or what == 'down' then local n = (E.outfits or E.sets) and 9 or 8; q.row = what == 'up' and (q.row - 2) % n + 1 or q.row % n + 1
+    elseif q.row == 9 then if what == 'select' then (q.side == 1 and E.sets or E.outfits)() elseif what == 'left' or what == 'right' then q.side = 3 - q.side end
     elseif what == 'left' or what == 'right' then q.side = 3 - q.side
     elseif what == 'select' then
         local ok, list = pcall(E.fits, slot(), E.st)
@@ -270,7 +270,7 @@ function E.help()
     local q = E.open
     if not q then return nil end
     if q.none and os.clock() - q.none < 1.8 then return 'You have nothing you can wear there.' end
-    if q.row == 9 then return 'Outfits: how you look, whatever you wear.' end
+    if q.row == 9 then return q.side == 1 and 'Gear sets: save what you wear and swap it in one go, for each job.' or 'Outfits: how you look, whatever you wear.' end
     local e = q.list and q.list[q.at] or worn(slot())
     if e and e.none then return 'Take off what you wear there.' end
     if e and e.lock then return G.locked(slot()) and 'Auto-gear may change this slot again.' or 'Auto-gear will leave this slot alone until you unlock it.' end
@@ -367,14 +367,16 @@ function E.draw(dl, st, sw, sh, scale)
     local pw, ph = math.min(sw * 0.62, 1060 * k), 138 * k
     local x, py, p = (sw - pw) / 2, sh - 138 * k - 26 * k, st.player or {}
     box(dl, x, py, pw, ph, k)
-    if E.outfits and not q.list then
-        local bw, bh, on = 230 * k, 44 * k, q.row == 9
-        local bx, by = (sw - bw) / 2, py - 62 * k
-        local hover, click = L.mouse('outfits button', bx, by, bw, bh)
-        L.image(dl, on and 'glass/tab_on' or 'glass/tab_off', bx, by, bw, bh)
-        if on or hover then L.image(dl, 'glass/row_pick', bx, by, bw, bh, on and 0.8 or 0.5) end
-        L.text(dl, 'Outfits', bx + bw / 2, by + 8 * k, 26 * k, on and L.WHITE or L.SOFT, 0.5)
-        if click then L.a = 1; E.outfits(); return end
+    if not q.list then
+        for side, b in ipairs({ { 'Gear sets', E.sets }, { 'Outfits', E.outfits } }) do
+            local bw, bh, on = 230 * k, 44 * k, q.row == 9 and q.side == side
+            local bx, by = sw / 2 + (side == 1 and -bw - 8 * k or 8 * k), py - 62 * k
+            local hover, click = L.mouse(b[1] .. ' button', bx, by, bw, bh)
+            L.image(dl, on and 'glass/tab_on' or 'glass/tab_off', bx, by, bw, bh)
+            if on or hover then L.image(dl, 'glass/row_pick', bx, by, bw, bh, on and 0.8 or 0.5) end
+            L.text(dl, b[1], bx + bw / 2, by + 8 * k, 26 * k, on and L.WHITE or L.SOFT, 0.5)
+            if click then L.a = 1; b[2](); return end
+        end
     end
     local e = q.list and q.list[q.at]
     if e and e.lock then L.text(dl, E.help(), x + pw / 2, py + 50 * k, 30 * k, L.SOFT, 0.5)

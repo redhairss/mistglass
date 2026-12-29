@@ -256,7 +256,7 @@ function B.edit(i)
     shut()
     local s = get(i)
     B.pick = { i = i, pages = {}, at = os.clock() }
-    local rows = { { 'Magic', 'magic', 'menu/magic' }, { 'Abilities', 'abilities', 'menu/abilities' }, { 'Items', 'items', 'menu/items' }, { 'A macro of this page', 'macro', 'menu/macros' }, { 'Other commands', 'more', 'menu/status' }, { 'Type it yourself', 'type', 'menu/linkshell' } }
+    local rows = { { 'Magic', 'magic', 'menu/magic' }, { 'Abilities', 'abilities', 'menu/abilities' }, { 'Items', 'items', 'menu/items' }, { 'A macro of this page', 'macro', 'menu/macros' }, { 'Gear sets', 'gearsets', 'menu/equipment' }, { 'Other commands', 'more', 'menu/status' }, { 'Type it yourself', 'type', 'menu/linkshell' } }
     if i <= PAD then rows[#rows + 1] = { 'Its key', 'key', 'menu/config', B.label(B.key(i), true) .. (B.taken[i] and ' (in use)' or '') } elseif s then rows[#rows + 1] = { 'Swap with another box', 'swap', 'menu/config' } end
     if s then rows[#rows + 1] = { 'Empty this box', 'clear', 'menu/exit' } end
     if bare(i > PAD) then rows[#rows + 1] = { 'Fill the bar from my macros', 'fill', 'menu/macros' } end
@@ -278,6 +278,10 @@ local function choose()
     elseif r.rows then push(r.name, r.rows)
     elseif r[2] == 'clear' then put(p.i, nil); shut()
     elseif r[2] == 'swap' then local i = p.i; shut(); B.swap_from(i)
+    elseif r[2] == 'gearsets' then
+        local list = {}
+        for _, o in ipairs(require('mist.gearsets').mine().list) do list[#list + 1] = { o.name, '/mist set ' .. o.name } end
+        if #list == 0 then tell('No gear sets for this job yet: /mist sets') else push('Gear sets', list) end
     elseif r[2] == 'more' then push('Other commands', COMMANDS)
     elseif r[2] == 'type' then local s = get(p.i); p.type = { box = { s and s.lines and #s.lines == 1 and s.lines[1] or '' }, focus = true }
     elseif r[2] == 'key' then
@@ -334,6 +338,7 @@ end
 -- drawing ------------------------------------------------------------------------------------------------------------------------------
 local function picture(dl, s, x, y, z, a)
     if s.cmd == '/item' then if s.id and L.item(dl, s.id, x, y, z, a) then return end return L.image(dl, 'menu/items', x, y, z, z, a) end
+    if s.lines and #s.lines == 1 and s.lines[1]:find('^/mist set ') then return L.image(dl, 'menu/equipment', x, y, z, z, a) end
     if not s.cmd then return L.image(dl, 'menu/macros', x, y, z, z, a) end
     if s.cmd == '/ws' then return L.image(dl, 'menu/attack', x, y, z, z, a) end
     local q = known(s.cmd, s.name)

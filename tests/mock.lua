@@ -259,6 +259,7 @@ end
 if arg[2] == 'keys' then KEYS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir }; raw_dofile('tests/shortcuts.lua'); return end
 if arg[2] == 'crossbar' then CROSS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, bits = bits }; REAL = real; raw_dofile('tests/crossbar.lua'); return end
 if arg[2] == 'outfits' then OUTFITS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/outfits.lua'); return end
+if arg[2] == 'gearsets' then GEARSETS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/gearsets.lua'); return end
 if arg[2] == 'lists' then
     JOB = 8; local d = store.data
     d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63 if os.getenv('MIST_SKIN') then d.status.ax, d.status.x, d.status.y = 0, 745, 18; if d.help then d.help.on = false end end
@@ -2100,7 +2101,7 @@ do -- the settings window
         vana.ui.screen = so end
     dl.AddText = add2; d.skin = 'glass'
     for _, p in ipairs(pages) do OPENPAGE(p[1], p[2]); frame(); local all, s = {}, 0; repeat P.scroll = s; frame(); for id in pairs(P.hits) do all[id] = true end; s = s + 200 until s > P.most + 200
-        for id in pairs(all) do if not ({ close = 1, move = 1, find = 1, scroll = 1, clear = 1, ['Move everything'] = 1, ['Open my outfits'] = 1, ['Yes, reset'] = 1, ['No'] = 1 })[id] and not id:find('^page%.') and not id:find('^sub%.') and not id:find('^to%.') then
+        for id in pairs(all) do if not ({ close = 1, move = 1, find = 1, scroll = 1, clear = 1, ['Move everything'] = 1, ['Open my outfits'] = 1, ['Open my gear sets'] = 1, ['Yes, reset'] = 1, ['No'] = 1 })[id] and not id:find('^page%.') and not id:find('^sub%.') and not id:find('^to%.') then
             OPENPAGE(p[1], p[2]); if SEEK(id, frame) then PRESS(id, frame); pressed = pressed + 1; if tostring(CF.sure):find('^setup%.') then CF.sure = nil elseif CF.sure then PRESS('No', frame) end end end end end
     assert(pressed > 230, pressed); assert(CHECKED and LOOKED and told == 0 and CF.open[1], 'all pressed, nothing stopped'); assert(CLIPS == 0)
     -- one press saves once; a pulled slider saves once, when it's let go, and keeps hold outside the window
