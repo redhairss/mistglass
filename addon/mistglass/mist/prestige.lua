@@ -6,13 +6,16 @@ local P = { data = nil, jobs = {}, open = nil, asked_zone = nil, asked_at = -99,
 P.JOBS = { 'WAR', 'MNK', 'WHM', 'BLM', 'RDM', 'THF', 'PLD', 'DRK', 'BST', 'BRD', 'RNG', 'SAM', 'NIN', 'DRG', 'SMN', 'BLU', 'COR', 'PUP', 'DNC', 'SCH', 'GEO', 'RUN' }
 P.NAMES = { 'Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Thief', 'Paladin', 'Dark Knight', 'Beastmaster', 'Bard',
     'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster', 'Dancer', 'Scholar', 'Geomancer', 'Rune Fencer' }
+-- the Altonis mod's own job (23 is empty: the server sends -1 for it)
+P.JOBS[24], P.NAMES[24] = 'TIM', 'Time Mage'
+local LAST = 24
 local INDEX = {}
-for i, j in ipairs(P.JOBS) do INDEX[j] = i end
--- the jobs this server has: the 18, and those of the last four it sends a level for (-1: switched off; Prestige before 0.5.0 sends 18)
+for i = 1, LAST do if P.JOBS[i] then INDEX[P.JOBS[i]] = i end end
+-- the jobs this server has: the 18, and those after them it sends a level for (-1: switched off; Prestige before 0.5.0 sends 18)
 function P.shown(d)
     d = d or P.data
     local t = {}
-    for i = 1, #P.JOBS do if i <= 18 or d and d.levels[i] and d.levels[i] >= 0 then t[#t + 1] = i end end
+    for i = 1, LAST do if P.JOBS[i] and (i <= 18 or d and d.levels[i] and d.levels[i] >= 0) then t[#t + 1] = i end end
     return t
 end
 local function half(list) return math.ceil(#list / 2) end
@@ -25,7 +28,7 @@ function P.summary(d)
     d = d or P.data
     if not d then return nil end
     local jobs, ranks, ready = 0, 0, 0
-    for i = 1, #P.JOBS do
+    for i = 1, LAST do
         local r, lv = d.ranks[i] or 0, d.levels[i] or 0
         if r > 0 then jobs = jobs + 1 end
         if r > 0 or lv >= d.at then ready = ready + 1 end

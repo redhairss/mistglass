@@ -392,15 +392,16 @@ if arg[2] == 'prestige' then         -- prestige [page|name|new]: the Prestige s
     place_small(); skipped = 1; frame()
     local S2 = raw_dofile(os.getenv('PRESTIGE_SETTINGS') or '../xi-prestige/mod/files/prestige/lua/prestige_settings.lua')
     local PR = require('mist.prestige')
-    for _, name in ipairs(PR.JOBS) do
+    for i = 1, 24 do local name = PR.JOBS[i] or '-'
         for _, b in ipairs(S2.BONUSES[name] or {}) do hear(1, ('[MG:P]J|%s|%s|%s'):format(name, b[2], table.concat(b[3], ','))) end
         if S2.CAPSTONES[name] then hear(1, ('[MG:P]C|%s|%s'):format(name, S2.CAPSTONES[name][3])) end
     end
     hear(1, '[MG:P]R|1|0,0,0,0,0,2,0,5,0,0,0,0,0,1,0,0,0,0|1,7,1,1,1,75,1,12,1,1,1,1,1,75,1,1,1,1|1,3,5,8,12|75|1,3,6,10,18|8|2840|8,6,5,4,3|20')
+    if arg[4] == 'tim' then hear(1, '[MG:P]R|1|' .. ('0,'):rep(23) .. '3|' .. ('75,'):rep(22) .. '-1,75|1,3,5,8,12|75|1,3,6,10,18|24|2840|8,6,5,4,3|20') end
     if arg[4] == 'new4' then hear(1, '[MG:P]R|1|0,0,0,0,0,2,0,5,0,0,0,0,0,1,0,0,0,0,1,0,0,0|1,7,1,1,1,75,1,12,1,1,1,1,1,75,1,1,1,1,34,1,1,75|1,3,5,8,12|75|1,3,6,10,18|8|2840|8,6,5,4,3|20') end
     local ent2 = vana.game.entity; vana.game.entity = function(i) local e = ent2(i); if e and i == 0x401 then e.name, e.name_x, e.name_top, e.name_bottom = 'Adventurer', 960, 470, 488 end; return e end
     hear(1, ('[MG:P]H|DRK|%d,%d,%d,%d,%d|11520,9000,8100,7700,0|7700|3125'):format(os.time() - 86400 * 9, os.time() - 86400 * 6, os.time() - 86400 * 4, os.time() - 86400 * 2, os.time() - 3600))
-    if arg[3] == 'page' then PR.show(); PR.open.row = 8 end
+    if arg[3] == 'page' then PR.show(); PR.open.row = arg[4] == 'tim' and 23 or 8 end
     if arg[3] == 'new' then hear(1, '[MG:P]NEW|DRK|5|3') end
     if arg[3] == 'done' then hear(1, '[MG:P]DONE|DRK|5|7700|7700') end
     for i = 1, 12 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
@@ -1257,7 +1258,7 @@ do -- Boss Rush: banners from its own chat lines, which stay in the log
     hear(1, '[Boss Rush] Duke Malvorath winds up for something big! Stun it or hit it hard within 8 seconds.'); hear(110, 'The Duke Malvorath readies Bloodrake.'); wait(1.5); seen()
     assert(said['Stun it now!  7'] and said['Duke Malvorath:  Bloodrake'], 'what to do')
     hear(1, '[Boss Rush] The wind-up is broken!'); wait(0.5); seen(); assert(said['Wind-up broken!'] and not said['Stun it now!  7'], 'done'); hear(110, 'Duke Malvorath readies Heliovoid.'); wait(3.2); seen(); assert(said['Heliovoid'] and said['Duke Malvorath'], 'a move alone'); wait(5); seen(); assert(not BR.act and not BR.move and not said['Wind-up broken!'], 'gone')
-    for _, l in ipairs({ 'X is guarded! Physical damage is halved for 15 seconds. Magic goes through.|Use magic!', 'X begins to pray! Silence it, stun it or hit it hard within 9 seconds.|Stun or silence it!  9', 'X is warded! Magic damage is halved for 20 seconds. Weapons go through.|Use weapons!', 'X attacks in a flurry for 12 seconds!|Heal the tank!', 'Sable slips past your tank and goes for Bob! A stun stops it.|Stun the thief!  8', 'Mirelle casts a cure! Stun or silence stops it.|Stop the cure!', 'X is worn out and slows down. Go!|It is tired: attack!', 'The guard cracks! X takes 25% more physical damage for 12 seconds.|Weapons now!' }) do
+    for _, l in ipairs({ 'X sheds her plates! She is much faster now.|Plates are off!', 'X turns on Kasha for 7 seconds! Heal them.|Protect them!  7', 'X makes a last stand! Finish it!|Finish it!', 'X falls! Y fights on alone, and faster.|One left!', 'X is guarded! Physical damage is halved for 15 seconds. Magic goes through.|Use magic!', 'X begins to pray! Silence it, stun it or hit it hard within 9 seconds.|Stun or silence it!  9', 'X is warded! Magic damage is halved for 20 seconds. Weapons go through.|Use weapons!', 'X attacks in a flurry for 12 seconds!|Heal the tank!', 'Sable slips past your tank and goes for Bob! A stun stops it.|Stun the thief!  8', 'Mirelle casts a cure! Stun or silence stops it.|Stop the cure!', 'X is worn out and slows down. Go!|It is tired: attack!', 'The guard cracks! X takes 25% more physical damage for 12 seconds.|Weapons now!' }) do
         local line, want = l:match('^(.-)|(.+)$'); hear(1, '[Boss Rush] ' .. line); wait(0.2); seen(); assert(said[want], want) end
     BR.act = nil; for _, l in ipairs({ 'Stun it now! (Duke Malvorath)', 'Next: Duke Malvorath, in 25 seconds.', 'Blessing picked, Vigor: Max HP +5%.', 'Quillon is still standing!' }) do local was = BR.big; hear(14, '[Boss Rush] ' .. l); assert(not BR.act and BR.big == was, 'no second banner: ' .. l) end
     hear(1, '[Boss Rush] See this run again with !bossrush report.'); assert(not BR.fight and not BR.act, 'over')
@@ -1347,6 +1348,12 @@ do -- prestige: the server's lines kept out of the chat, asked only once it answ
     r22('1,1,40,75'); assert(#PR.shown() == 22); cmd({ command = '/mist prestige' }); assert(PR.open.row == 22); press(0xCB); assert(PR.open.row == 11); frame()
     hear(1, '[MG:P]J|DNC|AGI +%d|2,4,6,8,10'); assert(PR.jobs.DNC, 'its bonus is read')
     hear(1, '[MG:P]R|1|' .. z18:sub(1, -2) .. '|' .. ('1,'):rep(17) .. '1|1,3,5,8,12|75|1,3,6,10,18|8|0|8,6,5,4,3|20'); PR.open.row = 22; frame(); assert(PR.open.row == 18 and #PR.shown() == 18, 'and 18 again'); PR.close()
+    -- a Time Mage (the Altonis mod): number 24, after an empty 23
+    hear(1, '[MG:P]R|1|' .. z18 .. '0,0,0,0,0,5|' .. ('75,'):rep(22) .. '-1,75|1,3,5,8,12|75|1,3,6,10,18|24|0|8,6,5,4,3|20'); all = PR.shown()
+    assert(#all == 23 and all[22] == 22 and all[23] == 24, 'the gap is skipped'); assert(PR.summary().jobs == 1 and PR.summary().ready == 23 and PR.summary().ranks == 5, 'a Time Mage counts')
+    hear(1, '[MG:P]J|TIM|Magic Accuracy +%d|2,4,6,8,10'); hear(1, '[MG:P]C|TIM|Snapshot +5%'); assert(#PR.jobs.TIM.bonuses == 1 and PR.jobs.TIM.cap == 'Snapshot +5%')
+    cmd({ command = '/mist prestige' }); assert(PR.open.row == 23, 'opens on it'); frame(); press(0xD0); assert(PR.open.row == 1); press(0xCD); assert(PR.open.row == 13); frame(); hear(1, '[MG:P]NEW|TIM|5|1'); frame(); PR.close()
+    hear(1, '[MG:P]R|1|' .. z18:sub(1, -2) .. '|' .. ('1,'):rep(17) .. '1|1,3,5,8,12|75|1,3,6,10,18|8|0|8,6,5,4,3|20'); assert(#PR.shown() == 18)
     T.add = add
 end
 do -- squad: nothing asked until it's opened, the lines kept out of the chat, calls, merits and the keys

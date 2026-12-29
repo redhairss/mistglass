@@ -21,6 +21,17 @@ local TRICKS = {
     { '^(.+) refuses to stay down', 'It gets back up!', 5, GOLD }, { '^(.+) goes berserk!', 'Berserk!', 6, GOLD },
     { '^(.+) finishes the prayer', 'It healed!', 3, GOLD },
     { '^(The guard cracks)!', 'Weapons now!', 6, GREEN }, { '^(.+) is worn out', 'It is tired: attack!', 6, GREEN },
+    -- Boss Rush 0.18.0: Heroic and Mythic
+    { '^(.+) turns on .- for %d+ seconds!', 'Protect them!', 7, RED }, { '^(.+) makes a last stand!', 'Finish it!', 6, GOLD },
+    { '^(You broke it off)!', 'Broken off!', 3, GREEN }, { '^(.+) fights at its side!', 'Two at once!', 6, GOLD }, { ' falls! (.+) fights on alone', 'One left!', 4, GOLD },
+    { '^(.+) throws off his shell', 'Shell is off!', 6, GOLD }, { '^(.+) beats his war drum', 'War drum!', 6, GOLD },
+    { '^(.+) drinks up the foam', 'Use magic now!', 6, GOLD }, { '^(.+) mourns aloud', 'The dead rise!', 6, GOLD },
+    { '^(.+) loses his temper', 'Temper!', 6, GOLD }, { '^(.+) sings a battle hymn', 'Battle hymn!', 6, GOLD },
+    { '^(.+) lights every fuse', 'Fuses are lit!', 6, GOLD }, { '^(.+) takes to the air', 'It is flying: use magic!', 6, GOLD },
+    { '^(.+) crashes down', 'It is down!', 6, GREEN }, { '^(.+) sheds her plates', 'Plates are off!', 6, GOLD },
+    { '^(.+) calls a storm', 'Storm: hold out!', 6, GOLD }, { '^(.+) has no wind left', 'No wind left!', 6, GREEN },
+    { '^(.+) throws away caution', 'No more caution!', 6, GOLD }, { '^(.+) runs with lightning', 'Lightning!', 6, GOLD },
+    { '^(.+) turns to mist', 'Mist: use magic!', 6, GOLD }, { '^(.+) takes his body back', 'He is back!', 6, GREEN },
     { '^The prayer is broken', 'Prayer broken!', 3, GREEN }, { '^The wind%-up is broken', 'Wind-up broken!', 3, GREEN }, { '^The Raise is broken', 'Raise broken!', 3, GREEN },
 }
 local function trick(s)

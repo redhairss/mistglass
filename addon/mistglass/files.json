@@ -1,11 +1,8 @@
 {
-"version": "0.32.0",
+"version": "0.33.0",
 "notes": [
-"New: gear sets. Save what you wear under a name and put all of it back on in one go. Each job has its own sets, up to 20. Open them with the Gear sets button on the equipment screen or `/mist sets`",
-"New: swap in a fight with `/mist set NAME` in a macro, or right click a hotbar box and pick Gear sets. Pieces you already wear aren't sent again, so a set with the same weapon keeps your TP",
-"New: change any piece of a set and see what it does to your numbers. A slot can also be left as it is. One set for each job can go on by itself when you change to that job",
-"If a piece isn't with you or your level is too low, Mistglass names it and puts the rest on",
-"On a server with auto-gear, the slots of a set you put on are locked, so auto-gear leaves them alone. \"Auto-gear's choice\" at the top of the list unlocks them all"
+"New: banners for Boss Rush's Heroic and Mythic fights: what a boss changes at half health, who it turns on, its last stand, and what to do about it (Boss Rush 0.18.0 or newer)",
+"New: the prestige page shows Time Mage from the Kingdom of Altonis mod (Prestige 0.7.0 or newer). Without Altonis the page looks the same as before"
 ],
 "files": {
 "CREDITS.md": [
@@ -18,7 +15,7 @@
 ],
 "README.md": [
 14213,
-"6d1ae1e5ce5c3caac4b5155e9f1602e398a2c773c5c50efd20e9e7c5f5caed2b"
+"c5e2eb7b1438d65110c49a947cb11cc0fa6b560ea59323904c6cabd34e0e960f"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3229,8 +3226,8 @@
 "76f6c43d549bf1dcf8c38b5058582f3c59a138ed72cf062d2549327256e6ad90"
 ],
 "mist/prestige.lua": [
-17589,
-"19ad0a5359e47569e0ba749aeb61e1eae2ec613a91201944833d13380cfa1ae2"
+17744,
+"9091a8b0ad2f86061948b95627acaa8eb9a320d879e4585c7088d435b223f80b"
 ],
 "mist/radio.lua": [
 14383,
@@ -3241,8 +3238,8 @@
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
 ],
 "mist/rush.lua": [
-10546,
-"66e32cae6295a3435993af64ad6061cd1f4607c3e45ae47bffc055ef17ec4945"
+11834,
+"46b79d3d93c9835e89c9e78ebfd871b72ad70f7fc27166ecc0a83bbd8dafaac3"
 ],
 "mist/scene.lua": [
 2506,
@@ -3306,7 +3303,7 @@
 ],
 "mistglass.lua": [
 537,
-"a2500afb7580bb749cfebac2efc9fa9f7afea1102c2dc5a21fbd44025cf87774"
+"2db0175dc596a35bdac588cc1619cf60479bd2eb7d79f4705aa29f6d88b4d101"
 ]
 }
 }

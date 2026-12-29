@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.0 (29 December 2026)
+
+- New: banners for Boss Rush's Heroic and Mythic fights: what a boss changes at half health, who it turns on, its last stand, and what to do about it (Boss Rush 0.18.0 or newer)
+- New: the prestige page shows Time Mage from the Kingdom of Altonis mod (Prestige 0.7.0 or newer). Without Altonis the page looks the same as before
+
 ## 0.32.0 (29 December 2026)
 
 - New: gear sets. Save what you wear under a name and put all of it back on in one go. Each job has its own sets, up to 20. Open them with the Gear sets button on the equipment screen or `/mist sets`
