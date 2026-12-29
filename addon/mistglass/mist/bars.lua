@@ -69,6 +69,21 @@ function B.points(p)
     if (p.limit_mode or p.exp_locked) and p.limit_breaker then return p.limit_points or 0, 10000, 'Limit' end
     return p.exp or 0, math.max(1, p.exp_needed or 1), 'EXP'
 end
+-- the game's own switch between earning EXP and merits (packet 0x0BE); returns what to tell
+function B.switch(p)
+    if not p or not p.main_job_level then return 'you need to be in the world for that.' end
+    if not p.limit_breaker then return 'you need the Limit Breaker first: at level 75, talk to the Nomad Moogle in Ru\'Lude Gardens.' end
+    if p.main_job_level < 75 then return 'merits are earned on a level 75 job.' end
+    local on = not p.limit_mode
+    vana.packets.inject(false, 0x0BE, '\0\0\0\0' .. string.char(2, on and 1 or 0, 0, 0, 0, 0, 0, 0))
+    return on and 'you earn limit points now: every 10,000 make a merit point.' or 'you earn EXP now.'
+end
+-- a server's !mog menu asks for it with this line
+function B.asked(e)
+    if e.blocked or not e.message or not e.message:find('[MG:M]switch', 1, true) then return false end
+    e.blocked = true
+    return true
+end
 function B.track(p)
     local cur, need, kind = B.points(p)
     local s, now = B.seen, os.clock()

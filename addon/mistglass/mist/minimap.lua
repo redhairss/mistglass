@@ -2,11 +2,11 @@
 local L = require('mist.lib')
 local index = dofile(L.root .. 'maps\\index.lua')
 local G = require('mist.gamemap')
-local M = { index = index, zone = nil, tex = nil, foes = {}, at = -9 }
+local M = { index = index, zone = nil, tex = nil, foes = {}, at = -9, told = 0, said = {} }
 
 local function load_zone(zone)
     if M.zone == zone then return end
-    M.zone, M.tex, M.foes = zone, nil, {}
+    M.zone, M.tex, M.foes, M.told, M.said = zone, nil, {}, 0, {}
     M.info = index[zone]
     if M.info then
         local ok, t = pcall(L.load, 'maps\\' .. zone .. '.png')
@@ -19,11 +19,18 @@ local function foes(range)
     if now - M.at < 0.3 then return M.foes end
     M.at = now
     local ent, out = AshitaCore:GetMemoryManager():GetEntity(), {}
-    for i = 1, 0x3FF do
+    local i = 0
+    while i < 0x8FF do
+        i = i == 0x3FF and 0x700 or i + 1       -- (0x400 to 0x6FF are players; from 0x700 on: monsters a server adds while it runs, like dungeon and Boss Rush ones)
         local f = ent:GetSpawnFlags(i)
-        if f and bit.band(f, 0x10) ~= 0 and (ent:GetHPPercent(i) or 0) > 0 and (ent:GetRenderFlags0(i) or 0) ~= 0
-            and (ent:GetDistance(i) or 1e9) < range * range * 2 then
-            out[#out + 1] = { ent:GetLocalPositionX(i), ent:GetLocalPositionY(i), i }
+        local on = f and bit.band(f, 0x10) ~= 0 and (ent:GetHPPercent(i) or 0) > 0 and (ent:GetRenderFlags0(i) or 0) ~= 0
+            and (ent:GetDistance(i) or 1e9) < range * range * 2
+        if on then out[#out + 1] = { ent:GetLocalPositionX(i), ent:GetLocalPositionY(i), i } end
+        -- what the game says about the first few of those a server added, for the log: a missing dot can be looked up there
+        if i >= 0x700 and f and f ~= 0 and M.told < 6 and not M.said[i] and (ent:GetName(i) or '') ~= '' then
+            M.told, M.said[i] = M.told + 1, true
+            vana.log(('mistglass minimap: added %s index %X flags %X hp %s render %X distance %.0f at %.0f %.0f: %s'):format(ent:GetName(i), i, f, tostring(ent:GetHPPercent(i)),
+                ent:GetRenderFlags0(i) or 0, math.sqrt(math.max(0, ent:GetDistance(i) or 0)), ent:GetLocalPositionX(i) or 0, ent:GetLocalPositionY(i) or 0, on and 'dot' or 'no dot'))
         end
     end
     M.foes = out
@@ -95,7 +102,6 @@ function M.draw(dl, bx, by, k, st, opt)
         end
         L.image(dl, name, cx + px - z / 2, cy + py - z / 2, z, z, far > lim and 0.6 or 1)
     end
-    for _, f in ipairs(opt.enemies and foes(range) or {}) do dot('markers/enemy', f[1], f[2], ((st.target and st.target.active and st.target.index == f[3]) and 17 or 11) * k) end
     for _, m in ipairs(opt.allies and st.mates or {}) do dot('ui/map_ally', m.x, m.y, 15 * k, true) end
     -- the way you face: 0 is east, turning clockwise
     local h, n, reach = me.heading or 0, 12, 62 * k
@@ -108,6 +114,16 @@ function M.draw(dl, bx, by, k, st, opt)
         end
     end
     L.image(dl, 'ui/map_player', cx - 13 * k, cy - 13 * k, 26 * k, 26 * k)
+    -- enemies go over your own marker: it covers some 9 yalms, and in a fight they all stand in there
+    if opt.enemies then
+        local aim, found = st.target and st.target.active and st.target.index or nil, false
+        for _, f in ipairs(foes(range)) do
+            found = found or f[3] == aim
+            dot('markers/enemy', f[1], f[2], (f[3] == aim and 17 or 11) * k)
+        end
+        local e = st.entity                        -- (the one you have targeted always has its dot)
+        if aim and not found and e and e.is_monster and (e.hpp or 0) > 0 and e.x and e.y then dot('markers/enemy', e.x, e.y, 17 * k) end
+    end
     if opt.round then local r = half * 1.10; L.image(dl, 'glass/ring', cx - r, cy - r, r * 2, r * 2) end
     if L.xiv and opt.round then L.xiv.north(dl, cx, cy - half * 1.03, k) else L.image(dl, 'ui/compass_n', cx - 13 * k, cy - (opt.round and half * 1.03 or half) - (opt.round and 13 or 24) * k, 26 * k, 26 * k) end
     require('mist.sky').draw(dl, cx, by + (q and q.label or 330) * k, k, st, opt, not G.broken and G.square(st.zone, me.x, me.y) or nil)

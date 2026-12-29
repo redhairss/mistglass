@@ -304,7 +304,7 @@ function P.draw(dl, st, sw, sh, scale)
     local rec = P.record(i, d)
     if rec then L.text(dl, rec, x + w - 44 * k, fy + 70 * k, 20 * k, L.GOLD, 1) end
     local miss = P.missing(d, i)
-    L.text(dl, miss or ('Ready! Talk to Emeritus in Upper Jeuno on %s.'):format(P.NAMES[i]), x + 44 * k, fy + 70 * k, 22 * k, miss and L.GREY or L.GOLD)
+    L.text(dl, miss or ('Ready! Talk to Emeritus in Jeuno on %s.'):format(P.NAMES[i]), x + 44 * k, fy + 70 * k, 22 * k, miss and L.GREY or L.GOLD)
     -- how to leave it
     L.image(dl, 'glass/row_dark', sw * 0.22, y + h + 18 * k, sw * 0.56, 40 * k, 0.85)
     L.text(dl, 'Directions: look through the jobs.   Confirm or /mist prestige: close.', sw / 2, y + h + 24 * k, 24 * k, L.WHITE, 0.5)

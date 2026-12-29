@@ -176,7 +176,7 @@ end)
 XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); L.events()
 vana.on('unload', function () pcall(HB.unload); pcall(SH.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
-vana.on('text_in', function (e) if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
+vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     fill()                                    -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -415,6 +415,7 @@ vana.on('command', function (e)
         if what == 'ffxiv' or what == 'xiv' then Y.xiv(store.data); reclaim(); save(); say('every piece is where FFXIV has it. /mist layout back brings yours back; /mist skin ffxiv gives it the look.')
         elseif what == 'back' then if Y.back(store.data) then reclaim(); save(); say('your own layout is back.') else say('this is your own layout already.') end
         else say('/mist layout ffxiv puts every piece where FFXIV has it, /mist layout back brings yours back.') end
+    elseif a == 'merits' or a == 'merit' then say(B.switch(vana.game.player()))
     elseif a == 'outfit' or a == 'outfits' then
         local rest = e.command:match('^%S+%s+%S+%s+(.-)%s*$')
         O.data = store.data.outfits

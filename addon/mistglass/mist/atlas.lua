@@ -91,7 +91,9 @@ local function people()
     folk, folk_at = {}, os.clock()
     pcall(function ()
         local ent = AshitaCore:GetMemoryManager():GetEntity()
-        for i = 1, 0x3FF do
+        local i = 0
+        while i < 0x8FF do
+            i = i == 0x3FF and 0x700 or i + 1   -- (0x400 to 0x6FF are players; from 0x700 on: people a server adds while it runs)
             local f = ent:GetSpawnFlags(i)
             if f and bit.band(f, 0x02) ~= 0 and bit.band(f, 0x10) == 0 and (ent:GetRenderFlags0(i) or 0) ~= 0 then
                 local n = ent:GetName(i)

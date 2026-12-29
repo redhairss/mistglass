@@ -258,7 +258,7 @@ local SAYS = { party = 'Your party and its status icons.', target = 'Who you are
     help = 'The explanation of what the cursor is on.', macros = 'Your macros while Ctrl or Alt is held.', cooldowns = 'What you have to wait for.', chain = 'Which weapon skill closes the skillchain.', vitals = 'You: HP, MP and TP.',
     radio = 'Music while you play.', foe = 'What a monster is weak to.', meter = 'Who does how much damage.', hate = 'Who the monster is after.', dyna = 'The time left in Dynamis.', loot = 'What you just got, on the screen.',
     hotbar = 'Spells, abilities, items and macros for keyboard and mouse.', crossbar = 'Spells, abilities, items and macros for a controller.', bag = 'How many places are left in your bag.', gil = 'How much gil you have.', rush = 'The next boss, blessings and what to do about its tricks.' }
-local function name(id) return id == 'rush' and 'Boss Rush' or Y.pieces[id].name end
+local function name(id) return id == 'rush' and 'Boss Rush, Dungeons' or Y.pieces[id].name end
 local function entry(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do if e[1] == id then return e end end end end
 function C.go(page, sub) C.renaming, C.name[1], C.spot = nil, '', nil; C.page, C.find[1], C.typing, P.scroll = page, '', nil, 0; if sub then C.sub[page] = sub end end
 local function show_piece(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do for _, p in ipairs(e[4] or {}) do if p == id then C.go(e[1], id) end end end end end
@@ -384,7 +384,7 @@ function fixed.updates(data)
         { 'Good to know', { note('/mist opens and closes this window.\n/mist edit moves and resizes pieces.\n/mist help lists every command.') } } }
 end
 local function cards_of(data, id, sw, sh)            -- a piece's cards: where and how big first, always the same
-    if id == 'rush' then return { { 'What it shows', { switch(data.rush, 'rush', 'on', 'Boss Rush banners', "On a server with the Boss Rush add-on: the next boss, the blessing picked, what to do about a boss's tricks, and at the end the Relic Marks you earned.") }, wide = true } } end
+    if id == 'rush' then return { { 'What it shows', { switch(data.rush, 'rush', 'on', 'Boss Rush and Dungeon banners', "On a server with the Boss Rush or Dungeons mod: the next fight and the way to it, what to do about a boss's tricks, and at the end what you earned.") }, wide = true } } end
     local o, x, y, w, h = data[id], Y.box(data, id, sw, sh)
     local function at(axis, label, most) return { kind = 'slide', id = id .. '.' .. axis, label = label, lo = 0, hi = math.max(1, math.floor(most)), get = function () return math.floor((axis == 'x' and x or y) + 0.5) end,
         set = function (v) if axis == 'x' then Y.place(data, id, v, y, sw, sh) else Y.place(data, id, x, v, sw, sh) end end } end

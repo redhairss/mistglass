@@ -1,8 +1,10 @@
 {
-"version": "0.30.0",
+"version": "0.31.0",
 "notes": [
-"New: in a cutscene the party list, minimap, hotbars and everything else step aside until it ends. The chat and questions stay, so you can follow the story. Talking to an NPC hides nothing. Turn it off in `/mist` > Home: \"Hide it all in cutscenes\"",
-"Fixed: the question at your Mog House door (\"Which area do you want to exit to?\") was still in the game's own window. It's in Mistglass's look now"
+"New: banners for the Dungeons mod (coming soon), like the ones for Boss Rush: the next fight and the way to it, what to do about each boss's tricks, and at the end your time and the coins you earned. Turn them off in `/mist` with the Boss Rush banners",
+"New: `/mist merits` switches between earning EXP and merit points on a level 75 job. The EXP bar shows which one you're on",
+"Changed: enemies that a server mod adds, like the ones in Boss Rush, should show as red dots on the minimap, drawn on top of your own marker. Not checked in every fight yet: tell me if you still miss some",
+"Fixed: characters that a server mod adds were missing from the map's list of people nearby"
 ],
 "files": {
 "CREDITS.md": [
@@ -14,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-13586,
-"7e926f0373941dfa8dee791b5742779bf2d3b11f0f1d0a7dce277cf02e23e654"
+13702,
+"dcb03ae88253e338a867e65e97d74da58d34b58dcc93cc60ce05033c4aae3871"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3070,8 +3072,8 @@
 "373fca8e48dc3aa07feea8eb3f9b24a14c5866a38a637b614a0cd52fc0ebad1d"
 ],
 "mist/atlas.lua": [
-11794,
-"ef98e0f2436f5aca991aa007ea2105fb0b7bca60463ad7d5a5624d01af6a4e52"
+11944,
+"bb8f1ef57b538f5ec0b7e44ff97b56a736bf4e24dcbecfd577e7542a85d45125"
 ],
 "mist/auction.lua": [
 39696,
@@ -3082,8 +3084,8 @@
 "462b49bcc443b845639e8b580ae31a82d305de5164ae964ed5fffeada02883ae"
 ],
 "mist/bars.lua": [
-7051,
-"cad47809d2822f4171ca1ba6956c97e56c536ee4aecb0ba4ae7176f0238486fb"
+7935,
+"3ac242aa13b90007d2d074c7acfa7e2848b440856686b94197d1d7db9e34da9b"
 ],
 "mist/chain.lua": [
 9844,
@@ -3094,8 +3096,8 @@
 "49420f87f8896570067bbb4fb2b436c73a8ab4e26c51419ad0bfc9827ccca4c1"
 ],
 "mist/config.lua": [
-58443,
-"cb7112fb43c1369789c41043b389299c4b2a87a8f29ab997fc7f8d8ddcdaa708"
+58461,
+"2b44e2782feb0710b98390a2720679a6732c1b0d67ea8349bdd6f5f3aa1d827f"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3170,8 +3172,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-33907,
-"f316e3ca0dad8deffecab1098e64be1c539ebfb3c61adf921af92879da5c8622"
+34057,
+"c66d728480260ef38465d9ee6bd13b4c3ae976f8c53bcf5df00805a494b39e98"
 ],
 "mist/mates.lua": [
 3648,
@@ -3186,8 +3188,8 @@
 "60cb89e51a928fd6749718d739dab118fb1e9dfef37f79e779311bc5b8798e9f"
 ],
 "mist/minimap.lua": [
-6097,
-"be965f0f7ed4d4ff0dbe30d422e382c43171c2a2791586f0813fbe676f793d92"
+7440,
+"0e231ce917183508220db13014739c9777b36e26c65fa657bd5da473c96fed63"
 ],
 "mist/moves.lua": [
 20291,
@@ -3218,8 +3220,8 @@
 "76f6c43d549bf1dcf8c38b5058582f3c59a138ed72cf062d2549327256e6ad90"
 ],
 "mist/prestige.lua": [
-17595,
-"d023ad3986745a4b8b02ebf8b1d91d929e7e93f8179eb410db65758651e7d9b9"
+17589,
+"19ad0a5359e47569e0ba749aeb61e1eae2ec613a91201944833d13380cfa1ae2"
 ],
 "mist/radio.lua": [
 14383,
@@ -3230,8 +3232,8 @@
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
 ],
 "mist/rush.lua": [
-8014,
-"1cdb91643231439a880be39fa5a12eac53b77c97a7cdcb15804bd9ed6588f32e"
+10546,
+"66e32cae6295a3435993af64ad6061cd1f4607c3e45ae47bffc055ef17ec4945"
 ],
 "mist/scene.lua": [
 2506,
@@ -3295,7 +3297,7 @@
 ],
 "mistglass.lua": [
 537,
-"e37d291c55b450ca7400e52f64c61ae038485803b607756c7d7fe1b21c8cb4ac"
+"c6e51a984ccad24aee43fd92765f02a0522466c1a12af72cfaff182a85f40eea"
 ]
 }
 }

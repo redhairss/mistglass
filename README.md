@@ -67,7 +67,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.30.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.31.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -101,6 +101,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist split battle` | A second chat window for battle lines (also `linkshell`, `party`, `tells`); `/mist split off` puts it away |
 | `/mist dps reset` | Start the damage count over |
 | `/mist prestige` | The prestige page (on a server with the Prestige add-on) |
+| `/mist merits` | Switches between earning EXP and merit points (level 75 job, needs the Limit Breaker key item) |
 | `/mist outfits` | Your outfits. `/mist outfit NAME` wears one, `/mist outfit off` shows your real gear; `list` and `save NAME` work too |
 | `/mist squad` | The squad page (on an XI: Forever Offline server) |
 | `/mist update` | Look for a new version, or install the one it found |

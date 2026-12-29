@@ -105,7 +105,7 @@ vana.game = { recasts = function() return RECAST end, spells = function() return
         if i == 20 then return { name = 'Goblin Smithy', is_monster = true, claimed = true, hpp = 62, distance_yalms = 4.8 } end
         local p = at[i]; return p and { x = p[1], y = p[2], heading = -0.9, is_pc = i == 0x401 } end }
 local ent = { GetSpawnFlags = function(_, i) return foe[i] and 0x10 or 0 end, GetHPPercent = function() return 100 end, GetRenderFlags0 = function() return 1 end,
-    GetDistance = function() return 900 end, GetLocalPositionX = function(_, i) return foe[i][1] end, GetLocalPositionY = function(_, i) return foe[i][2] end }
+    GetDistance = function() return 900 end, GetName = function(_, i) return foe[i] and 'Added ' .. i or '' end, GetLocalPositionX = function(_, i) return foe[i][1] end, GetLocalPositionY = function(_, i) return foe[i][2] end }
 AshitaCore = { GetMemoryManager = function() return { GetEntity = function() return ent end, GetCastBar = function() return { GetPercent = function() return PCT end } end } end }
 local L = require('mist.lib')
 L.load = function(f) local x = raw_open(dir .. '/' .. fix(f)); if not x then return nil end; x:close(); return { ptr = fix(f) } end
@@ -1122,6 +1122,22 @@ do
     WX = 15; assert(look():find('Thunderstorm', 1, true) and look():find('day  %d+:%d%d')); WX = 99; assert(look():find('day  %d+:%d%d') and not look():find('Thunderstorm', 1, true), 'a weather we don\'t know: no line')
     WX = 0; D.map.clock, D.map.weather = false, false; assert(not look():find('day  %d+:%d%d') and not look():find('Clear', 1, true)); D.map.clock, D.map.weather = true, true
 end
+do -- enemies on the minimap: those a server mod added too, over your own marker, and the target in any case
+    local MM, ll, was = require('mist.minimap'), vana.log, {}; local logged = {}; vana.log = function(t) logged[#logged + 1] = tostring(t) end
+    local me = vana.game.entity(0x401)
+    local function order() local x = {}; out = function(k, a) if k == 'IMG' then x[#x + 1] = tostring(a) end end; skipped = skipped + 0.5; frame(); out = function() end
+        local mine, dots, over = nil, 0, 0; for i, n in ipairs(x) do if n:find('map_player') then mine = i elseif n:find('markers/enemy') then dots = dots + 1; if mine then over = over + 1 end end end
+        assert(mine, 'you'); return dots, over end
+    local n0 = order(); foe[0x800], foe[0x8FF], foe[0x500] = { me.x + 2, me.y }, { me.x, me.y + 20 }, { me.x + 5, me.y }
+    local n1, over = order(); assert(n1 == n0 + 2, ('two more, no player: %d %d'):format(n0, n1)); assert(over == n1, 'on top of your own marker')
+    local hit = 0; for _, t in ipairs(logged) do if t:find('added Added 2048 index 800') and t:find(': dot') then hit = hit + 1 end end; order(); assert(hit == 1, 'written down once')
+    foe[0x800], foe[0x8FF], foe[0x500] = nil, nil, nil; vana.log = ll; skipped = skipped + 0.5; frame()
+    -- a target the scan does not see
+    local ge, gt = vana.game.entity, vana.game.target
+    vana.game.entity = function(i) if i == 0x812 then return { name = 'Foreman', is_monster = true, hpp = 90, distance_yalms = 9, x = me.x + 8, y = me.y } end return ge(i) end
+    vana.game.target = function(...) local t = {}; for k, v in pairs(gt(...)) do t[k] = v end; t.active, t.index, t.id = true, 0x812, 99 return t end
+    skipped = skipped + 0.5; frame(); local n2 = order(); vana.game.entity, vana.game.target = ge, gt; local n3 = order(); assert(n2 == n3 + 1 or n2 == n0 + 1, ('the target: %d, without %d'):format(n2, n3)); skipped = skipped + 0.5; frame()
+end
 -- the minimap on the game's own maps, and which macro the bar is on
 do
     local G, tex, mem, game, list = require('mist.gamemap'), L.texture, ashita.memory, vana.paths.game, nil
@@ -1265,6 +1281,29 @@ do -- Boss Rush: banners from its own chat lines, which stay in the log
         O.rows = {}; o.marks = false; hear(121, 'You earned 99 Battle Marks (total: 811).'); assert(#O.rows == 0, 'turned off'); o.marks = true; wait(9); frame()
     end
     store.data.rush.on = false; hear(1, '[Boss Rush] Boss 1 of 5: Zu\'Vho Ironback! It waits for your first hit.'); wait(1); seen(); assert(not said["Zu'Vho Ironback"], 'turned off'); store.data.rush.on = true; wait(9); frame()
+end
+do -- Dungeons: the same banners from that mod's lines
+    local BR, said = require('mist.rush'), {}
+    local function seen() said = {}; out = function(k, a, b, c, d, e, t) if k == 'TXT' then said[tostring(t)] = true end end; frame(); out = function() end end
+    local function wait(n) skipped = skipped + n end
+    local function D(l) hear(1, '[Dungeon] ' .. l); wait(0.5); seen() end
+    wait(20); frame(); BR.fight, BR.big, BR.act, BR.sum = nil, nil, nil, nil
+    D('Welcome to The Fangpit. The Mamool Ja train here.'); assert(said['The Fangpit'], 'welcome')
+    D('(1 of 7) Recruits are training past the gate.'); assert(said['Recruits are training past the gate.'] and said['Fight 1 of 7'], 'the fight')
+    D('Follow the Scout: 34 steps northwest.'); assert(said['Fight 1 of 7'], 'the way waits'); wait(7); D('Follow the Scout: 30 steps northwest.'); assert(said['30 steps northwest'] and said['to the Scout'], 'the way')
+    wait(7); D("Pitlord Gnasher: 21 steps east."); assert(said['21 steps east'] and said['to Pitlord Gnasher'], 'the way to the enemy')
+    D('X is guarded! Weapons do half damage for 15 seconds. Magic goes through.'); assert(not BR.act, 'no boss yet')
+    D('(5 of 7) They keep a beast in the pit.'); D('Boss ahead: Pitlord Gnasher! The beast rears up. Stun it.'); assert(said['Pitlord Gnasher'] and said['Boss.  Fight 5 of 7'], 'the boss')
+    D('Pitlord Gnasher winds up for something big! Stun it or hit it hard within 8 seconds.'); assert(said['Stun it now!  8'], 'the wind-up'); hear(110, 'Pitlord Gnasher readies Tusk.'); wait(0.3); seen(); assert(said['Pitlord Gnasher:  Tusk'], 'its move')
+    D('The wind-up is broken!'); assert(said['Wind-up broken!'])
+    for _, l in ipairs({ 'X is guarded! Weapons do half damage for 15 seconds. Magic goes through.|Use magic!', 'The guard cracks! Weapons do 25% more to X for 12 seconds.|Weapons now!', 'X is warded! Magic does half damage for 15 seconds. Weapons go through.|Use weapons!', 'X attacks in a flurry for 12 seconds!|Heal the tank!', 'X begins to pray! Silence it, stun it or hit it hard within 9 seconds.|Stun or silence it!  9', 'X calls for help! The helpers run off after 45 seconds.|Helpers coming!', 'X goes berserk! It hits harder and faster until it falls.|Berserk!' }) do
+        local line, want = l:match('^(.-)|(.+)$'); D(line); assert(said[want], want) end
+    BR.act = nil; hear(14, '[Dungeon] Stun it now! (Pitlord Gnasher)'); hear(14, '[Dungeon] They keep a beast in the pit.'); assert(not BR.act, 'no second banner')
+    D('Your squad has fallen. Accept the Raise: this fight starts over. Do not go to your home point.'); assert(said['Your squad has fallen'])
+    D('You get 2 dungeon coins. You have 12 now.'); D('You get 11 dungeon coins. You have 23 now.'); D('The Fangpit is cleared in 9:04! You go home in 60 seconds, or type !dungeon leave.')
+    assert(said['The Fangpit cleared in 9:04!'] and said['+13 dungeon coins.  You have 23 now.'], 'the end'); wait(13); seen(); assert(not BR.sum and not BR.fight, 'gone')
+    hear(1, 'Bob : [Dungeon] (1 of 7) Nobody'); wait(1); seen(); assert(not said['Nobody'], 'only the server itself')
+    store.data.rush.on = false; D('(1 of 7) Quiet.'); assert(not said['Quiet.'], 'turned off'); store.data.rush.on = true; wait(20); frame()
 end
 do -- prestige: the server's lines kept out of the chat, asked only once it answers, the page and its keys
     local PR, D = require('mist.prestige'), store.data
@@ -2303,5 +2342,14 @@ do -- 0.24: the first time, a name for a setup, right click in the party list
     party.party_leaders = { mate.id }; go(4); open(2); assert(MT.on.box[4] < b[4], 'only the leader can'); UI.over, UI.click = 'elsewhere', { 3, 3 }; go(4); UI.over, UI.click = nil, nil; assert(not MT.on, 'a click beside it closes it')
     open(1); sent = {}; pick(2); assert(sent[1] == '/heal'); open(2); cmd('/mist edit'); go(); assert(not MT.on, 'not while moving pieces'); cmd('/mist edit'); open(2); mate.active = false; go(); assert(not MT.on, 'they left'); mate.active = true
     party.party_leaders, mate.target_index, mate.auto, vana.game.entity, vana.chat.run, vana.chat.set_input = lead, ti, auto, ent, run, si; C.open[1] = false; go(3)
+end
+do -- the switch between EXP and merits: /mist merits, and a server menu's line
+    local B, inj, pl, out = require('mist.bars'), vana.packets.inject, vana.game.player, {}
+    vana.packets.inject = function(incoming, id, d) assert(not incoming and id == 0x0BE and #d == 12); out[#out + 1] = d end
+    local me = { main_job = 7, main_job_level = 75, limit_breaker = true, limit_mode = false }; vana.game.player = function() return me end
+    cmd({ command = '/mist merits' }); assert(#out == 1 and out[1]:byte(5) == 2 and out[1]:byte(6) == 1, 'merits on')
+    me.limit_mode = true; local e = { message = '[MG:M]switch (no Mistglass?)' }; assert(B.asked(e) and e.blocked, 'the line stays out of the chat'); B.switch(me); assert(out[2]:byte(6) == 0, 'and off')
+    me.limit_breaker = false; assert(B.switch(me):find('Limit Breaker')); me.limit_breaker = true; me.main_job_level = 74; assert(B.switch(me):find('75')); assert(#out == 2)
+    vana.packets.inject, vana.game.player = inj, pl
 end
 io.stderr:write('ALL TESTS PASSED\n')

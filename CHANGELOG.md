@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.31.0 (29 December 2026)
+
+- New: banners for the Dungeons mod (coming soon), like the ones for Boss Rush: the next fight and the way to it, what to do about each boss's tricks, and at the end your time and the coins you earned. Turn them off in `/mist` with the Boss Rush banners
+- New: `/mist merits` switches between earning EXP and merit points on a level 75 job. The EXP bar shows which one you're on
+- Changed: enemies that a server mod adds, like the ones in Boss Rush, should show as red dots on the minimap, drawn on top of your own marker. Not checked in every fight yet: tell me if you still miss some
+- Fixed: characters that a server mod adds were missing from the map's list of people nearby
+
 ## 0.30.0 (29 December 2026)
 
 - New: in a cutscene the party list, minimap, hotbars and everything else step aside until it ends. The chat and questions stay, so you can follow the story. Talking to an NPC hides nothing. Turn it off in `/mist` > Home: "Hide it all in cutscenes"

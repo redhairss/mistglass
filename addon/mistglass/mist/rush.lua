@@ -1,4 +1,4 @@
--- Boss Rush: its news as a banner across the screen, for those who keep their eyes on another chat. Nothing is asked of the
+-- Boss Rush and Dungeons: their news as a banner across the screen, for those who keep their eyes on another chat. Nothing is asked of the
 -- server: these are the add-on's own chat lines, which stay in the log.
 local L = require('mist.lib')
 local Y = require('mist.layout')
@@ -20,7 +20,7 @@ local TRICKS = {
     { '^(.+) attacks in a flurry', 'Heal the tank!', 6, GOLD }, { '^(.+) calls for help!', 'Helpers coming!', 5, GOLD },
     { '^(.+) refuses to stay down', 'It gets back up!', 5, GOLD }, { '^(.+) goes berserk!', 'Berserk!', 6, GOLD },
     { '^(.+) finishes the prayer', 'It healed!', 3, GOLD },
-    { '^The guard cracks! (.+) takes', 'Weapons now!', 6, GREEN }, { '^(.+) is worn out', 'It is tired: attack!', 6, GREEN },
+    { '^(The guard cracks)!', 'Weapons now!', 6, GREEN }, { '^(.+) is worn out', 'It is tired: attack!', 6, GREEN },
     { '^The prayer is broken', 'Prayer broken!', 3, GREEN }, { '^The wind%-up is broken', 'Wind-up broken!', 3, GREEN }, { '^The Raise is broken', 'Raise broken!', 3, GREEN },
 }
 local function trick(s)
@@ -34,6 +34,38 @@ local function trick(s)
     end
 end
 
+-- the dungeon mod's lines: which fight is next, which way it is, the bosses, and what it paid
+local function dungeon(s)
+    local n, of, goal = s:match('^%((%d+) of (%d+)%) (.+)$')
+    if n then
+        B.fight, B.rivals, B.act, B.move, B.coming = nil, nil, nil, nil, nil
+        if n == '1' then B.coins, B.sum = nil, nil end
+        B.part = ('Fight %s of %s'):format(n, of); big(goal, B.part); return
+    end
+    local who, does = s:match('^Boss ahead: (.-)! (.+)$')
+    if who then B.fight, B.act, B.move = who, nil, nil; big(who, B.part and 'Boss.  ' .. B.part or 'Boss'); return end
+    local steps, way = s:match('^Follow the Scout: (%d+) steps ([%a]+)%.')
+    if not steps then who, steps, way = s:match('^(.+): (%d+) steps ([%a]+)%.$') end
+    if steps then                                           -- (never over what a boss or the next fight has to say)
+        if not B.act and not (B.big and os.clock() - B.big.at < LAST) then big(('%s steps %s'):format(steps, way), who and 'to ' .. who or 'to the Scout') end
+        return
+    end
+    local paid, all = s:match('^You get (%d+) dungeon coins?%. You have (%d+) now')
+    if paid then B.coins = (B.coins or 0) + tonumber(paid); B.purse = all; return end
+    local place, took = s:match('^(.+) is cleared in (%d+:%d+)!')
+    if place then
+        B.fight, B.act, B.move, B.big, B.part = nil, nil, nil, nil, nil
+        B.sum = { head = ('%s cleared in %s!'):format(place, took), sub = B.coins and ('+%d dungeon coin%s.  You have %s now.'):format(B.coins, B.coins == 1 and '' or 's', B.purse) or nil, at = os.clock() }
+        B.coins = nil; return
+    end
+    if s:find('^Welcome to ') then big(s:match('^Welcome to (.-)%.'), 'Follow the Scout'); return end
+    if s:find('^Your squad has fallen') then B.act, B.move = nil, nil; big('Your squad has fallen', 'Accept the Raise: this fight starts over'); return end
+    if s:find('^Everyone is up') then big('Everyone is up', 'Try again!'); return end
+    if s:find('^Time is up') then B.fight, B.act, B.move, B.part, B.coins = nil, nil, nil, nil, nil; big('Time is up'); return end
+    if s:find('^A RARE FIND!') then B.act = { head = 'A rare find!', sub = 'Look in your inventory.', at = os.clock(), ends = os.clock() + 6, tone = GREEN }; return end
+    if B.fight then trick(s) end
+end
+
 function B.text_in(e)
     local s = e.message
     if type(s) ~= 'string' then return end
@@ -41,6 +73,11 @@ function B.text_in(e)
         local who, what = clean(s):match('^%s*(.-) readies (.-)%.')
         who = who and who:gsub('^The ', '')
         if who and (who == B.fight or B.rivals) then B.move = { who = who, what = what, at = os.clock() } end
+        return
+    end
+    if s:find('[Dungeon] ', 1, true) then
+        s = clean(s):match('^%s*%[Dungeon%] (.+)$')         -- (at the start: not somebody quoting it)
+        if s then dungeon(s:gsub('%s+$', '') .. '') end
         return
     end
     if not s:find('[Boss Rush] ', 1, true) then return end
