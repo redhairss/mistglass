@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.0 (29 December 2026)
+
+- New: in a cutscene the party list, minimap, hotbars and everything else step aside until it ends. The chat and questions stay, so you can follow the story. Talking to an NPC hides nothing. Turn it off in `/mist` > Home: "Hide it all in cutscenes"
+- Fixed: the question at your Mog House door ("Which area do you want to exit to?") was still in the game's own window. It's in Mistglass's look now
+
 ## 0.29.0 (28 December 2026)
 
 - The Prestige page shows Dancer, Scholar, Geomancer and Rune Fencer on a server that has them switched on (Forever v0.5.10 with Prestige 0.5.0). Without them it looks the same as before

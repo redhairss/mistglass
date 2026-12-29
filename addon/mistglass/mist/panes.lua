@@ -10,7 +10,7 @@ P.KNOWN = {
     link6 = { 1, 1 }, link5 = { 1, 2, 'Linkshell' }, quest00 = { 1, 2 }, evitem = { 1, 2 }, comyn = { 3, 1 }, conquer1 = { 1, 1 }, conq6sta = { 1, 2 }, conq3pts = { 1, 3 }, mgcskill = { 2, 5 }, trdskill = { 2, 5 }, miss00 = { 1, 2 },
 }
 -- windows other people and shops open: only with 'npc' on
-P.NPC = { query = { 4, 1 }, gmtell = { 4, 1 }, shop = { 1, 1, 'Shop' }, auclist = { 1, 1, 'Auction House' }, itemctrl = { 2, 5 }, moneyctr = { 2, 5 }, handover = { 1, 0 }, trade = { 1, -1 }, gift = { 1, 0 }, post1 = { 1, 1 }, post2 = { 1, 2 }, delivery = { 1, 1 }, comment = { 1, 2 }, jobcselu = { 1, 2 }, merit1 = { 1, 1 }, merit2 = { 1, 2 }, merit3 = { 2, 2 }, raid1 = { 1, 1 }, raid2 = { 1, 2 } }
+P.NPC = { query = { 4, 1 }, mogdoor = { 4, 1 }, gmtell = { 4, 1 }, shop = { 1, 1, 'Shop' }, auclist = { 1, 1, 'Auction House' }, itemctrl = { 2, 5 }, moneyctr = { 2, 5 }, handover = { 1, 0 }, trade = { 1, -1 }, gift = { 1, 0 }, post1 = { 1, 1 }, post2 = { 1, 2 }, delivery = { 1, 1 }, comment = { 1, 2 }, jobcselu = { 1, 2 }, merit1 = { 1, 1 }, merit2 = { 1, 2 }, merit3 = { 2, 2 }, raid1 = { 1, 1 }, raid2 = { 1, 2 } }
 -- never drawn by us: things that aren't menus, the maps, and what another part of Mistglass draws
 local NOT = { '^netstat', '^targetwi', '^gaugewin', '^casttime', '^subwindo', '^map', '^cnq', '^conq', '^scan', '^mcr', '^prty', '^party', '^log', '^fulllog', '^buff$', '^chat', '^input', '^inline', '^helpwind', '^titlewin', '^menuwind',
     '^socialme', '^playermo', '^equip', '^magic', '^mgc', '^magsel', '^abi', '^query', '^status', '^compass', '^string', '^delivery', '^post', '^shop', '^trade', '^loot', '^auc', '^gift', '^faq', '^inspect', '^ut_', '^vc' }
@@ -170,7 +170,7 @@ local CARD_W, CARD_H = 330, 492
 
 -- one window: its size here first, then the drawing
 local PAD = 20
-local WIDE = { shop = true, query = true, gmtell = true }
+local WIDE = { shop = true, query = true, mogdoor = true, gmtell = true }
 local SAYS = { BalanceofPower = 'Balance of Power', ConquestPoints = 'Conquest Points', RegionalControl = 'Regional Control' }
 local function measure(u, k)
     if u.name == 'persona' then return CARD_W * k, CARD_H * k, 0 end

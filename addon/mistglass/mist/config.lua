@@ -325,7 +325,7 @@ end
 local fixed = {}
 function fixed.home(data)
     return { { 'Pick a skin', { gallery(data, 5) }, wide = true },
-        { 'What is on your screen', { note("Click a switch to turn a piece on or off, or its name for all of its options."), tiles(data) }, wide = true },
+        { 'What is on your screen', { note("Click a switch to turn a piece on or off, or its name for all of its options."), tiles(data), switch(data, 'all', 'scenes', 'Hide it all in cutscenes', 'The chat and questions stay. Talking to someone hides nothing.') }, wide = true },
         { 'Place and size', { percent(data, 'all', 'scale', 'Size of everything', 0.5, 2), move_buttons(data) }, wide = true } }
 end
 function fixed.skins(data)

@@ -1,7 +1,8 @@
 -- Everyone's gambits on one page: each squad mate and the saved set they'll get. Choosing one of them opens every set of
 -- their job. At the top, the same thing for all at once, grouped by what the names say they're for ("PLD Tank - Leveling": Leveling).
 -- Nothing is sent before "Use these". A set only fits its own job: when somebody's job has none for the purpose, the page says
--- so, and on a server that can change the squad's jobs ("!rebuild page", "squadjobs:" lines) it offers the squads that fit.
+-- so. A server that can change the squad's jobs ("!rebuild page", "squadjobs:" lines) also has ready-made parties to choose from,
+-- the ones for the chosen purpose first.
 local L, G = require('mist.lib'), require('mist.squadrules')
 local W = { COLS = 3, SHOWN = 3, MATES = 6, SETS = 12, SQUADS = 4 }
 local GREY = { 0.66, 0.73, 0.80 }
@@ -44,7 +45,7 @@ function W.gets(q, m)
 end
 function W.changes(q) local n = 0; for _, m in ipairs(out()) do if select(2, W.gets(q, m)) then n = n + 1 end end return n end
 -- ---------------------------------------------------------------- jobs
-function W.forget() W.squads, W.coming, W.asked, W.busy = nil, nil, nil, nil end
+function W.forget() W.squads, W.coming, W.asked, W.busy, W.told = nil, nil, nil, nil, nil end
 function W.line(l)                               -- what follows "squadjobs:"
     local f = {}
     for part in (l .. '|'):gmatch('(.-)|') do f[#f + 1] = part end
@@ -54,11 +55,11 @@ function W.line(l)                               -- what follows "squadjobs:"
         W.coming = W.coming or {}; W.coming[#W.coming + 1] = s
     elseif f[1] == 'end' then
         if #(W.coming or {}) == tonumber(f[2]) then W.squads = W.coming or {} end
-        W.coming = nil
+        W.coming, W.told = nil, os.clock()
     elseif f[1] == 'no' or f[1] == 'done' then
         W.busy = nil
         S.note = { text = f[1] == 'no' and (f[2] or '') or 'Jobs changed. Your squad leaves and comes back in a few seconds.', at = os.clock() }
-        if f[1] == 'done' then G.stale(); if S.open then S.open.plan, S.open.purpose, S.open.jobs = nil, nil, nil; S.again = { os.clock() + 7, os.clock() + 14 } end end
+        if f[1] == 'done' then G.stale(); W.told = W.told and -99; if S.open then S.open.plan, S.open.purpose, S.open.jobs = nil, nil, nil; S.again = { os.clock() + 7, os.clock() + 14 } end end
     end
 end
 function W.misfits(q)                            -- those whose job has no set for the purpose you chose
@@ -73,6 +74,19 @@ function W.squads_for(q)
     for _, s in ipairs(q.purpose and W.squads or {}) do if s.purpose:lower() == q.purpose:lower() then t[#t + 1] = s end end
     return t
 end
+function W.parties(q)                            -- every ready-made party, those for the chosen purpose first
+    local t, rest = {}, {}
+    for _, s in ipairs(W.squads or {}) do local l = q.purpose and s.purpose:lower() == q.purpose:lower() and t or rest; l[#l + 1] = s end
+    for _, s in ipairs(rest) do t[#t + 1] = s end
+    return t
+end
+-- asked once, and only over the server's own channel: a server that doesn't know the word never shows it to anyone. One that
+-- answered is asked again now and then, since who gets which job depends on the jobs they have
+function W.ask_parties()
+    if not S.channel or W.asked and not (W.told and os.clock() - W.told > (W.squads and 60 or 10)) then return end
+    W.asked, W.told = true, nil
+    S.ask('!rebuild page', true)
+end
 function W.can_fit(q) return #W.misfits(q) > 0 and #W.squads_for(q) > 0 end
 function W.take(q, s)                            -- that squad: asked twice, because it changes jobs
     if W.busy and os.clock() < W.busy then return end
@@ -82,8 +96,7 @@ function W.take(q, s)                            -- that squad: asked twice, bec
 end
 function W.fill(q, p)                            -- this purpose for everybody who has a set for it
     q.plan, q.purpose = {}, p.name
-    -- (once, and only over the server's own channel: a server that doesn't know the word never shows it to anyone)
-    if not W.asked and S.channel then W.asked = true; S.ask('!rebuild page', true) end
+    W.ask_parties()
     for _, m in ipairs(out()) do local s = p.sets[m.slot]; if s then q.plan[key(m)] = s.num end end
 end
 function W.fits(q, p)                            -- everybody who can has it, now or in the plan
@@ -120,7 +133,7 @@ function W.inner(q) return q.list ~= nil or q.jobs ~= nil end     -- (Cancel clo
 local function set_part(q, i) q.item, q.moved = i, os.clock() end
 function W.press(q, what)
     if q.jobs then
-        local squads = W.squads_for(q)
+        local squads = W.parties(q)
         if what == 'back' or what == 'left' or #squads == 0 then q.jobs = nil
         elseif what == 'up' then q.jobs = (q.jobs - 2) % #squads + 1 elseif what == 'down' then q.jobs = q.jobs % #squads + 1
         elseif what == 'select' then W.take(q, squads[math.min(q.jobs, #squads)]) end
@@ -137,7 +150,7 @@ function W.press(q, what)
     end
     local list, mates = W.list(), out()
     local n, c = #list, W.COLS
-    local fit = W.can_fit(q) and 1 or 0           -- (the button that offers other jobs, before the last one)
+    local fit = #W.parties(q) > 0 and 1 or 0       -- (the button with the ready-made parties, before the last one)
     local last = n + #mates + fit + 1
     q.item = math.max(1, math.min(q.item, last))
     local i = q.item
@@ -156,7 +169,7 @@ function W.press(q, what)
     elseif what == 'select' or what == 'right' then open(q, mates[i - n]) end
 end
 function W.wheel(q, step, low)
-    if q.jobs then q.jobs = math.max(1, math.min(math.max(1, #W.squads_for(q)), q.jobs + step)); return end
+    if q.jobs then q.jobs = math.max(1, math.min(math.max(1, #W.parties(q)), q.jobs + step)); return end
     local m = q.list and opened(q)
     if m then local n = #(G.sets[m.job] or {}); q.ltop = math.max(1, math.min(math.max(1, n - W.SETS + 1), (q.ltop or 1) + step)); q.lrow = math.max(q.ltop, math.min(q.ltop + W.SETS - 1, q.lrow)); return end
     if not low then q.ptop = math.max(0, (q.ptop or 0) + step) end
@@ -164,6 +177,7 @@ end
 function W.tick(now)
     for id, w in pairs(G.wait) do if now - w.at > 9 then G.wait[id] = nil; if not G.known then G.tries = G.tries + 1 end end end
     if G.tries >= 3 then return end
+    if W.ready() then W.ask_parties() end
     if now - (G.mates_at or -99) > 15 then G.ask('mates', nil, 'all') end
     for _, m in ipairs(out()) do if now - (G.sets[m.job] and G.sets[m.job].at or -99) > 60 then G.ask('list', m.job, m.job) end end
 end
@@ -200,11 +214,11 @@ local function draw_sets(g, q, m)
 end
 local function draw_jobs(g, q)
     local dl, k, x, w, y = g.dl, g.k, g.x, g.w, g.y
-    local squads, mates = W.squads_for(q), {}
+    local squads, mates = W.parties(q), {}
     if #squads == 0 then q.jobs = nil; return end
     q.jobs = math.min(q.jobs, #squads)
     for _, m in ipairs(S.mates) do mates[m.slot] = m end
-    g.fit(dl, 'Change jobs for ' .. q.purpose, x, y, 32 * k, w - 150 * k, L.WHITE, 0, true)
+    g.fit(dl, 'Ready-made parties', x, y, 32 * k, w - 150 * k, L.WHITE, 0, true)
     L.text(dl, 'Jobs, gambits and gear all change to fit.', x, y + 42 * k, 22 * k, L.SOFT)
     knob(g, 'Back', x + w - 130 * k, y, 130 * k, 40 * k, false, false, function () q.jobs = nil end)
     L.image(dl, 'glass/divider', x - 6 * k, y + 78 * k, w + 12 * k, 10 * k, 0.8)
@@ -250,7 +264,7 @@ function W.draw(g, q)
     local n, c = #list, W.COLS
     local odd, isodd = W.misfits(q), {}
     for _, m in ipairs(odd) do isodd[m.slot] = true end
-    local fits = W.can_fit(q) and 1 or 0
+    local fits = #W.parties(q) > 0 and 1 or 0
     q.item = math.max(1, math.min(q.item, n + #mates + fits + 1))
     q.on, q.at = list[q.item] and list[q.item].name, q.item
     -- all at once
@@ -300,7 +314,7 @@ function W.draw(g, q)
     local many = W.changes(q)
     local by = top + 32 * k + math.min(#mates, W.MATES) * rh + 8 * k
     knob(g, many == 0 and 'Use these' or many == 1 and 'Use these: 1 change' or ('Use these: %d changes'):format(many), x + w - 300 * k, by, 300 * k, 46 * k, q.pane and q.item == n + #mates + fits + 1, many > 0, function () q.pane = true; set_part(q, n + #mates + fits + 1); W.go(q) end)
-    if fits > 0 then knob(g, 'Change jobs to fit', x, by, 300 * k, 46 * k, q.pane and q.item == n + #mates + 1, true, function () q.pane = true; set_part(q, n + #mates + 1); q.jobs = 1 end)
+    if fits > 0 then knob(g, W.can_fit(q) and 'Change jobs to fit' or 'Ready-made parties', x, by, 300 * k, 46 * k, q.pane and q.item == n + #mates + 1, true, function () q.pane = true; set_part(q, n + #mates + 1); q.jobs = 1 end)
     elseif many > 0 then L.text(dl, 'Nothing changes until you press this.', x, by + 12 * k, 19 * k, GREY) end
 end
 return W

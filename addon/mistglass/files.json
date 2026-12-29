@@ -1,7 +1,8 @@
 {
-"version": "0.29.0",
+"version": "0.30.0",
 "notes": [
-"The Prestige page shows Dancer, Scholar, Geomancer and Rune Fencer on a server that has them switched on (Forever v0.5.10 with Prestige 0.5.0). Without them it looks the same as before"
+"New: in a cutscene the party list, minimap, hotbars and everything else step aside until it ends. The chat and questions stay, so you can follow the story. Talking to an NPC hides nothing. Turn it off in `/mist` > Home: \"Hide it all in cutscenes\"",
+"Fixed: the question at your Mog House door (\"Which area do you want to exit to?\") was still in the game's own window. It's in Mistglass's look now"
 ],
 "files": {
 "CREDITS.md": [
@@ -13,8 +14,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-13487,
-"9adaa0b2e98e6e61d520fd9460329be9e432b3114c834041ff002af6f15f4017"
+13586,
+"7e926f0373941dfa8dee791b5742779bf2d3b11f0f1d0a7dce277cf02e23e654"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3093,8 +3094,8 @@
 "49420f87f8896570067bbb4fb2b436c73a8ab4e26c51419ad0bfc9827ccca4c1"
 ],
 "mist/config.lua": [
-58318,
-"53302877b19285e8af9976f6186715def83e67dc14e956c75b45aecfc082e3fb"
+58443,
+"cb7112fb43c1369789c41043b389299c4b2a87a8f29ab997fc7f8d8ddcdaa708"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3145,8 +3146,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-23848,
-"8c2ce1ef6c837bca2fc3efd5101caf2027202e66979d3a886a0ad37e759d1c35"
+23863,
+"45ae042a3d05c6bddbfddbf3de65baf02151223cc30d8342d770be0297e86031"
 ],
 "mist/lib.lua": [
 22701,
@@ -3169,8 +3170,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-33539,
-"1f35f95aa478d9773bb30c574dcd8665711e285165e92b254070680fb5d668b0"
+33907,
+"f316e3ca0dad8deffecab1098e64be1c539ebfb3c61adf921af92879da5c8622"
 ],
 "mist/mates.lua": [
 3648,
@@ -3205,8 +3206,8 @@
 "6c7f63e4e3653c5e689523812f6009f3f1087ca2a2811c19d8d6bd7e7eab0bdf"
 ],
 "mist/panes.lua": [
-26873,
-"d7ceab7fd37c9930980435a322bde406d1b6d211d249baa31997cdd577898997"
+26909,
+"dea1524a07f0fc4b4629aa6544c5961abbbe21f49a79dbd1a0c1b296e94800d3"
 ],
 "mist/pi.lua": [
 8542,
@@ -3233,8 +3234,8 @@
 "1cdb91643231439a880be39fa5a12eac53b77c97a7cdcb15804bd9ed6588f32e"
 ],
 "mist/scene.lua": [
-1211,
-"c92d50e9955c676165cbc32f146a09a22e58550c29432c80ec26ea06628b933d"
+2506,
+"7af60cd4a36d28d370bf47ce00e5f3f0b1903e0f526dd8b08258f5ce7ad5f173"
 ],
 "mist/shortcuts.lua": [
 15395,
@@ -3265,8 +3266,8 @@
 "5901fb4b8e58d02b7561ac22b33eb7fe2d3103cf0f5a0561bb1f804ccfdc0fa8"
 ],
 "mist/squadswap.lua": [
-19685,
-"1eb62e618bfbf49b89912e879ad357acc152e0898759a688e5d3efd21342a1e1"
+20456,
+"0120b3a852a1bdcedb2a9fddf74eb2594e81705a51f568b48f80dd4d791299f6"
 ],
 "mist/squadview.lua": [
 22299,
@@ -3294,7 +3295,7 @@
 ],
 "mistglass.lua": [
 537,
-"114d01809ec43edd11540a88c3127c014526bed031fde1241803a885adcaa125"
+"e37d291c55b450ca7400e52f64c61ae038485803b607756c7d7fe1b21c8cb4ac"
 ]
 }
 }

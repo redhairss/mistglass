@@ -112,9 +112,10 @@ local function room()
     if not store.data.menu.on or Y.edit then return end
     for _, n in ipairs(OWN) do local ok, w = pcall(vana.gameui.window, n); if ok and w and not w.closing and (w.w or 0) > 0 then st.room = { x = w.x - 10, y = w.y - 14, w = w.w + 20, h = w.h + 24, menu = n == 'stringdl' } end end       -- (who a parcel goes to is typed into the game's own box; its menu stays)
 end
+local STAYS = { chat = true, help = true, menu = true }      -- in a cutscene: what is said, and what you're asked
 local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes the others down
     local o = store.data[name]
-    if not o.on or failed[name] then return end
+    if not o.on or failed[name] or st.scene and not STAYS[name] then return end
     local x, y, w, h, k = Y.box(store.data, name, sw, sh)
     if name == 'help' and store.data.vitals.on and not failed.vitals and not Y.edit then      -- the help line never runs across the portrait
         local vx, vy, vw, vh = Y.box(store.data, 'vitals', sw, sh)
@@ -185,11 +186,11 @@ vana.on('present', function ()
     HB.data, O.data = store.data, store.data.outfits
     do                                        -- (its keys are the player's own again while anything can be typed or is in the way)
         local o, ok, io = store.data.hotbar, pcall(imgui.GetIO)
-        local free = o.on and o.press and not failed.hotbar and st.on and not (Y.edit or C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or HB.pick or T.mode)
+        local free = o.on and o.press and not st.scene and not failed.hotbar and st.on and not (Y.edit or C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or HB.pick or T.mode)
         local xo = store.data.crossbar
         if xo.on and not xo.placed then try('crossbar place', Y.settle, store.data, vana.ui.screen()) end
         XB.on = xo.on and not failed.crossbar and st.on and not Y.edit or false
-        XB.free = XB.on and not (C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or T.mode) and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false
+        XB.free = XB.on and not st.scene and not (C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or T.mode) and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false
         if not xo.on then XB.change, XB.swap = nil, nil end
         try('hotbar keys', HB.keys, free and not (ok and io and io.WantTextInput) and not (vana.ui.interface_hidden and vana.ui.interface_hidden()) and true or false)
         SH.data = store.data
@@ -208,6 +209,7 @@ vana.on('present', function ()
     if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); A.close('the interface is hidden'); H2.close('the interface is hidden'); OP.close(); return end
     local now = os.clock()
     if now >= next_read then next_read = now + 0.1; read() end
+    st.scene = st.on and store.data.scenes and not (Y.edit or C.open[1]) and SC.playing() or false
     try('prestige', PR.tick, st, store.data.prestige.seen)
     GL.known = GL.known or store.data.autogear.seen
     if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); OP.close(); PR.close(); SQ.quiet(); return end
@@ -290,7 +292,7 @@ vana.on('present', function ()
         end)
         if not ok then store.data.menu.map = false; vana.log('mistglass map frame: ' .. tostring(bad)) end
     else
-    if not Y.edit then pcall(PR.draw_name, dl, st, store.data.prestige) end
+    if not Y.edit and not st.scene then pcall(PR.draw_name, dl, st, store.data.prestige) end
     piece('hotbar', HB.draw_tray, dl, sw, sh)
     piece('crossbar', XB.draw_frame, dl, sw, sh)
     piece('map', M.draw, dl, sw, sh)
@@ -343,7 +345,7 @@ vana.on('present', function ()
         if not fine2 then X.broken = true; X.close('error'); say('the macro editor stopped: ' .. tostring(why2)); vana.log('mistglass macros: ' .. tostring(why2)) end
         L.a = 1
     end
-    if not Y.edit then
+    if not Y.edit and not st.scene then
         local fine3, why3 = pcall(U.draw, dl, sw, sh, store.data.scale, store.data, say, save)
         if not fine3 then U.shown = false; vana.log('mistglass update: ' .. tostring(why3)) end
     end
@@ -351,19 +353,19 @@ vana.on('present', function ()
         local ok, bad = pcall(T.draw_full, dl, st, store.data.chat, sw, sh, store.data.scale)
         if not ok then L.a = 1; T.mode = nil; vana.log('mistglass chat log: ' .. tostring(bad)) end
     end
-    if (store.data.hotbar.on or store.data.crossbar.on) and not failed.hotbar and not Y.edit and not chart then
+    if (store.data.hotbar.on or store.data.crossbar.on) and not failed.hotbar and not Y.edit and not chart and not st.scene then
         local ok, bad = pcall(HB.draw_over, dl, sw, sh, store.data.scale, store.data.hotbar)
         if not ok then L.a = 1; failed.hotbar = true; HB.shut(); say('the hotbar stopped: ' .. tostring(bad)); vana.log('mistglass hotbar: ' .. tostring(bad)) end
     end
     if not Y.edit then
         local okp, whyp = pcall(PR.draw, dl, st, sw, sh, store.data.scale)
         if not okp then L.a = 1; PR.close(); vana.log('mistglass prestige: ' .. tostring(whyp)) end
-        okp, whyp = pcall(BR.draw, dl, sw, sh, store.data)
+        if not st.scene then okp, whyp = pcall(BR.draw, dl, sw, sh, store.data) end
         if not okp then L.a = 1; BR.big, BR.coming = nil, nil; vana.log('mistglass boss rush: ' .. tostring(whyp)) end
         okp, whyp = pcall(SQ.draw, dl, st, sw, sh, store.data.scale)
         if not okp then L.a = 1; SQ.close(); say('the squad page stopped: ' .. tostring(whyp)); vana.log('mistglass squad: ' .. tostring(whyp)) end
     end
-    if MT.on and (Y.edit or C.open[1] or C.hello or chart or not store.data.party.on or not store.data.party.click) then MT.close() end
+    if MT.on and (st.scene or Y.edit or C.open[1] or C.hello or chart or not store.data.party.on or not store.data.party.click) then MT.close() end
     if MT.on then
         local ok, bad = pcall(MT.draw, dl, st, sw, sh, store.data.scale)
         if not ok then L.a = 1; MT.close(); vana.log('mistglass party menu: ' .. tostring(bad)) end

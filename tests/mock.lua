@@ -194,6 +194,8 @@ do -- Errol's list, 2026-12-25: the craft skills as the game sends them, the ite
     local M9 = { 'Edit', 'ChangeName', 'Copy', 'Paste', 'Delete', 'UseCurrent', 'Equip', 'Style Lock' }
     GAME.mcresmn = { name = 'mcresmn', x = 1697, y = 103, w = 112, h = 138, scale = 1, cursor = 1, count = 9, focused = true, drawn = true, pictures = {}, rows = rows(8, 1713, 109, M9, 4), lines = lines(M9, 1718, 110) }
     GAME.mcresed = { name = 'mcresed', x = 16, y = 48, w = 182, h = 190, scale = 1, cursor = 1, count = 16, focused = true, drawn = true, rows = rows(16, 40, 59), lines = {}, pictures = {} }
+    local door = lines({ 'Which area do you want to exit to?', 'Stay in your room.', 'Area you entered from.', 'Change floors.', 'Select an area to exit to.' }, 30, 804); door[4].color = '#808080'
+    GAME.mogdoor = { name = 'mogdoor', x = 16, y = 800, w = 366, h = 104, scale = 1, cursor = 1, count = 4, focused = true, drawn = true, pictures = {}, rows = rows(4, 20, 820, nil, 3), lines = door }      -- (made from the game's menu file and a player's picture)
     function SETLINE(n, s) WIN.titlewin = { name = 'titlewin', drawn = true, rows = {}, lines = { { text = 'Equipment Set (#' .. n .. ')', x = 20, y = 24 } } }; WIN.helpwind = { name = 'helpwind', drawn = true, rows = {}, lines = { { text = s, x = 136, y = 24 } } } end
 end
 local function place_small() local d = store.data; d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30; d.menu.ax, d.menu.ay, d.menu.x, d.menu.y = 0, 0.5, 20, 63 end
@@ -555,10 +557,14 @@ if arg[2] == 'squad' then            -- squad [list|merits|away|perk|none|small|
         F.rev = 9; SQ.open.item = 4; SQ.press('select'); for _ = 1, 90 do skipped = skipped + 0.1; frame() end; SQ.press('right'); SQ.press('select'); for _ = 1, 60 do skipped = skipped + 0.1; frame() end
         local E = require('mist.squadedit'); if arg[3] ~= 'edit' then E.stack[1].row = 6; SQ.press('select'); for _ = 1, 3 do SQ.press('down') end; if arg[3] == 'cond' then SQ.press('select') end end
     end
-    if arg[3] == 'swap' or arg[3] == 'swaplist' or arg[3] == 'swapjobs' or arg[3] == 'swapfit' then F.others = true
+    if arg[3] == 'swap' or arg[3] == 'swaplist' or arg[3] == 'swapjobs' or arg[3] == 'swapfit' or arg[3] == 'parties' then F.others = true
         if os.getenv('SETS') then F.sets = {}; for _, s in ipairs(raw_dofile(os.getenv('SETS')).sets) do F.sets[s.job] = F.sets[s.job] or {}; table.insert(F.sets[s.job], { s.num, s.name, #s.rules }) end; for i = 1, 5 do F.out[i] = true end; for i, m in ipairs(SQ.mates) do m.out = i < 6 end end
         SQ.open.pane, SQ.open.row = false, 14; SQ.press('select'); for _ = 1, 200 do skipped = skipped + 0.1; frame() end
         local W = require('mist.squadswap'); for i, p in ipairs(W.list()) do if p.name == 'Dynamis' then SQ.open.item = i; SQ.press('select') end end
+        if arg[3] == 'parties' then
+            F.squads = { 'classic|EXP|Classic EXP party|1:PLD,2:WHM,3:RDM,5:BRD,4:SAM', 'corsair|EXP|EXP-roll party|1:PLD,2:WHM,3:RDM,4:COR,5:SAM', 'zerg|EXP|DPS zerg party|1:NIN,3:SAM,4:DRK,5:BRD,2:WHM', 'cleave|Leveling|BLM cleave party|1:BLM,3:BLM,4:BLM,5:BRD,2:WHM', 'x|BCNM|BCNM melee burn|1:PLD' }
+            W.forget(); for _ = 1, 60 do skipped = skipped + 0.1; frame() end; SQ.open.plan, SQ.open.purpose = nil, nil; if arg[4] then SQ.open.jobs = 3 end
+        end
         if arg[3] == 'swapjobs' or arg[3] == 'swapfit' then
             for i, j in ipairs({ 'PLD', 'WHM', 'RDM', 'BLM', 'BRD' }) do F.mates[i][1], F.mates[i][2] = ({ 'Brannoc', 'Seraphine', 'Lucien', 'Pipiripi', 'Kasha' })[i], j; F.set[i], F.runs[i] = ({ 707, 703, 705, 704, 710 })[i], ({ 707, 703, 705, 704, 710 })[i] end; SQ.ask_panel()
             F.squads = { 'dynatank|Dynamis I Tank|Dynamis: I tank|2:WHM,3:RDM,5:BRD,4:BLM,1:SAM', 'x|Dynamis|Dynamis safe|1:PLD' }; for _ = 1, 300 do skipped = skipped + 0.1; frame() end
@@ -1451,7 +1457,8 @@ do -- squad: nothing asked until it's opened, the lines kept out of the chat, ca
         F.squads = { 'one|BCNM|BCNM melee|1:PLD,2:WHM,5:SAM', 'two|Leveling|Leveling party|1:PLD', 'three|bcnm|BCNM magic|1:BLM,2:WHM,5:PLD' }
         F.lostsquad = true; W.forget(); pickp('BCNM'); assert(sent('!rebuild page') == 2 and not W.squads, 'an answer with a line lost'); F.lostsquad = nil; W.forget(); pickp('BCNM')
         assert(W.squads and #W.squads == 3 and #W.squads_for(q) == 2 and W.can_fit(q)); pickp('Leveling'); assert(W.can_fit(q) and #W.squads_for(q) == 1); pickp('BCNM')
-        local J = #W.list() + 4; q.item = J; key(0x1C); wait(0.2); assert(q.jobs == 1 and W.inner(q)); key(0x01); wait(0.2); assert(not q.jobs and q.pane and SQ.open); key(0x1C); wait(0.2); key(0xD0); assert(q.jobs == 2); key(0xD0); assert(q.jobs == 1)
+        local J = #W.list() + 4; q.item = J; key(0x1C); wait(0.2); assert(q.jobs == 1 and W.inner(q)); key(0x01); wait(0.2); assert(not q.jobs and q.pane and SQ.open); key(0x1C); wait(0.2); key(0xD0); assert(q.jobs == 2); key(0xD0); assert(q.jobs == 3); key(0xD0); assert(q.jobs == 1)
+        do local o = W.parties(q); assert(o[1].key == 'one' and o[2].key == 'three' and o[3].key == 'two', 'those for the purpose first'); local was = q.purpose; q.purpose = nil; assert(#W.parties(q) == 3 and W.parties(q)[2].key == 'two' and not W.can_fit(q), 'all of them without a purpose'); q.purpose = was end
         local d = sent('!rebuild do_'); key(0x1C); wait(1); assert(sent('!rebuild do_') == d and SQ.is_sure('jobs one'), 'asks twice'); key(0xD0); key(0x1C); wait(1); assert(sent('!rebuild do_') == d, 'another one: asks again'); wait(5)
         F.refuse_jobs = true; q.jobs = 1; key(0x1C); wait(0.3); key(0x1C); wait(2); assert(sent('!rebuild do_one') == 1 and q.jobs == 1 and SQ.note.text:find('Finish your fight', 1, true), SQ.note.text); F.refuse_jobs = nil
         -- the mouse: the button, the card, its own button twice, Back
@@ -2184,6 +2191,35 @@ do local ent, cfg, vis = vana.game.entity, {}, true; local st = 0; local d = sto
     cfg = { ['hide.cutscenes'] = '1' }; ours('the setting alone'); st = 4; games('hidden by VanaCore'); cfg['cutscene.addon.mistglass'] = '1'; ours('kept visible'); cfg['cutscene.addon.mistglass'] = '0'; games('hidden by choice')
     d.chat.on = false; st = 0; wait(); assert(not V.chat_log, 'a chat turned off stays the game\'s'); d.chat.on = true; for _, f in ipairs(h.command) do f({ command = '/mist chat' }); f({ command = '/mist chat' }) end; ours('at the end')
     vana.config = nil; st = 4; ours('an older VanaCore'); st = 0; vana.game.entity = ent; wait()
+end
+do -- a cutscene that has the camera: only the chat and questions stay; talking to someone hides nothing. And the Mog House door.
+    local D, SC, P = store.data, require('mist.scene'), require('mist.panes')
+    local mem, ev, cam, texts = ashita.memory, 0, 1, {}
+    local M = setmetatable({ find = function(m, s, p, ...) if p:sub(1, 14) == 'A0????????84C0' then return 0x7000 elseif p:sub(1, 14) == 'A0????????33C9' then return 0x7100 end return mem.find and mem.find(m, s, p, ...) or 0 end,
+        read_uint32 = function(a) return a == 0x7001 and 0x7200 or a == 0x7101 and 0x7300 or mem.read_uint32(a) end,
+        read_uint8 = function(a) if a == 0x7200 then return ev elseif a == 0x7300 then return cam end return mem.read_uint8 and mem.read_uint8(a) or 0 end }, { __index = mem })
+    for i = 1, 40 do local n, v = debug.getupvalue(SC.playing, i); if n == 'marks' then debug.setupvalue(SC.playing, i, nil) end end
+    ashita.memory = M
+    local keep = {}; for _, n in ipairs({ 'party', 'map', 'vitals', 'hotbar', 'chat', 'gil', 'xp' }) do keep[n] = D[n].on; D[n].on = true end
+    local drawn, was = {}, {}
+    local mods = { party = { require('mist.hud'), 'party' }, map = { require('mist.minimap'), 'draw' }, hotbar = { require('mist.hotbar'), 'draw' }, chat = { require('mist.chat'), 'draw' } }
+    for n, m in pairs(mods) do was[n] = m[1][m[2]]; m[1][m[2]] = function(...) drawn[n] = true; return was[n](...) end end
+    local function look() skipped = skipped + 0.6; frame(); drawn = {}; frame(); return drawn end
+    WIN = {}; D.scenes = true; local d = look(); assert(d.party and d.map and d.hotbar and d.chat, 'to begin with')
+    ev = 1; d = look(); assert(d.party and d.map and d.hotbar, 'talking to an NPC: all there')
+    cam = 0; d = look(); assert(not d.party and not d.map and not d.hotbar and d.chat, 'a cutscene: only the chat')
+    WIN = { query = GAME.query }; look(); assert(P.up.query and V.query, 'its questions are asked'); WIN = {}
+    D.scenes = false; d = look(); assert(d.party and d.hotbar, 'turned off'); D.scenes = true
+    cam = 1; ev = 0; d = look(); assert(d.party and d.map and d.hotbar, 'and back')
+    for n, m in pairs(mods) do m[1][m[2]] = was[n] end; for n, v in pairs(keep) do D[n].on = v end; ashita.memory = mem
+    for i = 1, 40 do local n = debug.getupvalue(SC.playing, i); if n == 'marks' then debug.setupvalue(SC.playing, i, {}) end end
+    -- the door, as the game puts it: the question, and one answer you can't take
+    local npc = D.menu.npc; D.menu.npc = true
+    WIN = { mogdoor = GAME.mogdoor }
+    for _ = 1, 5 do skipped = skipped + 0.3; frame() end; assert(V.mogdoor and P.up.mogdoor and not P.off.mogdoor, 'the door is ours')
+    local o = out; out = function(k, a, b, c, d2, e, t) if k == 'TXT' then texts[tostring(t)] = true end end; frame(); out = o
+    assert(texts['Which area do you want to exit to?'], 'its question'); for _, t in ipairs({ 'Stay in your room.', 'Area you entered from.', 'Change floors.', 'Select an area to exit to.' }) do assert(texts[t], t) end
+    WIN = {}; D.menu.npc = npc; for _ = 1, 3 do skipped = skipped + 0.3; frame() end
 end
 do -- the review pass: party clicks, the help list, looking through every item, stopped pieces
     local H, P, LB, ME = require('mist.hud'), require('mist.panes'), require('mist.lib'), require('mist.menu')
