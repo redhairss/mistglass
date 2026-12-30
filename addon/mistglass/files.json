@@ -1,20 +1,23 @@
 {
-"version": "0.35.1",
+"version": "0.36.0",
 "notes": [
-"Fixed: after logging out by hand, the hotbar, party list and chat stayed on the title screen"
+"New: NPC speech. What an NPC says shows in a window of its own in the middle of the screen, with their name, letters that appear as they talk, and items and key items in colour. Your Confirm button goes to the next line, as always. It works in cutscenes too",
+"Off until you turn it on with `/mist balloon`, or in `/mist`, Chat, NPC speech. There you can also set the letter size and speed, keep these lines out of the chat, and hide the chat in cutscenes",
+"It can show the NPC's face if you have pictures of them: the ones in the Balloon add-on's folder, or your own in `VanaCore\\settings\\addons\\mistglass\\npcs`. None come with Mistglass",
+"The idea is from the Balloon add-on by Hando, Yuki, Ghosty and onimitch"
 ],
 "files": {
 "CREDITS.md": [
-1773,
-"331b32e076b929dd279176e62b196c4a20ba98f45c84b8bca054a6dd9dcdef90"
+2023,
+"1f170fb192d450cde997245919c49fa4ef18fc4ffa9bddf3ad3b5a2cba6b347d"
 ],
 "LICENSE": [
 35147,
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-14834,
-"98a518dbb4abc438b821ccf00ed9fb2f6eaa9d39c254679927ef65bc54018c29"
+15235,
+"93af0a44315f5a3d2a3b38a77d3e0a763a2b92f3d1c52039b7bc8d6d2eb3c444"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3089,12 +3092,12 @@
 "dd4098c9da7621342d5ba14ffcdbd85a2f30d556cd9bc8076d65e22b7c151ecd"
 ],
 "mist/chat.lua": [
-17122,
-"49420f87f8896570067bbb4fb2b436c73a8ab4e26c51419ad0bfc9827ccca4c1"
+17253,
+"9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-60755,
-"97fea93fed2a06ebea10411db705cd91111abdd62d677a123fd5edf0872e5a74"
+62079,
+"6f81b10861fa0b4f80a62567c17616c6ba079c400895737566a1f3b3637631ce"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3153,8 +3156,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-24015,
-"16943b79afb1ee9e3e1d3d5be67bc1eb7534cd963febf8592e6636489060b166"
+24307,
+"fa00ba07bd6745742953a66b090e6cbed04b2447ffd7912a4811594846cf278d"
 ],
 "mist/lib.lua": [
 23149,
@@ -3177,8 +3180,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-36962,
-"331902b06e0179b86f7019634660deee5d51f035ab64ea7f2dc12143dab77733"
+37447,
+"8d0920569f7551da20acfffdff2b137dbf71bfe9a56a9397f033c22cb92e207f"
 ],
 "mist/mates.lua": [
 3648,
@@ -3284,6 +3287,10 @@
 5037,
 "45e2fb73268b1b6959e828cfaf5150a33b2f7a50e523c83e6481023dc6d96b7e"
 ],
+"mist/talk.lua": [
+13947,
+"14123b68e0390eaa1b054754527f968af9c610da95dbfa411d989fe929920b61"
+],
 "mist/tip.lua": [
 5457,
 "a5467b97c9ec287805aab4f27b55d83d5aa3ea998a192763349d150fb89179b1"
@@ -3314,7 +3321,7 @@
 ],
 "mistglass.lua": [
 537,
-"0a50aba55b8551c9c7bfb3ccc0168329c5a11f47fe628d231c03ebc1188462fd"
+"9da57f22e68c18430154374cfbdfc8204090fc512b1996de487ff368066dc63f"
 ],
 "voice/announcer.wav": [
 3860604,

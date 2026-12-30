@@ -3,7 +3,7 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'crossbar', 'bag', 'gil' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'crossbar', 'bag', 'gil', 'talk' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, size = function () if L.xiv then return L.xiv.PW, L.xiv.PH end return 820, 336 end, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, click = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94, size = function () if L.xiv then return L.xiv.TW, L.xiv.TH end return 472, 94 end,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
@@ -33,6 +33,7 @@ Y.pieces = {
         d = { on = false, scale = 0.85, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -76, names = true, keys = true, frame = true, both = true, hide = false, ask = true, lock = false, sets = 2, set = 1, open = 'two', look = 'auto', placed = false } },
     bag    = { name = 'Bag space', w = 330, h = 54, size = function (o) return require('mist.bag').size(o) end,
         d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -4, grid = true, warn = 5, satchel = false, sack = false, case = false } },
+    talk   = { name = 'NPC speech', w = 900, h = 190, d = { on = false, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -250, size = 28, glass = 0.96, speed = 60, stay = 8, faces = true, system = true, fights = false, chat = true, alone = false } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
@@ -151,7 +152,7 @@ local XIV = {
     foe = { 0, 0, 20, 424, 1 }, chain = { 0.5, 0, 0, 284, 1 }, help = { 0.5, 0, 0, 4, 1 }, menu = { 0, 0.5, 590, 10, 1 },
     chat = { 0, 1, 24, -14, 1, width = 560, height = 290 }, chat2 = { 0, 1, 24, -316, 1, width = 560 },
     vitals = { 0.5, 1, 0, -54, 1, face = false }, hotbar = { 0.5, 1, 0, -114, 0.92, bars = 2, per_row = 12 }, crossbar = { 0.5, 1, 0, -108, 0.92 }, macros = { 0.5, 1, 0, -112, 0.7 }, xp = { 0.5, 1, 0, -4, 0.72 },
-    cast = { 0.5, 1, 0, -246, 1 }, loot = { 0.5, 1, 0, -345, 1.35 }, bag = { 1, 1, -20, -8, 1 }, gil = { 1, 1, -20, -64, 1, follow = false },
+    cast = { 0.5, 1, 0, -246, 1 }, loot = { 0.5, 1, 0, -345, 1.35 }, bag = { 1, 1, -20, -8, 1 }, gil = { 1, 1, -20, -64, 1, follow = false }, talk = { 0.5, 1, 0, -290, 1 },
 }
 function Y.xiv(data)
     local was, s = data.before or {}, data.scale

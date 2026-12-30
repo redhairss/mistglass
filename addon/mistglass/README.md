@@ -48,6 +48,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Tab your way**: Tab goes to the nearest enemy, then chests, then NPCs, or any order you set. Healer jobs have an order of their own that starts with the party member who has the least HP. Off until you turn it on in `/mist keys`.
 - **A welcome the first time**: pick a skin, a layout and whether you want the hotbar. `/mist welcome` brings it back.
 - **What a status effect does**: point at an icon, yours or a party member's, to see its name, what it does and how long yours still lasts.
+- **NPC speech**: `/mist balloon` shows what NPCs say in a window of its own, in cutscenes too. The idea is from the Balloon add-on. Faces show if you have pictures of them: from Balloon's folder, or a PNG with the NPC's name in `VanaCore\settings\addons\mistglass\npcs`. None are included.
 - **Cutscenes**: everything but the chat and questions hides while a cutscene plays. `/mist` > Home turns that off. If you hide add-ons during cutscenes (VanaCore's switch, or an add-on like cleancs), the game's own chat and questions come back until the cutscene ends. To see Mistglass's chat there instead with VanaCore's switch on, right click Mistglass in `/vana` > Addons and turn on Keep visible during cutscene.
 - **Bag space**: how full your inventory is, as a number and a square for each place. Yellow when it's nearly full, red when it is. The Mog Satchel, Sack and Case can be counted too. `/mist bag` turns it off.
 - **Gil**: under your portrait until you move it. `/mist gil` turns it off.
@@ -69,7 +70,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.35.1.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.36.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -94,7 +95,8 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist skin ffxiv` | Change the skin (also `glass`, `dynamis`, `bastok`, `shadow`, `parchment`, `wyrmking`, `sky`, `cathedral`, `startree`) |
 | `/mist font inter` | Change the font, or the text size with a number from 80 to 150, like `/mist font 120` |
 | `/mist layout ffxiv` | Every piece where FFXIV has it; `/mist layout back` brings your own layout back |
-| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `gil`, `helpline`, `macros`) |
+| `/mist party` | Turn a piece on or off (also `target`, `status`, `map`, `chat`, `menu`, `cast`, `xp`, `cooldowns`, `skillchains`, `monster`, `dps`, `enmity`, `dynamis`, `portrait`, `radio`, `loot`, `hotbar`, `bag`, `gil`, `helpline`, `macros`, `balloon`) |
+| `/mist balloon` | What NPCs say, in a window of its own in the middle of the screen, on or off |
 | `/mist help` | List every command |
 | `/mist keys` | Pick keys for menus and set up Tab. In a macro: `/mist open equipment`, `/mist tab`, `/mist tab back` |
 | `/mist welcome` | The first choices again: skin, layout, hotbar |

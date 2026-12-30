@@ -262,6 +262,7 @@ if arg[2] == 'equip' then
     if arg[3] == 'card' then for _ = 1, 1 do FIRE('menuwind', 'right', 2) end; FIRE('menuwind', 'down', 2); FIRE('menuwind', 'down', 2); if arg[4] then FIRE('menuwind', 'select', 2); local imgui, mv = require('imgui'), 0; UI.over = 'Mistglass gear'; imgui.GetMousePos = function() mv = mv + 0.01; return 300 + mv, 425 end end end
     for i = 1, 80 do skipped = skipped + 0.02; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'talk' then TALK = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir, capture = function (f) local o = out; out = f; frame(); out = o end }; raw_dofile('tests/talk.lua'); return end
 if arg[2] == 'keys' then KEYS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir }; raw_dofile('tests/shortcuts.lua'); return end
 if arg[2] == 'crossbar' then CROSS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, bits = bits }; REAL = real; raw_dofile('tests/crossbar.lua'); return end
 if arg[2] == 'outfits' then OUTFITS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/outfits.lua'); return end

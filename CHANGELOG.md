@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.36.0 (30 December 2026)
+
+- New: NPC speech. What an NPC says shows in a window of its own in the middle of the screen, with their name, letters that appear as they talk, and items and key items in colour. Your Confirm button goes to the next line, as always. It works in cutscenes too
+- Off until you turn it on with `/mist balloon`, or in `/mist`, Chat, NPC speech. There you can also set the letter size and speed, keep these lines out of the chat, and hide the chat in cutscenes
+- It can show the NPC's face if you have pictures of them: the ones in the Balloon add-on's folder, or your own in `VanaCore\settings\addons\mistglass\npcs`. None come with Mistglass
+- The idea is from the Balloon add-on by Hando, Yuki, Ghosty and onimitch
+
 ## 0.35.1 (30 December 2026)
 
 - Fixed: after logging out by hand, the hotbar, party list and chat stayed on the title screen

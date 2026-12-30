@@ -170,6 +170,13 @@ function tab.chat2(o)
     return { window_look(o, 'chat2', 100), { 'What it shows', t },
         { 'Details', { switch(o, 'chat2', 'tabs', 'Its name'), switch(o, 'chat2', 'trim', 'Metal corners'), switch(o, 'chat2', 'stamps', 'The time on each line'), switch(o, 'chat2', 'mouse', 'Scroll with the mouse wheel', 'Off: clicks go through to the game.') } } }
 end
+function tab.talk(o)
+    return { { 'What it shows', { note('What an NPC says, in a window of its own. Your Confirm button goes to the next line, as always.'),
+            switch(o, 'talk', 'system', 'Messages without a speaker too', 'Like what a Home Point says. In a cutscene they always show.'), switch(o, 'talk', 'fights', 'While you fight'),
+            switch(o, 'talk', 'faces', 'Their face', 'Mistglass has no pictures of NPCs. It uses the ones in the Balloon add-on\'s folder if you have it, or your own: a PNG with the NPC\'s name in VanaCore\\settings\\addons\\mistglass\\npcs.') } },
+        { 'The chat', { switch(o, 'talk', 'chat', 'Keep these lines in the chat too', 'Off: they only show here, and you can\'t scroll back to them.'), switch(o, 'talk', 'alone', 'Hide the chat in cutscenes', 'You won\'t see tells or party chat until it ends. They are in the chat afterwards.') } },
+        { 'Look', { slide(o, 'talk', 'size', 'Letter size', 18, 40, 'A long line gets smaller letters by itself.'), slide(o, 'talk', 'speed', 'Letters per second', 0, 200, '0 shows the whole line at once.'), seconds(slide(o, 'talk', 'stay', 'Lines you don\'t have to confirm stay for', 2, 30)), percent(o, 'talk', 'glass', 'Glass strength', 0, 1) } } }
+end
 function tab.loot(o)
     return { { 'What it shows', { switch(o, 'loot', 'items', 'Items and key items'), switch(o, 'loot', 'gil', 'Gil'), switch(o, 'loot', 'marks', 'Relic Marks and Battle Marks', 'On a server that pays them: how many you earned, and how many you have now.'), switch(o, 'loot', 'others', 'What others in my party get too') } },
         { 'List', { seconds(slide(o, 'loot', 'stay', 'Stays for', 2, 15)), slide(o, 'loot', 'rows', 'Most at once', 1, 10), switch(o, 'loot', 'grow_up', 'Newest at the bottom') } } }
@@ -253,14 +260,14 @@ end
 C.GROUPS = {
     { 'Start', { { 'home', 'Home', 'menu/house' }, { 'skins', 'Skins', 'menu/synthesis' }, { 'layout', 'Layout', 'menu/config' } } },
     { 'On screen', { { 'you', 'You', 'menu/status', { 'vitals', 'status', 'cast', 'xp' } }, { 'party', 'Party', 'menu/party', { 'party' } }, { 'target', 'Target', 'markers/enemy', { 'target', 'foe', 'chain' } },
-        { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'crossbar', 'macros' } },
+        { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2', 'talk' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'crossbar', 'macros' } },
         { 'bag', 'Bag and gil', 'menu/items', { 'bag', 'gil', 'loot' } }, { 'battle', 'Battle', 'menu/attack', { 'cooldowns', 'meter', 'hate', 'dyna', 'rush' } } } },
     { 'Game menus', { { 'menus', 'Menus and shops', 'menu/bazaar', { 'menu', 'help' } } } },
     { 'More', { { 'keys', 'Keys and Tab', 'menu/search' }, { 'radio', 'Radio', 'note', { 'radio' } }, { 'gearsets', 'Gear sets', 'menu/equipment' }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'updates', 'Updates', 'down' } } },
 }
 local SAYS = { party = 'Your party and its status icons.', target = 'Who you are fighting or talking to.', status = 'What is on you, and for how long.', map = 'The map in the corner, and the full one.',
     chat = 'The chat window and its tabs.', chat2 = 'A window of its own for battle, linkshell or tells.', menu = "The game's own menus, drawn in your skin.", cast = 'What you are casting.', xp = 'How far to the next level.',
-    help = 'The explanation of what the cursor is on.', macros = 'Your macros while Ctrl or Alt is held.', cooldowns = 'What you have to wait for.', chain = 'Which weapon skill closes the skillchain.', vitals = 'You: HP, MP and TP.',
+    talk = 'What NPCs say to you, big and in the middle.', help = 'The explanation of what the cursor is on.', macros = 'Your macros while Ctrl or Alt is held.', cooldowns = 'What you have to wait for.', chain = 'Which weapon skill closes the skillchain.', vitals = 'You: HP, MP and TP.',
     radio = 'Music while you play.', foe = 'What a monster is weak to.', meter = 'Who does how much damage.', hate = 'Who the monster is after.', dyna = 'The time left in Dynamis.', loot = 'What you just got, on the screen.',
     hotbar = 'Spells, abilities, items and macros for keyboard and mouse.', crossbar = 'Spells, abilities, items and macros for a controller.', bag = 'How many places are left in your bag.', gil = 'How much gil you have.', rush = 'The next boss, blessings and what to do about its tricks.' }
 local function name(id) return id == 'rush' and 'Boss Rush, Dungeons' or Y.pieces[id].name end
@@ -304,7 +311,7 @@ local function letterings(data)                    -- each name in its own lette
             return hit
         end }
 end
-local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'macros', 'chat', 'chat2', 'hotbar', 'crossbar', 'cooldowns', 'meter', 'hate', 'loot', 'dyna', 'rush', 'menu', 'help', 'radio' }
+local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'macros', 'chat', 'chat2', 'talk', 'hotbar', 'crossbar', 'cooldowns', 'meter', 'hate', 'loot', 'dyna', 'rush', 'menu', 'help', 'radio' }
 local function tiles(data)                         -- every piece, on or off
     return { kind = 'custom', id = 'on', reclaim = true, h = function (_, k) return math.ceil(#TILES / 3) * 48 * k end,
         draw = function (P, g, x, y, w)

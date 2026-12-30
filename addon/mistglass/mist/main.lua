@@ -17,7 +17,7 @@ local N, RD = require('mist.chain'), require('mist.radio')
 local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 local AC, FO, ME, HA = require('mist.action'), require('mist.foe'), require('mist.meter'), require('mist.hate')
 local DY, BR, LO = require('mist.dyna'), require('mist.rush'), require('mist.loot')
-local VO = require('mist.voice')
+local VO, TK = require('mist.voice'), require('mist.talk')
 local HB, BG = require('mist.hotbar'), require('mist.bag')
 local XB = require('mist.crossbar')
 local SH = require('mist.shortcuts')
@@ -121,10 +121,10 @@ local function room()
     if not store.data.menu.on or Y.edit then return end
     for _, n in ipairs(OWN) do local ok, w = pcall(vana.gameui.window, n); if ok and w and not w.closing and (w.w or 0) > 0 then st.room = { x = w.x - 10, y = w.y - 14, w = w.w + 20, h = w.h + 24, menu = n == 'stringdl' } end end       -- (who a parcel goes to is typed into the game's own box; its menu stays)
 end
-local STAYS = { chat = true, help = true, menu = true }      -- in a cutscene: what is said, and what you're asked
+local STAYS = { chat = true, help = true, menu = true, talk = true }      -- in a cutscene: what is said, and what you're asked
 local function piece(name, fn, dl, sw, sh)   -- one piece's mistake never takes the others down
     local o = store.data[name]
-    if not o.on or failed[name] or st.scene and not STAYS[name] then return end
+    if not o.on or failed[name] or st.scene and (not STAYS[name] or name == 'chat' and store.data.talk.on and store.data.talk.alone and not failed.talk) then return end
     local x, y, w, h, k = Y.box(store.data, name, sw, sh)
     if name == 'help' and store.data.vitals.on and not failed.vitals and not Y.edit then      -- the help line never runs across the portrait
         local vx, vy, vw, vh = Y.box(store.data, 'vitals', sw, sh)
@@ -183,10 +183,10 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); GP.events(); L.events()
+XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); GP.events(); TK.events(); L.events()
 vana.on('unload', function () pcall(HB.unload); pcall(SH.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(VO.close); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
-vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet)
-vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end T.text_in(e); B.text_in(e, st.name); D.text_in(e, st.name) end)
+vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet); vana.on('packet_in', TK.packet)
+vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end local good, spoke = pcall(TK.text_in, e, store.data.talk); T.text_in(e, good and spoke and not store.data.talk.chat and not failed.talk); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     fill()                                    -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -226,6 +226,7 @@ vana.on('present', function ()
     if not st.on then Q.close('not in the world'); A.close('not in the world'); H2.close('not in the world'); OP.close(); GP.close(); PR.close(); SQ.quiet(); return end
     if SC.unseen(st.event) ~= lent then lend(not lent) end
     if lent then return end
+    try('speech', TK.tick, st, store.data.talk)
     try('squad', SQ.tick, st)
     try('outfits', O.tick, st)
     try('gear sets', GS.tick, st)
@@ -340,6 +341,7 @@ vana.on('present', function ()
     end
     require('mist.list').tick(st); W.study()
     piece('help', W.draw_help, dl, sw, sh)
+    piece('talk', TK.draw, dl, sw, sh)
     if not chart then piece('macros', X.draw_bar, dl, sw, sh) end
     local mo = store.data.menu
     local fine2, why2 = pcall(function ()                -- the game's other windows, and the macro editor: beside the menu
@@ -409,7 +411,7 @@ vana.on('command', function (e)
     if OP.open and a ~= 'outfit' and a ~= 'outfits' and a ~= 'press' then OP.close() end
     if GP.open and a ~= 'set' and a ~= 'sets' and a ~= 'press' then GP.close() end
     if a == 'helpline' then a = 'help' elseif a == 'help' then a = 'commands' end      -- (help is what someone new types: it doesn't switch anything)
-    if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' elseif a == 'inventory' or a == 'bags' then a = 'bag' elseif a == 'hotbars' then a = 'hotbar' elseif a == 'cross' or a == 'controller' then a = 'crossbar' elseif a == 'dynamis' then a = 'dyna' end
+    if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' elseif a == 'inventory' or a == 'bags' then a = 'bag' elseif a == 'hotbars' then a = 'hotbar' elseif a == 'cross' or a == 'controller' then a = 'crossbar' elseif a == 'balloon' or a == 'speech' or a == 'dialogue' or a == 'dialog' then a = 'talk' elseif a == 'dynamis' then a = 'dyna' end
     if a == '' or a == 'config' then if Y.edit then Y.edit = false; C.open[1] = true else C.open[1] = not C.open[1] end
     elseif a == 'edit' or a == 'move' then C.moving(store.data, not Y.edit)
     elseif a == 'update' then U.start(store.data, say, save)
@@ -495,7 +497,7 @@ vana.on('command', function (e)
     else
         if a ~= 'commands' then say("there is no /mist " .. a .. '. These work:') end
         for _, t in ipairs({ '/mist opens the settings. /mist edit moves and resizes the pieces.',
-            'On or off: /mist party, target, status, map, chat, menu, cast, xp, cooldowns, skillchains, monster, dps, enmity, dynamis, portrait, radio, loot, hotbar, crossbar, bag, gil, macros, helpline',
+            'On or off: /mist party, target, status, map, chat, menu, cast, xp, cooldowns, skillchains, monster, dps, enmity, dynamis, portrait, radio, loot, hotbar, crossbar, bag, gil, macros, helpline, balloon',
             'Looks: /mist skin NAME, /mist font NAME or a size like 120, /mist layout ffxiv or back',
             'Hotbar setups: /mist hotbar save, load, delete, undo or list',
             'Keys: /mist keys. In a macro: /mist open equipment, /mist tab, /mist tab back',

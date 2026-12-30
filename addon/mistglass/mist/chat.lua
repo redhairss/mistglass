@@ -66,11 +66,11 @@ local function again(mode, text)
     for i = #heard, 1, -1 do if heard[i][1] == s then return os.clock() - heard[i][2] < 300 end end
     return false
 end
-function C.text_in(e)
+function C.text_in(e, elsewhere)      -- elsewhere: it's in the speech window, so it's left out here (and so is the game's copy of it)
     if e.blocked or not e.message or #e.message > 2048 then return end
     local mode = bit.band(e.mode or 0, 0xFF)
     if mode == 152 then return end
-    for part in (C.clean(e.message_modified or e.message) .. '\n'):gmatch('(.-)\n') do if not again(mode, part) then C.add(mode, part) end end
+    for part in (C.clean(e.message_modified or e.message) .. '\n'):gmatch('(.-)\n') do if not again(mode, part) and not elsewhere then C.add(mode, part) end end
 end
 
 -- a line cut to the box's width; kept until the width or the size changes
