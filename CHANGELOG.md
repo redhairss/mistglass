@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.34.0 (29 December 2026)
+
+- New: a card with what your gear does. On the equipment screen, point at a piece or move to it with the keys or controller, and its level, jobs, stats and augments show beside it. It works on what you wear and on the pieces you can change to
+- New: point at another piece in that list and the card also shows what would change if you wore it
+- New: the same card in your gear sets. Turn it off in `/mist`, Command menu, "What your gear does"
+- The stats come from your own game's files, so items your server changed show its own text
+
 ## 0.33.0 (29 December 2026)
 
 - New: banners for Boss Rush's Heroic and Mythic fights: what a boss changes at half health, who it turns on, its last stand, and what to do about it (Boss Rush 0.18.0 or newer)

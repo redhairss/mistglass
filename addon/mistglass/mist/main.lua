@@ -22,7 +22,7 @@ local XB = require('mist.crossbar')
 local SH = require('mist.shortcuts')
 local SC, MT = require('mist.scene'), require('mist.mates')
 local O, OP = require('mist.outfits'), require('mist.outfitpage')
-local GS, GP = require('mist.gearsets'), require('mist.gearpage')
+local GS, GP, TP = require('mist.gearsets'), require('mist.gearpage'), require('mist.tip')
 DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
 HA.on_known = function () if not store.data.enmity.seen then store.data.enmity.seen = true; store:save() end end
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
@@ -243,6 +243,7 @@ vana.on('present', function ()
     end
     local dl = imgui.GetBackgroundDrawList()
     S.equip_on = store.data.menu.equip and store.data.menu.on and not Y.edit
+    TP.on = store.data.menu.cards ~= false
     if Q.open and not S.equip_on then Q.close('turned off') end
     local fine, why = pcall(Q.draw, dl, st, sw, sh, store.data.scale)       -- (your gear: the screen is its own while it's open)
     if not fine then L.a = 1; Q.close('error'); store.data.menu.equip = false; say('the equipment screen stopped: ' .. tostring(why)); vana.log('mistglass equip: ' .. tostring(why)) end

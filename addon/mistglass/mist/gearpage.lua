@@ -1,6 +1,6 @@
 -- The Gear sets page: this job's sets on the left, the sixteen pieces of one on the right, and you in the middle.
 local imgui = require('imgui')
-local L, K, T, E, G = require('mist.lib'), require('mist.keys'), require('mist.gearsets'), require('mist.equip'), require('mist.locks')
+local L, K, T, E, G, C = require('mist.lib'), require('mist.keys'), require('mist.gearsets'), require('mist.equip'), require('mist.locks'), require('mist.tip')
 local P = { open = nil }
 local SHOWN, SURE = 11, 4
 local ACTS = { 'now', 'job', 'name', 'copy', 'drop' }
@@ -195,6 +195,8 @@ function P.draw(dl, st, sw, sh, scale)
     local function row_pick(x, ry, h) if not q.type and mx >= x and mx < x + w and my >= ry and my < ry + h then L.image(dl, 'glass/row_pick', x + 14 * k, ry, w - 28 * k, h, 0.5) end end
     local function bar(x, ry, h, soft) L.three(dl, 'glass/select', x - 10 * k, ry - 3 * k, w + 20 * k, h + 6 * k, 0.11, 1.38, soft and 0.6 or 0.92 + 0.08 * math.sin(now * 4)) end
 
+    local over, chosen                                                       -- the piece the mouse is on, and the one the keys are on
+    local function under(x, ry, h) return not q.type and mx >= x and mx < x + w and my >= ry and my < ry + h end
     -- the left side: the sets, or the pieces for a slot
     local n = q.list and #q.list or #all
     local count = math.min(n, SHOWN)
@@ -212,6 +214,7 @@ function P.draw(dl, st, sw, sh, scale)
             local e, has = q.list[i], o.pieces[T.SLOTS[q.item][1]]
             local mine = e.own and has == nil or has and not e.own and e.id == has.id and (e.id == 0 or T.hex(e.extra) == has.extra)
             if e.id == 0 then L.image(dl, 'menu/exit', x1 + 50 * k, ry + 7 * k, 34 * k, 34 * k) elseif e.own then L.image(dl, 'menu/equipment', x1 + 50 * k, ry + 7 * k, 34 * k, 34 * k) else L.item(dl, e.id, x1 + 50 * k, ry + 6 * k, 36 * k) end
+            if (e.id or 0) > 0 then local card = { e, x1 + w + 22 * k, ry - 10 * k, 1 }; if under(x1, ry, lh) then over = card end; if i == at then chosen = card end end
             L.text(dl, L.cut(e.name, 28 * k, w - 230 * k), x1 + 98 * k, ry + 8 * k, 28 * k, col)
             if mine then L.text(dl, 'In set', x1 + w - 54 * k, ry + 11 * k, 23 * k, L.GOLD, 1) elseif e.level then L.text(dl, 'Lv ' .. e.level, x1 + w - 54 * k, ry + 11 * k, 23 * k, L.SOFT, 1) end
             hit(x1, ry, w, lh, function () if q.at == i then put(i) else q.at = i end end)      -- (the first click shows what changes)
@@ -239,6 +242,7 @@ function P.draw(dl, st, sw, sh, scale)
             if mine then bar(x2, ry, rh, q.list) else row_pick(x2, ry, rh) end
             L.text(dl, s[3], x2 + 50 * k, ry + 9 * k, 21 * k, L.GOLD)
             if item then L.item(dl, e.id, x2 + 146 * k, ry + 3 * k, 32 * k) end
+            if item then local card = { { id = e.id, extra = T.bytes(e.extra) }, x2 - 22 * k, ry - 10 * k, 2 }; if under(x2, ry, rh) then over = card end; if mine and not q.list then chosen = card end end
             local gone = item and not T.has(e.id)
             local t = gone and item.name .. ' (not with you)' or item and item.name or e and e.id == 0 and 'Nothing' or e and 'Unknown piece' or 'As it is'
             L.text(dl, L.cut(t, 25 * k, w - 236 * k), x2 + 188 * k, ry + 7 * k, 25 * k, item and not gone and (mine and L.WHITE or L.SOFT) or L.GREY)
@@ -261,6 +265,8 @@ function P.draw(dl, st, sw, sh, scale)
         places[2] = { x2, y, x2 + w, y + full }
     end
 
+    local t = C.pick(q, q.row .. ':' .. (q.side and q.item or '') .. ':' .. (q.list and q.at or ''), over, chosen)
+    if t and not q.type then C.draw(dl, t[1], t[2], t[3], t[4], 72 * k, sh - 72 * k, k) end
     -- what it does, above; what changes or the keys, below
     local size = 28 * k
     L.image(dl, 'glass/row_dark', sw * 0.18, 18 * k, sw * 0.64, 44 * k, 0.85)

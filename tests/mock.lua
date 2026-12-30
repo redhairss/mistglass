@@ -166,6 +166,11 @@ local function kit()
     vana.world = { to_screen = function(x, y, z) local p = CAM.pose; local d = math.sqrt((x - p[1]) ^ 2 + (y - p[3]) ^ 2); return 960, 540 + (z - p[2]) / d * 900, d end, visible = function() return true end }
     local ent = vana.game.entity; vana.game.entity = function(i) local e = ent(i); if e and i == 0x401 then e.z, e.race = -20, 3 end; return e end
 end
+function GEARCARD()                                             -- a piece with a lot to say
+    gear(300, 'Wrong Name', 32, 34, { DEF = 46, STR = 5 }); vana.gamedata.jobs[8] = vana.gamedata.jobs[8] or { name = 'Dark Knight', short = 'DRK' }
+    vana.game.item = function(id) return id == 300 and { name = 'Dusk Jerkin', level = 72, jobs = 256 + 2 + 4, flags = 0xC000, slots = 32, description = 'DEF:46 HP+20 STR+5 Accuracy+7 Attack+7\nEnhances "Double Attack" effect\nLatent effect: "Refresh"' } or nil end
+    vana.gamedata.item_stats = function(e) return { mods = I[e.id] and I[e.id].mods or {}, augments = e.extra == 'AUG' and { STR = 4, HASTE_GEAR = 300 } or {}, stats = { HASTE_GEAR = { label = 'Haste', unit = 100, percent = true }, STR = { label = 'STR', unit = 1 } } } end
+end
 local cmd, Y = h.command[1], require('mist.layout')
 -- the game's macros, as its library gives them
 FILES, PAGE = {}, { book = 0, page = 9 }
@@ -251,9 +256,10 @@ if arg[2] == 'child' then
     win('statcom2', { 'Profile', 'JobLevels', 'MasterLevels', 'CombatSkl.', 'MagicSkl.', 'CraftSkl.', 'Currencies', 'Currencies2', 'Unity', 'Play Time' }, 2); frame(); skipped = 2; frame(); out('CUT'); frame(); return
 end
 if arg[2] == 'equip' then
-    kit(); JOB = 8; store.data.scale = 0.72; win('menuwind', { 'Status', 'Equipment', 'Magic' }, 2); skipped = 1; frame(); FIRE('menuwind', 'select', 2); skipped = 1.2; frame(); if arg[3] == 'pick' then FIRE('menuwind', 'right', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'select', 2); FIRE('menuwind', 'down', 2) end
+    kit(); if arg[3] == 'card' then GEARCARD(); local b2 = vana.game.container(0); b2[4] = { id = 300, extra = 'AUG' }; I[300].level = 30 end; JOB = 8; store.data.scale = 0.72; win('menuwind', { 'Status', 'Equipment', 'Magic' }, 2); skipped = 1; frame(); FIRE('menuwind', 'select', 2); skipped = 1.2; frame(); if arg[3] == 'pick' then FIRE('menuwind', 'right', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'down', 2); FIRE('menuwind', 'select', 2); FIRE('menuwind', 'down', 2) end
     do local G = require('mist.locks'); G.known, G.mask = true, 1 + 32 + 2 ^ 13 end   -- (as with auto-gear: three slots locked)
     if arg[3] == 'pick' then FIRE('menuwind', 'cancel', 2); local Q2 = require('mist.equip'); Q2.open.list = nil; FIRE('menuwind', 'select', 2) end
+    if arg[3] == 'card' then for _ = 1, 1 do FIRE('menuwind', 'right', 2) end; FIRE('menuwind', 'down', 2); FIRE('menuwind', 'down', 2); if arg[4] then FIRE('menuwind', 'select', 2); local imgui, mv = require('imgui'), 0; UI.over = 'Mistglass gear'; imgui.GetMousePos = function() mv = mv + 0.01; return 300 + mv, 425 end end end
     for i = 1, 80 do skipped = skipped + 0.02; frame() end; out('CUT'); frame(); return
 end
 if arg[2] == 'keys' then KEYS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir }; raw_dofile('tests/shortcuts.lua'); return end
@@ -841,6 +847,19 @@ do
     skipped = skipped + 0.5; frame(); FIRE('menuwind', 'select', 2); assert(E.open); WIN = {}; for i = 1, 4 do skipped = skipped + 0.2; frame() end; assert(not E.open and not CAM.on, 'the menu gone: closed')
     win('menuwind', { 'Status', 'Equipment' }, 2); skipped = skipped + 0.5; frame(); FIRE('menuwind', 'select', 2); vana.world.to_screen = function() error('no camera yet') end; vana.camera.set_pose = function() error('lost') end; frame(); frame(); assert(E.open and not CAM.on, 'no camera: the screen still works'); D.menu.equip = false; frame(); assert(not E.open); D.menu.equip = true
     WIN = {}; for i = 1, 6 do skipped = skipped + 0.2; frame() end; for i = 1, #CATCH do assert(not CATCH[i] or CATCH[i].hears or CATCH[i].w == 'mcrmenu', 'nothing left caught') end; JOB = nil
+end
+-- the card beside a piece of gear
+do
+    local TP, T, L = require('mist.tip'), require('mist.gearsets'), require('mist.lib'); local item, stats = vana.game.item, vana.gamedata.item_stats
+    GEARCARD(); local i = TP.info({ id = 300, extra = 'AUG' }); assert(i.name == 'Dusk Jerkin' and i.marks == 'Rare Ex' and i.about:find('DEF:46', 1, true) and i.who:find('^Lv 72  ') and i.who:find('DRK'), 'this game\'s own words, not the tables: ' .. tostring(i.about))
+    assert(#i.augments == 2 and i.augments[1] == 'Haste +3%' and i.augments[2] == 'STR +4', table.concat(i.augments, ', ')); assert(#TP.info({ id = 300 }).augments == 0 and TP.info({ id = 0 }) == nil and TP.info({ id = 64000 }) == nil and TP.info(nil) == nil)
+    assert(T.bytes(T.hex('AB\1' .. ('\0'):rep(25))) == 'AB\1' .. ('\0'):rep(25) and T.bytes(nil) == nil, 'extra data and back')
+    local q, a, b = {}, { 'mouse' }, { 'keys' }; local t0 = skipped; local M = { 10, 10 }; local imgui = require('imgui'); local pos, clk = imgui.GetMousePos, imgui.IsMouseClicked; local C2 = false
+    imgui.GetMousePos = function() return M[1], M[2] end; imgui.IsMouseClicked = function() return C2 end
+    assert(TP.pick(q, '1', nil, b) == nil); skipped = skipped + 0.3; assert(TP.pick(q, '1', nil, b) == b and TP.pick(q, '1', a, b) == b, 'a mouse that lies still does nothing')
+    M[1] = 12; assert(TP.pick(q, '1', a, b) == a and TP.pick(q, '1', nil, b) == nil, 'once it moves it leads'); TP.pick(q, '2', a, b); skipped = skipped + 0.3; assert(TP.pick(q, '2', a, b) == b, 'the keys take over'); M[1] = 13; TP.pick(q, '2', a, b); C2 = true; assert(TP.pick(q, '3', a, b) == a, 'a click keeps the mouse')
+    imgui.GetMousePos, imgui.IsMouseClicked = pos, clk
+    TP.on = false; assert(TP.draw({}, { id = 300 }, 0, 0, 1, 0, 900, 1) == false, 'switched off'); TP.on = true; vana.game.item, vana.gamedata.item_stats = item, stats
 end
 -- auto-gear's locks in the equipment screen
 do

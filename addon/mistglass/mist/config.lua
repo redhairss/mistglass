@@ -46,7 +46,7 @@ function tab.map(o, data)
 end
 function tab.menu(o)
     return { { 'Windows drawn by Mistglass', { note("Any of these off: the game's own window opens instead."),
-        switch(o, 'menu', 'lists', 'Magic, Abilities, Items and Trust'), switch(o, 'menu', 'again', 'Remember your place', 'After you use an item, spell or ability, the command menu opens on that row again. For half a minute, on the same target.'), switch(o, 'menu', 'equip', 'Equipment, with your character'), switch(o, 'menu', 'npc', 'Shops, trades, delivery and NPC choices'),
+        switch(o, 'menu', 'lists', 'Magic, Abilities, Items and Trust'), switch(o, 'menu', 'again', 'Remember your place', 'After you use an item, spell or ability, the command menu opens on that row again. For half a minute, on the same target.'), switch(o, 'menu', 'equip', 'Equipment, with your character'), switch(o, 'menu', 'cards', 'What your gear does', 'A card with the stats of the piece you point at or move to, on the equipment screen and in your gear sets.'), switch(o, 'menu', 'npc', 'Shops, trades, delivery and NPC choices'),
         switch(o, 'menu', 'auction', 'Auction house', 'Search, past prices, bids and sales in one window. Opens at a counter, or with /mist ah.'),
         switch(o, 'menu', 'editor', 'Macro editor'), switch(o, 'menu', 'panes', 'Items, Status pages, quests and the rest'), switch(o, 'menu', 'children', 'Config, Status and other sub-menus') } },
         { 'Look', { percent(o, 'menu', 'glass', 'Glass strength', 0, 1), switch(o, 'menu', 'header', 'Title'), switch(o, 'menu', 'icons', 'An icon for each command'), switch(o, 'menu', 'mouse', 'Click commands with the mouse') } } }

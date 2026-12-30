@@ -23,6 +23,7 @@ local function hex(s)                                       -- an item's own dat
     return s ~= '' and (s:gsub('.', function (c) return ('%02x'):format(c:byte()) end)) or nil
 end
 T.hex = hex
+function T.bytes(h) return type(h) == 'string' and h:gsub('%x%x', function (c) return string.char(tonumber(c, 16)) end) .. ('\0'):rep(28 - #h / 2) or nil end      -- (and back)
 function T.worn(slot)
     local eq = vana.game.equipment()
     local at = eq and eq[slot]

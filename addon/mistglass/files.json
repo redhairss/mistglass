@@ -1,8 +1,10 @@
 {
-"version": "0.33.0",
+"version": "0.34.0",
 "notes": [
-"New: banners for Boss Rush's Heroic and Mythic fights: what a boss changes at half health, who it turns on, its last stand, and what to do about it (Boss Rush 0.18.0 or newer)",
-"New: the prestige page shows Time Mage from the Kingdom of Altonis mod (Prestige 0.7.0 or newer). Without Altonis the page looks the same as before"
+"New: a card with what your gear does. On the equipment screen, point at a piece or move to it with the keys or controller, and its level, jobs, stats and augments show beside it. It works on what you wear and on the pieces you can change to",
+"New: point at another piece in that list and the card also shows what would change if you wore it",
+"New: the same card in your gear sets. Turn it off in `/mist`, Command menu, \"What your gear does\"",
+"The stats come from your own game's files, so items your server changed show its own text"
 ],
 "files": {
 "CREDITS.md": [
@@ -14,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-14213,
-"c5e2eb7b1438d65110c49a947cb11cc0fa6b560ea59323904c6cabd34e0e960f"
+14274,
+"0ef3fefb0f398cfe0f009dc4aa74b75a5a0aa517a953a8209e3755cd281b8555"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3074,8 +3076,8 @@
 "bb8f1ef57b538f5ec0b7e44ff97b56a736bf4e24dcbecfd577e7542a85d45125"
 ],
 "mist/auction.lua": [
-39696,
-"be7ae71446eeddf68887cdb91f60c9d2850e53b3fd398a6363b19131b4269333"
+39305,
+"8ae2c6b1e072bc503b9361502bbe6cc5cac63c25cc7fbf49aa736b7c62a7dcb3"
 ],
 "mist/bag.lua": [
 2903,
@@ -3094,8 +3096,8 @@
 "49420f87f8896570067bbb4fb2b436c73a8ab4e26c51419ad0bfc9827ccca4c1"
 ],
 "mist/config.lua": [
-59501,
-"59eedf2cdb964bbec5da48b2f4d64730719da71cec5f030188ca4b60935598d6"
+59662,
+"8afd763cec85a0f36ccc8e062cd3fb7d80559dd0ea9ce8fd98fdf8d29a377a1a"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3114,8 +3116,8 @@
 "b249960432786af8fa7990727d6e91dba5e11970e94aca804d2698089c2e420f"
 ],
 "mist/equip.lua": [
-25390,
-"a9eaec70405b5345d6e05a1be6c2e887242daa51ab6ef2df3c45c07727c630fa"
+26390,
+"5e54f3467bb602ca253d38eb3fe12e004843185ed1513fab681f6de4db2d5db3"
 ],
 "mist/fancy.lua": [
 4860,
@@ -3130,12 +3132,12 @@
 "c4d2b93f892a20cfa0f74a2f382d15bc7617eb842366caf8a0c172bdc41c39d9"
 ],
 "mist/gearpage.lua": [
-17932,
-"d1dc233fe87ff0a691fcc560cd61985465b9ff0324650e9787458d8be01a8923"
+18786,
+"8d00523f9e3a29accf34b9e8644a55cb3b5d47eabe4df7683b7c2a8a73bd26f3"
 ],
 "mist/gearsets.lua": [
-14819,
-"5426406bf768c55e7dd0d17adc4cf244dfd08ed805f9ff584de88d77b15457d3"
+14996,
+"077a05573c06fdaf66240f5aebd8238ac445adcc56bed1b9598a3a2c6529b6fc"
 ],
 "mist/hate.lua": [
 6484,
@@ -3154,12 +3156,12 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-23933,
-"4073959c24718e0a90f0ad96bcb7ee1f8fa64a93878e369fd54c2255c9d540f1"
+23947,
+"dc3eea874bc7094939be9ee054777a248e39c95947190dbd5701ceac73b49b3a"
 ],
 "mist/lib.lua": [
-22701,
-"0f6497c1e7af99f0e60696e9f7dc3d874242de7dd6f277d5a9c187c4268cc9cc"
+23149,
+"041ecccff416985c3a2d18b93ddf834005036faa95b8d964f294fa49d69eef24"
 ],
 "mist/list.lua": [
 22865,
@@ -3178,8 +3180,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-35355,
-"0e7126dec390fd34c723457b6793599182665bc323cb6bee460abd66e265dd4e"
+35423,
+"72174c271abed8631d44f21b27127d4dc8b9d4c8e36406d2d78990e30d77c48d"
 ],
 "mist/mates.lua": [
 3648,
@@ -3285,6 +3287,10 @@
 5037,
 "45e2fb73268b1b6959e828cfaf5150a33b2f7a50e523c83e6481023dc6d96b7e"
 ],
+"mist/tip.lua": [
+5457,
+"a5467b97c9ec287805aab4f27b55d83d5aa3ea998a192763349d150fb89179b1"
+],
 "mist/trays.lua": [
 2278,
 "88367de0261cafbb65e201229a4dbc2141d7bf8230316a89e8ed0dffdc418ecd"
@@ -3303,7 +3309,7 @@
 ],
 "mistglass.lua": [
 537,
-"2db0175dc596a35bdac588cc1619cf60479bd2eb7d79f4705aa29f6d88b4d101"
+"ea098081573929b79b68f94924d25108370df7565139c00e84278f42ac6860ca"
 ]
 }
 }

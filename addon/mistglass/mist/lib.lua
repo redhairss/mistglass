@@ -347,6 +347,19 @@ function L.cut(s, size, room, bold)
     while #s > 3 and L.width(s .. '..', size, bold) > room do s = s:sub(1, -2) end
     return (s:gsub('[ ,]+$', '')) .. '..'
 end
+-- words over as many lines as they need
+function L.wrap(s, size, w)
+    local out = {}
+    for part in (s .. '\n'):gmatch('(.-)%s*\n') do
+        local l = ''
+        for word in part:gmatch('%S+') do
+            local try = l == '' and word or l .. ' ' .. word
+            if l ~= '' and L.width(try, size) > w then out[#out + 1] = l; l = word else l = try end
+        end
+        if l ~= '' then out[#out + 1] = l end
+    end
+    return out
+end
 -- letters with a navy edge and a soft blue glow; align 0 left, 0.5 middle, 1 right; light = fewer passes (chat). Returns the width.
 local EDGE = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 }, { 0, -1.3 }, { 0, 1.3 }, { -1.3, 0 }, { 1.3, 0 } }
 local GLOW = { { -2.3, 0 }, { 2.3, 0 }, { 0, -2.3 }, { 0, 2.6 } }

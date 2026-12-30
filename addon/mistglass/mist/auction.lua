@@ -421,18 +421,7 @@ local function who(i)
     for _, j in ipairs(i.job_ids or {}) do local e = vana.gamedata.jobs[j]; if e and e.short then t[#t + 1] = e.short end end
     return 'Lv ' .. (i.level or 1) .. '  ' .. (#t >= 20 and 'All jobs' or table.concat(t, ' '))
 end
-local function wrap(s, size, w)
-    local out = {}
-    for part in (s .. '\n'):gmatch('(.-)%s*\n') do
-        local l = ''
-        for word in part:gmatch('%S+') do
-            local try = l == '' and word or l .. ' ' .. word
-            if l ~= '' and L.width(try, size) > w then out[#out + 1] = l; l = word else l = try end
-        end
-        if l ~= '' then out[#out + 1] = l end
-    end
-    return out
-end
+local wrap = L.wrap
 function A.help()
     local q = A.open
     if not q then return nil end

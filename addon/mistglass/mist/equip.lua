@@ -1,6 +1,6 @@
 -- The equipment screen: your character in the middle (the game's own model, the camera brought round to its front), the
 -- sixteen slots at its sides, what you can wear, and what a change would do before you make it.
-local L, S, G = require('mist.lib'), require('mist.list'), require('mist.locks')
+local L, S, G, C = require('mist.lib'), require('mist.list'), require('mist.locks'), require('mist.tip')
 local bit = require('bit')
 local E = { open = nil }
 -- the game's slot numbers, as the two columns show them
@@ -48,6 +48,7 @@ end
 -- an item's numbers, augments counted: { [label] = { value, percent } }
 local cache = {}
 local WORDS = { DEF = 'Defense', ATT = 'Attack', ACC = 'Accuracy', RATT = 'Ranged Attack', RACC = 'Ranged Accuracy', EVA = 'Evasion', MATT = 'Magic Attack', MACC = 'Magic Accuracy' }
+C.words = WORDS
 local function numbers(e)
     if not e or e.none or e.lock then return {} end
     local key = e.id .. ':' .. tostring(e.extra)
@@ -312,6 +313,7 @@ function E.draw(dl, st, sw, sh, scale)
         else q.drag = nil end
         if wheel ~= 0 then q.zoom = math.max(0.45, math.min(1.7, (q.zoom or 1) * (wheel > 0 and 0.9 or 1.1))) end
     end
+    local over, chosen                                           -- the piece the mouse is on, and the one the keys are on
     local hidden = q.list and 3 - q.side or 0                     -- the list takes the other side's place
     for side = 1, 2 do if side ~= hidden then
         local x = X[side]
@@ -332,6 +334,11 @@ function E.draw(dl, st, sw, sh, scale)
             end
             local e = worn(s)
             local n = name(e)
+            if e then
+                local card = { e, side == 1 and x + w + 22 * k or x - 22 * k, ry - 10 * k, side }
+                if hover and my >= ry and my < ry + rh then over = card end
+                if on and not q.list then chosen = card end
+            end
             dl:AddRectFilled({ x + 50 * k, ry + 9 * k }, { x + 94 * k, ry + 53 * k }, L.rgba(0.01, 0.05, 0.11, 0.65), 5 * k)
             if e then L.item(dl, e.id, x + 51 * k, ry + 10 * k, 42 * k) end
             L.text(dl, NAMES[s], x + 108 * k, ry + 6 * k, 21 * k, L.GOLD)
@@ -354,6 +361,12 @@ function E.draw(dl, st, sw, sh, scale)
             if hover and my >= ry and my < ry + lh then
                 if i ~= q.at then L.image(dl, 'glass/row_pick', x + 14 * k, ry, w - 28 * k, lh, 0.5) end
                 if click then pick = i end
+            end
+            if e.id then
+                local side = 3 - q.side
+                local card = { e, side == 1 and x + w + 22 * k or x - 22 * k, ry - 10 * k, side }
+                if hover and my >= ry and my < ry + lh then over = card; if i ~= q.at then card[5] = E.compare(worn(slot()), e) end end
+                if i == q.at then chosen = card end
             end
             if e.lock then G.draw(dl, x + 67 * k, ry + lh / 2, 32 * k, G.locked(slot()), true) elseif e.none then L.image(dl, 'menu/exit', x + 50 * k, ry + 7 * k, 34 * k, 34 * k) else L.item(dl, e.id, x + 50 * k, ry + 6 * k, 36 * k) end
             L.text(dl, fit(e.name, 28 * k, w - 220 * k), x + 98 * k, ry + 8 * k, 28 * k, i == q.at and L.WHITE or L.SOFT)
@@ -407,6 +420,8 @@ function E.draw(dl, st, sw, sh, scale)
             if plus ~= 0 then L.text(dl, ('%+d'):format(plus), cx + lw + vw + 14 * k, py + 82 * k, L.fit(('%+d'):format(plus), 23 * k, cw - lw - vw - 20 * k), plus > 0 and { 0.50, 1, 0.62 } or L.RED) end
         end
     end
+    local t = C.pick(q, q.side .. ':' .. q.row .. ':' .. (q.list and q.at or ''), over, chosen)
+    if t then C.draw(dl, t[1], t[2], t[3], t[4], 72 * k, py - (q.list and 14 or 72) * k, k, t[5]) end
     local says = E.help()
     if says then
         local size = 28 * k
