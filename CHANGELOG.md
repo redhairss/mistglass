@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.35.0 (29 December 2026)
+
+- The narrator below only works with the Boss Rush mod and the Dungeons mod. It was built for those two and speaks in their fights only: the server you play on needs Boss Rush, Dungeons or both installed. Without them everything else in Mistglass works as before
+- New: a narrator that calls out what a boss does in Boss Rush and Dungeons, and what to do about it: stun it, use magic, heal the tank, helpers coming and about 40 more. It also says the names of the boss's moves
+- Ten voices to pick from: moogle, Tarutaru, Galka, Mithra, Elvaan, goblin, dark lord, announcer, grumpy moogle and a calm lady
+- Off until you turn it on with `/mist voice` or in `/mist`, Battle, Boss Rush, Dungeons. It has a volume of its own, the radio plays on, and `/mist voice warnings` leaves out the names of moves
+
 ## 0.34.0 (29 December 2026)
 
 - New: a card with what your gear does. On the equipment screen, point at a piece or move to it with the keys or controller, and its level, jobs, stats and augments show beside it. It works on what you wear and on the pieces you can change to

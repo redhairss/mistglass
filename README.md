@@ -36,6 +36,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Enmity**: who the monster last went for. On a server that also runs `server/mistglass_enmity.lua` from the repository, how much it wants each of you, with a warning when you get close to the top.
 - **Dynamis**: inside Dynamis, how much time is left, how much can still be added, and which monsters add time, checked off as they go down. Needs a server that also runs `server/mistglass_dynamis.lua` from the repository.
 - **Radio**: shuffles the VanaSync albums that come with XI: Forever Offline, and your own MP3s, inside the game. A folder of MP3s in `VanaCore\settings\addons\mistglass\music` becomes its own album. The game's own music is silent while it plays. `/mist radio play`, `pause`, `next` or `back`.
+- **Narrator** (only with the [Boss Rush](https://github.com/redhairss/xi-boss-rush) and [Dungeons](https://github.com/redhairss/xi-dungeons) mods): a voice calls out what the boss does and what to do about it, and the names of its moves. It was made to go together with those two mods and stays silent in every other fight, so the server you play on needs Boss Rush, Dungeons or both. Ten voices, off until you type `/mist voice on`; `/mist voice test` lets you hear it, `/mist voice 1` to `10` picks one, `/mist voice warnings` leaves out the names of moves
 - **Loot**: items, gil and key items you get, shown for a few seconds in the lower middle of the screen. What your party gets can be shown too. On a server with the Boss Rush add-on, the Relic Marks you earn show here, and a banner adds them up when the run ends.
 - **Second chat window**: off until you ask for it. `/mist split battle` puts battle lines in a window of their own; it also takes `linkshell`, `party` and `tells`, and `/mist` lets you pick any mix.
 - **Hotbar**: for keyboard and mouse. Right click a box to put a spell, ability, item, macro or command on it, then click it or press its key (1 to =). It shows cooldowns, what you're out of MP or TP for, and how many of an item you have. Drag a box onto another to swap them. Each job has its own, and every skin has its own frame around it. `/mist hotbar` turns it off. Save a bar as a setup with a name and use it on any job: `/mist` > Hotbar > Saved setups.
@@ -68,7 +69,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.34.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.35.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 

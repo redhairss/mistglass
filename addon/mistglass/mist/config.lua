@@ -2,7 +2,7 @@
 -- over all of it, and a small bar while pieces are being moved. How cards and rows are drawn is in panel.lua.
 local imgui, Y, chat = require('imgui'), require('mist.layout'), require('mist.chat')
 local L, F, K, P = require('mist.lib'), require('mist.portrait'), require('mist.skins'), require('mist.panel')
-local RD = require('mist.radio')
+local RD, VO = require('mist.radio'), require('mist.voice')
 local C = { open = { false }, page = 'home', sub = {}, find = { '' }, kinds = 'all' }
 
 -- options -------------------------------------------------------------------------------------------------------------------
@@ -19,6 +19,11 @@ end
 local function seconds(i, never) i.show = function (v) v = math.floor(v + 0.5); return v == 0 and never or v .. ' s' end return i end
 local function note(s, gold) return { kind = 'note', label = s, gold = gold } end
 local function buttons(...) return { kind = 'buttons', of = { ... } } end
+local function voices(o, from, to)                       -- the narrators, each says a line when picked
+    local b = {}
+    for i = from, to do local w = VO.WHO[i]; b[#b + 1] = { w[2], function () VO.data = o; VO.pick(w[1]) end, gold = o.who == w[1] } end
+    return { kind = 'buttons', of = b }
+end
 
 -- each piece's own cards ------------------------------------------------------------------------------------------------------
 local tab = {}
@@ -393,7 +398,11 @@ function fixed.updates(data)
         { 'Good to know', { note('/mist opens and closes this window.\n/mist edit moves and resizes pieces.\n/mist help lists every command.') } } }
 end
 local function cards_of(data, id, sw, sh)            -- a piece's cards: where and how big first, always the same
-    if id == 'rush' then return { { 'What it shows', { switch(data.rush, 'rush', 'on', 'Boss Rush and Dungeon banners', "On a server with the Boss Rush or Dungeons mod: the next fight and the way to it, what to do about a boss's tricks, and at the end what you earned.") }, wide = true } } end
+    if id == 'rush' then return { { 'What it shows', { switch(data.rush, 'rush', 'on', 'Boss Rush and Dungeon banners', "On a server with the Boss Rush or Dungeons mod: the next fight and the way to it, what to do about a boss's tricks, and at the end what you earned.") }, wide = true },
+        { 'Narrator', { switch(data.voice, 'voice', 'on', 'A voice calls out what the boss does', 'Only with the Boss Rush and Dungeons mods, it was made for those two: what to do about a boss\'s tricks, and the names of its moves. The radio plays on.'),
+            { kind = 'switch', id = 'voice.talk', label = 'Say the names of moves too', help = 'Off: only the warnings and the news of the fight.', get = function () return data.voice.talk ~= 'warnings' end, set = function (v) data.voice.talk = v and 'all' or 'warnings' end },
+            percent(data.voice, 'voice', 'volume', 'Volume', 0, 1), voices(data.voice, 1, 5), voices(data.voice, 6, 10),
+            buttons({ 'Hear a few lines', function () VO.data = data.voice; VO.test() end }) }, wide = true } } end
     local o, x, y, w, h = data[id], Y.box(data, id, sw, sh)
     local function at(axis, label, most) return { kind = 'slide', id = id .. '.' .. axis, label = label, lo = 0, hi = math.max(1, math.floor(most)), get = function () return math.floor((axis == 'x' and x or y) + 0.5) end,
         set = function (v) if axis == 'x' then Y.place(data, id, v, y, sw, sh) else Y.place(data, id, x, v, sw, sh) end end } end

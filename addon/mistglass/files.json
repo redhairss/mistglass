@@ -1,10 +1,10 @@
 {
-"version": "0.34.0",
+"version": "0.35.0",
 "notes": [
-"New: a card with what your gear does. On the equipment screen, point at a piece or move to it with the keys or controller, and its level, jobs, stats and augments show beside it. It works on what you wear and on the pieces you can change to",
-"New: point at another piece in that list and the card also shows what would change if you wore it",
-"New: the same card in your gear sets. Turn it off in `/mist`, Command menu, \"What your gear does\"",
-"The stats come from your own game's files, so items your server changed show its own text"
+"The narrator below only works with the Boss Rush mod and the Dungeons mod. It was built for those two and speaks in their fights only: the server you play on needs Boss Rush, Dungeons or both installed. Without them everything else in Mistglass works as before",
+"New: a narrator that calls out what a boss does in Boss Rush and Dungeons, and what to do about it: stun it, use magic, heal the tank, helpers coming and about 40 more. It also says the names of the boss's moves",
+"Ten voices to pick from: moogle, Tarutaru, Galka, Mithra, Elvaan, goblin, dark lord, announcer, grumpy moogle and a calm lady",
+"Off until you turn it on with `/mist voice` or in `/mist`, Battle, Boss Rush, Dungeons. It has a volume of its own, the radio plays on, and `/mist voice warnings` leaves out the names of moves"
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-14274,
-"0ef3fefb0f398cfe0f009dc4aa74b75a5a0aa517a953a8209e3755cd281b8555"
+14834,
+"9c15b6155b9d9fa0e2d566f25672b4a7a67c66301bd3fd677d11b66629b4ed92"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3096,8 +3096,8 @@
 "49420f87f8896570067bbb4fb2b436c73a8ab4e26c51419ad0bfc9827ccca4c1"
 ],
 "mist/config.lua": [
-59662,
-"8afd763cec85a0f36ccc8e062cd3fb7d80559dd0ea9ce8fd98fdf8d29a377a1a"
+60755,
+"97fea93fed2a06ebea10411db705cd91111abdd62d677a123fd5edf0872e5a74"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3156,8 +3156,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-23947,
-"dc3eea874bc7094939be9ee054777a248e39c95947190dbd5701ceac73b49b3a"
+24015,
+"16943b79afb1ee9e3e1d3d5be67bc1eb7534cd963febf8592e6636489060b166"
 ],
 "mist/lib.lua": [
 23149,
@@ -3180,8 +3180,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-35423,
-"72174c271abed8631d44f21b27127d4dc8b9d4c8e36406d2d78990e30d77c48d"
+36481,
+"f55dcbff2568f67749051bda90990812ff9292a22567a3f4e892329382823152"
 ],
 "mist/mates.lua": [
 3648,
@@ -3240,8 +3240,8 @@
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
 ],
 "mist/rush.lua": [
-11834,
-"46b79d3d93c9835e89c9e78ebfd871b72ad70f7fc27166ecc0a83bbd8dafaac3"
+13026,
+"9de7da19bf2162b848a9ff8c438f03e4b98e618749da73add0676992247699fb"
 ],
 "mist/scene.lua": [
 2506,
@@ -3303,13 +3303,61 @@
 8741,
 "6055096f54af0e7edd66aa7e20018f27bfb736412ca3a13e483fa8d9aae1197b"
 ],
+"mist/voice.lua": [
+4469,
+"1b0b0ed1222e72c4af06540919ebf0c4c9b45741a3f38cc6651c6784069e1664"
+],
+"mist/voicemap.lua": [
+63735,
+"6aca0afa54e8b52d994ca486372c06fc0a36c6a804bfb314fa83004e2f8e9952"
+],
 "mist/xiv.lua": [
 12656,
 "75ec049080cb2fb56569bf724a0cf150299b0e5899b91d3f957ccb7e79166db5"
 ],
 "mistglass.lua": [
 537,
-"ea098081573929b79b68f94924d25108370df7565139c00e84278f42ac6860ca"
+"7eec98d04fddc24eedbb5d38ef68d719dbad68b9ed501b5754bc0351ed6d0dce"
+],
+"voice/announcer.wav": [
+3860604,
+"31ed505b85b573ef8898dfa35cca5ee7e5540961a1d52eaee5b5dedad72ce0d6"
+],
+"voice/elvaan.wav": [
+3854460,
+"95bf196d7b0919380747ac888a86c4375ed2448055d93f38d43df5e5227ca3ee"
+],
+"voice/galka.wav": [
+3872892,
+"b7f207e24ddf2d876970009322e23f15b3263e3946bc063a7a76eb39e1c47d49"
+],
+"voice/goblin.wav": [
+4001916,
+"7ab61681a5a2f67ae14c3bb8c6a6d846ffad688c477111d6e6619a4e72380209"
+],
+"voice/grump.wav": [
+3800188,
+"7f02b08a824200af147c0153d60fc3e1ded826ececcc662d3ac22c2f30f13218"
+],
+"voice/lady.wav": [
+3671164,
+"82084f97aa4fda5b4267d44bfb55528402f9cef627b972bda547cf33a9ed336e"
+],
+"voice/mithra.wav": [
+4012156,
+"410c0970dcd00e44a3663c0a409bdba7ebf904840da5209f42ee4fcb92b3b710"
+],
+"voice/moogle.wav": [
+3754108,
+"a0c4b362082ba12239ffe894a34e76ca7e3c6dd0ad543680725d586976538039"
+],
+"voice/shadow.wav": [
+4015228,
+"2d4d78327d1b490d437d151a9ebf30882c83aff4d9fbf32f66c271b38f77f123"
+],
+"voice/taru.wav": [
+3556476,
+"1c1be064470d83671a26b84bd47e57fd4b59edd4319a5e4a43ba8c4079a65d72"
 ]
 }
 }
