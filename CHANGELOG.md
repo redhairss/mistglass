@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.1 (30 December 2026)
+
+- Fixed: after logging out by hand, the hotbar, party list and chat stayed on the title screen
+
 ## 0.35.0 (29 December 2026)
 
 - The narrator below only works with the Boss Rush mod and the Dungeons mod. It was built for those two and speaks in their fights only: the server you play on needs Boss Rush, Dungeons or both installed. Without them everything else in Mistglass works as before

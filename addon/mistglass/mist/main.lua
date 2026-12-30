@@ -59,11 +59,18 @@ local function try(what, f, ...)                        -- (a piece that stops s
     if not ok and not told[what] then told[what] = true; vana.log('mistglass ' .. what .. ': ' .. tostring(why)) end
 end
 local EPOCH, WRAP = 0x3C307D70, 4294967296 / 60
+-- logged out: the game keeps its last party list at the title screen, so the server's own words count (a zone-out of the
+-- kind "log out", until the next zone-in), and whether the game has a character at all (a lost connection)
+local gone = false
+vana.on('packet_in', function (e)
+    if e.id == 0x00A then gone = false
+    elseif e.id == 0x00B and e.data and e.data:byte(5) == 1 then gone, next_read = true, 0 end
+end)
 local function read()
     local g = vana.game
     st.party, st.target = g.party(), g.target()
     local first = st.party and st.party.members[1]
-    st.on = first and first.active and not g.zoning()
+    st.on = first and first.active and not g.zoning() and not gone and (not g.character or g.character() ~= nil)
     if not st.on then B.settle = os.clock() + 8; return end
     st.entity = st.target and st.target.active and g.entity(st.target.index) or nil
     st.zone = g.player_zone(first.zone)

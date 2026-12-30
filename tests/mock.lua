@@ -93,7 +93,7 @@ local at = { [0x401] = { 60, -190 }, [0x402] = { 72, -180 }, [0x403] = { 40, -20
 local foe = { [20] = { 95, -160 }, [21] = { 20, -140 }, [22] = { 110, -230 } }
 vana.game = { recasts = function() return RECAST end, spells = function() return bits(128, { 1, 4, 144, 145, 220, 230, 245, 247, 252, 260, 275 }) end, abilities = function() return bits(224, { 96, 97, 98, 512 + 49, 512 + 51, 512 + 77, 512 + 35, 512 + 97, 1536 + 3 }) end,
     container = function(b) return b == 0 and { capacity = 81, [0] = { id = 65535, count = 9 }, [1] = { id = 4112, count = 3 }, [2] = { id = 500, count = 1 }, [3] = { id = 4112, count = 2 }, [4] = { id = 14672, count = 1 } } or {} end, equipment = function() return { [13] = { container = 0, index = 4 } } end,
-    party = function() return party end, zoning = function() return false end, player_zone = function(z) return z end,
+    party = function() return party end, zoning = function() return false end, character = function() if not NOBODY then return 'Adventurer', 101 end end, player_zone = function(z) return z end,
     target = function() return { active = true, index = 20, locked = true } end, world = function() return { server_time = now, weather = WX or 0 } end,
     player = function()
         local ids, ends = { 40, 41, 33, 43, 80, 94, 251, 3, 149, 253, 999 }, { 1520, 1490, 176, 142, 65, 170, 1700, 8, 54, 9000, 30 }
@@ -1280,6 +1280,13 @@ do
     local kk = D.scale; local w, h = 700 * kk, (164 + 32) * kk      -- the buttons
     UI.over, UI.click = 'Mistglass update', { 960, 1080 * 0.27 + h - 50 * kk }; frame(); assert(not U.shown, 'Later'); U.shown = true
     UI.click = { 960 - w / 2 + 60 * kk, UI.click[2] }; frame(); assert(U.state == 'working', 'Update now'); UI.over, UI.click = nil, nil; run(); assert(U.state == 'done')
+end
+do                                  -- logged out by hand: the game still has the old party list, nothing of ours stays on the title screen
+    local n; local function texts() n = 0; out = function(k) if k == 'TXT' or k == 'IMG' or k == 'RECT' then n = n + 1 end end; skipped = skipped + 0.5; frame(); out = function() end; return n end
+    local function packet(id, kind) for _, f in ipairs(h.packet_in) do f({ id = id, data = string.char(id, 0, 0, 0, kind) .. ('\0'):rep(300) }) end end
+    local full = texts(); assert(full > 50, 'on screen'); packet(0x00B, 2); assert(texts() > 50, 'a zone line is not a logout')
+    packet(0x00B, 1); assert(texts() == 0, 'logged out: ' .. n .. ' things left'); assert(texts() == 0, 'and it stays away')
+    packet(0x00A, 0); assert(texts() > 50, 'back with the next login'); NOBODY = true; assert(texts() == 0, 'a lost connection'); NOBODY = nil; assert(texts() > 50, 'back again'); skipped = skipped + 9; frame()
 end
 do -- Boss Rush: banners from its own chat lines, which stay in the log
     local BR, said = require('mist.rush'), {}

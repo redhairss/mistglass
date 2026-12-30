@@ -1,10 +1,7 @@
 {
-"version": "0.35.0",
+"version": "0.35.1",
 "notes": [
-"The narrator below only works with the Boss Rush mod and the Dungeons mod. It was built for those two and speaks in their fights only: the server you play on needs Boss Rush, Dungeons or both installed. Without them everything else in Mistglass works as before",
-"New: a narrator that calls out what a boss does in Boss Rush and Dungeons, and what to do about it: stun it, use magic, heal the tank, helpers coming and about 40 more. It also says the names of the boss's moves",
-"Ten voices to pick from: moogle, Tarutaru, Galka, Mithra, Elvaan, goblin, dark lord, announcer, grumpy moogle and a calm lady",
-"Off until you turn it on with `/mist voice` or in `/mist`, Battle, Boss Rush, Dungeons. It has a volume of its own, the radio plays on, and `/mist voice warnings` leaves out the names of moves"
+"Fixed: after logging out by hand, the hotbar, party list and chat stayed on the title screen"
 ],
 "files": {
 "CREDITS.md": [
@@ -17,7 +14,7 @@
 ],
 "README.md": [
 14834,
-"9c15b6155b9d9fa0e2d566f25672b4a7a67c66301bd3fd677d11b66629b4ed92"
+"98a518dbb4abc438b821ccf00ed9fb2f6eaa9d39c254679927ef65bc54018c29"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3180,8 +3177,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-36481,
-"f55dcbff2568f67749051bda90990812ff9292a22567a3f4e892329382823152"
+36962,
+"331902b06e0179b86f7019634660deee5d51f035ab64ea7f2dc12143dab77733"
 ],
 "mist/mates.lua": [
 3648,
@@ -3317,7 +3314,7 @@
 ],
 "mistglass.lua": [
 537,
-"7eec98d04fddc24eedbb5d38ef68d719dbad68b9ed501b5754bc0351ed6d0dce"
+"0a50aba55b8551c9c7bfb3ccc0168329c5a11f47fe628d231c03ebc1188462fd"
 ],
 "voice/announcer.wav": [
 3860604,
