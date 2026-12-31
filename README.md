@@ -42,6 +42,11 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Second chat window**: off until you ask for it. `/mist split battle` puts battle lines in a window of their own; it also takes `linkshell`, `party` and `tells`, and `/mist` lets you pick any mix.
 - **Hotbar**: for keyboard and mouse. Right click a box to put a spell, ability, item, macro or command on it, then click it or press its key (1 to =). It shows cooldowns, what you're out of MP or TP for, and how many of an item you have. Drag a box onto another to swap them. Each job has its own, and every skin has its own frame around it. `/mist hotbar` turns it off. Save a bar as a setup with a name and use it on any job: `/mist` > Hotbar > Saved setups.
 - **Cross hotbar for controllers**: hold L2 or R2 and press the D-pad or a button, like in FFXIV. Both together give eight more, and L1 and R1 go through up to four sets. Each job has its own, with cooldowns on the boxes, and you can fill it with only the controller. Turn it on with `/mist crossbar`.
+- **Missing buffs**: pick the buffs you want on each job, such as Food, Protect, Haste or Reraise. One that is missing or about to run out shows on your screen
+- **Item watch**: counts what you farm, like Beehive Chip 7 / 12, and warns you when ammo, ninja tools or anything else you pick runs low
+- **This session**: EXP, gil and items since you logged in, and how long the next level takes. Off until you turn it on
+- **Run summary** (only with the Boss Rush and Dungeons mods): after a run you see your time, who fell, who did how much damage and what you got. One button copies it for Discord
+- **Share codes**: your layout, a hotbar setup or a gear set as a code somebody else can paste. You see what is in a code before you use it
 - **Gear sets**: save what you wear under a name and swap the whole set in one go, with its own sets for each job. Change single pieces, leave slots as they are, or let one set go on by itself when you change jobs. Open it with the Gear sets button on the equipment screen or `/mist sets`; for macros there is `/mist set NAME`, and the hotbar can hold sets too.
 - **Outfits**: choose how you look, whatever you wear. Save outfits with names, change any piece while you see yourself in it, and give each job its own. Open it with the Outfits button on the equipment screen or `/mist outfits`. It uses the game's own Style Lock, so other players see it too, and you can only show pieces you own.
 - **Party with the mouse**: click someone in the party list to target them. Right click for more: target what they fight, follow, check, and for other players a tell or, if you lead, party leader and remove. The switch is in `/mist` > Party.
@@ -73,7 +78,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.39.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.40.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -111,6 +116,11 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist dps reset` | Start the damage count over |
 | `/mist prestige` | The prestige page (on a server with the Prestige add-on) |
 | `/mist merits` | Switches between earning EXP and merit points (level 75 job, needs the Limit Breaker key item) |
+| `/mist new` | What changed in the newest versions |
+| `/mist share` | Give or get a share code |
+| `/mist summary` | The summary of your last Boss Rush or dungeon run |
+| `/mist watch Beehive Chip 12` | Counts an item. `/mist watch low Shihei 30` warns you, `/mist watch off NAME`, `list` and `clear` |
+| `/mist buffs`, `/mist session` | Turns that piece on or off. `/mist session reset` starts counting again |
 | `/mist sets` | Your gear sets for this job. `/mist set NAME` puts one on, `/mist set save NAME` saves what you wear, `/mist set list` names them |
 | `/mist outfits` | Your outfits. `/mist outfit NAME` wears one, `/mist outfit off` shows your real gear; `list` and `save NAME` work too |
 | `/mist squad` | The squad page (on an XI: Forever Offline server) |

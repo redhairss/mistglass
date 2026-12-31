@@ -1,0 +1,14 @@
+-- What's new, in plain words: the newest version first. The page is in /mist (and /mist new).
+-- Each: { version, { title, words, button, page, piece }, ... }. The newest one has to be the version of the add-on (the tests check it).
+return {
+    { '0.40.0',
+        { 'Missing buffs', 'Pick the buffs you want to have on each job. One that is missing or about to run out shows on your screen.', 'Pick my buffs', 'you', 'buffs' },
+        { 'Run summary', 'After a Boss Rush or a dungeon: your time, who fell, who did how much damage, and what you got. One button copies it for Discord.', 'Its switch', 'battle', 'rush' },
+        { 'Item watch', 'Count what you are farming, like Beehive Chip 7 / 12, and get a warning when ammo or tools run low.', 'Watch an item', 'bag', 'watch' },
+        { 'This session', 'EXP, gil and items since you logged in, and how long the next level takes. Off until you turn it on.', 'Look at it', 'you', 'session' },
+        { 'Share codes', 'Your layout, a hotbar setup or a gear set as a code that somebody else can paste.', 'Share something', 'share' } },
+    { '0.39.0', { 'Boss timers', 'For the Boss Rush and Dungeons mods: a bar for every trick of a boss that has a clock.', 'Its page', 'battle', 'timers' } },
+    { '0.38.0', { 'Quest voices and auto-advance', 'Quests and missions read aloud (a separate free download), and lines that go on by themselves.', 'Its page', 'chat', 'talk' } },
+    { '0.36.0', { 'NPC speech', 'What an NPC says, big and in the middle, with four looks to pick from.', 'Its page', 'chat', 'talk' } },
+    { '0.32.0', { 'Gear sets', 'Save what you wear under a name and put it all back on in one go.', 'Gear sets', 'gearsets' } },
+}

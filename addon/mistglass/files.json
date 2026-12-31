@@ -1,10 +1,11 @@
 {
-"version": "0.39.0",
+"version": "0.40.0",
 "notes": [
-"New: boss timers, for the Boss Rush and Dungeons mods. Every trick with a clock gets a bar that runs down: how long you have to stun, how long a guard or ward stays up, when helpers leave, how long the boss is tired",
-"New: in the dungeons it also says what the boss does next and at which part of its health, on Normal, Heroic and Mythic",
-"They have their own page in `/mist`, Battle, Boss timers, and can be moved, resized or turned off",
-"New: the narrator knows the moves of the bosses in the three newest dungeons, in all ten voices"
+"New: missing buffs. Pick the buffs you want on each job, and one that is missing or about to run out shows on your screen. `/mist`, You, Missing buffs",
+"New: a summary after every Boss Rush and dungeon run: your time, who fell, everyone's share of the damage and what you got. One button copies it for Discord. `/mist summary` shows the last one again",
+"New: item watch. Counts what you farm, like Beehive Chip 7 / 12, and warns you when ammo or tools run low. `/mist watch Beehive Chip 12`",
+"New: this session. EXP, gil and items since you logged in, and how long the next level takes. Off until you turn it on with `/mist session`",
+"New: share codes. Give your layout, a hotbar setup or a gear set to somebody else as a code. `/mist share`"
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-16414,
-"c6bfb2511e76d09ddc42d39f913cf3717ba992bd20a377ad315decab8755f42e"
+17565,
+"040c5f31ecbc45f716ac1ce0791b9959d77b52754aae6307de7e8a03ca28a30b"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3120,12 +3121,16 @@
 "462b49bcc443b845639e8b580ae31a82d305de5164ae964ed5fffeada02883ae"
 ],
 "mist/bars.lua": [
-7935,
-"3ac242aa13b90007d2d074c7acfa7e2848b440856686b94197d1d7db9e34da9b"
+8031,
+"e03cd3d6ba394b38d31c16b6b0e2f2e946bda3b7a2ef66360b888a31d30c531c"
 ],
 "mist/bossplan.lua": [
 6654,
 "a2d0ebbcf9a16dfbf28f3b3d6e4df7398f1c9230fbaa1ce1b7874120ca3b2d62"
+],
+"mist/buffs.lua": [
+6679,
+"0c60290e27af42f2d9f377a0c655f4b87089780123ebceb41185523046411e60"
 ],
 "mist/chain.lua": [
 9844,
@@ -3136,8 +3141,8 @@
 "9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-64401,
-"47dd299d4fcba2c6f01564f3fb01df5ce8d1f23f17f82a3760f607c6636fd4cd"
+75097,
+"5038250e6bdf2a96cbc53e380daee9c4bc9ac2e55708dd8a937fabca47a57a55"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3176,16 +3181,16 @@
 "8d00523f9e3a29accf34b9e8644a55cb3b5d47eabe4df7683b7c2a8a73bd26f3"
 ],
 "mist/gearsets.lua": [
-14996,
-"077a05573c06fdaf66240f5aebd8238ac445adcc56bed1b9598a3a2c6529b6fc"
+15827,
+"4279dfe7ec67aecc9e01a8285337082abce4750cfe4704650ca77f9da8ec1640"
 ],
 "mist/hate.lua": [
 6484,
 "5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
 ],
 "mist/hotbar.lua": [
-34485,
-"82512f2e812006aa7f1ea255cc3570722a3d87abd791a0718d0f99d6895083a6"
+35261,
+"5d51c4bcc5b9d8e9e98569f39bc5827d425a7fe1fd4838d0beaba4eb7efe2bc7"
 ],
 "mist/hud.lua": [
 14612,
@@ -3196,8 +3201,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-24575,
-"f9d353e2c53440348809db601b438e06d937d38de71ee8aab0f378ba2f07e355"
+25441,
+"2c0247916764b804e1280a5bf7377f7362cf20a65ed564399fa5d1c9c72cf70c"
 ],
 "mist/lib.lua": [
 23149,
@@ -3212,16 +3217,16 @@
 "e2e11f4b02dc39beeb43680531e3e95974d488d027b7dc87482761523ba611fc"
 ],
 "mist/loot.lua": [
-8482,
-"e6eef921b367d59ae3c92cb755af085a50c04419347a490d9f45f8150ba9d3a5"
+9588,
+"2ad9c87fcf5485837a404afd6f2777d4d4f851772d0fa922a5801462f6192b6d"
 ],
 "mist/macros.lua": [
 30998,
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-38443,
-"09aeb79637971ad77c42c9256d2097f8b448137cb77a259625f915b6f5cf4711"
+40512,
+"bff71ca3f9cad0943ee221e5b77ec5ed4ad3b78a168494c7c9dac3a72b377b7e"
 ],
 "mist/mates.lua": [
 3648,
@@ -3232,8 +3237,8 @@
 "26e76e03b66eb2e20e8c3585784e41c66c27267b0b77df0b9d93f5f3be1634ef"
 ],
 "mist/meter.lua": [
-5625,
-"60cb89e51a928fd6749718d739dab118fb1e9dfef37f79e779311bc5b8798e9f"
+5669,
+"1b785821a33598301edc2ed6f8adbc912c1adf11e63663b6553dbf5da95c2e19"
 ],
 "mist/minimap.lua": [
 7440,
@@ -3256,8 +3261,8 @@
 "6c7f63e4e3653c5e689523812f6009f3f1087ca2a2811c19d8d6bd7e7eab0bdf"
 ],
 "mist/panes.lua": [
-26909,
-"dea1524a07f0fc4b4629aa6544c5961abbbe21f49a79dbd1a0c1b296e94800d3"
+26974,
+"53bae37f47696115d681374faf682f12208dd2f151ce612a21230667430f4c5d"
 ],
 "mist/pi.lua": [
 8542,
@@ -3280,12 +3285,20 @@
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
 ],
 "mist/rush.lua": [
-13396,
-"aeed179f3d874b58c33c894b0bb8ffb491a06abdb47fef581edf704a7003f053"
+13546,
+"b60c0234b9fb3f2097b67248b9f9f293991a5a37070d9e173e3309f595718fde"
 ],
 "mist/scene.lua": [
 2506,
 "7af60cd4a36d28d370bf47ce00e5f3f0b1903e0f526dd8b08258f5ce7ad5f173"
+],
+"mist/session.lua": [
+3438,
+"50666e036f12f74456c20ffccccec782bfd9af97af58dae926eb7a4a0a45280b"
+],
+"mist/share.lua": [
+11465,
+"ba212e6c8a0171a3ac1177cb5774cbbd7e5753713e88ccc5e32dbad5a96e6577"
 ],
 "mist/shortcuts.lua": [
 15438,
@@ -3335,6 +3348,10 @@
 5037,
 "45e2fb73268b1b6959e828cfaf5150a33b2f7a50e523c83e6481023dc6d96b7e"
 ],
+"mist/summary.lua": [
+12756,
+"195b6e0af0373a3d2d7d98816a23bd3cec1ab47a8d6a2aad3bcef919e53d7bd6"
+],
 "mist/talk.lua": [
 17416,
 "da82cff4dac9fc27bea354b041683e102b2ef6b7f8acc88335abddeeb17e6075"
@@ -3367,13 +3384,21 @@
 75885,
 "0bb6ce62d21d06227bcfb527db7411d1d29f56ffa4ebb8b193462ea3169140a2"
 ],
+"mist/watch.lua": [
+8195,
+"29eab6bc37b90ffd9825c75ef4b3d52c9b93086d6b2ba47c32b5a5e2b8b14fda"
+],
+"mist/whatsnew.lua": [
+1700,
+"c1eb804aeb0c5ea7f5029deab86d8c66e389e0ab61cc41f14e5234ac7177ba04"
+],
 "mist/xiv.lua": [
 12656,
 "75ec049080cb2fb56569bf724a0cf150299b0e5899b91d3f957ccb7e79166db5"
 ],
 "mistglass.lua": [
 537,
-"f99dc05b7e932f286329d76aab3fbb97054d99025d5dd2aa8bed8ad23acfb767"
+"06bbbee6d42ee2844c1c6cd6ed8153d6ea9960570ac6335af6da0ce1cbc2bacd"
 ],
 "voice/announcer.wav": [
 4529276,

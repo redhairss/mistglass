@@ -97,6 +97,20 @@ function T.copy(o)
     for k, v in pairs(o.pieces) do p[k] = { id = v.id, extra = v.extra } end
     return add(free_name((o.name:sub(1, LONG - 3):gsub(' $', ''))), p)
 end
+function T.adopt(s)                                         -- somebody else's, from a share code: for the job it was made on
+    if not T.data then return nil, 'Gear sets need you in the world.' end
+    local m = T.data.jobs[s.job] or { list = {}, auto = '' }
+    if #m.list >= MOST then return nil, 'That is the most sets there is room for on one job.' end
+    local function taken(n) for _, o in ipairs(m.list) do if o.name:lower() == n:lower() then return true end end end
+    local base = clean(s.name)
+    if base == '' or WORDS[base:lower():match('^%S+')] then base = 'Shared' end
+    local name, n = base, 2
+    while taken(name) do name = base:sub(1, LONG - 3):gsub(' $', '') .. ' ' .. n; n = n + 1 end
+    T.data.jobs[s.job] = m
+    m.list[#m.list + 1] = { name = name, pieces = s.pieces }
+    save()
+    return name
+end
 function T.rename(o, name)
     local good, why = unused(name, o)
     if not good then return nil, why end

@@ -78,7 +78,7 @@ local function item(name, soon)
             local ok, bag = pcall(vana.game.container, b)
             for _, e in pairs(ok and type(bag) == 'table' and bag or {}) do
                 local i = type(e) == 'table' and (e.id or 0) > 0 and e.id < 65535 and L.itemdata(e.id)
-                if i then for _, n in ipairs({ i.name, i.log_name }) do if n then names[n:lower()] = e.id end end end
+                if i then for _, n in ipairs({ i.name, i.log_name, i.log_plural }) do if n then names[n:lower()] = e.id end end end
             end
         end
     end
@@ -92,7 +92,7 @@ local scan, gaps, gap = 1, {}, 1
 local function know(id, i) for _, n in ipairs({ i.name, i.log_name, i.log_plural }) do if n and n ~= '' and not names[n:lower()] then names[n:lower()] = id end end end
 function P.number(name) return item(name, true) end
 local function learn()
-    if not (P.up.shop or P.up.auclist or P.names_wanted) then return end
+    if not (P.up.shop or P.up.auclist or P.names_wanted or P.names_asked) then return end
     if scan <= 30000 then                              -- VanaCore's own tables first: quick
         for id = scan, scan + 249 do
             local i = L.listed(id)
@@ -102,6 +102,7 @@ local function learn()
     else                                               -- then what isn't in them, from the game's files: a few each frame
         for n = gap, math.min(#gaps, gap + 11) do local i = L.itemdata(gaps[n], true); if i then know(gaps[n], i) end end
         gap = math.min(#gaps + 1, gap + 12)
+        P.names_all = gap > #gaps
     end
 end
 local function tint(c, lit)

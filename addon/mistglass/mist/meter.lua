@@ -21,6 +21,7 @@ local function start(now)
 end
 local function hurt(who, n, now)
     if n <= 0 then return end
+    if M.on_hurt then M.on_hurt(who, n) end
     start(now)
     local gap = now - fight.last
     if gap <= M.GAP then fight.time = fight.time + gap end       -- (walking to the next one isn't fighting)

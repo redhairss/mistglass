@@ -18,12 +18,14 @@ local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist
 local AC, FO, ME, HA = require('mist.action'), require('mist.foe'), require('mist.meter'), require('mist.hate')
 local DY, BR, LO, TM = require('mist.dyna'), require('mist.rush'), require('mist.loot'), require('mist.timers')
 local VO, TK, SP = require('mist.voice'), require('mist.talk'), require('mist.speak')
-local HB, BG = require('mist.hotbar'), require('mist.bag')
+local HB = require('mist.hotbar')
 local XB = require('mist.crossbar')
 local SH = require('mist.shortcuts')
 local SC, MT = require('mist.scene'), require('mist.mates')
 local O, OP = require('mist.outfits'), require('mist.outfitpage')
 local GS, GP, TP = require('mist.gearsets'), require('mist.gearpage'), require('mist.tip')
+local NW = { BG = require('mist.bag'), BF = require('mist.buffs'), WA = require('mist.watch'), SE = require('mist.session'), SU = require('mist.summary') }      -- (together: a function can only reach so many names)
+LO.ears = { NW.SE.got, NW.SU.got }
 DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
 HA.on_known = function () if not store.data.enmity.seen then store.data.enmity.seen = true; store:save() end end
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
@@ -64,7 +66,7 @@ local EPOCH, WRAP = 0x3C307D70, 4294967296 / 60
 local gone = false
 vana.on('packet_in', function (e)
     if e.id == 0x00A then gone = false
-    elseif e.id == 0x00B and e.data and e.data:byte(5) == 1 then gone, next_read = true, 0 end
+    elseif e.id == 0x00B and e.data and e.data:byte(5) == 1 then gone, next_read = true, 0; NW.SE.over() end
 end)
 local function read()
     local g = vana.game
@@ -157,7 +159,7 @@ local function lend(on)
 end
 RD.changed = save
 SH.st, SH.tell = st, say
-HB.save, O.save, GS.save, GS.tell = save, save, save, say
+HB.save, O.save, GS.save, GS.tell, NW.WA.save = save, save, save, say, save
 W.learned = function (name, title) store.data.learned = store.data.learned or {}; store.data.learned[name] = title; save() end
 P.learned = function (name) store.data.panes = store.data.panes or {}; store.data.panes[name] = true; save() end
 P.keep = function (name) store.data.kept = store.data.kept or {}; store.data.kept[name] = true; if store.data.panes then store.data.panes[name] = nil end; save() end
@@ -186,7 +188,7 @@ end)
 XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); GP.events(); TK.events(); SP.events(); L.events()
 vana.on('unload', function () pcall(HB.unload); pcall(SH.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(VO.close); pcall(SP.release); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
 vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet); vana.on('packet_in', TK.packet); vana.on('packet_in', SP.packet)
-vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end local good, spoke = pcall(TK.text_in, e, store.data.talk); pcall(SP.text_in, e, store.data.speak); T.text_in(e, good and spoke and not store.data.talk.chat and not failed.talk); B.text_in(e, st.name); D.text_in(e, st.name) end)
+vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); pcall(LO.text_in, e, st.name, store.data.loot) local good, spoke = pcall(TK.text_in, e, store.data.talk); pcall(SP.text_in, e, store.data.speak); T.text_in(e, good and spoke and not store.data.talk.chat and not failed.talk); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     fill()                                    -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -194,6 +196,7 @@ vana.on('present', function ()
     K.use(store.data.skin)
     L.pressing(); L.turn(); if not (C.open[1] or Y.edit or C.hello) then L.cover = MT.rect() end
     HB.data, O.data, GS.data = store.data, store.data.outfits, store.data.gearsets
+    NW.BF.data, NW.WA.data, NW.BF.st, NW.WA.st = store.data, store.data, st, st
     do                                        -- (its keys are the player's own again while anything can be typed or is in the way)
         local o, ok, io = store.data.hotbar, pcall(imgui.GetIO)
         local free = o.on and o.press and not st.scene and not failed.hotbar and st.on and not (Y.edit or C.open[1] or Q.open or A.open or H2.open or X.open or PR.open or SQ.open or OP.open or GP.open or HB.pick or T.mode)
@@ -232,6 +235,10 @@ vana.on('present', function ()
     try('squad', SQ.tick, st)
     try('outfits', O.tick, st)
     try('gear sets', GS.tick, st)
+    try('session', NW.SE.tick, st)
+    try('item watch', NW.WA.look)
+    NW.SU.me = st.party.members[1].id
+    try('run summary', NW.SU.tick, st, store.data.summary)
     try('enmity', HA.tick, st, store.data.enmity.seen, store.data.hate.on or store.data.foe.on)
     try('dynamis', DY.tick, st, store.data.dynamis.seen, store.data.dyna.on)
     if not U.looked then                         -- (once, a little after you're in)
@@ -239,7 +246,10 @@ vana.on('present', function ()
         if now - U.since > 8 then
             U.looked = true
             local u = store.data.update
-            if u.done ~= '' then if u.done == addon.version then say('updated to ' .. addon.version .. '.') end u.done = ''; save() end
+            if store.data.news ~= addon.version then      -- (a new version, however it came here: said once. Not to somebody who is new)
+                if store.data.welcome ~= 'new' and not st.brand_new then say('this is ' .. addon.version .. ' now. /mist new shows what changed.') end
+                store.data.news, u.done = addon.version, ''; save()
+            elseif u.done ~= '' then u.done = ''; save() end
             if u.check then U.check(store.data, say) end
         end
     end
@@ -337,7 +347,10 @@ vana.on('present', function ()
     piece('dyna', DY.draw, dl, sw, sh)
     piece('timers', TM.draw, dl, sw, sh)
     piece('loot', LO.draw, dl, sw, sh)
-    piece('bag', BG.draw, dl, sw, sh)
+    piece('buffs', NW.BF.draw, dl, sw, sh)
+    piece('watch', NW.WA.draw, dl, sw, sh)
+    piece('session', NW.SE.draw, dl, sw, sh)
+    piece('bag', NW.BG.draw, dl, sw, sh)
     piece('hotbar', HB.draw, dl, sw, sh)
     piece('crossbar', XB.draw, dl, sw, sh)
     if not RD.broken then piece('radio', RD.draw, dl, sw, sh) end
@@ -386,6 +399,10 @@ vana.on('present', function ()
         if not okp then L.a = 1; PR.close(); vana.log('mistglass prestige: ' .. tostring(whyp)) end
         if not st.scene then okp, whyp = pcall(BR.draw, dl, sw, sh, store.data) end
         if not okp then L.a = 1; BR.big, BR.coming = nil, nil; vana.log('mistglass boss rush: ' .. tostring(whyp)) end
+        if not st.scene and not C.open[1] and not chart then
+            okp, whyp = pcall(NW.SU.draw, dl, sw, sh, store.data.scale)
+            if not okp then L.a = 1; NW.SU.close(); vana.log('mistglass run summary: ' .. tostring(whyp)) end
+        end
         okp, whyp = pcall(SQ.draw, dl, st, sw, sh, store.data.scale)
         if not okp then L.a = 1; SQ.close(); say('the squad page stopped: ' .. tostring(whyp)); vana.log('mistglass squad: ' .. tostring(whyp)) end
     end
@@ -401,7 +418,7 @@ vana.on('present', function ()
     if Y.edit then Y.edit_mode(store.data, sw, sh, save) end
     R.draw(dl, sw, sh)
     C.me, C.race = st.name, st.race
-    if store.data.welcome == 'new' and st.event ~= true then C.hello = true end
+    if store.data.welcome == 'new' and st.event ~= true then C.hello, st.brand_new = true, true end
     local okc, whyc = pcall(C.draw, store.data, sw, sh, save, reclaim)
     if not okc then say('the settings window stopped: ' .. tostring(whyc)); vana.log('mistglass settings: ' .. tostring(whyc)) end
     C.file(store.data, save)
@@ -414,12 +431,16 @@ vana.on('command', function (e)
     if OP.open and a ~= 'outfit' and a ~= 'outfits' and a ~= 'press' then OP.close() end
     if GP.open and a ~= 'set' and a ~= 'sets' and a ~= 'press' then GP.close() end
     if a == 'helpline' then a = 'help' elseif a == 'help' then a = 'commands' end      -- (help is what someone new types: it doesn't switch anything)
-    if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' elseif a == 'inventory' or a == 'bags' then a = 'bag' elseif a == 'hotbars' then a = 'hotbar' elseif a == 'cross' or a == 'controller' then a = 'crossbar' elseif a == 'balloon' or a == 'speech' or a == 'dialogue' or a == 'dialog' then a = 'talk' elseif a == 'dynamis' then a = 'dyna' end
+    if a == 'portrait' then a = 'vitals' elseif a == 'skillchain' or a == 'skillchains' then a = 'chain' elseif a == 'mob' or a == 'monster' then a = 'foe' elseif a == 'dps' or a == 'damage' then a = 'meter' elseif a == 'enmity' then a = 'hate' elseif a == 'inventory' or a == 'bags' then a = 'bag' elseif a == 'hotbars' then a = 'hotbar' elseif a == 'cross' or a == 'controller' then a = 'crossbar' elseif a == 'balloon' or a == 'speech' or a == 'dialogue' or a == 'dialog' then a = 'talk' elseif a == 'dynamis' then a = 'dyna' elseif a == 'buff' then a = 'buffs' elseif a == 'items' then a = 'watch' end
     if a == '' or a == 'config' then if Y.edit then Y.edit = false; C.open[1] = true else C.open[1] = not C.open[1] end
     elseif a == 'edit' or a == 'move' then C.moving(store.data, not Y.edit)
     elseif a == 'update' then U.start(store.data, say, save)
     elseif a == 'record' then if R.on then R.stop(say) else R.start(say) end
     elseif a == 'ah' or a == 'auction' then if H2.open then H2.close('command') elseif H2.on then H2.show() else say('the auction house window is turned off in /mist, under Command menu.') end
+    elseif a == 'new' or a == 'news' or a == 'share' then C.open[1], Y.edit = true, false; C.go(a == 'share' and a or 'news')
+    elseif a == 'summary' then if NW.SU.open then NW.SU.close() elseif not NW.SU.show() then say('no Boss Rush or dungeon run yet since you started the game.') end
+    elseif a == 'watch' and e.command:match('^%S+%s+%S+%s+%S') then NW.WA.data = store.data; NW.WA.command(e.command:match('^%S+%s+%S+%s+(.-)%s*$'), say)
+    elseif a == 'session' and e.command:lower():match('^%S+%s+%S+%s+reset') then NW.SE.over(); say('this session is counted from now on.')
     elseif a == 'later' then U.later()
     elseif a == 'welcome' then C.open[1], Y.edit, store.data.welcome = false, false, 'new'
     elseif a == 'prestige' then if PR.open then PR.close() else SQ.close(); PR.show() end
@@ -508,7 +529,8 @@ vana.on('command', function (e)
     else
         if a ~= 'commands' then say("there is no /mist " .. a .. '. These work:') end
         for _, t in ipairs({ '/mist opens the settings. /mist edit moves and resizes the pieces.',
-            'On or off: /mist party, target, status, map, chat, menu, cast, xp, cooldowns, skillchains, monster, dps, enmity, dynamis, portrait, radio, loot, hotbar, crossbar, bag, gil, macros, helpline, balloon',
+            'On or off: /mist party, target, status, map, chat, menu, cast, xp, cooldowns, skillchains, monster, dps, enmity, dynamis, portrait, radio, loot, hotbar, crossbar, bag, gil, macros, helpline, balloon, buffs, watch, session',
+            'Item watch: /mist watch Beehive Chip 12, watch low Shihei 30, watch off NAME, list or clear',
             'Looks: /mist skin NAME, /mist font NAME or a size like 120, /mist layout ffxiv or back',
             'Hotbar setups: /mist hotbar save, load, delete, undo or list',
             'Keys: /mist keys. In a macro: /mist open equipment, /mist tab, /mist tab back',
@@ -516,6 +538,7 @@ vana.on('command', function (e)
             'Outfits: /mist outfits, /mist outfit NAME, off, list or save NAME',
             'Second chat: /mist split battle, linkshell, party, tells or off',
             'Pages: /mist ah, squad, prestige. Radio: /mist radio play, pause, next or back',
+            'What\'s new: /mist new. Codes for others: /mist share. The last run: /mist summary. /mist session reset',
             'More: /mist welcome (the first choices again), /mist dps reset, /mist update, /mist record, /mist reset' }) do say(t) end
     end
     return true

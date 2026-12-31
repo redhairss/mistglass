@@ -94,6 +94,7 @@ function B.track(p)
         if got > 0 then
             B.gains[#B.gains + 1] = { t = now, n = got }
             B.pop = { t = now, n = got }
+            if B.on_gain then B.on_gain(got, kind, math.max(0, p.main_job_level - s.level)) end
         end
         if p.main_job_level > s.level then B.leveled = now end
     elseif s then B.gains = {} end

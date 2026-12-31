@@ -204,7 +204,7 @@ function tab.loot(o)
 end
 C.name = { '' }                                    -- the setup's name, as it's typed
 function C.has(all, name) for _, s in ipairs(all) do if s.name == name then return true end end end
-function C.namebox(keep)
+function C.namebox(keep, hint, long)
     return { kind = 'custom', id = 'setup.name', find = 'name', h = function (_, k) return 48 * k end,
         draw = function (P, g, x, y, w)
             local k, h, mine = g.k, 38 * g.k, C.typing and C.typed_in == 'name'
@@ -214,10 +214,53 @@ function C.namebox(keep)
             C.spot = { x + 12 * k, by + h / 2 - 12, w - 24 * k }
             C.spot.seen = not g.top or by >= g.top and by + h <= g.foot
             local empty = not C.name[1]:find('%S')
-            if not mine then L.text(g.dl, L.cut(empty and 'Click here to type a name (Raid, Solo, Healing)' or C.name[1], 22 * k, w - 30 * k), x + 14 * k, by + 6 * k, 22 * k, empty and L.SOFT or L.WHITE, 0, false, 1, true) end
+            if not mine then L.text(g.dl, L.cut(empty and (hint or 'Click here to type a name (Raid, Solo, Healing)') or C.name[1], 22 * k, w - 30 * k), x + 14 * k, by + 6 * k, 22 * k, empty and L.SOFT or L.WHITE, 0, false, 1, true) end
+            C.long = long or 24
             if C.entered then C.entered = nil; keep(); return true end
             if over and g.click and not mine then C.typing, C.typed_in, C.said = 'new', 'name', nil end
         end }
+end
+function tab.buffs(o)                               -- the list is each job's own (buffs.lua)
+    local B = require('mist.buffs')
+    local job, mine = B.job(), B.mine()
+    local function want(q) return { kind = 'switch', id = 'want.' .. q[1], label = q[2], get = function () return mine[q[1]] == true end, set = function (v) B.set(q[1], v); mine = B.mine() end } end
+    local pick = { note(job and 'These are for ' .. job .. '. Each job keeps its own list.' or 'Each job keeps its own list. You need to be in the world to pick.'),
+        buttons({ 'Pick the usual ones for me', B.suggest, id = 'want.suggest', gold = not next(mine) }, { 'None', B.clear, id = 'want.clear' }) }
+    for _, q in ipairs(B.KINDS) do pick[#pick + 1] = want(q) end
+    local more, on = {}, { kind = 'buttons', of = {} }
+    for _, q in ipairs(B.others()) do more[#more + 1] = want(q) end
+    for i, q in ipairs(B.on_now()) do if i <= 12 then on.of[i] = { q[2], function () B.set(q[1], true) end, id = 'want.add.' .. q[1] } end end
+    more[#more + 1] = note(#on.of > 0 and 'Not in the list? These are on you right now. Click one to add it:' or 'Not in the list? Get the buff first, then it shows up here to add.')
+    if #on.of > 0 then more[#more + 1] = on end
+    return { { 'Remind me of', pick }, { 'Any other buff', more },
+        { 'When', { seconds(slide(o, 'buffs', 'warn', 'Warn me when one has less than', 0, 120), 'Never'), switch(o, 'buffs', 'fight', 'Only while I fight'), switch(o, 'buffs', 'town', 'Not in towns') } } }
+end
+function tab.watch(o, data)
+    local W = require('mist.watch')
+    local function tell(t) C.said = t:sub(1, 1):upper() .. t:sub(2) end
+    local function add(low) return function () local s = C.name[1]; C.typing = nil; W.add(low and s:find('%S') and 'low ' .. s or s, tell); if s:find('%S') then C.name[1] = '' end end end
+    local t = { note('Type an item and a number, like Beehive Chip 12. Without a number it only counts.'), C.namebox(add(false), 'Click here to type an item', 40),
+        buttons({ 'Count up to it', add(false), id = 'watch.count', gold = true }, { 'Warn me when I run low', add(true), id = 'watch.low' }) }
+    if C.said then t[#t + 1] = note(C.said, true) end
+    local on = {}
+    for _, e in ipairs(W.list()) do
+        local id = 'watch.' .. e.id
+        on[#on + 1] = note(('%s: %s. You have %d.'):format(e.name, W.phrase(e), W.count(e.id)), true)
+        local s = slide(e, id, 'n', e.low and 'Warn me at' or 'How many I want', 0, 99); s.hi = math.max(99, e.n)
+        on[#on + 1] = s
+        on[#on + 1] = switch(e, id, 'low', 'Warn me when I run low')
+        on[#on + 1] = buttons({ 'Take it off', function () W.drop(e.id) end, id = id .. '.drop' })
+    end
+    if #on == 0 then on[1] = note('Nothing yet.') end
+    local bag = { kind = 'buttons', of = {} }
+    for _, e in ipairs(W.in_bag()) do if #bag.of < 24 then bag.of[#bag.of + 1] = { e.name, function () local ok, why = W.put(e.id, 0, false); tell(ok and 'watching ' .. e.name .. '.' or why) end, id = 'watch.bag.' .. e.id } end end
+    return { { 'Watch an item', t }, { 'On the list', on },
+        { 'From my bag', { note(#bag.of > 0 and 'Click one to count it.' or 'Nothing in your bag that comes in stacks.'), #bag.of > 0 and bag or nil } },
+        { 'Ammo and tools', { switch(o, 'watch', 'ammo', 'Warn me by itself', 'What you shoot or throw, and ninja tools.'), slide(o, 'watch', 'few', 'When this many are left', 1, 99), slide(o, 'watch', 'rows', 'Most at once', 1, 12) } } }
+end
+function tab.session(o)
+    return { { 'What it shows', { switch(o, 'session', 'exp', 'EXP and limit points'), switch(o, 'session', 'next', 'How long to the next level', 'At the pace of the last half hour. Shows after a few kills.'), switch(o, 'session', 'gil', 'Gil'), switch(o, 'session', 'items', 'Items'), slide(o, 'session', 'last', 'Newest items by name', 0, 8) } },
+        { 'This session', { note('Counts from when you log in, or from when Mistglass was loaded.'), buttons({ 'Start counting again', function () require('mist.session').over() end, id = 'session.over' }) } } }
 end
 local function setups()                            -- the hotbar's saved setups
     local HB = require('mist.hotbar')
@@ -245,6 +288,7 @@ local function setups()                            -- the hotbar's saved setups
     local from = {}
     for i, j in ipairs(HB.others()) do from[i] = { j.name, go(HB.from, j.id), id = 'setup.from.' .. j.id } end
     if #from > 0 then t[#t + 1] = note("Copy another job's bar to this one:"); t[#t + 1] = { kind = 'buttons', of = from } end
+    t[#t + 1] = buttons({ 'Give one to somebody else', function () C.go('share') end, id = 'setup.share' })
     t[#t + 1] = note('In a macro or in chat: /mist hotbar load Raid puts the setup called Raid on. A setup holds both hotbars, the keyboard\'s and the controller\'s, with all of its sets.')
     return { 'Saved setups', t }
 end
@@ -280,20 +324,20 @@ end
 -- id, name, icon, the pieces on it
 C.GROUPS = {
     { 'Start', { { 'home', 'Home', 'menu/house' }, { 'skins', 'Skins', 'menu/synthesis' }, { 'layout', 'Layout', 'menu/config' } } },
-    { 'On screen', { { 'you', 'You', 'menu/status', { 'vitals', 'status', 'cast', 'xp' } }, { 'party', 'Party', 'menu/party', { 'party' } }, { 'target', 'Target', 'markers/enemy', { 'target', 'foe', 'chain' } },
+    { 'On screen', { { 'you', 'You', 'menu/status', { 'vitals', 'status', 'buffs', 'cast', 'xp', 'session' } }, { 'party', 'Party', 'menu/party', { 'party' } }, { 'target', 'Target', 'markers/enemy', { 'target', 'foe', 'chain' } },
         { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2', 'talk' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'crossbar', 'macros' } },
-        { 'bag', 'Bag and gil', 'menu/items', { 'bag', 'gil', 'loot' } }, { 'battle', 'Battle', 'menu/attack', { 'cooldowns', 'meter', 'hate', 'dyna', 'rush', 'timers' } } } },
+        { 'bag', 'Bag and gil', 'menu/items', { 'bag', 'gil', 'loot', 'watch' } }, { 'battle', 'Battle', 'menu/attack', { 'cooldowns', 'meter', 'hate', 'dyna', 'rush', 'timers' } } } },
     { 'Game menus', { { 'menus', 'Menus and shops', 'menu/bazaar', { 'menu', 'help' } } } },
-    { 'More', { { 'keys', 'Keys and Tab', 'menu/search' }, { 'radio', 'Radio', 'note', { 'radio' } }, { 'gearsets', 'Gear sets', 'menu/equipment' }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'updates', 'Updates', 'down' } } },
+    { 'More', { { 'keys', 'Keys and Tab', 'menu/search' }, { 'radio', 'Radio', 'note', { 'radio' } }, { 'gearsets', 'Gear sets', 'menu/equipment' }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'share', 'Share codes', 'menu/mail' }, { 'news', "What's new", 'menu/quests' }, { 'updates', 'Updates', 'down' } } },
 }
-local SAYS = { party = 'Your party and its status icons.', target = 'Who you are fighting or talking to.', status = 'What is on you, and for how long.', map = 'The map in the corner, and the full one.',
+local SAYS = { buffs = 'The buffs you want and do not have.', watch = 'How many you have of what you are after.', session = 'What you earned since you logged in.', party = 'Your party and its status icons.', target = 'Who you are fighting or talking to.', status = 'What is on you, and for how long.', map = 'The map in the corner, and the full one.',
     chat = 'The chat window and its tabs.', chat2 = 'A window of its own for battle, linkshell or tells.', menu = "The game's own menus, drawn in your skin.", cast = 'What you are casting.', xp = 'How far to the next level.',
     talk = 'What NPCs say to you, big and in the middle.', help = 'The explanation of what the cursor is on.', macros = 'Your macros while Ctrl or Alt is held.', cooldowns = 'What you have to wait for.', chain = 'Which weapon skill closes the skillchain.', vitals = 'You: HP, MP and TP.',
     radio = 'Music while you play.', foe = 'What a monster is weak to.', meter = 'Who does how much damage.', hate = 'Who the monster is after.', dyna = 'The time left in Dynamis.', timers = 'What a boss is doing, for how long, and what comes next.', loot = 'What you just got, on the screen.',
     hotbar = 'Spells, abilities, items and macros for keyboard and mouse.', crossbar = 'Spells, abilities, items and macros for a controller.', bag = 'How many places are left in your bag.', gil = 'How much gil you have.', rush = 'The next boss, blessings and what to do about its tricks.' }
 local function name(id) return id == 'rush' and 'Boss Rush, Dungeons' or Y.pieces[id].name end
 local function entry(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do if e[1] == id then return e end end end end
-function C.go(page, sub) C.renaming, C.name[1], C.spot = nil, '', nil; C.page, C.find[1], C.typing, P.scroll = page, '', nil, 0; if sub then C.sub[page] = sub end end
+function C.go(page, sub) C.renaming, C.name[1], C.spot = nil, '', nil; C.page, C.find[1], C.typing, P.scroll, C.gave, C.shared, C.got = page, '', nil, 0, nil, nil, nil; if sub then C.sub[page] = sub end end
 local function show_piece(id) for _, g in ipairs(C.GROUPS) do for _, e in ipairs(g[2]) do for _, p in ipairs(e[4] or {}) do if p == id then C.go(e[1], id) end end end end end
 
 local function gallery(data, across, big)
@@ -332,7 +376,7 @@ local function letterings(data)                    -- each name in its own lette
             return hit
         end }
 end
-local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'macros', 'chat', 'chat2', 'talk', 'hotbar', 'crossbar', 'cooldowns', 'meter', 'hate', 'loot', 'dyna', 'rush', 'timers', 'menu', 'help', 'radio' }
+local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'buffs', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'session', 'macros', 'chat', 'chat2', 'talk', 'hotbar', 'crossbar', 'cooldowns', 'meter', 'hate', 'loot', 'watch', 'dyna', 'rush', 'timers', 'menu', 'help', 'radio' }
 local function tiles(data)                         -- every piece, on or off
     return { kind = 'custom', id = 'on', reclaim = true, h = function (_, k) return math.ceil(#TILES / 3) * 48 * k end,
         draw = function (P, g, x, y, w)
@@ -356,6 +400,80 @@ local function move_buttons(data)
     return t
 end
 local fixed = {}
+function fixed.news()                              -- what's new, and a button to each of them
+    local out = {}
+    for n, v in ipairs(require('mist.whatsnew')) do
+        local t = {}
+        for i = 2, #v do
+            local q = v[i]
+            t[#t + 1] = note(q[1], true); t[#t + 1] = note(q[2])
+            t[#t + 1] = buttons({ q[3], function () if q[5] then show_piece(q[5]) else C.go(q[4]) end end, id = ('news.%d.%d'):format(n, i) })
+        end
+        out[n] = { 'Mistglass ' .. v[1], t }
+    end
+    return out
+end
+-- share codes: what is in one is shown before it is used (share.lua reads and cleans it)
+local function shared(data)
+    local X, HB, GS = require('mist.share'), require('mist.hotbar'), require('mist.gearsets')
+    local q = C.got
+    local t = { note('Copy a code somebody gave you, then press the button.'), buttons({ 'Paste a code', function ()
+        C.shared = nil
+        local ok, text = pcall(vana.system.clipboard)
+        local kind, v = X.read(ok and text or '')
+        C.got = nil
+        if not kind then C.shared = v; return end
+        local s, extra = v, nil
+        if kind == 'H' then s, extra = X.read_hotbar(v) elseif kind == 'G' then s, extra = X.read_gear(v) end
+        if not s then C.shared = extra; return end
+        C.got = { kind = kind, v = s, lines = kind == 'H' and extra or {} }
+    end, id = 'share.paste', gold = not q }) }
+    if q then
+        if q.kind == 'L' then t[#t + 1] = note('A layout: where every piece is, its size and options, the skin and the font. Yours is kept for Undo until you close the game.', true)
+        elseif q.kind == 'H' then
+            t[#t + 1] = note(('A hotbar: "%s"%s, %d box%s. It goes to your saved setups. Your own bar stays as it is.'):format(q.v.name, q.v.job and ' for ' .. q.v.job or '', q.v.n, q.v.n == 1 and '' or 'es'), true)
+            if #q.lines > 0 then
+                local s = {}
+                for i, e in ipairs(q.lines) do if i <= 12 then s[i] = (e[2] ~= '' and e[2] .. ': ' or '') .. table.concat(e[3], '  |  ') end end
+                t[#t + 1] = note('These boxes type commands for you when you press them. Only take it if you know what they do:\n' .. table.concat(s, '\n') .. (#q.lines > 12 and ('\nand %d more'):format(#q.lines - 12) or ''))
+            end
+        else
+            local s = {}
+            for _, z in ipairs(GS.SLOTS) do local e = q.v.pieces[z[1]]; if e and e.id > 0 then local i = L.itemdata(e.id); s[#s + 1] = z[3] .. ': ' .. (i and i.name or 'item ' .. e.id) end end
+            t[#t + 1] = note(('A gear set for %s: "%s". You need the pieces yourself.'):format(q.v.job, q.v.name), true); t[#t + 1] = note(table.concat(s, ', ') .. '.')
+        end
+        t[#t + 1] = { kind = 'buttons', reclaim = q.kind == 'L', of = { { q.kind == 'L' and 'Use this layout' or 'Save it', function ()
+            C.got = nil
+            if q.kind == 'L' then X.use_layout(data, q.v); C.shared = 'The layout is on.'
+            else
+                local ok, why
+                if q.kind == 'H' then ok, why = HB.adopt(q.v) else ok, why = GS.adopt(q.v) end
+                C.shared = ok and ('Saved as "%s"%s.'):format(ok, q.kind == 'H' and '. It is under Hotbar, Saved setups' or ' in the gear sets of ' .. q.v.job) or why:sub(1, 1):upper() .. why:sub(2)
+            end
+        end, id = 'share.use', gold = true }, { 'No', function () C.got = nil end, id = 'share.no' } } }
+    end
+    if C.shared then t[#t + 1] = note(C.shared, true) end
+    if X.was then t[#t + 1] = { kind = 'buttons', reclaim = true, of = { { 'Undo: my old layout', function () X.undo(data); C.shared = 'Your own layout is back.' end, id = 'share.undo' } } } end
+    return t
+end
+function fixed.share(data)
+    local X, HB, GS = require('mist.share'), require('mist.hotbar'), require('mist.gearsets')
+    local function give(what, code) return function ()
+        local ok, done = pcall(vana.system.set_clipboard, code())
+        C.gave = ok and done and what .. ' is copied. Paste it anywhere.' or 'The clipboard couldn\'t be used.'
+    end end
+    local bars, sets = { kind = 'buttons', of = {} }, { kind = 'buttons', of = {} }
+    local now = HB.current()
+    if now then bars.of[1] = { 'The bar I use now', give('Your hotbar', function () return X.hotbar(HB.current()) end), id = 'share.bar' } end
+    for _, s in ipairs(HB.setups()) do bars.of[#bars.of + 1] = { s.name, give('"' .. s.name .. '"', function () return X.hotbar(HB.saved(s.name)) end), id = 'share.bar.' .. s.name } end
+    for _, s in ipairs(GS.mine().list) do sets.of[#sets.of + 1] = { s.name, give('"' .. s.name .. '"', function () return X.gear(GS.job(), s) end), id = 'share.set.' .. s.name } end
+    local t = { note('Click one and its code is copied. Your name is not in it.'), note('Layout, skin and font', true), buttons({ 'My layout', give('Your layout', function () return X.layout(data) end), id = 'share.layout' }), note('Hotbar', true) }
+    t[#t + 1] = #bars.of > 0 and bars or note('There is nothing on your hotbar yet.')
+    t[#t + 1] = note('Gear sets of this job', true)
+    t[#t + 1] = #sets.of > 0 and sets or note('None saved yet.')
+    if C.gave then t[#t + 1] = note(C.gave, true) end
+    return { { 'Give', t }, { 'Get', shared(data) } }
+end
 function fixed.home(data)
     return { { 'Pick a skin', { gallery(data, 5) }, wide = true },
         { 'What is on your screen', { note("Click a switch to turn a piece on or off, or its name for all of its options."), tiles(data), switch(data, 'all', 'scenes', 'Hide it all in cutscenes', 'The chat and questions stay. Talking to someone hides nothing.') }, wide = true },
@@ -376,7 +494,7 @@ function fixed.gearsets(data)
     local o, t = data.gearsets, {}
     for _, f in ipairs(require('mist.gearsets').mine().list) do t[#t + 1] = f.name end
     local out = { { 'Gear sets', { note('Save what you wear under a name and put all of it back on in one go. Each job has its own sets.'),
-            buttons({ 'Open my gear sets', function () if C.sets then C.sets() end end, gold = true }), note('The Gear sets button on the equipment screen opens them too.') } },
+            buttons({ 'Open my gear sets', function () if C.sets then C.sets() end end, gold = true }), note('The Gear sets button on the equipment screen opens them too.'), buttons({ 'Give one to somebody else', function () C.go('share') end, id = 'gearsets.share' }) } },
         { 'In a macro or on the hotbar', { note('/mist set NAME puts one on. On the hotbar: right click a box, then Gear sets. Another weapon costs you your TP, as always.' .. (#t > 0 and '\nThis job\'s: ' .. table.concat(t, ', ') .. '.' or '')) } } }
     if data.autogear.seen then out[#out + 1] = { 'Auto-gear', { switch(o, 'gearsets', 'lock', 'Lock the slots of a set I put on', 'Otherwise auto-gear picks for them again in the next area. "Auto-gear\'s choice" on the page unlocks them all.') } } end
     return out
@@ -422,11 +540,13 @@ function fixed.keys(data)
 end
 function fixed.updates(data)
     return { { 'New versions', { note('You have Mistglass ' .. tostring(addon.version) .. '.'), switch(data.update, 'update', 'check', 'Tell me when a new version is out', 'Looks on GitHub once each time Mistglass loads. Nothing is installed until you say so.'),
-        buttons({ 'Check for updates', function () C.check() end }) } },
+        buttons({ 'Check for updates', function () C.check() end }, { "What's new", function () C.go('news') end, id = 'updates.news' }) } },
         { 'Good to know', { note('/mist opens and closes this window.\n/mist edit moves and resizes pieces.\n/mist help lists every command.') } } }
 end
 local function cards_of(data, id, sw, sh)            -- a piece's cards: where and how big first, always the same
     if id == 'rush' then return { { 'What it shows', { switch(data.rush, 'rush', 'on', 'Boss Rush and Dungeon banners', "On a server with the Boss Rush or Dungeons mod: the next fight and the way to it, what to do about a boss's tricks, and at the end what you earned.") }, wide = true },
+        { 'Run summary', { switch(data.summary, 'summary', 'on', 'A summary after every run', 'How long it took, who fell, everyone\'s share of the damage and what you got. /mist summary shows the last one again.'),
+            seconds(slide(data.summary, 'summary', 'stay', 'Closes by itself after', 0, 300), 'Never'), buttons({ 'Show the last one', function () if require('mist.summary').show() then C.open[1] = false else C.said = 'There was no run yet since you started the game.' end end, id = 'summary.show' }), C.said and note(C.said, true) or nil }, wide = true },
         { 'Narrator', { switch(data.voice, 'voice', 'on', 'A voice calls out what the boss does', 'Only with the Boss Rush and Dungeons mods, it was made for those two: what to do about a boss\'s tricks, and the names of its moves. The radio plays on.'),
             { kind = 'switch', id = 'voice.talk', label = 'Say the names of moves too', help = 'Off: only the warnings and the news of the fight.', get = function () return data.voice.talk ~= 'warnings' end, set = function (v) data.voice.talk = v and 'all' or 'warnings' end },
             percent(data.voice, 'voice', 'volume', 'Volume', 0, 1), voices(data.voice, 1, 5), voices(data.voice, 6, 10),
@@ -454,6 +574,7 @@ function C.cards(data, sw, sh)
     local e = entry(C.page) or entry('home')
     return plain(e[4] and cards_of(data, sub_of(e), sw, sh) or fixed[e[1]](data))
 end
+function C.options(data, id) return plain(cards_of(data, id, 1920, 1080)) end      -- (what a share code may hold)
 function C.search(data, sw, sh, words)
     local out, seen = {}, {}
     local function add(cards, title, page, sub)
@@ -519,7 +640,7 @@ local function events(name, x, y, w, h, field)
             imgui.SetCursorScreenPos({ field[1], field[2] })
             if C.typing == 'new' then C.typing = 'wait'; imgui.SetKeyboardFocusHere() end
             imgui.PushItemWidth(field[3])
-            local done = L.typed(naming and '##mistname' or '##mistfind', naming and C.name or C.find, naming and 25 or 40)
+            local done = L.typed(naming and '##mistname' or '##mistfind', naming and C.name or C.find, naming and (C.long or 24) + 1 or 40)
             if done and naming then C.entered = true end
             imgui.PopItemWidth()
             if imgui.IsItemActive() then C.typing = 'live' elseif C.typing == 'live' then done = true end

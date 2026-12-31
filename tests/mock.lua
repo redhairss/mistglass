@@ -265,6 +265,7 @@ end
 if arg[2] == 'talk' or arg[2] == 'speak' then TALK = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir, capture = function (f) local o = out; out = f; frame(); out = o end }; raw_dofile('tests/' .. arg[2] .. '.lua'); return end
 if arg[2] == 'keys' then KEYS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir }; raw_dofile('tests/shortcuts.lua'); return end
 if arg[2] == 'crossbar' then CROSS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, bits = bits }; REAL = real; raw_dofile('tests/crossbar.lua'); return end
+if arg[2] == 'extras' then EXTRAS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out0 = out, out = function (f) out = f end, party = party, hear = hear, place_small = place_small, UI = UI }; raw_dofile('tests/extras.lua'); return end
 if arg[2] == 'outfits' then OUTFITS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/outfits.lua'); return end
 if arg[2] == 'gearsets' then GEARSETS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/gearsets.lua'); return end
 if arg[2] == 'lists' then
@@ -2357,7 +2358,7 @@ do -- the review pass: party clicks, the help list, looking through every item, 
     end
     -- /mist help lists; it switches nothing
     local on, T2 = D.help.on, require('mist.chat'); local a = #T2.lines
-    cmd({ command = '/mist help' }); assert(D.help.on == on, 'help switches nothing'); local all = ''; for i = math.max(1, #T2.lines - 8), #T2.lines do all = all .. T2.lines[i].text .. '\n' end
+    cmd({ command = '/mist help' }); assert(D.help.on == on, 'help switches nothing'); local all = ''; for i = math.max(1, #T2.lines - 14), #T2.lines do all = all .. T2.lines[i].text .. '\n' end
     assert(all:find('/mist hotbar save', 1, true) and all:find('helpline', 1, true), 'the list'); cmd({ command = '/mist helpline' }); assert(D.help.on ~= on); cmd({ command = '/mist helpline' }); assert(D.help.on == on)
     -- every item looked through: in reach, few slow reads a frame, nothing in the log
     local items, item, log, said, slow = vana.gamedata.items, vana.game.item, vana.log, 0, 0

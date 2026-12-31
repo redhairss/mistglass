@@ -58,6 +58,17 @@ function B.store(name)                                             -- this bar, 
     if B.save then B.save() end
     return s.name
 end
+function B.adopt(s)                                                -- somebody else's, from a share code (share.lua has cleaned it)
+    if not B.data then return nil, 'the hotbar needs you in the world.' end
+    if #B.data.hotbars.saved >= 40 then return nil, 'there are 40 setups already. Delete one first.' end
+    local name, n = s.name, 2
+    while find(name) do name = s.name:sub(1, 21):gsub(' $', '') .. ' ' .. n; n = n + 1 end
+    table.insert(B.data.hotbars.saved, { name = name, job = s.job, boxes = copy(s.boxes) })
+    if B.save then B.save() end
+    return name
+end
+function B.current() return B.data and next(slots()) and { name = B.whose() or 'Hotbar', job = B.whose(), boxes = slots() } or nil end
+function B.saved(name) return B.data and find(name) or nil end
 local function swap(boxes)
     if B.data.hotbar.lock then return nil, 'the hotbar is locked. Turn that off in /mist first.' end
     local id = whose()

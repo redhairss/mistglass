@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.40.0 (30 December 2026)
+
+- New: missing buffs. Pick the buffs you want on each job, and one that is missing or about to run out shows on your screen. `/mist`, You, Missing buffs
+- New: a summary after every Boss Rush and dungeon run: your time, who fell, everyone's share of the damage and what you got. One button copies it for Discord. `/mist summary` shows the last one again
+- New: item watch. Counts what you farm, like Beehive Chip 7 / 12, and warns you when ammo or tools run low. `/mist watch Beehive Chip 12`
+- New: this session. EXP, gil and items since you logged in, and how long the next level takes. Off until you turn it on with `/mist session`
+- New: share codes. Give your layout, a hotbar setup or a gear set to somebody else as a code. `/mist share`
+- New: a What's new page in `/mist`, or `/mist new`. After an update one line in the chat tells you about it
+- Commands in somebody else's hotbar are shown to you before you save it
+
 ## 0.39.0 (30 December 2026)
 
 - New: boss timers, for the Boss Rush and Dungeons mods. Every trick with a clock gets a bar that runs down: how long you have to stun, how long a guard or ward stays up, when helpers leave, how long the boss is tired

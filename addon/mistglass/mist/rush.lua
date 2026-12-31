@@ -5,6 +5,7 @@ local Y = require('mist.layout')
 local O = require('mist.loot')
 local V = require('mist.voice')
 local TM = require('mist.timers')
+local SU = require('mist.summary')
 local B = { big = nil, coming = nil, act = nil, move = nil }
 local TOTAL = 12                     -- seconds the run's marks stay
 local LAST, SOON = 6, 5              -- seconds a banner stays; the next boss is shown again for its last few
@@ -99,12 +100,13 @@ function B.text_in(e)
     end
     if s:find('[Dungeon] ', 1, true) then
         s = clean(s):match('^%s*%[Dungeon%] (.+)$')         -- (at the start: not somebody quoting it)
-        if s then dungeon(s:gsub('%s+$', '') .. '') end
+        if s then SU.line('Dungeon', s); dungeon(s:gsub('%s+$', '') .. '') end
         return
     end
     if not s:find('[Boss Rush] ', 1, true) then return end
     s = clean(s):match('^%s*%[Boss Rush%] (.+)$')      -- (at the start: not somebody quoting it)
     if not s then return end
+    SU.line('Boss Rush', s)
     local kind, paid, all = O.mark(e.message)
     if kind == 'relic' then if s:find(' falls! ', 1, true) then TM.clear(); tell('win') end local r = B.run or { n = 0 }; r.n, r.all, B.run = r.n + paid, all, r; return end
     if s:find('^Your squad has fallen') or s:find('^All five are down') or s:find(' falls! ', 1, true) and not s:find('fights on alone', 1, true) and not s:find('is left', 1, true) then TM.clear() end
@@ -176,7 +178,7 @@ function B.draw(dl, sw, sh, data)
         L.a = math.min(1, (now - m.at) / 0.15, (4 - (now - m.at)) / 0.5)
         return banner(dl, sw, y, k, m.what, m.who, L.WHITE)
     end
-    if B.sum then
+    if B.sum and not SU.open then   -- (the run's summary says it too)
         L.a = math.min(1, (now - B.sum.at) / 0.3, (TOTAL - (now - B.sum.at)) / 0.6)
         return banner(dl, sw, y, k, B.sum.head, B.sum.sub, L.GOLD)
     end
@@ -185,7 +187,7 @@ function B.draw(dl, sw, sh, data)
     if b then L.a = math.min(1, (now - b.at) / 0.3, (LAST - (now - b.at)) / 0.6)
     elseif left and left <= SOON then b = { head = 'Next: ' .. B.coming.name, count = true }
     end
-    if not b then return end
+    if not b or SU.open then return end
     local sub = b.sub
     if b.count then sub = left and left > 0 and ('in %d second%s'):format(left, left == 1 and '' or 's') or 'now!' end
     banner(dl, sw, y, k, b.head, sub, L.GOLD)

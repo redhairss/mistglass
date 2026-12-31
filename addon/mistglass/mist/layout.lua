@@ -3,7 +3,7 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'timers', 'loot', 'chat2', 'hotbar', 'crossbar', 'bag', 'gil', 'talk' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'timers', 'loot', 'buffs', 'watch', 'session', 'chat2', 'hotbar', 'crossbar', 'bag', 'gil', 'talk' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, size = function () if L.xiv then return L.xiv.PW, L.xiv.PH end return 820, 336 end, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, click = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94, size = function () if L.xiv then return L.xiv.TW, L.xiv.TH end return 472, 94 end,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
@@ -26,6 +26,9 @@ Y.pieces = {
     dyna   = { name = 'Dynamis', w = 330, h = 330, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 430, y = 440, list = true, done = true, place = true, more = true } },
     timers = { name = 'Boss timers', w = 380, h = 180, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0.5, x = -470, y = -110, rows = 5, next = true } },
     loot   = { name = 'Loot', w = 460, h = 230, d = { on = true, scale = 1.35, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -345, rows = 5, stay = 5, items = true, gil = true, marks = true, others = false, grow_up = true } },
+    buffs  = { name = 'Missing buffs', w = 384, h = 80, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 20, y = 446, warn = 30, town = true, fight = false } },
+    watch  = { name = 'Item watch', w = 300, h = 180, size = function (o) return 300, o.rows * require('mist.watch').ROW end, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 34, y = 540, rows = 5, ammo = true, few = 20 } },
+    session = { name = 'This session', w = 300, h = 252, d = { on = false, scale = 1, alpha = 1, ax = 1, ay = 0, x = -350, y = 160, exp = true, next = true, gil = true, items = true, last = 3 } },
     chat2  = { name = 'Second chat', w = 640, h = 220, d = chat.defaults2({ on = false, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -364, width = 640, height = 220, size = 24,
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true, split = true, placed = false }) },
     hotbar = { name = 'Hotbar', w = 372, h = 124, size = function (o) return require('mist.hotbar').size(o) end,
@@ -38,7 +41,7 @@ Y.pieces = {
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()
-    local out = { welcome = '', scale = 1, outline = 1, font = 'Sans', words = 1, skin = 'glass', snap = true, scenes = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, voice = { on = false, who = 'moogle', talk = 'all', volume = 0.9 }, speak = { on = false, auto = false, where = 'quests', volume = 0.9, gap = 0.6 }, hotbars = { sets = {}, keys = {}, saved = {} }, outfits = { list = {}, jobs = {}, on = '', keep = true }, gearsets = { jobs = {}, lock = true } }
+    local out = { news = '', wanted = {}, watched = { list = {} }, summary = { on = true, stay = 60 }, welcome = '', scale = 1, outline = 1, font = 'Sans', words = 1, skin = 'glass', snap = true, scenes = true, update = { check = true, skip = '', done = '' }, prestige = { seen = false, stars = true, nudge = 0 }, autogear = { seen = false }, squad = { seen = false, button = true }, enmity = { seen = false }, dynamis = { seen = false }, rush = { on = true }, voice = { on = false, who = 'moogle', talk = 'all', volume = 0.9 }, speak = { on = false, auto = false, where = 'quests', volume = 0.9, gap = 0.6 }, hotbars = { sets = {}, keys = {}, saved = {} }, outfits = { list = {}, jobs = {}, on = '', keep = true }, gearsets = { jobs = {}, lock = true } }
     for id, p in pairs(Y.pieces) do out[id] = {}; for k, v in pairs(p.d) do out[id][k] = v end end
     local SH = require('mist.shortcuts'); out.keys, out.aim = SH.defaults(), SH.aims()
     return out
@@ -153,7 +156,7 @@ local XIV = {
     foe = { 0, 0, 20, 424, 1 }, chain = { 0.5, 0, 0, 284, 1 }, help = { 0.5, 0, 0, 4, 1 }, menu = { 0, 0.5, 590, 10, 1 },
     chat = { 0, 1, 24, -14, 1, width = 560, height = 290 }, chat2 = { 0, 1, 24, -316, 1, width = 560 },
     vitals = { 0.5, 1, 0, -54, 1, face = false }, hotbar = { 0.5, 1, 0, -114, 0.92, bars = 2, per_row = 12 }, crossbar = { 0.5, 1, 0, -108, 0.92 }, macros = { 0.5, 1, 0, -112, 0.7 }, xp = { 0.5, 1, 0, -4, 0.72 },
-    cast = { 0.5, 1, 0, -246, 1 }, loot = { 0.5, 1, 0, -345, 1.35 }, bag = { 1, 1, -20, -8, 1 }, gil = { 1, 1, -20, -64, 1, follow = false }, talk = { 0.5, 1, 0, -290, 1 },
+    cast = { 0.5, 1, 0, -246, 1 }, loot = { 0.5, 1, 0, -345, 1.35 }, bag = { 1, 1, -20, -8, 1 }, gil = { 1, 1, -20, -64, 1, follow = false }, buffs = { 0, 0, 20, 562, 1 }, watch = { 1, 1, -30, -130, 1 }, session = { 1, 0, -350, 160, 1 }, talk = { 0.5, 1, 0, -290, 1 },
 }
 function Y.xiv(data)
     local was, s = data.before or {}, data.scale
@@ -175,7 +178,7 @@ end
 function Y.reset(data, id)
     local d = Y.defaults()
     if not id then data.before = nil end
-    if id then data[id] = d[id] else for k, v in pairs(d) do if k ~= 'hotbars' and k ~= 'outfits' and k ~= 'gearsets' and k ~= 'keys' then data[k] = v end end end      -- (what you put on the hotbar stays, and your outfits, gear sets and keys)
+    if id then data[id] = d[id] else for k, v in pairs(d) do if k ~= 'hotbars' and k ~= 'outfits' and k ~= 'gearsets' and k ~= 'keys' and k ~= 'wanted' and k ~= 'watched' and k ~= 'news' then data[k] = v end end end      -- (what you put on the hotbar stays, and your outfits, gear sets and keys)
 end
 function Y.box(data, id, sw, sh)              -- left, top, width, height, pixels per unit
     local p, o, u = Y.pieces[id], data[id], sh / 1080

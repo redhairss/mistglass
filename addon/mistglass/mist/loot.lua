@@ -2,7 +2,7 @@
 -- The game says each in a chat line; the same thing again while it's still up adds to its number.
 local L = require('mist.lib')
 local P = require('mist.panes')
-local O = { rows = {} }
+local O = { rows = {}, ears = {} }
 O.ROW = 46
 local SAMPLE = { { id = 4099, name = 'Earth Crystal', n = 3 }, { gil = true, n = 1250 }, { id = 13566, name = 'Defending Ring', n = 1 } }
 local function clean(s)
@@ -63,7 +63,7 @@ end
 function O.text_in(e, me, o)
     if e.blocked then return end
     local kind, n, all, line = O.mark(e.message)
-    if kind then if o.marks and n > 0 then marked(kind, n, all, line) end return end
+    if kind then if o.on and o.marks and n > 0 then marked(kind, n, all, line) end return end
     if e.blocked or type(e.message) ~= 'string' or #e.message > 512 or not e.message:find('btain') then return end
     local mode = (e.mode or 0) % 256
     if mode >= 1 and mode <= 15 then return end                     -- (somebody talking)
@@ -72,6 +72,8 @@ function O.text_in(e, me, o)
     local now = os.clock()
     if O.heard and O.heard.s == clean(e.message) and O.heard.mode ~= mode and now - O.heard.at < 1 then return end      -- (the game's own copy for its log)
     O.heard = { s = clean(e.message), mode = mode, at = now }
+    for _, fn in ipairs(O.ears) do pcall(fn, g) end
+    if not o.on then return end
     if g.who and not o.others or g.gil and not o.gil or not g.gil and not o.items then return end
     if not g.gil and not g.key then O.want = true end
     for _, r in ipairs(O.rows) do
@@ -90,6 +92,26 @@ local function find(r)                                             -- its number
     if i then
         r.shown = i.name
         for _, f in ipairs(i.flag_names or {}) do if f == 'rare' then r.rare = true end end
+    end
+end
+-- things you got, added up: { name, n, id }. Its number comes once its name is known, and with it "beehive chips" is the same as "beehive chip"
+function O.tally(list, g)
+    for i, e in ipairs(list) do if e.key == g.name:lower() then e.n = e.n + g.n; table.insert(list, 1, table.remove(list, i)); return end end
+    table.insert(list, 1, { name = title(g.name), key = g.name:lower(), n = g.n })
+end
+function O.settle(list)
+    local now = os.clock()
+    for i = #list, 1, -1 do
+        local e = list[i]
+        if not e.id and (not e.tried or now - e.tried > 1) and (e.tries or 0) < 60 then
+            e.tried, e.tries = now, (e.tries or 0) + 1
+            local id = P.number(e.key)
+            if id then
+                local data = L.itemdata(id)
+                e.id, e.name = id, data and data.name or e.name
+                for j, other in ipairs(list) do if j ~= i and other.id == id then other.n = other.n + e.n; table.remove(list, i); break end end
+            end
+        end
     end
 end
 local function commas(n) return (tostring(math.floor(n)):reverse():gsub('(%d%d%d)', '%1,'):reverse():gsub('^,', '')) end
