@@ -170,10 +170,26 @@ function tab.chat2(o)
     return { window_look(o, 'chat2', 100), { 'What it shows', t },
         { 'Details', { switch(o, 'chat2', 'tabs', 'Its name'), switch(o, 'chat2', 'trim', 'Metal corners'), switch(o, 'chat2', 'stamps', 'The time on each line'), switch(o, 'chat2', 'mouse', 'Scroll with the mouse wheel', 'Off: clicks go through to the game.') } } }
 end
-function tab.talk(o)
+local VOICES = { off = 'The voices are off.', starting = 'The voices are starting...', ready = 'The voices are ready.', failed = 'The voices could not start. Look in log.txt in their folder, or unzip the download again.',
+    missing = 'To use the voices, get the free extra download (about 350 MB) and unzip it into the folder below. Mistglass works the same without it.' }
+local function speaking(o)
+    local S = require('mist.speak')
+    local t = { switch(o, 'speak', 'on', 'Read quests and missions aloud', 'An extra: it needs a separate download. The voices are made on your own PC.') }
+    if o.on then
+        t[#t + 1] = note(VOICES[S.state] or VOICES.off, S.state == 'missing' or S.state == 'failed')
+        if S.state == 'missing' or S.state == 'failed' then t[#t + 1] = buttons({ 'Get the voices', function () vana.system.open_url(S.PAGE) end }, { 'Open their folder', function () S.folder() end })
+        else t[#t + 1] = percent(o, 'speak', 'volume', 'Volume', 0, 1); t[#t + 1] = { kind = 'switch', id = 'speak.where', label = 'Everybody else you talk to as well', help = 'Off: only quests and missions.', get = function () return o.where == 'scenes' end, set = function (v) o.where = v and 'scenes' or 'quests' end } end
+    end
+    return t
+end
+local function going(o)
+    local gap = slide(o, 'speak', 'gap', 'Wait after each line', 0, 5); gap.show = function (v) return ('%.1f s'):format(v) end
+    return { switch(o, 'speak', 'auto', 'Go to the next line by itself', 'In quests, missions and cutscenes. It waits until the voice is done, or long enough to read. It never answers a question for you.'), gap }
+end
+function tab.talk(o, data)
     local styles = { kind = 'buttons', of = {} }
     for i, q in ipairs(require('mist.talk').STYLES) do styles.of[i] = { q[2], function () o.style = q[1] end, id = 'talk.style.' .. q[1], gold = o.style == q[1] } end
-    return { { 'Window style', { styles } }, { 'What it shows', { note('What an NPC says, in a window of its own. Your Confirm button goes to the next line, as always.'),
+    return { { 'Window style', { styles } }, { 'Voices', speaking(data.speak) }, { 'Auto-advance', going(data.speak) }, { 'What it shows', { note('What an NPC says, in a window of its own. Your Confirm button goes to the next line, as always.'),
             switch(o, 'talk', 'system', 'Messages without a speaker too', 'Like what a Home Point says. In a cutscene they always show.'), switch(o, 'talk', 'fights', 'While you fight'),
             switch(o, 'talk', 'faces', 'Their face', 'Mistglass has no pictures of NPCs. It uses the ones in the Balloon add-on\'s folder if you have it, or your own: a PNG with the NPC\'s name in VanaCore\\settings\\addons\\mistglass\\npcs.') } },
         { 'The chat', { switch(o, 'talk', 'chat', 'Keep these lines in the chat too', 'Off: they only show here, and you can\'t scroll back to them.'), switch(o, 'talk', 'alone', 'Hide the chat in cutscenes', 'You won\'t see tells or party chat until it ends. They are in the chat afterwards.') } },

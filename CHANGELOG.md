@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.0 (30 December 2026)
+
+- New: voices for quests and missions. Every line is read aloud, with a voice for each race. This is optional and needs a separate free download, Mistglass Voices. Without it Mistglass works the same
+- New: auto-advance. In quests, missions and cutscenes the next line comes by itself: when the voice is done, or after long enough to read. It never answers a question for you. No download needed. `/mist auto`
+- Both are off until you turn them on, in `/mist`, Chat, NPC speech
+
 ## 0.37.0 (30 December 2026)
 
 - New: three looks for the NPC speech window. Speech bubble (cream paper, dark letters), Cinematic (a soft dark fade with a thin gold line) and Retro blue (a pixel box with a white edge). Pick one in `/mist`, Chat, NPC speech, under Window style

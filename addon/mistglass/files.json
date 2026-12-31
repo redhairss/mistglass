@@ -1,8 +1,9 @@
 {
-"version": "0.37.0",
+"version": "0.38.0",
 "notes": [
-"New: three looks for the NPC speech window. Speech bubble (cream paper, dark letters), Cinematic (a soft dark fade with a thin gold line) and Retro blue (a pixel box with a white edge). Pick one in `/mist`, Chat, NPC speech, under Window style",
-"\"Match my skin\" is still the one you start with, so nothing changes until you pick another"
+"New: voices for quests and missions. Every line is read aloud, with a voice for each race. This is optional and needs a separate free download, Mistglass Voices. Without it Mistglass works the same",
+"New: auto-advance. In quests, missions and cutscenes the next line comes by itself: when the voice is done, or after long enough to read. It never answers a question for you. No download needed. `/mist auto`",
+"Both are off until you turn them on, in `/mist`, Chat, NPC speech"
 ],
 "files": {
 "CREDITS.md": [
@@ -14,8 +15,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-15320,
-"89b570e9ca7607153703f41cf2cbc6e2e680cd80af16dbd7e6b68414917915af"
+16065,
+"3229b6414298a9b630e2ab6e0f992ee321c3918c51ad81fd5f20e254135bf5a8"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3130,8 +3131,8 @@
 "9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-62327,
-"f3c3aa513790536619696d66a974e5dfd3f0457c7c58bf15e0baba8555a97466"
+64041,
+"863db8a997649ef6d55d4403bcdb3f957aca0b8e01e53f1cbba0a3d815d7fc61"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3190,8 +3191,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-24323,
-"204157c98a31f135945ec523f992cb00eaeae0942320f8ee1e06a42cb79c16fe"
+24404,
+"be4920bba21c7247769b2d270a7bf10a5936aea1ae727ac3e0bd1a384f60e530"
 ],
 "mist/lib.lua": [
 23149,
@@ -3214,8 +3215,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-37447,
-"8d0920569f7551da20acfffdff2b137dbf71bfe9a56a9397f033c22cb92e207f"
+38374,
+"af9599817df4529952d09d3ae19259eee68600ebd94841eb287722141062e18f"
 ],
 "mist/mates.lua": [
 3648,
@@ -3297,6 +3298,14 @@
 16040,
 "3426ad0629e964b6a212fd88193eaf888b40ca559af7e100ee66500200694629"
 ],
+"mist/speak.lua": [
+11319,
+"7128da6cf8dbdc0cb25838e1a72183293384bd7a0282d6dd37f4e0a2b55f0a79"
+],
+"mist/speakscenes.lua": [
+58678,
+"fdabd5905bdd19b66961f2711938f95a3841270078e28692cd602a53d396bb4a"
+],
 "mist/squad.lua": [
 32744,
 "87a0ba8dabd3ed99c9be4cdb5f54ca6796724e5d52032874d22b807d9806de1a"
@@ -3322,8 +3331,8 @@
 "45e2fb73268b1b6959e828cfaf5150a33b2f7a50e523c83e6481023dc6d96b7e"
 ],
 "mist/talk.lua": [
-17312,
-"5bb9ecd56e5879f84d20cdc33b4ebd83fa52760d3f6f39b4fb5ac0ec9d710774"
+17416,
+"da82cff4dac9fc27bea354b041683e102b2ef6b7f8acc88335abddeeb17e6075"
 ],
 "mist/tip.lua": [
 5457,
@@ -3355,7 +3364,7 @@
 ],
 "mistglass.lua": [
 537,
-"0b28446dc103896754f44fb096e6a4d4d4fd8bdb9cca6dbf1204d589553c18af"
+"de87db4cf58f248bfe3a277091a59fe4d6337c4d7ef3052744896a2b32d4f005"
 ],
 "voice/announcer.wav": [
 3860604,

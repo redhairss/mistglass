@@ -124,6 +124,8 @@ local function answer()                            -- the game's window with the
     local ok, w = pcall(vana.gameui.window, 'query')
     return ok and w and not w.closing
 end
+function T.talking() return event(self()) end
+function T.asking() return answer() and true or false end
 function T.tick(st, o)
     local l, now = T.line, os.clock()
     if not l then return end

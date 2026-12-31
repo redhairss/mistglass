@@ -17,7 +17,7 @@ local N, RD = require('mist.chain'), require('mist.radio')
 local D, V, F = require('mist.cooldowns'), require('mist.vitals'), require('mist.portrait')
 local AC, FO, ME, HA = require('mist.action'), require('mist.foe'), require('mist.meter'), require('mist.hate')
 local DY, BR, LO = require('mist.dyna'), require('mist.rush'), require('mist.loot')
-local VO, TK = require('mist.voice'), require('mist.talk')
+local VO, TK, SP = require('mist.voice'), require('mist.talk'), require('mist.speak')
 local HB, BG = require('mist.hotbar'), require('mist.bag')
 local XB = require('mist.crossbar')
 local SH = require('mist.shortcuts')
@@ -183,10 +183,10 @@ vana.on('load', function ()
     local ok, d = pcall(vana.packets.last, true, 0x076)
     if ok and type(d) == 'string' then H.packet({ id = 0x076, data = d }) end
 end)
-XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); GP.events(); TK.events(); L.events()
-vana.on('unload', function () pcall(HB.unload); pcall(SH.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(VO.close); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
-vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet); vana.on('packet_in', TK.packet)
-vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end local good, spoke = pcall(TK.text_in, e, store.data.talk); T.text_in(e, good and spoke and not store.data.talk.chat and not failed.talk); B.text_in(e, st.name); D.text_in(e, st.name) end)
+XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); GP.events(); TK.events(); SP.events(); L.events()
+vana.on('unload', function () pcall(HB.unload); pcall(SH.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(VO.close); pcall(SP.release); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
+vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet); vana.on('packet_in', TK.packet); vana.on('packet_in', SP.packet)
+vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); if store.data.loot.on then pcall(LO.text_in, e, st.name, store.data.loot) end local good, spoke = pcall(TK.text_in, e, store.data.talk); pcall(SP.text_in, e, store.data.speak); T.text_in(e, good and spoke and not store.data.talk.chat and not failed.talk); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     fill()                                    -- (another character's settings may just have been read)
     L.outline = store.data.outline
@@ -217,6 +217,8 @@ vana.on('present', function ()
         if not ok then RD.broken = true; pcall(RD.unload); say('the radio stopped: ' .. tostring(why)); vana.log('mistglass radio: ' .. tostring(why)) end
     end
     try('voice', VO.tick, store.data.voice)
+    SP.cutscene = SC.playing() and true or false
+    try('speak', SP.tick, st, store.data.speak)
     if vana.ui.interface_hidden and vana.ui.interface_hidden() then Q.close('the interface is hidden'); A.close('the interface is hidden'); H2.close('the interface is hidden'); OP.close(); GP.close(); return end
     local now = os.clock()
     if now >= next_read then next_read = now + 0.1; read() end
@@ -437,6 +439,14 @@ vana.on('command', function (e)
         if what == 'ffxiv' or what == 'xiv' then Y.xiv(store.data); reclaim(); save(); say('every piece is where FFXIV has it. /mist layout back brings yours back; /mist skin ffxiv gives it the look.')
         elseif what == 'back' then if Y.back(store.data) then reclaim(); save(); say('your own layout is back.') else say('this is your own layout already.') end
         else say('/mist layout ffxiv puts every piece where FFXIV has it, /mist layout back brings yours back.') end
+    elseif a == 'speak' or a == 'auto' then
+        local o, what = store.data.speak, e.command:lower():match('^/mist%s+%S+%s+(%S+)')
+        local key = a == 'auto' and 'auto' or 'on'
+        if what == 'on' or what == 'off' then o[key] = what == 'on' else o[key] = not o[key] end
+        save()
+        if a == 'auto' then say(o.auto and 'quests, missions and cutscenes go to the next line by themselves.' or 'you go to the next line yourself again.')
+        elseif o.on and not SP.installed() then say('the voices are a separate, free download. /mist, Chat, NPC speech has the link and the folder.')
+        else say(o.on and 'quests and missions are read aloud.' or 'the voices are off.') end
     elseif a == 'voice' then
         local o, what = store.data.voice, e.command:lower():match('^/mist%s+voice%s+(%S+)')
         VO.data = o
