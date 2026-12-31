@@ -171,7 +171,9 @@ function tab.chat2(o)
         { 'Details', { switch(o, 'chat2', 'tabs', 'Its name'), switch(o, 'chat2', 'trim', 'Metal corners'), switch(o, 'chat2', 'stamps', 'The time on each line'), switch(o, 'chat2', 'mouse', 'Scroll with the mouse wheel', 'Off: clicks go through to the game.') } } }
 end
 function tab.talk(o)
-    return { { 'What it shows', { note('What an NPC says, in a window of its own. Your Confirm button goes to the next line, as always.'),
+    local styles = { kind = 'buttons', of = {} }
+    for i, q in ipairs(require('mist.talk').STYLES) do styles.of[i] = { q[2], function () o.style = q[1] end, id = 'talk.style.' .. q[1], gold = o.style == q[1] } end
+    return { { 'Window style', { styles } }, { 'What it shows', { note('What an NPC says, in a window of its own. Your Confirm button goes to the next line, as always.'),
             switch(o, 'talk', 'system', 'Messages without a speaker too', 'Like what a Home Point says. In a cutscene they always show.'), switch(o, 'talk', 'fights', 'While you fight'),
             switch(o, 'talk', 'faces', 'Their face', 'Mistglass has no pictures of NPCs. It uses the ones in the Balloon add-on\'s folder if you have it, or your own: a PNG with the NPC\'s name in VanaCore\\settings\\addons\\mistglass\\npcs.') } },
         { 'The chat', { switch(o, 'talk', 'chat', 'Keep these lines in the chat too', 'Off: they only show here, and you can\'t scroll back to them.'), switch(o, 'talk', 'alone', 'Hide the chat in cutscenes', 'You won\'t see tells or party chat until it ends. They are in the chat afterwards.') } },

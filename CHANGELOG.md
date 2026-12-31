@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.0 (30 December 2026)
+
+- New: three looks for the NPC speech window. Speech bubble (cream paper, dark letters), Cinematic (a soft dark fade with a thin gold line) and Retro blue (a pixel box with a white edge). Pick one in `/mist`, Chat, NPC speech, under Window style
+- "Match my skin" is still the one you start with, so nothing changes until you pick another
+
 ## 0.36.0 (30 December 2026)
 
 - New: NPC speech. What an NPC says shows in a window of its own in the middle of the screen, with their name, letters that appear as they talk, and items and key items in colour. Your Confirm button goes to the next line, as always. It works in cutscenes too

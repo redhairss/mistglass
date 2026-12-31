@@ -48,7 +48,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Tab your way**: Tab goes to the nearest enemy, then chests, then NPCs, or any order you set. Healer jobs have an order of their own that starts with the party member who has the least HP. Off until you turn it on in `/mist keys`.
 - **A welcome the first time**: pick a skin, a layout and whether you want the hotbar. `/mist welcome` brings it back.
 - **What a status effect does**: point at an icon, yours or a party member's, to see its name, what it does and how long yours still lasts.
-- **NPC speech**: `/mist balloon` shows what NPCs say in a window of its own, in cutscenes too. The idea is from the Balloon add-on. Faces show if you have pictures of them: from Balloon's folder, or a PNG with the NPC's name in `VanaCore\settings\addons\mistglass\npcs`. None are included.
+- **NPC speech**: `/mist balloon` shows what NPCs say in a window of its own, in cutscenes too. It matches your skin, or pick a speech bubble, a cinematic look or a retro blue box. The idea is from the Balloon add-on. Faces show if you have pictures of them: from Balloon's folder, or a PNG with the NPC's name in `VanaCore\settings\addons\mistglass\npcs`. None are included.
 - **Cutscenes**: everything but the chat and questions hides while a cutscene plays. `/mist` > Home turns that off. If you hide add-ons during cutscenes (VanaCore's switch, or an add-on like cleancs), the game's own chat and questions come back until the cutscene ends. To see Mistglass's chat there instead with VanaCore's switch on, right click Mistglass in `/vana` > Addons and turn on Keep visible during cutscene.
 - **Bag space**: how full your inventory is, as a number and a square for each place. Yellow when it's nearly full, red when it is. The Mog Satchel, Sack and Case can be counted too. `/mist bag` turns it off.
 - **Gil**: under your portrait until you move it. `/mist gil` turns it off.
@@ -70,7 +70,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.36.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.37.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 

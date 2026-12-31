@@ -20,7 +20,7 @@ X.wait(1); X.place_small()
 if arg[3] == 'picture' then
     if arg[4] then D.skin = arg[4] end
     if arg[4] == 'xiv' then require('mist.layout').xiv(D) end
-    o.on, status = true, 4; X.wait(0.2)
+    o.on, status = true, 4; o.style = arg[7] or 'skin'; wait(12)
     if arg[5] then T.dirs = function () return { arg[5] .. '/' } end end
     local s = arg[6] == 'long' and "Selh'teus : " .. ('Selh\'teus proved that to us ten thousand years ago. Destruction is your destiny. You cannot escape what has already been decided. '):rep(4) .. W
         or arg[6] == 'system' and "A home point can be set as a spot for you to return to Vana'diel when you have been knocked out."
@@ -95,6 +95,12 @@ hear(150, 'Kupipi : ' .. ('A long one. '):rep(40) .. 'THEEND' .. W); wait(12); a
 X.cmd({ command = '/mist edit' }); assert(texts():find('Moogle'), 'a sample to move'); X.cmd({ command = '/mist edit' }); wait(0.3)
 -- its settings page
 OPENPAGE('chat', 'talk'); X.frame(); for _, id in ipairs({ 'talk.system', 'talk.faces', 'talk.chat', 'talk.alone' }) do local k = id:match('%.(.+)'); local was = o[k]; PRESS(id, X.frame); assert(o[k] == not was, id); PRESS(id, X.frame); assert(o[k] == was) end; require('mist.config').open[1] = false
+-- the window's own styles: the buttons, every skin, and the rest of the screen keeps its own look
+for _, q in ipairs(T.STYLES) do D.skin = 'glass'; OPENPAGE('chat', 'talk'); PRESS('talk.style.' .. q[1], X.frame); assert(o.style == q[1], 'style ' .. q[1])
+    for _, skin in ipairs(require('mist.skins').order) do D.skin = skin; X.wait(0.1); for _, s in ipairs({ 'Kupipi : Hi.' .. W, 'Nobody : ' .. ('A long one. '):rep(40) .. 'THEEND' .. W, 'No name.' }) do
+        status = 4; hear(150, s); wait(0.3); local a, p, l, u = L.a, L.paper, L.laid, L.outline; X.frame(); assert(L.a == a and L.paper == p and L.laid == l and L.outline == u, 'put back')
+        T.line.at = -999; assert(texts():find(s:find('THEEND') and 'THEEND' or s:find('Hi') and 'Hi' or 'name'), q[1] .. ' ' .. skin) end end end
+o.style = 'gone'; X.frame(); assert(texts() ~= '', 'a style we no longer have'); PRESS('talk.style.skin', X.frame); assert(o.style == 'skin'); require('mist.config').open[1] = false; D.skin = 'glass'; T.line = nil; status = 0; X.wait(0.2)
 -- a cutscene: it stays, and the chat goes if you like
 local SC, playing = require('mist.scene'), nil; playing = SC.playing; SC.playing = function () return true end; D.scenes = true; status = 4; hear(150, 'Kupipi : In a scene.' .. W); wait(1)
 local drew, cd = 0, C.draw; C.draw = function (...) drew = drew + 1; return cd(...) end

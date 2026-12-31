@@ -189,51 +189,84 @@ function T.face(who, past)
 end
 
 local SAMPLE = { who = 'Moogle', parts = { { 'This is where the people you talk to have their say, kupo! Things they ask for, like an ' }, { 'Orange Juice', TONES[2] }, { ', keep their colour.' } }, n = 999, at = -99, born = -99, wait = true, talk = true }
-function T.draw(dl, x, y, k, st, o, w, h, editing)
-    local l, now = T.line, os.clock()
-    if not l then if not editing then return end l = SAMPLE end
-    local base = L.a
+-- the window's own styles, for who doesn't want it in their skin. ink: the words' colour; edge: how strong the dark edge round them is
+T.STYLES = { { 'skin', 'Match my skin' }, { 'bubble', 'Speech bubble' }, { 'cinema', 'Cinematic' }, { 'retro', 'Retro blue' } }
+local STYLE = {
+    bubble = { ink = { 0.20, 0.13, 0.07 }, name = { 1, 0.93, 0.78 }, edge = 0, left = 74, right = 74, top = 34, low = 30,
+        tones = { [2] = { 0.13, 0.42, 0.08 }, [3] = { 0.10, 0.27, 0.66 }, [4] = { 0.10, 0.27, 0.66 }, [5] = { 0.58, 0.10, 0.52 }, [6] = { 0.02, 0.40, 0.48 }, [7] = { 0.52, 0.36, 0.02 }, [8] = { 0.66, 0.26, 0.02 } } },
+    cinema = { ink = { 1, 1, 1 }, name = { 1, 0.93, 0.78 }, edge = 1, left = 74, right = 120, top = 58, low = 10, high = true },
+    retro = { ink = { 1, 1, 1 }, name = { 1, 1, 1 }, edge = 0.8, left = 36, right = 44, top = 34, low = 20, high = true },
+}
+local function window(dl, l, s, id, x, y, w, h, k, glass)          -- its window and its name
+    if id == 'bubble' then L.image(dl, 'talk/bubble', x - 30 * k, y - 30 * k, w + 60 * k, h + 60 * k, glass)
+    elseif id == 'cinema' then L.image(dl, 'talk/cinema', x - 30 * k, y - 30 * k, w + 60 * k, h + 60 * k, glass); if l.who then L.image(dl, 'talk/cinema_line', x + 40 * k, y + 42 * k, 700 * k, 12 * k) end
+    elseif id == 'retro' then L.image(dl, 'talk/retro', x, y, w, h, glass)
+    elseif L.xiv then for i = 0, 3 do local g = (3 - i) * 3 * k; dl:AddRectFilled({ x - g, y - g }, { x + w + g, y + h + g }, L.rgba(0.07, 0.07, 0.07, (i == 3 and 0.62 or 0.10) * glass), 6 * k + g) end
+    else L.shadow(dl, x, y, w, h, k); L.frame(dl, 'glass/frame', x, y, w, h, 0.155, 0.16, 46 * k, 0.078, glass) end
+end
+local function nameplate(dl, l, s, id, x, y, w, k)
+    local z = 27 * k
+    if id == 'cinema' then L.text(dl, L.cut(l.who, 30 * k, w - 200 * k, true), x + 74 * k, y + 9 * k, 30 * k, s.name, 0, true); return end
+    local tw = math.min(w - 40 * k, math.max(200 * k, L.width(l.who, z, true) + 92 * k))
+    local nx = x + (id == 'bubble' and 58 or 20) * k
+    if id == 'bubble' then L.three(dl, 'talk/bubble_name', nx, y - 24 * k, tw, 48 * k, 0.2, 0.75)
+    elseif id == 'retro' then L.panel(dl, 'talk/retro_name', nx, y - 33 * k, tw, 51 * k, 0.075, 0.353, 18 * k)
+    else L.three(dl, 'glass/plaque', nx, y - 26 * k, tw, 50 * k, 0.23, 0.92) end
+    L.text(dl, L.cut(l.who, z, tw - 60 * k, true), nx + tw / 2, y - (id == 'retro' and 8 or id == 'bubble' and -4 or 1) * k - z * 0.58, z, s and s.name or L.GOLD, 0.5, true)
+end
+local function draw(dl, x, y, k, st, o, w, h, editing, l, now)
+    local base, id = L.a, STYLE[o.style] and o.style or 'skin'
+    local s = STYLE[id]
+    if s then L.paper, L.laid, L.outline = nil, nil, L.outline * s.edge end
     L.a = base * math.min(1, (now - l.born) / FADE, l.gone and 1 - (now - l.gone) / FADE or 1)
-    if L.a <= 0 then L.a = base; return end
-    if L.xiv then for i = 0, 3 do local g = (3 - i) * 3 * k; dl:AddRectFilled({ x - g, y - g }, { x + w + g, y + h + g }, L.rgba(0.07, 0.07, 0.07, (i == 3 and 0.62 or 0.10) * o.glass), 6 * k + g) end
-    else L.shadow(dl, x, y, w, h, k); L.frame(dl, 'glass/frame', x, y, w, h, 0.155, 0.16, 46 * k, 0.078, o.glass) end
-    local left, right, top = x + 40 * k, x + w - 48 * k, y + 32 * k
+    if L.a <= 0 then return end
+    window(dl, l, s, id, x, y, w, h, k, o.glass)
+    local left, right, top, low = x + (s and s.left or 40) * k, x + w - (s and s.right or 48) * k, y + (s and s.top or 32) * k, y + h - (s and s.low or 26) * k
+    if id == 'cinema' and not l.who then top = y + 34 * k end
     local face = o.faces and T.face(l.who, (st.zone_name or ''):find('%[S%]') ~= nil)
     if face then
-        local z = h - 44 * k
+        local z, fx, fy = h - 44 * k, x + 26 * k, y + 22 * k
+        if id == 'bubble' then z, fx, fy = h - 52 * k, x + 58 * k, y + 28 * k elseif id == 'cinema' then z, fx, fy = low - top + 6 * k, left, top elseif id == 'retro' then z, fx, fy = h - 56 * k, x + 24 * k, y + 28 * k end
         local u0, v0, u1, v1 = F.crop(face, 1, 0.5, 0.5)
-        dl:AddImage(face.ptr, { x + 26 * k, y + 22 * k }, { x + 26 * k + z, y + 22 * k + z }, { u0, v0 }, { u1, v1 }, L.rgba(1, 1, 1, 1))
-        left = x + 26 * k + z + 20 * k
+        dl:AddImage(face.ptr, { fx, fy }, { fx + z, fy + z }, { u0, v0 }, { u1, v1 }, L.rgba(1, 1, 1, 1))
+        left = fx + z + 20 * k
     end
     local size, rows = o.size * k, nil
     for _ = 1, 12 do                               -- (a long one gets smaller letters, so all of it is there)
         local key = ('%d:%.1f:%s:%s'):format(right - left, size, L.font, L.words)
         if l.key ~= key then l.key, l.set = key, T.rows(l.parts, size, right - left) end
         rows = l.set
-        if #rows * size * 1.2 * L.words <= y + h - 22 * k - top or size < 13 * k then break end
+        if #rows * size * 1.2 * L.words <= low + 4 * k - top or size < 13 * k then break end
         size = size * 0.93
     end
     local lh = size * 1.2 * L.words
     local shown = (l == SAMPLE or o.speed <= 0) and math.huge or (now - l.at) * o.speed
-    local ty = top + math.max(0, (y + h - 26 * k - top - #rows * lh) / 2)
+    local ty = top + (s and s.high and 0 or math.max(0, (low - top - #rows * lh) / 2))
     for _, row in ipairs(rows) do
         for _, p in ipairs(row) do
             if shown <= 0 then break end
-            local n = chars(p[1])
-            L.text(dl, shown >= n and p[1] or first(p[1], math.ceil(shown)), left + p[3], ty + size * (L.words - 1) / 2, size, p[2] or L.WHITE, 0, false, 1, true)
+            local n, col = chars(p[1]), p[2] or s and s.ink or L.WHITE
+            if p[2] and s and s.tones then for i, tone in pairs(TONES) do if tone == p[2] then col = s.tones[i] end end end
+            L.text(dl, shown >= n and p[1] or first(p[1], math.ceil(shown)), left + p[3], ty + size * (L.words - 1) / 2, size, col, 0, false, 1, true)
             shown = shown - n
         end
         ty = ty + lh
     end
-    if l.who then
-        local z = 27 * k
-        local tw = math.min(w - 40 * k, math.max(200 * k, L.width(l.who, z, true) + 92 * k))
-        L.three(dl, 'glass/plaque', x + 20 * k, y - 26 * k, tw, 50 * k, 0.23, 0.92)
-        L.text(dl, L.cut(l.who, z, tw - 60 * k, true), x + 20 * k + tw / 2, y - 1 * k - z * 0.58, z, L.GOLD, 0.5, true)
-    end
+    if l.who then nameplate(dl, l, s, id, x, y, w, k) end
     if l.wait and l.talk and not l.free and shown > 0 then       -- it waits for you
-        L.image(dl, 'glass/scroll_down', x + w - 50 * k, y + h - 34 * k + math.sin(now * 5) * 3 * k, 22 * k, 14 * k)
+        local bob = math.sin(now * 5) * 3 * k
+        if id == 'bubble' then L.image(dl, 'talk/bubble_next', x + w - 92 * k, y + h - 44 * k + bob, 28 * k, 21 * k)
+        elseif id == 'cinema' then L.image(dl, 'talk/cinema_next', x + w - 108 * k, y + h - 34 * k + bob, 24 * k, 18 * k)
+        elseif id == 'retro' then L.image(dl, 'talk/retro_next', x + w - 52 * k, y + h - 36 * k + (bob > 0 and 3 * k or 0), 27 * k, 21 * k)
+        else L.image(dl, 'glass/scroll_down', x + w - 50 * k, y + h - 34 * k + bob, 22 * k, 14 * k) end
     end
-    L.a = base
+end
+function T.draw(dl, x, y, k, st, o, w, h, editing)
+    local l = T.line
+    if not l then if not editing then return end l = SAMPLE end
+    local a, paper, laid, outline = L.a, L.paper, L.laid, L.outline      -- (put back whatever happens: the rest of the screen uses them)
+    local ok, why = pcall(draw, dl, x, y, k, st, o, w, h, editing, l, os.clock())
+    L.a, L.paper, L.laid, L.outline = a, paper, laid, outline
+    if not ok then error(why, 0) end
 end
 return T

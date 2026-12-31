@@ -1,10 +1,8 @@
 {
-"version": "0.36.0",
+"version": "0.37.0",
 "notes": [
-"New: NPC speech. What an NPC says shows in a window of its own in the middle of the screen, with their name, letters that appear as they talk, and items and key items in colour. Your Confirm button goes to the next line, as always. It works in cutscenes too",
-"Off until you turn it on with `/mist balloon`, or in `/mist`, Chat, NPC speech. There you can also set the letter size and speed, keep these lines out of the chat, and hide the chat in cutscenes",
-"It can show the NPC's face if you have pictures of them: the ones in the Balloon add-on's folder, or your own in `VanaCore\\settings\\addons\\mistglass\\npcs`. None come with Mistglass",
-"The idea is from the Balloon add-on by Hando, Yuki, Ghosty and onimitch"
+"New: three looks for the NPC speech window. Speech bubble (cream paper, dark letters), Cinematic (a soft dark fade with a thin gold line) and Retro blue (a pixel box with a white edge). Pick one in `/mist`, Chat, NPC speech, under Window style",
+"\"Match my skin\" is still the one you start with, so nothing changes until you pick another"
 ],
 "files": {
 "CREDITS.md": [
@@ -16,8 +14,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-15235,
-"93af0a44315f5a3d2a3b38a77d3e0a763a2b92f3d1c52039b7bc8d6d2eb3c444"
+15320,
+"89b570e9ca7607153703f41cf2cbc6e2e680cd80af16dbd7e6b68414917915af"
 ],
 "art/glass/cast.png": [
 67774,
@@ -1659,6 +1657,42 @@
 21014,
 "e0f38a4f6ab86bfc28e1784ef0c4e87ccae3acc25ec374223c2d267c7eb50fd9"
 ],
+"art/talk/bubble.png": [
+299560,
+"03b0337c1f02dc493576904c6b42c0c838d2c18a333bcda8debf65781bd27ea0"
+],
+"art/talk/bubble_name.png": [
+7856,
+"4fd65751292e88f92a1a71f7b4560d99f20cd0de8bf444599880509d4250353d"
+],
+"art/talk/bubble_next.png": [
+1804,
+"ba96f06c4b541ce3d455e4048f61a8fb3f88a1f89349f652ae881ae757bd7834"
+],
+"art/talk/cinema.png": [
+310030,
+"dec70b36ecfeda2767473d0281f4507936280b841541434da7f9d63249e063ea"
+],
+"art/talk/cinema_line.png": [
+1292,
+"83b8af85128d48435501f6268decbfb4ec8693e9058866403cdbef5a14f7787e"
+],
+"art/talk/cinema_next.png": [
+1104,
+"56292172701429f6f472c7f7cfe0615d29c39562dc6b3a40faaef3f50ea2e39e"
+],
+"art/talk/retro.png": [
+5170,
+"2a0a51ee46a1de575da65dd1607516767d7fccd2821e251a351a8877d52a088f"
+],
+"art/talk/retro_name.png": [
+798,
+"32f9f030e760e34028ccf9bee5ad6b015d44e7664be54a87d4911699a03f12c9"
+],
+"art/talk/retro_next.png": [
+191,
+"83f9f0b1e24906dda5073e883b277aee69d9e12eb7f84ddcfa1e814d59f724f4"
+],
 "art/thumbs/bastok.png": [
 45115,
 "c90af209d68934a08ce13fba3ac8ce6d04b327097aa3c89bd8de7004d239544c"
@@ -3096,8 +3130,8 @@
 "9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-62079,
-"6f81b10861fa0b4f80a62567c17616c6ba079c400895737566a1f3b3637631ce"
+62327,
+"f3c3aa513790536619696d66a974e5dfd3f0457c7c58bf15e0baba8555a97466"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3156,8 +3190,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-24307,
-"fa00ba07bd6745742953a66b090e6cbed04b2447ffd7912a4811594846cf278d"
+24323,
+"204157c98a31f135945ec523f992cb00eaeae0942320f8ee1e06a42cb79c16fe"
 ],
 "mist/lib.lua": [
 23149,
@@ -3288,8 +3322,8 @@
 "45e2fb73268b1b6959e828cfaf5150a33b2f7a50e523c83e6481023dc6d96b7e"
 ],
 "mist/talk.lua": [
-13947,
-"14123b68e0390eaa1b054754527f968af9c610da95dbfa411d989fe929920b61"
+17312,
+"5bb9ecd56e5879f84d20cdc33b4ebd83fa52760d3f6f39b4fb5ac0ec9d710774"
 ],
 "mist/tip.lua": [
 5457,
@@ -3321,7 +3355,7 @@
 ],
 "mistglass.lua": [
 537,
-"9da57f22e68c18430154374cfbdfc8204090fc512b1996de487ff368066dc63f"
+"0b28446dc103896754f44fb096e6a4d4d4fd8bdb9cca6dbf1204d589553c18af"
 ],
 "voice/announcer.wav": [
 3860604,

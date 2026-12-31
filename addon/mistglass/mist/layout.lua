@@ -33,7 +33,7 @@ Y.pieces = {
         d = { on = false, scale = 0.85, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -76, names = true, keys = true, frame = true, both = true, hide = false, ask = true, lock = false, sets = 2, set = 1, open = 'two', look = 'auto', placed = false } },
     bag    = { name = 'Bag space', w = 330, h = 54, size = function (o) return require('mist.bag').size(o) end,
         d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -4, grid = true, warn = 5, satchel = false, sack = false, case = false } },
-    talk   = { name = 'NPC speech', w = 900, h = 190, d = { on = false, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -250, size = 28, glass = 0.96, speed = 60, stay = 8, faces = true, system = true, fights = false, chat = true, alone = false } },
+    talk   = { name = 'NPC speech', w = 900, h = 190, d = { on = false, scale = 1, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -250, style = 'skin', size = 28, glass = 0.96, speed = 60, stay = 8, faces = true, system = true, fights = false, chat = true, alone = false } },
     help   = { name = 'Help line', w = 900, h = 48, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 24, y = 14 } },
 }
 function Y.defaults()

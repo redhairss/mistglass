@@ -2144,7 +2144,7 @@ do -- the settings window
             assert(n == 1 or i.id:find('%.[xy]$'), i.id .. ' changes ' .. n); i.set(v); if i.id:find('^gil%.[xy]$') then d.gil.follow = true end
         end end end end end; CF.kinds = 'all'
     local missing = {}; for k2 in pairs(flat(Y2.defaults(), '')) do local top, key = k2:match('^([^.]+)%.?(.*)$')
-        if not reached[k2] and k2 ~= 'crossbar.set' and k2 ~= 'crossbar.look' and not (key == 'on' and Y2.pieces[top]) and (Y2.pieces[top] and not ({ ax = 1, ay = 1, x = 1, y = 1, placed = 1, picture = 1 })[key] or ({ scale = 1, outline = 1, snap = 1, rush = 1 })[top] or ({ ['update.check'] = 1, ['prestige.stars'] = 1, ['squad.button'] = 1 })[k2]) then missing[#missing + 1] = k2 end end
+        if not reached[k2] and k2 ~= 'crossbar.set' and k2 ~= 'crossbar.look' and k2 ~= 'talk.style' and not (key == 'on' and Y2.pieces[top]) and (Y2.pieces[top] and not ({ ax = 1, ay = 1, x = 1, y = 1, placed = 1, picture = 1 })[key] or ({ scale = 1, outline = 1, snap = 1, rush = 1 })[top] or ({ ['update.check'] = 1, ['prestige.stars'] = 1, ['squad.button'] = 1 })[k2]) then missing[#missing + 1] = k2 end end
     assert(#missing == 0, 'nothing on any page for ' .. table.concat(missing, ', '))
     -- every page in every skin: its words stay inside the window, and everything on it can be pressed
     cmd('/mist reset'); d = store.data; d.squad.seen = true; frame(); local cap; local add2 = dl.AddText; dl.AddText = function(self, p, c, s) if cap then cap[#cap + 1] = { p[1], p[2], imgui.CalcTextSize(s), s } end return add2(self, p, c, s) end
