@@ -3,7 +3,7 @@
 -- so a layout holds its place on any resolution.
 local imgui, L = require('imgui'), require('mist.lib')
 local chat = require('mist.chat')
-local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'loot', 'chat2', 'hotbar', 'crossbar', 'bag', 'gil', 'talk' } }
+local Y = { edit = false, order = { 'party', 'target', 'status', 'map', 'chat', 'menu', 'cast', 'xp', 'help', 'macros', 'cooldowns', 'chain', 'vitals', 'radio', 'foe', 'meter', 'hate', 'dyna', 'timers', 'loot', 'chat2', 'hotbar', 'crossbar', 'bag', 'gil', 'talk' } }
 Y.pieces = {
     party  = { name = 'Party list',   w = 820, h = 336, size = function () if L.xiv then return L.xiv.PW, L.xiv.PH end return 820, 336 end, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 1, x = -30, y = -62, icons = 6, tp = true, gauges = true, gambit = true, frame = true, click = true, grow_up = true, plain = 0.94 } },
     target = { name = 'Target',       w = 472, h = 94, size = function () if L.xiv then return L.xiv.TW, L.xiv.TH end return 472, 94 end,  d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 40, distance = true, percent = true } },
@@ -24,6 +24,7 @@ Y.pieces = {
     meter  = { name = 'Damage', w = 340, h = 248, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -350, y = 12, rows = 6, each = true, total = true, accuracy = false, stay = 30 } },
     hate   = { name = 'Enmity', w = 340, h = 180, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -350, y = -220, rows = 4, numbers = false, warn = 0.8 } },
     dyna   = { name = 'Dynamis', w = 330, h = 330, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 430, y = 440, list = true, done = true, place = true, more = true } },
+    timers = { name = 'Boss timers', w = 380, h = 180, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0.5, x = -470, y = -110, rows = 5, next = true } },
     loot   = { name = 'Loot', w = 460, h = 230, d = { on = true, scale = 1.35, alpha = 1, ax = 0.5, ay = 1, x = 0, y = -345, rows = 5, stay = 5, items = true, gil = true, marks = true, others = false, grow_up = true } },
     chat2  = { name = 'Second chat', w = 640, h = 220, d = chat.defaults2({ on = false, scale = 1, alpha = 1, ax = 0, ay = 1, x = 24, y = -364, width = 640, height = 220, size = 24,
         glass = 0.88, fade = 12, idle = 0.35, tabs = true, trim = true, stamps = false, mouse = true, split = true, placed = false }) },

@@ -1,9 +1,10 @@
 {
-"version": "0.38.0",
+"version": "0.39.0",
 "notes": [
-"New: voices for quests and missions. Every line is read aloud, with a voice for each race. This is optional and needs a separate free download, Mistglass Voices. Without it Mistglass works the same",
-"New: auto-advance. In quests, missions and cutscenes the next line comes by itself: when the voice is done, or after long enough to read. It never answers a question for you. No download needed. `/mist auto`",
-"Both are off until you turn them on, in `/mist`, Chat, NPC speech"
+"New: boss timers, for the Boss Rush and Dungeons mods. Every trick with a clock gets a bar that runs down: how long you have to stun, how long a guard or ward stays up, when helpers leave, how long the boss is tired",
+"New: in the dungeons it also says what the boss does next and at which part of its health, on Normal, Heroic and Mythic",
+"They have their own page in `/mist`, Battle, Boss timers, and can be moved, resized or turned off",
+"New: the narrator knows the moves of the bosses in the three newest dungeons, in all ten voices"
 ],
 "files": {
 "CREDITS.md": [
@@ -15,8 +16,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-16065,
-"3229b6414298a9b630e2ab6e0f992ee321c3918c51ad81fd5f20e254135bf5a8"
+16414,
+"c6bfb2511e76d09ddc42d39f913cf3717ba992bd20a377ad315decab8755f42e"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3122,6 +3123,10 @@
 7935,
 "3ac242aa13b90007d2d074c7acfa7e2848b440856686b94197d1d7db9e34da9b"
 ],
+"mist/bossplan.lua": [
+6654,
+"a2d0ebbcf9a16dfbf28f3b3d6e4df7398f1c9230fbaa1ce1b7874120ca3b2d62"
+],
 "mist/chain.lua": [
 9844,
 "dd4098c9da7621342d5ba14ffcdbd85a2f30d556cd9bc8076d65e22b7c151ecd"
@@ -3131,8 +3136,8 @@
 "9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-64041,
-"863db8a997649ef6d55d4403bcdb3f957aca0b8e01e53f1cbba0a3d815d7fc61"
+64401,
+"47dd299d4fcba2c6f01564f3fb01df5ce8d1f23f17f82a3760f607c6636fd4cd"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3191,8 +3196,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-24404,
-"be4920bba21c7247769b2d270a7bf10a5936aea1ae727ac3e0bd1a384f60e530"
+24575,
+"f9d353e2c53440348809db601b438e06d937d38de71ee8aab0f378ba2f07e355"
 ],
 "mist/lib.lua": [
 23149,
@@ -3215,8 +3220,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-38374,
-"af9599817df4529952d09d3ae19259eee68600ebd94841eb287722141062e18f"
+38443,
+"09aeb79637971ad77c42c9256d2097f8b448137cb77a259625f915b6f5cf4711"
 ],
 "mist/mates.lua": [
 3648,
@@ -3275,8 +3280,8 @@
 "105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
 ],
 "mist/rush.lua": [
-13026,
-"9de7da19bf2162b848a9ff8c438f03e4b98e618749da73add0676992247699fb"
+13396,
+"aeed179f3d874b58c33c894b0bb8ffb491a06abdb47fef581edf704a7003f053"
 ],
 "mist/scene.lua": [
 2506,
@@ -3334,6 +3339,10 @@
 17416,
 "da82cff4dac9fc27bea354b041683e102b2ef6b7f8acc88335abddeeb17e6075"
 ],
+"mist/timers.lua": [
+6247,
+"0c844e307821a3b92e1f39e55fa56a0da09edce274b86249cb2d481138e7306b"
+],
 "mist/tip.lua": [
 5457,
 "a5467b97c9ec287805aab4f27b55d83d5aa3ea998a192763349d150fb89179b1"
@@ -3355,8 +3364,8 @@
 "1b0b0ed1222e72c4af06540919ebf0c4c9b45741a3f38cc6651c6784069e1664"
 ],
 "mist/voicemap.lua": [
-63735,
-"6aca0afa54e8b52d994ca486372c06fc0a36c6a804bfb314fa83004e2f8e9952"
+75885,
+"0bb6ce62d21d06227bcfb527db7411d1d29f56ffa4ebb8b193462ea3169140a2"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3364,47 +3373,47 @@
 ],
 "mistglass.lua": [
 537,
-"de87db4cf58f248bfe3a277091a59fe4d6337c4d7ef3052744896a2b32d4f005"
+"f99dc05b7e932f286329d76aab3fbb97054d99025d5dd2aa8bed8ad23acfb767"
 ],
 "voice/announcer.wav": [
-3860604,
-"31ed505b85b573ef8898dfa35cca5ee7e5540961a1d52eaee5b5dedad72ce0d6"
+4529276,
+"9a2afc5f0c4a1981e5d4abe48e0ddc1fbc87f20a8949968ecc53c4e8764e8922"
 ],
 "voice/elvaan.wav": [
-3854460,
-"95bf196d7b0919380747ac888a86c4375ed2448055d93f38d43df5e5227ca3ee"
+4507772,
+"34602f2731d4ace9d4d885e2c7441e84630aebf68bb3afea445eda253ef1c1e3"
 ],
 "voice/galka.wav": [
-3872892,
-"b7f207e24ddf2d876970009322e23f15b3263e3946bc063a7a76eb39e1c47d49"
+4540540,
+"289152b31d7f65095158eb7fa032bb6104279b4a55a2545165dac238c52d4192"
 ],
 "voice/goblin.wav": [
-4001916,
-"7ab61681a5a2f67ae14c3bb8c6a6d846ffad688c477111d6e6619a4e72380209"
+4671612,
+"9c24674fae858ab190a9a18e2f0dd8f99b3da5e14f12c6922b7a3be3818a01dc"
 ],
 "voice/grump.wav": [
-3800188,
-"7f02b08a824200af147c0153d60fc3e1ded826ececcc662d3ac22c2f30f13218"
+4437116,
+"d24ad8029840ae1cbd4f1dfdb7ead1d03c1614f9b555b3073e36ca684d4c55a1"
 ],
 "voice/lady.wav": [
-3671164,
-"82084f97aa4fda5b4267d44bfb55528402f9cef627b972bda547cf33a9ed336e"
+4334716,
+"5ee0dcce5e89c122dd7d7a2cca1cb72de7c0bcacba6889925f5fbfe197dbbbe5"
 ],
 "voice/mithra.wav": [
-4012156,
-"410c0970dcd00e44a3663c0a409bdba7ebf904840da5209f42ee4fcb92b3b710"
+4660348,
+"2fd5e10d72c5687061d1c75f50d691acd54771df92a555bec49d27280eab42ce"
 ],
 "voice/moogle.wav": [
-3754108,
-"a0c4b362082ba12239ffe894a34e76ca7e3c6dd0ad543680725d586976538039"
+4384892,
+"37717bb0862a191a552a177e924ab6eb6cd78a496a014dd1643422a1ad9f1fcd"
 ],
 "voice/shadow.wav": [
-4015228,
-"2d4d78327d1b490d437d151a9ebf30882c83aff4d9fbf32f66c271b38f77f123"
+4711548,
+"4d298aff80996c2bb463db6150d2402ff7fcfe8b881c0f5ec34bae0d6e01adb9"
 ],
 "voice/taru.wav": [
-3556476,
-"1c1be064470d83671a26b84bd47e57fd4b59edd4319a5e4a43ba8c4079a65d72"
+4142204,
+"44edac3baa00fa997ddb742a48c2bbd63b437198acd9bbb80ae064be7de59b11"
 ]
 }
 }

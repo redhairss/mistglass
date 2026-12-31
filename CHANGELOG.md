@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.0 (30 December 2026)
+
+- New: boss timers, for the Boss Rush and Dungeons mods. Every trick with a clock gets a bar that runs down: how long you have to stun, how long a guard or ward stays up, when helpers leave, how long the boss is tired
+- New: in the dungeons it also says what the boss does next and at which part of its health, on Normal, Heroic and Mythic
+- They have their own page in `/mist`, Battle, Boss timers, and can be moved, resized or turned off
+- New: the narrator knows the moves of the bosses in the three newest dungeons, in all ten voices
+
 ## 0.38.0 (30 December 2026)
 
 - New: voices for quests and missions. Every line is read aloud, with a voice for each race. This is optional and needs a separate free download, Mistglass Voices. Without it Mistglass works the same

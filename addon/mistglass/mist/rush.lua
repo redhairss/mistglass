@@ -4,6 +4,7 @@ local L = require('mist.lib')
 local Y = require('mist.layout')
 local O = require('mist.loot')
 local V = require('mist.voice')
+local TM = require('mist.timers')
 local B = { big = nil, coming = nil, act = nil, move = nil }
 local TOTAL = 12                     -- seconds the run's marks stay
 local LAST, SOON = 6, 5              -- seconds a banner stays; the next boss is shown again for its last few
@@ -37,6 +38,7 @@ local TRICKS = {
 }
 local function tell(id, level) pcall(V.say, id, level or V.NOTE) end
 local function trick(s)
+    TM.line(s)
     for _, t in ipairs(TRICKS) do
         local who = s:match(t[1])
         if who then
@@ -54,10 +56,11 @@ local function dungeon(s)
     if n then
         B.fight, B.rivals, B.act, B.move, B.coming = nil, nil, nil, nil, nil
         if n == '1' then B.coins, B.sum = nil, nil end
+        TM.clear()
         B.part = ('Fight %s of %s'):format(n, of); big(goal, B.part); return
     end
     local who, does = s:match('^Boss ahead: (.-)! (.+)$')
-    if who then B.fight, B.act, B.move = who, nil, nil; big(who, B.part and 'Boss.  ' .. B.part or 'Boss'); tell('boss'); return end
+    if who then B.fight, B.act, B.move = who, nil, nil; big(who, B.part and 'Boss.  ' .. B.part or 'Boss'); tell('boss'); TM.boss(who); return end
     local steps, way = s:match('^Follow the Scout: (%d+) steps ([%a]+)%.')
     if not steps then who, steps, way = s:match('^(.+): (%d+) steps ([%a]+)%.$') end
     if steps then                                           -- (never over what a boss or the next fight has to say)
@@ -70,12 +73,12 @@ local function dungeon(s)
     if place then
         B.fight, B.act, B.move, B.big, B.part = nil, nil, nil, nil, nil
         B.sum = { head = ('%s cleared in %s!'):format(place, took), sub = B.coins and ('+%d dungeon coin%s.  You have %s now.'):format(B.coins, B.coins == 1 and '' or 's', B.purse) or nil, at = os.clock() }
-        B.coins = nil; tell('clear'); return
+        TM.clear(); B.coins = nil; tell('clear'); return
     end
-    if s:find('^Welcome to ') then big(s:match('^Welcome to (.-)%.'), 'Follow the Scout'); return end
-    if s:find('^Your squad has fallen') then B.act, B.move = nil, nil; tell('wipe'); big('Your squad has fallen', 'Accept the Raise: this fight starts over'); return end
+    if s:find('^Welcome to ') then TM.place(s); big(s:match('^Welcome to (.-)%.'), 'Follow the Scout'); return end
+    if s:find('^Your squad has fallen') then TM.clear(); B.act, B.move = nil, nil; tell('wipe'); big('Your squad has fallen', 'Accept the Raise: this fight starts over'); return end
     if s:find('^Everyone is up') then big('Everyone is up', 'Try again!'); return end
-    if s:find('^Time is up') then B.fight, B.act, B.move, B.part, B.coins = nil, nil, nil, nil, nil; big('Time is up'); return end
+    if s:find('^Time is up') then TM.clear(); B.fight, B.act, B.move, B.part, B.coins = nil, nil, nil, nil, nil; big('Time is up'); return end
     if s:find('^A RARE FIND!') then B.act = { head = 'A rare find!', sub = 'Look in your inventory.', at = os.clock(), ends = os.clock() + 6, tone = GREEN }; return end
     if B.fight then trick(s) end
 end
@@ -103,7 +106,8 @@ function B.text_in(e)
     s = clean(s):match('^%s*%[Boss Rush%] (.+)$')      -- (at the start: not somebody quoting it)
     if not s then return end
     local kind, paid, all = O.mark(e.message)
-    if kind == 'relic' then if s:find(' falls! ', 1, true) then tell('win') end local r = B.run or { n = 0 }; r.n, r.all, B.run = r.n + paid, all, r; return end
+    if kind == 'relic' then if s:find(' falls! ', 1, true) then TM.clear(); tell('win') end local r = B.run or { n = 0 }; r.n, r.all, B.run = r.n + paid, all, r; return end
+    if s:find('^Your squad has fallen') or s:find('^All five are down') or s:find(' falls! ', 1, true) and not s:find('fights on alone', 1, true) and not s:find('is left', 1, true) then TM.clear() end
     if s:find(' falls! That was practice', 1, true) then tell('win') elseif s:find('^All five are down') then tell('clear') elseif s:find('^Your squad has fallen') then tell('wipe') end
     if s:find('^Boss 1 of ') then B.run, B.sum = nil, nil end
     -- the run is over: what it paid (the bonuses for a full clear come before this line)
@@ -114,13 +118,13 @@ function B.text_in(e)
     end
     local name, sec = s:match('^Rest: .- healed%. (.+) comes in (%d+) seconds')
     if name then
-        B.fight, B.rivals, B.act, B.move = nil, nil, nil, nil
+        TM.clear(); B.fight, B.rivals, B.act, B.move = nil, nil, nil, nil
         B.coming = { name = name, ends = os.clock() + tonumber(sec) }
         B.big = { head = 'Next: ' .. name, count = true, at = os.clock() }; tell('next')
         return
     end
     local n, of, who = s:match('^Boss (%d+) of (%d+): (.-)[!,]')
-    if n then B.coming, B.act, B.move, B.fight, B.rivals = nil, nil, nil, who, s:find('a rival squad', 1, true) ~= nil; big(who, ('Boss %s of %s'):format(n, of)); tell('boss'); return end
+    if n then B.coming, B.act, B.move, B.fight, B.rivals = nil, nil, nil, who, s:find('a rival squad', 1, true) ~= nil; big(who, ('Boss %s of %s'):format(n, of)); tell('boss'); TM.boss(who); return end
     local what, does = s:match('^Blessing: (.-)! Until the run is over: (.-)%.?$')
     if what then big('Blessing: ' .. what, does:sub(1, 1):upper() .. does:sub(2)); return end
     local left, hp = s:match('^Only (.+) is left, at (%d+)%% HP')

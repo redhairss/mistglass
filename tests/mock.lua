@@ -383,6 +383,15 @@ if arg[2] == 'update' then           -- update [working|failed]: the new version
     U.state, U.shown, U.note, U.part = arg[3] or 'found', true, arg[3] == 'failed' and 'a file could not be fetched' or 'Fetching 3 of 7', 0.45
     for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
 end
+if arg[2] == 'timers' then           -- timers: the boss timer bars in the middle of a fight
+    place_small(); store.data.skin = arg[3] or 'glass'; store.data.timers.scale = 1; store.data.scale = 1; skipped = 1; frame(); store.data.skin = arg[3] or 'glass'
+    local function D(l) hear(1, '[Dungeon] ' .. l) end
+    local ge = vana.game.entity; vana.game.entity_count = function() return 3 end; vana.game.entity = function(i) if i == 2 then return { name = 'Marquis Velthaur', hpp = 44, index = 2 } end return ge(i) end
+    D('Welcome to The Rimehollow (Normal). Cold.'); D('(7 of 7) End this.'); D('Boss ahead: Marquis Velthaur! He turns magic aside.'); skipped = skipped + 7; frame()
+    D('Marquis Velthaur is warded! Magic does half damage for 15 seconds. Weapons go through.'); skipped = skipped + 2; D('Marquis Velthaur calls for help! The helpers run off after 45 seconds.'); skipped = skipped + 1
+    D('Marquis Velthaur winds up for something big! Stun it or hit it hard within 8 seconds.')
+    for i = 1, 40 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
 if arg[2] == 'rush' then             -- rush [next|blessing|last]: Boss Rush's banners
     place_small(); if arg[4] == 'mine' then local d = store.data; d.scale = 0.68; d.target.y, d.foe.y, d.chain.y = 130, 180, 270; d.status.ax, d.status.x, d.status.y = 0.5, 24, 20 end
     skipped = 1; frame()
@@ -855,7 +864,7 @@ do
     local function wait(n) skipped = skipped + n; frame() end; local function hear2(t, plain) for _, f in ipairs(h.text_in) do f({ mode = 1, message = (plain and '' or '[Boss Rush] ') .. t, blocked = false }) end end
     local function said(id, who) local a, n = AT[who or 'moogle'][id], 0; for _, c in ipairs(ran) do if c == 'play mistvoice from ' .. a[1] then n = n + 1 end end return n end
     -- every voice has every line, in order, inside its file; every trick has a line
-    local ids = {}; for id in pairs(AT.moogle) do ids[#ids + 1] = id end; assert(#ids == 191, #ids)
+    local ids = {}; for id in pairs(AT.moogle) do ids[#ids + 1] = id end; assert(#ids == 225, #ids)
     for _, w in ipairs(V.WHO) do local f = assert(io.open(arg[1] .. '/voice/' .. w[1] .. '.wav', 'rb'), w[1]); local b = f:read(100); local size = f:seek('end'); f:close(); assert(b:sub(1, 4) == 'RIFF'); local rate = b:byte(29) + b:byte(30) * 256 + b:byte(31) * 65536
         for _, id in ipairs(ids) do local a = assert(AT[w[1]][id], w[1] .. ' ' .. id); assert(a[2] / 1000 * rate + rate * 3 < size, 'quiet at the end'); assert(a[2] - a[1] > 200 and a[2] - a[1] < 3600 and a[2] / 1000 * rate <= size, w[1] .. ' ' .. id .. ' ' .. a[2] - a[1]) end end
     local src = io.open(arg[1] .. '/mist/rush.lua'):read('*a'); local tricks = src:match('local TRICKS = {(.-)\n}'); local n = 0; for head, id in tricks:gmatch("'([^']+)', %d+, %u+, '(%a+)' }") do n = n + 1; assert(AT.moogle[id], head) end; local all = select(2, tricks:gsub(', %d+, %u+', '')); assert(n == all and n >= 40, n .. ' of ' .. all)
@@ -1334,6 +1343,7 @@ do -- Boss Rush: banners from its own chat lines, which stay in the log
     store.data.rush.on = false; hear(1, '[Boss Rush] Boss 1 of 5: Zu\'Vho Ironback! It waits for your first hit.'); wait(1); seen(); assert(not said["Zu'Vho Ironback"], 'turned off'); store.data.rush.on = true; wait(9); frame()
 end
 do -- Dungeons: the same banners from that mod's lines
+    vana.game.entity_count = vana.game.entity_count or function() return 0 end
     local BR, said = require('mist.rush'), {}
     local function seen() said = {}; out = function(k, a, b, c, d, e, t) if k == 'TXT' then said[tostring(t)] = true end end; frame(); out = function() end end
     local function wait(n) skipped = skipped + n end
@@ -1349,6 +1359,18 @@ do -- Dungeons: the same banners from that mod's lines
     D('The wind-up is broken!'); assert(said['Wind-up broken!'])
     for _, l in ipairs({ 'X is guarded! Weapons do half damage for 15 seconds. Magic goes through.|Use magic!', 'The guard cracks! Weapons do 25% more to X for 12 seconds.|Weapons now!', 'X is warded! Magic does half damage for 15 seconds. Weapons go through.|Use weapons!', 'X attacks in a flurry for 12 seconds!|Heal the tank!', 'X begins to pray! Silence it, stun it or hit it hard within 9 seconds.|Stun or silence it!  9', 'X calls for help! The helpers run off after 45 seconds.|Helpers coming!', 'X goes berserk! It hits harder and faster until it falls.|Berserk!' }) do
         local line, want = l:match('^(.-)|(.+)$'); D(line); assert(said[want], want) end
+    -- the timer bars: what runs, what ends early, what comes next
+    local TM = require('mist.timers'); local function ids() local t = {}; for _, b in ipairs(TM.bars) do t[#t + 1] = b.id end table.sort(t); return table.concat(t, ' ') end
+    D('Welcome to The Fangpit (Heroic). The Mamool Ja train here.'); assert(TM.tier == 2 and not TM.fight); D('Welcome to The Fangpit (Normal). The Mamool Ja train here.'); assert(TM.tier == 1)
+    D('(7 of 7) The last one.'); D('Boss ahead: Overseer Gahraal Ja! Watch out.'); assert(TM.fight == 'Overseer Gahraal Ja' and #TM.plan == 5 and TM.plan[1][1] == 'flurry' and TM.plan[1][2] == 85, 'its plan'); wait(1); seen(); assert(said['Next: flurry'], 'what comes next')
+    D('Overseer Gahraal Ja attacks in a flurry for 12 seconds!'); assert(ids() == 'flurry' and #TM.plan == 4 and said['Flurry: heal the tank'] and said['12'], 'a bar with its seconds'); assert(TM.plan[1][1] == 'ward')
+    D('Overseer Gahraal Ja is warded! Magic does half damage for 15 seconds. Weapons go through.'); assert(ids() == 'flurry ward'); D('Overseer Gahraal Ja is worn out and slows down. Go!'); assert(ids() == 'tired ward'); D('The ward fades.'); assert(ids() == 'tired'); wait(13); seen(); assert(ids() == '', 'over')
+    D('Overseer Gahraal Ja calls for help! The helpers run off after 45 seconds.'); D('Overseer Gahraal Ja winds up for something big! Stun it or hit it hard within 6 seconds.'); assert(TM.rows({ next = true })[1].id == 'charge' and TM.rows({ next = true })[1].sec == 6, 'soonest first'); D('The wind-up is broken!'); assert(ids() == 'helpers')
+    D('Overseer Gahraal Ja goes berserk! It hits harder and faster until it falls.'); wait(60); seen(); assert(ids() == 'rage' and #TM.plan == 0, 'until it falls ' .. ids())
+    D('Your squad has fallen. Accept the Raise: this fight starts over. Do not go to your home point.'); assert(ids() == '' and not TM.plan); D('(7 of 7) The last one.'); D('Boss ahead: Overseer Gahraal Ja! Watch out.'); assert(#TM.plan == 5, 'from the start again')
+    store.data.timers.on = false; D('Overseer Gahraal Ja is warded! Magic does half damage for 15 seconds. Weapons go through.'); assert(not said['Ward: use weapons'], 'turned off'); store.data.timers.on = true
+    local ge, gc = vana.game.entity, vana.game.entity_count; vana.game.entity_count = function() return 3 end; vana.game.entity = function(i) return i == 2 and { name = 'Overseer Gahraal Ja', hpp = 87, index = 2 } or nil end; wait(2); seen(); assert(said['at 85%  (now 87%)'], 'its health'); vana.game.entity, vana.game.entity_count = ge, gc
+    D('(1 of 7) Next.'); assert(not TM.fight and ids() == ''); D('(5 of 7) They keep a beast in the pit.'); D('Boss ahead: Pitlord Gnasher! The beast rears up. Stun it.')
     BR.act = nil; hear(14, '[Dungeon] Stun it now! (Pitlord Gnasher)'); hear(14, '[Dungeon] They keep a beast in the pit.'); assert(not BR.act, 'no second banner')
     D('Your squad has fallen. Accept the Raise: this fight starts over. Do not go to your home point.'); assert(said['Your squad has fallen'])
     D('You get 2 dungeon coins. You have 12 now.'); D('You get 11 dungeon coins. You have 23 now.'); D('The Fangpit is cleared in 9:04! You go home in 60 seconds, or type !dungeon leave.')
