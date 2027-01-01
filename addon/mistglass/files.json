@@ -1,7 +1,7 @@
 {
-"version": "0.42.2",
+"version": "0.42.3",
 "notes": [
-"New: the auction house shows Rare and Ex beside an item's name, in the list and on the item's card"
+"New: many more places of quests and missions on the maps and in the Quest places list, like the ???, doors, monuments and tracks a quest sends you to. They come from going over every quest with the Wayfarer add-on"
 ],
 "files": {
 "CREDITS.md": [
@@ -14,7 +14,7 @@
 ],
 "README.md": [
 18042,
-"76fc37d7ff65cc3af76c29433f2ed4d379b13d1913f16763e569a166745642a2"
+"0b3b843b951b624b1b73f7622f218617b54a341961118edc0a6d07ddf2c08eb6"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3097,8 +3097,8 @@
 "81fa9ab02dbce56c9bf692ec72f6cda2be8c2645a860a586e6e155c8c77212ee"
 ],
 "maps/marks.lua": [
-147209,
-"29c91fd3253246044ee38e6349416de32ca8796e5fd24a4c07be4be80edd2d62"
+156144,
+"57f07e794205817212042b62c5b70e3b5c3701582bb6fce70bc3a360ad2f7392"
 ],
 "mist/action.lua": [
 3384,
@@ -3401,8 +3401,8 @@
 "e0d2fbf4098712ffe9f158e8825445086511943200669fba34746d7c173899bd"
 ],
 "mist/whatsnew.lua": [
-3028,
-"619efb20ff4844b4eb53457898113d77d01bb0cc550a5f68d2143d61c102c99a"
+3260,
+"32326ed94592f6730ee6a0f54fb10a17c417d20941dd1521c1cf15b84b846a61"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3410,7 +3410,7 @@
 ],
 "mistglass.lua": [
 537,
-"a67d2b1b97e46023703abc7a07fc235210633e607b1ef2ef87861870af8b8ecc"
+"f70856c4f83e6570fab7a202d76f62ff873cf45c825acdd247a123546fa80663"
 ],
 "voice/announcer.wav": [
 4529276,

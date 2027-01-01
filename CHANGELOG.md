@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.42.3 (1 January 2027)
+
+- New: many more places of quests and missions on the maps and in the Quest places list, like the ???, doors, monuments and tracks a quest sends you to. They come from going over every quest with the Wayfarer add-on
+
 ## 0.42.2 (1 January 2027)
 
 - New: the auction house shows Rare and Ex beside an item's name, in the list and on the item's card

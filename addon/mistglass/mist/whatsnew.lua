@@ -1,6 +1,7 @@
 -- What's new, in plain words: the newest version first. The page is in /mist (and /mist new).
 -- Each: { version, { title, words, button, page, piece }, ... }. The newest one has to be the version of the add-on (the tests check it).
 return {
+    { '0.42.3', { 'More quest places on the maps', 'Many more of the spots a quest or mission sends you to are marked: the ???, doors, monuments and tracks. The list of quest places has them too.', 'Map settings', 'map', 'map' } },
     { '0.42.2', { 'Rare and Ex in the auction house', 'You can see it beside an item\'s name, in the list and on its card.', 'Window settings', 'menus', 'menu' } },
     { '0.42.1', { 'The right stick moves the map', 'With a controller: while the full map is open, the right stick moves it and the camera stays still. Left and right on the D-pad still zoom.', 'Map settings', 'map', 'map' } },
     { '0.42.0', { 'Maps that know your quests', 'The places of the quests and missions you have open, ways out with their names, home points and shops. Turn on Our full map for the list of places. With the Wayfarer add-on it also leads you there.', 'Map settings', 'map', 'map' } },
