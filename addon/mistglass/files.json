@@ -1,11 +1,8 @@
 {
-"version": "0.42.0",
+"version": "0.42.1",
 "notes": [
-"New: the maps mark the places of every quest and mission you have open: who to see, what to examine, where a fight is. On the minimap, and on Mistglass's full map",
-"New: Quest places, on the full map. A list of what you have open; pick one to see all of its places in any area, and pick a place to go there on the map. Where every place gives its own key item, like the seven headstones, the ones you have done are ticked",
-"New: Lead me there. With the Wayfarer add-on (1.14.0 or newer), pick a place, or the nearest one left, and you get the areas to go through in order, the way drawn on both maps, an arrow and a line on the ground. Places that are only reached through a cave next door are led to through that cave",
-"New: ways out with the name of the area they lead to, home points, Survival Guides, outposts, chocobos, shops, guilds, delivery and auction houses. Choose what shows with What it shows",
-"New: the full map can use the game's own map pictures, map packs included, one level at a time"
+"New: with a controller, the right stick moves Mistglass's full map whenever it is open. Left and right on the D-pad still zoom, and the camera stays still until you close the map",
+"It follows the camera stick in the game's own controller settings, for PlayStation and Xbox controllers"
 ],
 "files": {
 "CREDITS.md": [
@@ -17,8 +14,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-17967,
-"94d53f7efad639480d3fc4a1bbe928910cfb233f13bdbb51e7ab197b1cd1bb49"
+18042,
+"4682a941f139299fcc7e996451937bbcc3e4bcb7fd48794d1ecb1fd247ae1934"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3113,8 +3110,8 @@
 "373fca8e48dc3aa07feea8eb3f9b24a14c5866a38a637b614a0cd52fc0ebad1d"
 ],
 "mist/atlas.lua": [
-23945,
-"256bcdd9681e2246a2b39149b79c6a2e2aa937e2217cd8949b7b33c34a24a755"
+24385,
+"e8cecc437a3cef89e3f3b587aa2b297a3e07b8eb8a54526913d38e5e63eb4dbb"
 ],
 "mist/auction.lua": [
 39305,
@@ -3356,6 +3353,10 @@
 5037,
 "45e2fb73268b1b6959e828cfaf5150a33b2f7a50e523c83e6481023dc6d96b7e"
 ],
+"mist/stick.lua": [
+4198,
+"611e8051d6c7e5cf244f515584b40e866d206a489bc6eb191c714e4912ce08c3"
+],
 "mist/summary.lua": [
 12756,
 "195b6e0af0373a3d2d7d98816a23bd3cec1ab47a8d6a2aad3bcef919e53d7bd6"
@@ -3401,8 +3402,8 @@
 "e0d2fbf4098712ffe9f158e8825445086511943200669fba34746d7c173899bd"
 ],
 "mist/whatsnew.lua": [
-2635,
-"1cd29b3cf80f7a6e53b6f42b845d14a5ba7d6abbc065c589d22e44ef2a2ed64b"
+2863,
+"aa45c02014a4793387720c6b85624a0271f237942bfeaf9dbd8b1fd2e74f7a96"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3410,7 +3411,7 @@
 ],
 "mistglass.lua": [
 537,
-"61375c82997c403b285f0a7f5d88a2dfecec5996c81794afc7d0d8e0bef80e9d"
+"e1f726366dfeb0e4076d8f4ac39f23952b2639c051d3ee14876e07019382f901"
 ],
 "voice/announcer.wav": [
 4529276,

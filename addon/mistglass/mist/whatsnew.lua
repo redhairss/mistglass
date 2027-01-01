@@ -1,6 +1,7 @@
 -- What's new, in plain words: the newest version first. The page is in /mist (and /mist new).
 -- Each: { version, { title, words, button, page, piece }, ... }. The newest one has to be the version of the add-on (the tests check it).
 return {
+    { '0.42.1', { 'The right stick moves the map', 'With a controller: while the full map is open, the right stick moves it and the camera stays still. Left and right on the D-pad still zoom.', 'Map settings', 'map', 'map' } },
     { '0.42.0', { 'Maps that know your quests', 'The places of the quests and missions you have open, ways out with their names, home points and shops. Turn on Our full map for the list of places. With the Wayfarer add-on it also leads you there.', 'Map settings', 'map', 'map' } },
     { '0.41.2', { 'Mounts', 'Your mounts are in the Abilities list now, in a category of their own. You can put them on the hotbar and in macros too.', 'Hotbar settings', 'hotbar', 'hotbar' } },
     { '0.41.1', { 'The radio waits for cutscenes', 'It pauses when a cutscene begins, so you hear the cutscene and its own music, and goes on afterwards. You can turn this off.', 'Radio settings', 'radio', 'radio' } },

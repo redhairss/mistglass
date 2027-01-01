@@ -1280,6 +1280,22 @@ do
     FIRE('menuwind', 'right', 12); assert(A.open.zoom == 1.5); go(); for _ = 1, 20 do FIRE('menuwind', 'right', 12) end; assert(A.open.zoom == 14); for _ = 1, 40 do go() end
     for _ = 1, 3 do FIRE('menuwind', 'down', 12) end; FIRE('menuwind', 'select', 12); assert(A.open.pan); local u = A.open.u; FIRE('menuwind', 'right', 12); assert(A.open.u > u); for _ = 1, 400 do FIRE('menuwind', 'right', 12) end; go(); assert(A.open.u <= A.open.info[4], 'stays on the map')
     A.back(); assert(A.open and not A.open.pan)
+    do  -- the right stick moves it from any row, and the game sees the stick at rest; the left one, the triggers and a shut map are left alone
+        local ffi = require('ffi'); local st = ffi.new('MIST_XSTATE'); local q = A.open
+        local function ev(n, e) for _, f in ipairs(h[n] or {}) do f(e) end return e end
+        local function mid() q.zoom, q.shown, q.want, q.u, q.v = 8, 8, nil, q.info[4] / 2, q.info[5] / 2; go(); return q.u, q.v end
+        local u, v = mid(); st.rx, st.ry, st.lx = 32767, 0, 500; ev('xinput_state', { user = 0, state = st }); go(); assert(q.u > u and q.v == v and st.rx == 0 and st.lx == 500, 'right')
+        st.rx, st.ry = 0, 32767; ev('xinput_state', { user = 0, state = st }); u, v = mid(); go(); assert(q.v < v and q.u == u, 'up is up')
+        st.rx, st.ry = 3000, -3000; ev('xinput_state', { user = 0, state = st }); u, v = mid(); go(); assert(q.u == u and q.v == v, 'at rest')
+        assert(ev('dinput_button', { button = 20, state = 65535 }).state == 32768); u, v = mid(); go(); assert(q.v > v and q.u == u, 'a PlayStation pad, down')
+        ev('dinput_button', { button = 20, state = 32768 }); ev('dinput_button', { button = 8, state = 0 }); u, v = mid(); go(); assert(q.u < u and q.v == v, 'and left'); ev('dinput_button', { button = 8, state = 32900 }); u = mid(); go(); assert(q.u == u)
+        assert(ev('dinput_button', { button = 12, state = 65535 }).state == 65535 and ev('dinput_button', { button = 0, state = 9 }).state == 9, 'not ours')
+        A.open = nil; st.rx = 32767; ev('xinput_state', { user = 0, state = st }); assert(st.rx == 32767 and ev('dinput_button', { button = 8, state = 0 }).state == 0, 'shut: the camera has it'); A.open = q
+        local T, cfg = require('mist.stick'), vana.config; vana.config = { get = function() end, game = function() return '8,9,13,12,10,0,1,3,2,15,-1,-1,14,-33,-33,32,32,-36,-36,35,35,6,7' end }; local a, b = T.axes(); assert(a == 12 and b == 16, 'an Xbox pad by the game\'s own map')
+        vana.config.game = function() return '4,6,11,7,10,2,0,1,3,-1,-1,-1,9,33,33,32,32,37,37,34,34,41' end; a, b = T.axes(); assert(a == 8 and b == 20)
+        vana.config.get = function(s2, k) return s2 == 'ffxi' and k == 'gamepad.guid' and '{ab}' or s2 == 'gamepads' and k == '{AB}.buttons' and '8,9,13,12,10,0,1,3,2,15,-1,-1,14,-33,-33,32,32,-36,-36,35,35' or nil end; a, b = T.axes(); assert(a == 12 and b == 16, 'the pad\'s own map first'); vana.config = cfg; go()
+        q.zoom, q.shown = 14, 14
+    end
     local was = vana.gamedata.zones; vana.gamedata.zones = setmetatable({}, { __index = function(_, z) return { name = 'Area ' .. z } end })
     for _ = 1, 2 do FIRE('menuwind', 'down', 12) end; FIRE('menuwind', 'select', 12); assert(#A.open.areas > 200); go(); FIRE('menuwind', 'down', 12); FIRE('menuwind', 'select', 12); assert(A.open.zone ~= 107 and not A.open.areas); go()
     for _ = 1, 3 do A.act('up') end; A.act('select'); assert(A.open.zone == 107 and A.open.zoom >= 4); go()

@@ -6,6 +6,7 @@ local bit = require('bit')
 local A = { open = nil }
 local NEAR, FAR = 14, 1                          -- how close: times the size at which all of it fits
 local index = M.index
+local stick = require('mist.stick').new(function () return A.open ~= nil end)    -- (the right stick moves the map while it's up)
 
 local function zone_name(z) local t = vana.gamedata.zones[z]; return t and t.name or 'Area ' .. z end
 local function areas()
@@ -117,7 +118,7 @@ local ROWS = {
     { 'Closer', function (q) A.zoom(1.5) end, 'Zoom in. Right does this from any row.' },
     { 'Farther', function (q) A.zoom(1 / 1.5) end, 'Zoom out. Left does this from any row.' },
     { 'Find me', function (q) picture(q, q.here); q.zoom = math.max(q.zoom, 4); center(q, q.me) end, 'Back to where you stand.' },
-    { 'Look around', function (q) q.pan = true end, 'Move the map with the directions. Confirm or cancel when done.' },
+    { 'Look around', function (q) q.pan = true end, 'Move the map with the directions or the right stick. Confirm or cancel when done.' },
     { 'Quest places', quests, 'Where your open quests and missions take you, in any area.' },
     { 'Other areas', function (q) local list, at = areas(), 1; for i, a in ipairs(list) do if a.id == q.zone then at = i end end; open(q, 'Areas', 'Left and right jump twelve at a time.', list, at) end, 'Pick any area to see its map.' },
     { 'What it shows', layers, 'Turn quests, ways out, shops and the rest on or off.' },
@@ -170,6 +171,7 @@ function A.show(host, id)
     if A.open or not A.st or not A.st.zone then return end
     local q = { row = 1, host = host, row_id = id, ids = {}, made = os.clock(), seen = os.clock(), here = A.st.zone, back = A.back }
     A.open, S.modal = q, q
+    stick.clear()
     picture(q, q.here)
     for _, what in ipairs({ 'up', 'down', 'left', 'right', 'select' }) do
         local ok, t = pcall(vana.gameui.catch, 'main_menu', L.side(what), function () if A.open == q and os.clock() - q.made > 0.05 then A.act(what) end end)
@@ -334,6 +336,10 @@ function A.draw(dl, st, sw, sh, scale, o)
             if q.drag then q.u, q.v = q.u - (mx - q.drag[1]) / z, q.v - (my2 - q.drag[2]) / z end
             q.drag = { mx, my2 }
         else q.drag = nil end
+        local sx, sy = stick.read()
+        local dt = math.min(0.1, now - (q.moved_at or now))
+        q.moved_at = now
+        if (sx ~= 0 or sy ~= 0) and q.u then q.want = nil; q.u, q.v = q.u + sx * 1300 * k * dt / z, q.v + sy * 1300 * k * dt / z end
         -- (on its way closer, what it goes to stays the middle)
         if q.want then if q.drag or q.pan then q.want = nil else q.u, q.v = q.want[1], q.want[2]; if math.abs(q.shown - q.zoom) < 0.02 then q.want = nil end end end
         -- its edges stay at the panel's, and it stands in the middle where it's smaller
@@ -379,7 +385,7 @@ function A.draw(dl, st, sw, sh, scale, o)
         L.text(dl, ('%d%%'):format(q.shown * 100 + 0.5), x + w - 40 * k, y + h - 58 * k, 24 * k, L.SOFT, 1)
         if tip then L.text(dl, tip[1], tip[2], tip[3] - 44 * k, 26 * k, L.GOLD, 0.5) end
     end
-    local says = q.areas and q.says or q.pan and 'Move the map with the directions. Confirm or cancel when done.' or ROWS[q.row][3]
+    local says = q.areas and q.says or q.pan and 'Move the map with the directions or the right stick. Confirm or cancel when done.' or ROWS[q.row][3]
     L.image(dl, 'glass/row_dark', sw * 0.18, 18 * k, sw * 0.64, 44 * k, 0.85)
     L.text(dl, says, sw / 2, 24 * k, 28 * k, L.WHITE, 0.5)
     L.a = 1

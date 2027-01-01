@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.42.1 (1 January 2027)
+
+- New: with a controller, the right stick moves Mistglass's full map whenever it is open. Left and right on the D-pad still zoom, and the camera stays still until you close the map
+- It follows the camera stick in the game's own controller settings, for PlayStation and Xbox controllers
+
 ## 0.42.0 (31 December 2026)
 
 - New: the maps mark the places of every quest and mission you have open: who to see, what to examine, where a fight is. On the minimap, and on Mistglass's full map
