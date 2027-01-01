@@ -216,7 +216,7 @@ vana.on('present', function ()
         if HB.pick and not (HB.pick.i > 100 and xo or o).on then HB.shut() end
     end
     if not RD.broken then                     -- (first: the music goes on behind every screen, and between zones)
-        local ok, why = pcall(RD.tick, store.data.radio, st.on)
+        local ok, why = pcall(RD.tick, store.data.radio, st.on, SC.playing())
         if not ok then RD.broken = true; pcall(RD.unload); say('the radio stopped: ' .. tostring(why)); vana.log('mistglass radio: ' .. tostring(why)) end
     end
     try('voice', VO.tick, store.data.voice)

@@ -139,6 +139,7 @@ local function start(o)
     return true
 end
 function R.go(o, by)                               -- the next song that plays; one that can't is passed over
+    R.held = nil
     if not R.found then R.find() end
     local tries = #pool(o)
     if tries == 0 then R.stop(); R.note = next(R.songs) and 'No album is ticked in /mist' or 'No songs found'; return end
@@ -148,12 +149,13 @@ function R.go(o, by)                               -- the next song that plays; 
     R.stop(); R.note = 'The songs could not be played'
 end
 function R.play(o)
+    R.held = nil
     if R.state == 'playing' then return end
     if R.state == 'paused' and R.open and R.mci('resume mistradio') then R.state, R.next_look = 'playing', 0; return end
     R.go(o, 1)
 end
-function R.pause() if R.state == 'playing' then R.mci('pause mistradio'); R.state = 'paused' end R.away = nil end
-function R.stop() close(); R.state, R.away = 'stopped', nil end
+function R.pause() if R.state == 'playing' then R.mci('pause mistradio'); R.state = 'paused' end R.away, R.held = nil, nil end
+function R.stop() close(); R.state, R.away, R.held = 'stopped', nil, nil end
 
 ---------------------------------------------------------------- the game's own music
 local function u16(n) return string.char(n % 256, math.floor(n / 256)) end
@@ -181,7 +183,23 @@ function R.unload()
     if quiet or back then quiet, back = false, nil; game_music(R.FULL) end
 end
 
-function R.tick(o, world)
+-- A cutscene has its own music: the radio waits, and goes on a little after (one part often follows another, with a zone in
+-- between). Only what was playing when it began is paused: press play during one and it plays.
+local function scene_wait(o, now, world, scene)
+    if scene and o.scenes ~= false then
+        R.scene_at = now
+        if not R.scene then
+            R.scene = true
+            if R.state == 'playing' then R.pause(); R.held = true end
+        end
+    elseif R.scene and (o.scenes == false or world and now - R.scene_at >= R.AFTER) then
+        R.scene = false
+        if R.held then R.play(o) end
+    elseif R.scene and not world then R.scene_at = now end
+end
+R.AFTER = 1.5
+
+function R.tick(o, world, scene)
     local now = os.clock()
     if not o.on then if R.open then R.stop() end
     elseif world then
@@ -193,6 +211,7 @@ function R.tick(o, world)
         R.left = R.left or now
         if now - R.left > 25 then R.pause(); R.away = true end
     end
+    if o.on then scene_wait(o, now, world, scene) end
     if R.state == 'playing' and now >= (R.next_look or 0) then
         R.next_look = now + 0.25
         if R.set ~= o.volume then R.set = o.volume; volume(o) end

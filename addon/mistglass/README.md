@@ -35,7 +35,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Damage**: what everyone in your party does in a fight, per second and in all. A pet's damage goes to its owner. Poison, Dia and other damage over time can't be counted, because the game never tells.
 - **Enmity**: who the monster last went for. On a server that also runs `server/mistglass_enmity.lua` from the repository, how much it wants each of you, with a warning when you get close to the top.
 - **Dynamis**: inside Dynamis, how much time is left, how much can still be added, and which monsters add time, checked off as they go down. Needs a server that also runs `server/mistglass_dynamis.lua` from the repository.
-- **Radio**: shuffles the VanaSync albums that come with XI: Forever Offline, and your own MP3s, inside the game. A folder of MP3s in `VanaCore\settings\addons\mistglass\music` becomes its own album. The game's own music is silent while it plays. `/mist radio play`, `pause`, `next` or `back`.
+- **Radio**: shuffles the VanaSync albums that come with XI: Forever Offline, and your own MP3s, inside the game. A folder of MP3s in `VanaCore\settings\addons\mistglass\music` becomes its own album. The game's own music is silent while it plays. It pauses in cutscenes and goes on afterwards. `/mist radio play`, `pause`, `next` or `back`.
 - **Boss timers** (only with the [Boss Rush](https://github.com/redhairss/xi-boss-rush) and [Dungeons](https://github.com/redhairss/xi-dungeons) mods): a bar runs down for every trick with a clock, such as how long you have to stun or how long a guard stays up. In the dungeons it also says what the boss does next, and at which part of its health.
 - **Narrator** (only with the [Boss Rush](https://github.com/redhairss/xi-boss-rush) and [Dungeons](https://github.com/redhairss/xi-dungeons) mods): a voice calls out what the boss does and what to do about it, and the names of its moves. It was made to go together with those two mods and stays silent in every other fight, so the server you play on needs Boss Rush, Dungeons or both. Ten voices, off until you type `/mist voice on`; `/mist voice test` lets you hear it, `/mist voice 1` to `10` picks one, `/mist voice warnings` leaves out the names of moves
 - **Loot**: items, gil and key items you get, shown for a few seconds in the lower middle of the screen. What your party gets can be shown too. On a server with the Boss Rush add-on, the Relic Marks you earn show here, and a banner adds them up when the run ends.
@@ -78,7 +78,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.41.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.41.1.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 

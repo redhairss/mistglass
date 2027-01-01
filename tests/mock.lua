@@ -1798,6 +1798,19 @@ do  -- the radio: a pretend player, the kit's real album list
     cmd({ command = '/mist radio play' }); run(1); local pt = vana.game.party; vana.game.party = function() return nil end
     run(10); assert(RD.state == 'playing', 'a zone does not stop it'); run(20); assert(RD.state == 'paused', 'logging out does'); vana.game.party = pt; run(1); assert(RD.state == 'playing', 'and it goes on when you are back')
     cmd({ command = '/mist radio' }); run(0.3); assert(not o.on and RD.state == 'stopped' and V2[#V2] == 127, 'turned off'); cmd({ command = '/mist radio' }); assert(o.on)
+    do  -- a cutscene: it waits, and goes on after
+        local SC = require('mist.scene'); local was, on = SC.playing, false; SC.playing = function() return on end
+        cmd({ command = '/mist radio play' }); run(0.6); local s = RD.song().id
+        on = true; run(0.3); assert(RD.state == 'paused' and V2[#V2] == 127, 'a cutscene: it waits, the game has its music'); run(40); assert(RD.state == 'paused')
+        on = false; run(0.6); assert(RD.state == 'paused', 'not at once'); on = true; run(3); assert(RD.state == 'paused', 'the next part')
+        local pt2 = vana.game.party; vana.game.party = function() return nil end; on = false; run(5); assert(RD.state == 'paused', 'a zone in between'); vana.game.party = pt2
+        run(3); assert(RD.state == 'playing' and RD.song().id == s and V2[#V2] == 0, 'and on with the same song')
+        on = true; run(0.3); cmd({ command = '/mist radio play' }); run(3); assert(RD.state == 'playing', 'asked for during one: it plays'); on = false; run(3); assert(RD.state == 'playing')
+        on = true; run(0.3); cmd({ command = '/mist radio pause' }); on = false; run(3); assert(RD.state == 'paused', 'paused by hand: it stays so')
+        on = true; run(1); on = false; run(3); assert(RD.state == 'paused', 'and a cutscene does not start it')
+        cmd({ command = '/mist radio play' }); o.scenes = false; on = true; run(3); assert(RD.state == 'playing', 'turned off'); o.scenes = true; run(0.3); assert(RD.state == 'paused'); o.scenes = false; run(0.3); assert(RD.state == 'playing', 'turned off in one'); o.scenes = true
+        on = false; run(3); SC.playing = was; RD.stop()
+    end
     cmd({ command = '/mist radio play' }); run(0.3); RD.unload(); assert(V2[#V2] == 127, 'unloaded: music back')
     RD.found = false; vana.packets.inject, vana.fs, vana.paths, vana.json = inj, ofs, opaths, js; RD.songs, RD.albums, RD.round, RD.at, RD.found = {}, {}, {}, 0, true
 end

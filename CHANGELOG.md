@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.41.1 (31 December 2026)
+
+- New: the radio pauses when a cutscene begins, so you hear the cutscene and its own music, and goes on by itself afterwards
+- Talking to an ordinary NPC doesn't stop it. Want the radio during a cutscene anyway? Press play, or turn this off in `/mist`, More, Radio
+
 ## 0.41.0 (31 December 2026)
 
 - New: job groups on the prestige page, for the Prestige mod 0.9.0 or newer. Each group shows its step, what it gives you now, and what the next step needs. The group of the job you picked lights up

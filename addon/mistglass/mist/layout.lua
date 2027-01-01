@@ -19,7 +19,7 @@ Y.pieces = {
     chain  = { name = 'Skillchains', w = 430, h = 202, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 272, rows = 4, burst = true } },
     vitals = { name = 'Portrait', w = 600, h = 262, size = function (o) return require('mist.vitals').size(o) end, d = { on = true, face = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 14, y = 12, picture = '', zoom = 1, across = 0.5, down = 0.5, flip = false, name = true, job = true, most = true } },
     gil    = { name = 'Gil', w = 220, h = 38, d = { on = true, scale = 1, alpha = 1, ax = 0, ay = 0, x = 367, y = 213, follow = true } },
-    radio  = { name = 'Radio', w = 360, h = 122, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -350, y = 22, volume = 0.5, auto = false } },
+    radio  = { name = 'Radio', w = 360, h = 122, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0, x = -350, y = 22, volume = 0.5, auto = false, scenes = true } },
     foe    = { name = 'Monster info', w = 472, h = 126, d = { on = true, scale = 1, alpha = 1, ax = 0.5, ay = 0, x = 0, y = 142, traits = true, weak = true, strong = true, immune = true, numbers = true } },
     meter  = { name = 'Damage', w = 340, h = 248, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -350, y = 12, rows = 6, each = true, total = true, accuracy = false, stay = 30 } },
     hate   = { name = 'Enmity', w = 340, h = 180, d = { on = true, scale = 1, alpha = 1, ax = 1, ay = 0.5, x = -350, y = -220, rows = 4, numbers = false, warn = 0.8 } },

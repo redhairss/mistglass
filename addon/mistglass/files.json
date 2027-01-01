@@ -1,9 +1,8 @@
 {
-"version": "0.41.0",
+"version": "0.41.1",
 "notes": [
-"New: job groups on the prestige page, for the Prestige mod 0.9.0 or newer. Each group shows its step, what it gives you now, and what the next step needs. The group of the job you picked lights up",
-"New: a banner when a group reaches a new step, right after the one for your new rank",
-"With an older Prestige the page looks the same as before"
+"New: the radio pauses when a cutscene begins, so you hear the cutscene and its own music, and goes on by itself afterwards",
+"Talking to an ordinary NPC doesn't stop it. Want the radio during a cutscene anyway? Press play, or turn this off in `/mist`, More, Radio"
 ],
 "files": {
 "CREDITS.md": [
@@ -15,8 +14,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-17624,
-"bd1fa25607d9ab25f1b3c2a6eccf805704f263edb551b1996503c58cb05b823d"
+17671,
+"3488a22761ad588240783546e0d08fc645b309e0dc61b04fca19182238b45c49"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3139,8 +3138,8 @@
 "9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-75097,
-"5038250e6bdf2a96cbc53e380daee9c4bc9ac2e55708dd8a937fabca47a57a55"
+75200,
+"fe1d3f13e6e971f2627a52a1c19e04dd3bdd1692dc69b800954aa344ca0af2ec"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3199,8 +3198,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-25441,
-"2c0247916764b804e1280a5bf7377f7362cf20a65ed564399fa5d1c9c72cf70c"
+25456,
+"b6d277c9f0bae5bf0802936270199c7e32bc8f63bdea0c9852e6387bfb611332"
 ],
 "mist/lib.lua": [
 23149,
@@ -3223,8 +3222,8 @@
 "fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
 ],
 "mist/main.lua": [
-40512,
-"bff71ca3f9cad0943ee221e5b77ec5ed4ad3b78a168494c7c9dac3a72b377b7e"
+40526,
+"dea1e288c03f0848a911b8830de2ed282ca6aa288442ac1df44db6bc6f934ab4"
 ],
 "mist/mates.lua": [
 3648,
@@ -3275,8 +3274,8 @@
 "305798a3e6833160a423a8cdb3592d143a73522c7c20c7cbb5c855485d77de87"
 ],
 "mist/radio.lua": [
-14383,
-"b0ec30a104741a6d6871fde0c461fb6f1c9a9d0b2bd8716277babb03a5644639"
+15203,
+"b0cea6bef308373dc88a1aaed34904e991b4ac87f3f6e4483627c9bda1664502"
 ],
 "mist/record.lua": [
 5413,
@@ -3387,8 +3386,8 @@
 "29eab6bc37b90ffd9825c75ef4b3d52c9b93086d6b2ba47c32b5a5e2b8b14fda"
 ],
 "mist/whatsnew.lua": [
-1938,
-"7b7b6ba8ff30a304781167840b4a27ee59b2e9b784ff3f578329a26b1d8c35f9"
+2157,
+"a6289ea8bc4d81f3ee1f9384e8f0cc87fabf472682300e3b8d51c1d7d0ef6573"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3396,7 +3395,7 @@
 ],
 "mistglass.lua": [
 537,
-"f8822bca2dc030e6085e4385b7b6964e97940a9e721de0c342326fbf5782133a"
+"915c239df7aba77e2eb5d01cb0a8e357bc0bd35b9474e63891f08112684ad934"
 ],
 "voice/announcer.wav": [
 4529276,

@@ -90,7 +90,7 @@ function tab.dyna(o)
 end
 function tab.radio(o)
     if not RD.found then RD.find() end
-    local t = { percent(o, 'radio', 'volume', 'Volume', 0, 1), switch(o, 'radio', 'auto', 'Start by itself when you log in'), note("The game's own music is off while the radio plays.") }
+    local t = { percent(o, 'radio', 'volume', 'Volume', 0, 1), switch(o, 'radio', 'auto', 'Start by itself when you log in'), switch(o, 'radio', 'scenes', 'Pause in cutscenes', 'It goes on by itself when the cutscene is over.'), note("The game's own music is off while the radio plays.") }
     for _, a in ipairs(vana.addons and vana.addons.loaded and vana.addons.loaded() or {}) do
         if a.name == 'vanasync' then t[#t + 1] = note("VanaSync's own add-on is on too. Turn it off in the launcher (OPTIONS > Addons) and its browser window stays closed.", true) end
     end
