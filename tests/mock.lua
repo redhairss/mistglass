@@ -747,6 +747,22 @@ skipped = skipped + 0.3; frame(); assert(key(true) and S.open and not S.open.cat
 to('Weapon Skills'); FIRE('playermo', 'select', 3); to('Slice'); party.members[1].tp = 1740; FIRE('playermo', 'select', 3); assert(not S.open and PRESSED == 'playermonil' or S.pending, 'used'); 
 WIN.playermo.closing = true; skipped = skipped + 0.2; frame(); assert(RAN[1] == '/ws "Slice" <t>', tostring(RAN[1])); frame(); assert(#RAN == 1)
 assert(not key(true), 'nothing open: the game has its cancel key'); key(false)
+do  -- mounts: a category of their own, by the key items you have; called without a target
+    local ok, known = pcall(raw_dofile, GD .. 'mounts.lua'); local was, AC, left, said = vana.gamedata.mounts, AshitaCore, 0, {}
+    vana.gamedata.mounts = ok and known or {}; local MM = AC.GetMemoryManager()
+    local P = { HasKeyItem = function(_, id) return id == 3073 or id == 3081 or id == 3110 end, GetMountRecast = function() return left end }
+    AshitaCore = { GetMemoryManager = function() return setmetatable({ GetPlayer = function() return P end }, { __index = MM }) end, GetResourceManager = function() return { GetString = function(_, t, id) return said[t .. id] end } end }
+    WIN.playermo.closing = nil; skipped = skipped + 0.5; frame(); FIRE('playermo', 'select', 3); assert(S.open); if S.open.cat then S.back() end
+    assert(names() == 'Job Abilities,Weapon Skills,Mounts,Job Traits', names()); to('Mounts'); FIRE('playermo', 'select', 3); assert(names() == 'Raptor,Fenrir,Bubble Crab', names()); frame()
+    to('Fenrir'); left = 1800; frame(); FIRE('playermo', 'select', 3); assert(S.open and not S.pending and S.open.no:find('0:30'), 'not ready yet'); left = 0
+    local n = #RAN; FIRE('playermo', 'select', 3); assert(not S.open and #RAN == n + 1 and RAN[#RAN] == '/mount "Fenrir"', tostring(RAN[#RAN])); RAN[#RAN] = nil
+    WIN.playermo.closing = true; skipped = skipped + 0.3; frame(); frame(); WIN.playermo.closing = nil; skipped = skipped + 0.5; frame()
+    said['mounts.names1'] = 'Big Raptor\0x'; said['mounts.names9'] = '\131\140'
+    local rows; for _, c in ipairs(S.build('abilities', { player = {}, party = party })) do if c.key == 'mounts' then rows = c.rows end end
+    assert(rows[1].name == 'Big Raptor' and rows[1].lines[1] == '/mount "Big Raptor"' and rows[2].name == 'Fenrir', "the game's own words first, when our font has them")
+    P.HasKeyItem = function() error('not in yet') end; for _, c in ipairs(S.build('abilities', { player = {}, party = party })) do assert(c.key ~= 'mounts', 'none: no category') end
+    AshitaCore, vana.gamedata.mounts = AC, was; S.memory.abilities, S.memory.abilitiesmounts = nil, nil
+end
 -- magic: only what this job can cast at this level, straight to the list when there's one kind
 WIN.playermo.closing = nil; skipped = skipped + 0.3; frame(); FIRE('playermo', 'select', 2); assert(S.open and S.open.cat == 1, 'one kind'); assert(not names():find('Cure') and names():find('Drain') and not names():find('Fire II'), names()); print('DRK 34 magic: ' .. names())
 skipped = skipped + 0.3; frame(); do local took; for _, f in ipairs(h.dinput_button) do took = f({ button = 50, state = 128 }) or took; f({ button = 50, state = 0 }) end; assert(took) end; skipped = skipped + 0.2; assert(not S.open, 'pad cancel closes')

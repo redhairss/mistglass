@@ -1,8 +1,8 @@
 {
-"version": "0.41.1",
+"version": "0.41.2",
 "notes": [
-"New: the radio pauses when a cutscene begins, so you hear the cutscene and its own music, and goes on by itself afterwards",
-"Talking to an ordinary NPC doesn't stop it. Want the radio during a cutscene anyway? Press play, or turn this off in `/mist`, More, Radio"
+"Fixed: your mounts were missing from the Abilities list. They have their own category now, Mounts, with the time until you can call one again",
+"New: mounts can be put on the hotbar and in macros, from the same list"
 ],
 "files": {
 "CREDITS.md": [
@@ -15,7 +15,7 @@
 ],
 "README.md": [
 17671,
-"3488a22761ad588240783546e0d08fc645b309e0dc61b04fca19182238b45c49"
+"116d5e0d0ae9d2fe227e405954534054954a8f0bde677d86bfd3198b65f72b35"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3206,8 +3206,8 @@
 "041ecccff416985c3a2d18b93ddf834005036faa95b8d964f294fa49d69eef24"
 ],
 "mist/list.lua": [
-22865,
-"79935ffafb9f7f41dfd323202b7631e3ec9322574e3d3b86f0369c6b13eb2512"
+24359,
+"8fc75205a87e241ac05e0400b06e7ff5baa76896ee9ef09a504fa47d27e2a640"
 ],
 "mist/locks.lua": [
 3049,
@@ -3218,8 +3218,8 @@
 "2ad9c87fcf5485837a404afd6f2777d4d4f851772d0fa922a5801462f6192b6d"
 ],
 "mist/macros.lua": [
-30998,
-"fb9c5d7b54b4bde380c8529f980bb0c86bbe29b6e62fb0c569677f1816bb243c"
+31093,
+"2308559ceefd5b31ade20a2844b2ece953dfbcac79090b6185da839f4d7f41bc"
 ],
 "mist/main.lua": [
 40526,
@@ -3386,8 +3386,8 @@
 "29eab6bc37b90ffd9825c75ef4b3d52c9b93086d6b2ba47c32b5a5e2b8b14fda"
 ],
 "mist/whatsnew.lua": [
-2157,
-"a6289ea8bc4d81f3ee1f9384e8f0cc87fabf472682300e3b8d51c1d7d0ef6573"
+2352,
+"bf199af0cff1a723f7ac1b12f9f0ef7cf77396fad7caa46ea58d1ca3ab19e616"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3395,7 +3395,7 @@
 ],
 "mistglass.lua": [
 537,
-"915c239df7aba77e2eb5d01cb0a8e357bc0bd35b9474e63891f08112684ad934"
+"1c62c0e83546f6427363e6e48e684402d8e71f2de393e34fbfdb212af70821ca"
 ],
 "voice/announcer.wav": [
 4529276,

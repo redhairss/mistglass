@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.41.2 (31 December 2026)
+
+- Fixed: your mounts were missing from the Abilities list. They have their own category now, Mounts, with the time until you can call one again
+- New: mounts can be put on the hotbar and in macros, from the same list
+
 ## 0.41.1 (31 December 2026)
 
 - New: the radio pauses when a cutscene begins, so you hear the cutscene and its own music, and goes on by itself afterwards

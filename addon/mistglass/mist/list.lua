@@ -26,6 +26,22 @@ local function aim(t, st)
     if t.self and not (t.player_party or t.player or t.player_alliance or t.enemy or t.npc) then return '<me>' end
     return '<stpc>'
 end
+-- Your mounts: each is a key item, in the order of the game's own table. The game's words first: a server can have put in others.
+local MOUNTS, FIRST = 63, 3072
+local function player() return AshitaCore:GetMemoryManager():GetPlayer() end
+local function mounts()
+    local c, known = { name = 'Mounts', key = 'mounts', rows = {} }, vana.gamedata.mounts or {}
+    for id = 0, MOUNTS do
+        local ok, mine = pcall(function () return player():HasKeyItem(FIRST + id) end)
+        if ok and mine == true then
+            local function words(what) local good, s = pcall(function () return AshitaCore:GetResourceManager():GetString('mounts.' .. what, id) end); s = good and type(s) == 'string' and s:gsub('%z.*', ''):gsub('%s+', ' ') or ''; return s ~= '' and not s:find('[^\32-\126]') and not s:find('"', 1, true) and s or nil end
+            local t = known[id] or {}
+            local name = words('names') or t.name
+            if name then c.rows[#c.rows + 1] = { id = id, name = name, order = id, about = words('descriptions') or t.description, mount = true, lines = { ('/mount "%s"'):format(name) } } end
+        end
+    end
+    return c
+end
 local build = {}
 function build.magic(st)
     local bits, p, cats = vana.game.spells(), st.player, {}
@@ -63,7 +79,7 @@ function build.abilities()
     for id, t in pairs(vana.gamedata.traits) do
         if id < 256 and t.name and has(bits, id + 1536) then tr.rows[#tr.rows + 1] = { id = id, name = t.display or t.name, order = id, about = t.description, passive = true } end
     end
-    return { ja, ws, pet, tr }
+    return { ja, ws, pet, mounts(), tr }
 end
 function build.items()
     local rows, seen = {}, {}
@@ -97,6 +113,11 @@ end
 -- why it can't be used now: 'mp', 'tp', 'wait' (and seconds left), or nil
 local function state(r, st, recast)
     if r.passive then return nil end
+    if r.mount then
+        local ok, left = pcall(function () return player():GetMountRecast() end)
+        if ok and (tonumber(left) or 0) > 0 then return 'wait', math.ceil(left / 60) end
+        return nil
+    end
     local me = st.party and st.party.members[1] or {}
     local left = recast and ((r.spell and recast.spells and recast.spells[r.spell]) or (r.timer and recast.abilities and recast.abilities[r.timer]))
     if left and left > 0 then return 'wait', math.ceil(left / 60) end
@@ -172,8 +193,8 @@ function S.choose()
         return
     end
     local host = o.host
-    local on = aim(r.targets, last_st)
-    S.pending = { name = r.name, line = ('%s "%s" %s'):format(r.cmd, r.name, on), host = host, at = os.clock() }
+    local on = r.lines and '<me>' or aim(r.targets, last_st)        -- (a mount is for nobody else, and its command takes no target)
+    S.pending = { name = r.name, line = r.lines and r.lines[1] or ('%s "%s" %s'):format(r.cmd, r.name, on), host = host, at = os.clock() }
     S.used = { kind = o.kind, host = host, at = os.clock(), target = target() }
     S.close(); S.acted = os.clock()
     -- on the enemy you're on, or on yourself: done at once, while the command menu closes. Where you still pick somebody, the

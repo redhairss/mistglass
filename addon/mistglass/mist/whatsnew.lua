@@ -1,6 +1,7 @@
 -- What's new, in plain words: the newest version first. The page is in /mist (and /mist new).
 -- Each: { version, { title, words, button, page, piece }, ... }. The newest one has to be the version of the add-on (the tests check it).
 return {
+    { '0.41.2', { 'Mounts', 'Your mounts are in the Abilities list now, in a category of their own. You can put them on the hotbar and in macros too.', 'Hotbar settings', 'hotbar', 'hotbar' } },
     { '0.41.1', { 'The radio waits for cutscenes', 'It pauses when a cutscene begins, so you hear the cutscene and its own music, and goes on afterwards. You can turn this off.', 'Radio settings', 'radio', 'radio' } },
     { '0.41.0', { 'Job groups', 'For the Prestige mod, 0.9.0 or newer: your four job groups on the Prestige page, with what they give and what the next step needs. Open it with /mist prestige.', 'Prestige settings', 'party', 'party' } },
     { '0.40.0',

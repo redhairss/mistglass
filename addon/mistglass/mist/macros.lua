@@ -221,6 +221,7 @@ local function choose(q)
     local r = p.rows[p.at]
     if not r then return end
     if p.final then return put(q, q.cmd .. ' ' .. r[2]) end
+    if r.lines then return put(q, r.lines[1]) end                 -- (a mount: nobody to pick)
     if r.cmd then
         q.word, q.cmd = r.name, ('%s "%s"'):format(r.cmd, r.name)
         push(q, 'On whom?', TARGETS); top(q).final = true
