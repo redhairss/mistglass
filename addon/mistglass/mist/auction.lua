@@ -421,6 +421,17 @@ local function who(i)
     for _, j in ipairs(i.job_ids or {}) do local e = vana.gamedata.jobs[j]; if e and e.short then t[#t + 1] = e.short end end
     return 'Lv ' .. (i.level or 1) .. '  ' .. (#t >= 20 and 'All jobs' or table.concat(t, ' '))
 end
+local RE = { { 'Rare', { 1, 0.86, 0.35 } }, { 'Ex', { 0.50, 1, 0.62 } } }
+-- Rare and Ex, each in its own color; they end at x (right) or start there. Returns how wide; without dl only that
+local function marks(dl, id, x, y, size, right, dim)
+    local i = id and require('mist.tip').info({ id = id })
+    local m, w = i and i.marks or '', 0
+    for _, t in ipairs(RE) do if m:find(t[1], 1, true) then w = w + (w > 0 and size * 0.35 or 0) + L.width(t[1], size) end end
+    if not dl or w == 0 then return w end
+    if right then x = x - w end
+    for _, t in ipairs(RE) do if m:find(t[1], 1, true) then L.text(dl, t[1], x, y, size, dim and L.GREY or t[2]); x = x + L.width(t[1], size) + size * 0.35 end end
+    return w
+end
 local wrap = L.wrap
 function A.help()
     local q = A.open
@@ -441,7 +452,8 @@ local function card(dl, q, x, y, w, h, k, mouse)
     local function at(bx, by, bw, bh) return over and mouse and mx >= bx and mx < bx + bw and my >= by and my < by + bh end
     local px, pw, cy = x + 32 * k, w - 64 * k, y + 28 * k
     if not L.item(dl, q.id, px, cy, 64 * k) then L.image(dl, 'menu/items', px, cy, 64 * k, 64 * k, 0.6) end
-    L.text(dl, fit(i.name, 34 * k, pw - 80 * k), px + 80 * k, cy, 34 * k, L.WHITE)
+    local mw = marks(dl, q.id, px + pw, cy + 8 * k, 24 * k, true)
+    L.text(dl, fit(i.name, 34 * k, pw - 80 * k - (mw > 0 and mw + 12 * k or 0)), px + 80 * k, cy, 34 * k, L.WHITE)
     L.text(dl, fit(who(i), 23 * k, pw - 80 * k), px + 80 * k, cy + 38 * k, 23 * k, L.GOLD)
     cy = cy + 78 * k
     for n, l in ipairs(wrap(i.description or '', 23 * k, pw)) do if n <= 5 then L.text(dl, l, px, cy, 23 * k, L.SOFT); cy = cy + 26 * k end end
@@ -591,7 +603,10 @@ function A.draw(dl, st, sw, sh, scale)
         if free and over and my >= ry and my < ry + lh then if not on then L.image(dl, 'glass/row_pick', x + 14 * k, ry, mw - 28 * k, lh, 0.5) end if click then chosen = n end end
         if not L.item(dl, r.id, x + 44 * k, ry + 6 * k, 34 * k, r.why and 0.4 or 1) then L.image(dl, 'menu/items', x + 44 * k, ry + 6 * k, 34 * k, 34 * k, 0.5) end
         local col = r.why and L.GREY or on and L.WHITE or L.SOFT
-        L.text(dl, fit((i and i.name or '?') .. ((r.count or 1) > 1 and '  x' .. r.count or r.stack and '  (stack)' or ''), 28 * k, 330 * k), x + 90 * k, ry + 9 * k, 28 * k, col)
+        local tag = marks(nil, r.id, 0, 0, 20 * k)
+        local what = fit((i and i.name or '?') .. ((r.count or 1) > 1 and '  x' .. r.count or r.stack and '  (stack)' or ''), 28 * k, 335 * k - (tag > 0 and tag + 10 * k or 0))
+        L.text(dl, what, x + 90 * k, ry + 9 * k, 28 * k, col)
+        if tag > 0 then marks(dl, r.id, x + 100 * k + L.width(what, 28 * k), ry + 15 * k, 20 * k, false, r.why) end
         local rx, right, rc = x + mw - 46 * k, '', L.SOFT
         if q.tab == 'mine' then right, rc = gil(r.price) .. ' gil', L.GOLD
         elseif q.tab == 'sell' then right, rc = r.why or '', L.GREY

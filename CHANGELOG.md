@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.42.2 (1 January 2027)
+
+- New: the auction house shows Rare and Ex beside an item's name, in the list and on the item's card
+
 ## 0.42.1 (1 January 2027)
 
 - New: with a controller, the right stick moves Mistglass's full map whenever it is open. Left and right on the D-pad still zoom, and the camera stays still until you close the map

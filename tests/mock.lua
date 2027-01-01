@@ -1093,6 +1093,11 @@ do
     local function last(at, n) local v = 0; for i = n - 1, 0, -1 do v = v * 256 + sent[#sent]:byte(at + 1 + i) end return v end
     assert(H.on and not H.open); D.menu.auction = false; go(); assert(not reply({ [4] = 2 }), 'turned off: the game\'s own'); go(); assert(not H.open)
     D.menu.auction = true; go(); assert(reply({ [4] = 2 }) == true, 'the game\'s own menu stays away'); go(45); local q = H.open; assert(q and #H.cats[3] > 50, 'items learned')
+    do local text, seen = L.text, {}; L.text = function (d2, t, ...) seen[#seen + 1] = t; return text(d2, t, ...) end            -- Rare and Ex beside the names, and on the card
+        local T, rare = require('mist.tip'), nil; for id in pairs(H.known) do local i = T.info({ id = id }); if i and i.marks == 'Rare' and not rare then rare = id end end; assert(rare, 'something Rare is sold')
+        local function has(t) local n = 0; for _, v in ipairs(seen) do if v == t then n = n + 1 end end return n end
+        q.find[1] = vana.gamedata.items[rare].name; q.stale = true; go(3); seen = {}; go(); assert(has('Rare') >= 1, 'Rare in the list'); local one = has('Rare'); q.side = 'list'; for i, r in ipairs(q.rows) do if r.id == rare then q.at = i end end; H.act('select'); go(2); seen = {}; go(); assert(has('Rare') == one + 1, 'and on the card')
+        L.text = text; H.back() end
     q.find[1] = 'hi-pot'; q.stale = true; go(5); assert(#q.rows >= 2 and q.rows[1].name:find('^Hi%-Pot'), 'search'); for _, r in ipairs(q.rows) do assert(vana.gamedata.items[r.id].ah > 0) end
     q.instock = true; q.stale = true; go(3); for _, r in ipairs(q.rows) do assert(r.up > 0) end; q.instock = nil; q.stale = true; go()
     q.side, q.at = 'list', 1; H.act('select'); go(3); assert(q.side == 'card' and tonumber(q.price[1]) > 0, 'last price filled in')
