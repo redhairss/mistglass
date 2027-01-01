@@ -43,10 +43,11 @@ end
 function tab.map(o, data)
     return { { 'Which maps', {
         { kind = 'switch', id = 'map.ours', label = 'Our maps on the minimap', help = "Mistglass's own engraved maps. Off: the game's maps, map packs included.", get = function () return not o.real end, set = function (v) o.real = not v end },
-        { kind = 'switch', id = 'map.big', label = 'Our full map', help = 'With zoom, and people on it. Wide Scan and markers open the usual map. The Command menu has to be on.', get = function () return data.menu.atlas end, set = function (v) data.menu.atlas = v end },
+        { kind = 'switch', id = 'map.big', label = 'Our full map', help = 'With zoom, the places of your quests, ways out and shops. Wide Scan and markers open the usual map. The Command menu has to be on.', get = function () return data.menu.atlas end, set = function (v) data.menu.atlas = v end },
+        switch(data.marks, 'marks', 'real', "The game's own pictures on our full map", 'Your map packs too. An area can have several levels there.'),
         switch(data.menu, 'menu', 'map', "Glass frame around the game's big map") } },
         { 'What it shows', { switch(o, 'map', 'enemies', 'Enemies'), switch(o, 'map', 'allies', 'Party members'), switch(o, 'map', 'cone', 'The way you face'), switch(o, 'map', 'zone', 'Zone name'),
-        switch(o, 'map', 'place', 'Your map square', 'Like (G-8), the same as <pos> gives.'), switch(o, 'map', 'clock', "Vana'diel's day and time"), switch(o, 'map', 'weather', 'Weather'), switch(o, 'map', 'pc_time', 'Your own time', "Your computer's clock.") } },
+        switch(o, 'map', 'quests', 'Quest and mission places', 'For what you have open. Those farther away stand at the edge, in their direction.'), switch(o, 'map', 'way', 'The way Wayfarer leads you', 'With the Wayfarer add-on, 1.14.0 or newer.'), switch(o, 'map', 'exits', 'Ways out'), switch(o, 'map', 'travel', 'Home points and travel'), switch(o, 'map', 'shops', 'Shops and services'), switch(o, 'map', 'place', 'Your map square', 'Like (G-8), the same as <pos> gives.'), switch(o, 'map', 'clock', "Vana'diel's day and time"), switch(o, 'map', 'weather', 'Weather'), switch(o, 'map', 'pc_time', 'Your own time', "Your computer's clock.") } },
         { 'Look', { slide(o, 'map', 'range', 'Yalms shown', 30, 400, 'Smaller is closer.'), switch(o, 'map', 'round', 'Round, in a metal ring', 'Off: the map fades out at its edges.') } } }
 end
 function tab.menu(o)

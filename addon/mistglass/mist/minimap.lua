@@ -1,7 +1,7 @@
 -- The minimap: the zone's walkable land as blue glass with a glowing coast, north up, you in the middle.
 local L = require('mist.lib')
 local index = dofile(L.root .. 'maps\\index.lua')
-local G = require('mist.gamemap')
+local G, K, W = require('mist.gamemap'), require('mist.marks'), require('mist.way')
 local M = { index = index, zone = nil, tex = nil, foes = {}, at = -9, told = 0, said = {} }
 
 local function load_zone(zone)
@@ -101,6 +101,19 @@ function M.draw(dl, bx, by, k, st, opt)
             px, py = px * lim / far, py * lim / far
         end
         L.image(dl, name, cx + px - z / 2, cy + py - z / 2, z, z, far > lim and 0.6 or 1)
+    end
+    if opt.way ~= false then                       -- the way there, as far as the rim
+        local lim = half * 0.93
+        local function inside(x, y) if opt.round then return x * x + y * y < lim * lim end return math.abs(x) < lim and math.abs(y) < lim end
+        for pass = 1, 2 do
+            W.line(st.zone, function (x0, y0, x1, y1)
+                x0, y0, x1, y1 = (x0 - me.x) * ppy, (me.y - y0) * ppy, (x1 - me.x) * ppy, (me.y - y1) * ppy
+                if inside(x0, y0) and inside(x1, y1) then dl:AddLine({ cx + x0, cy + y0 }, { cx + x1, cy + y1 }, pass == 1 and L.rgba(0.05, 0.05, 0.10, 0.75) or L.rgba(1, 0.62, 0.16, 1), (pass == 1 and 6 or 3) * k) end
+            end)
+        end
+    end
+    for _, m in ipairs(K.zone(st.zone, opt)) do      -- (what is done is on the big map only)
+        if m.kind ~= 'start' and not m.done then local pic, size = K.picture(m); dot(pic, m.x, m.y, size * 0.72 * k, m.kind == 'quest') end
     end
     for _, m in ipairs(opt.allies and st.mates or {}) do dot('ui/map_ally', m.x, m.y, 15 * k, true) end
     -- the way you face: 0 is east, turning clockwise

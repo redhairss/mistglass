@@ -106,6 +106,20 @@ function G.square(zone, x, y)
     local c, r = math.floor((x * k - e.x - 16) / 32), math.floor((-y * k - e.y - 16) / 32) + 1
     return c >= 0 and c <= 14 and r >= 1 and r <= 15 and ('(%s-%d)'):format(string.char(65 + c), r) or nil
 end
+-- for the big map: every level of an area (each floor once), and one level's picture with how it lies
+function G.levels(zone)
+    local out, seen = {}, {}
+    for _, e in ipairs(G.entries(zone)) do if e.scale ~= 0 and not seen[e.floor] then seen[e.floor] = true; out[#out + 1] = e end end
+    table.sort(out, function (a, b) return a.floor < b.floor end)
+    return out
+end
+function G.sheet(zone, e)
+    local id = G.number(zone, e)
+    local pic = id and read(id)
+    local tex = pic and L.texture(pic)
+    local k = e.scale / 5
+    return tex and { tex = tex, info = { e.x / k, -e.y / k, k, 512, 512 } } or nil
+end
 function G.get(zone, x, y, z)
     if zone == G.zone and os.clock() - G.at < 0.5 then return G.now end
     G.at = os.clock()

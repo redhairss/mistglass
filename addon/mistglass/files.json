@@ -1,8 +1,11 @@
 {
-"version": "0.41.2",
+"version": "0.42.0",
 "notes": [
-"Fixed: your mounts were missing from the Abilities list. They have their own category now, Mounts, with the time until you can call one again",
-"New: mounts can be put on the hotbar and in macros, from the same list"
+"New: the maps mark the places of every quest and mission you have open: who to see, what to examine, where a fight is. On the minimap, and on Mistglass's full map",
+"New: Quest places, on the full map. A list of what you have open; pick one to see all of its places in any area, and pick a place to go there on the map. Where every place gives its own key item, like the seven headstones, the ones you have done are ticked",
+"New: Lead me there. With the Wayfarer add-on (1.14.0 or newer), pick a place, or the nearest one left, and you get the areas to go through in order, the way drawn on both maps, an arrow and a line on the ground. Places that are only reached through a cave next door are led to through that cave",
+"New: ways out with the name of the area they lead to, home points, Survival Guides, outposts, chocobos, shops, guilds, delivery and auction houses. Choose what shows with What it shows",
+"New: the full map can use the game's own map pictures, map packs included, one level at a time"
 ],
 "files": {
 "CREDITS.md": [
@@ -14,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-17671,
-"116d5e0d0ae9d2fe227e405954534054954a8f0bde677d86bfd3198b65f72b35"
+17967,
+"94d53f7efad639480d3fc4a1bbe928910cfb233f13bdbb51e7ab197b1cd1bb49"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3097,6 +3100,10 @@
 12908,
 "81fa9ab02dbce56c9bf692ec72f6cda2be8c2645a860a586e6e155c8c77212ee"
 ],
+"maps/marks.lua": [
+147209,
+"29c91fd3253246044ee38e6349416de32ca8796e5fd24a4c07be4be80edd2d62"
+],
 "mist/action.lua": [
 3384,
 "f8cddcc674048a02b5739ec2d23246ae2d8e97f8509efe93a62e46783318853a"
@@ -3106,8 +3113,8 @@
 "373fca8e48dc3aa07feea8eb3f9b24a14c5866a38a637b614a0cd52fc0ebad1d"
 ],
 "mist/atlas.lua": [
-11944,
-"bb8f1ef57b538f5ec0b7e44ff97b56a736bf4e24dcbecfd577e7542a85d45125"
+23945,
+"256bcdd9681e2246a2b39149b79c6a2e2aa937e2217cd8949b7b33c34a24a755"
 ],
 "mist/auction.lua": [
 39305,
@@ -3138,8 +3145,8 @@
 "9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-75200,
-"fe1d3f13e6e971f2627a52a1c19e04dd3bdd1692dc69b800954aa344ca0af2ec"
+75763,
+"e632d6044b9a78fc15ce809b3c89c69e97e9e82ef6849657fcbf0b017e0be438"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3170,8 +3177,8 @@
 "bb6465ebcf1d26116513f6be0bb176869897106a711aa0b455077215ee34d416"
 ],
 "mist/gamemap.lua": [
-7057,
-"c4d2b93f892a20cfa0f74a2f382d15bc7617eb842366caf8a0c172bdc41c39d9"
+7675,
+"255db026bc974de7b53a5b9911b4e2f76931b0828c732caad51f0e2b64ab7f8b"
 ],
 "mist/gearpage.lua": [
 18786,
@@ -3198,8 +3205,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-25456,
-"b6d277c9f0bae5bf0802936270199c7e32bc8f63bdea0c9852e6387bfb611332"
+25667,
+"f9faa6dad575274c2330113cbb5d86c6a5acd43fa70c8ff3da43387f911dd281"
 ],
 "mist/lib.lua": [
 23149,
@@ -3222,8 +3229,12 @@
 "2308559ceefd5b31ade20a2844b2ece953dfbcac79090b6185da839f4d7f41bc"
 ],
 "mist/main.lua": [
-40526,
-"dea1e288c03f0848a911b8830de2ed282ca6aa288442ac1df44db6bc6f934ab4"
+40696,
+"0e1ffe99c62c8c6d05f0a8f5c49b743c2681c24eae5d5812880370fb216d7f5c"
+],
+"mist/marks.lua": [
+7216,
+"3aa29126b3fad1a6341f368e266aac1d25153124350f69cbbf802e2693ab87c7"
 ],
 "mist/mates.lua": [
 3648,
@@ -3238,8 +3249,8 @@
 "1b785821a33598301edc2ed6f8adbc912c1adf11e63663b6553dbf5da95c2e19"
 ],
 "mist/minimap.lua": [
-7440,
-"0e231ce917183508220db13014739c9777b36e26c65fa657bd5da473c96fed63"
+8438,
+"1517150d4863ed629e6fd5efcd1a5b53efe79987638093659adac0c3b77c0694"
 ],
 "mist/moves.lua": [
 20291,
@@ -3385,9 +3396,13 @@
 8195,
 "29eab6bc37b90ffd9825c75ef4b3d52c9b93086d6b2ba47c32b5a5e2b8b14fda"
 ],
+"mist/way.lua": [
+1701,
+"e0d2fbf4098712ffe9f158e8825445086511943200669fba34746d7c173899bd"
+],
 "mist/whatsnew.lua": [
-2352,
-"bf199af0cff1a723f7ac1b12f9f0ef7cf77396fad7caa46ea58d1ca3ab19e616"
+2635,
+"1cd29b3cf80f7a6e53b6f42b845d14a5ba7d6abbc065c589d22e44ef2a2ed64b"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3395,7 +3410,7 @@
 ],
 "mistglass.lua": [
 537,
-"1c62c0e83546f6427363e6e48e684402d8e71f2de393e34fbfdb212af70821ca"
+"61375c82997c403b285f0a7f5d88a2dfecec5996c81794afc7d0d8e0bef80e9d"
 ],
 "voice/announcer.wav": [
 4529276,

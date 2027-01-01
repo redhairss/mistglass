@@ -62,6 +62,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Gil**: under your portrait until you move it. `/mist gil` turns it off.
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. A card shows the stats of the piece you point at or move to. Drag to turn, wheel to zoom.
+- **Quest places**: both maps mark where your open quests and missions take you, plus ways out, home points and shops. On the full map (`/mist`, Map, Our full map) Quest places lists them for any area, and with [Wayfarer](https://github.com/redhairss/wayfarer) 1.14.0 or newer it leads you there
 - **Minimap**: your game's own maps, map packs like Remapster included, in a slim ring. Mistglass's engraved maps are a switch away. Your map square, Vana'diel's time and the weather are underneath.
 - **Macros**: see a whole page at once, and build lines by picking a spell, ability or item and who it's for. Your macro files are copied to a backup folder before the first change each day.
 - **Keys, controller and mouse** all work, with your own button settings.
@@ -78,7 +79,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.41.2.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.42.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 

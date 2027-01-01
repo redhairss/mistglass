@@ -234,15 +234,6 @@ local function map_table(rows)
         read_uint8 = function(a) return get(a, 1) end, read_uint16 = function(a) return get(a, 2) end, read_int16 = function(a) local v = get(a, 2); return v >= 32768 and v - 65536 or v end }
 end
 WX = tonumber(os.getenv('WX') or 0); now = now + tonumber(os.getenv('LATER') or 0)
-if arg[2] == 'minimap' then          -- minimap <zone> <x> <y> [game]: from the real files, a map pack's first
-    local G, K = require('mist.gamemap'), os.getenv('XIFOREVER')
-    G.list = arg[6] and {} or { K .. '/Ashita/polplugins/DATs/Remapster/' }; vana.paths.game = K .. '/Game/SquareEnix/FINAL FANTASY XI'
-    local zone = tonumber(arg[3]); local id = G.files.zones[zone][0][1]
-    map_table({ { zone, 0, 2, id - 5312, -256, -256 } }); for _, m in ipairs(party.members) do m.zone = zone end
-    local dx, dy = tonumber(arg[4]) - 60, tonumber(arg[5]) + 190; for _, t in ipairs({ at, foe }) do for i, p in pairs(t) do t[i] = { p[1] + dx, p[2] + dy } end end
-    L.texture = function(d) local n = os.tmpname(); local f = raw_open(n, 'wb'); f:write(d); f:close(); return { ptr = n } end
-    place_small(); skipped = 1; frame(); out('CUT'); frame(); return
-end
 if arg[2] == 'bar' then place_small(); WIN = { mcr1long = { name = 'mcr1long', drawn = true, focused = true, cursor = 4 } }; skipped = 1; frame(); out('CUT'); frame(); return end
 if arg[2] == 'log' then              -- log [picked|full|buff]
     place_small(); skipped = 1; frame(); for i = 1, 60 do T.add(({ 5, 6, 1, 20, 121, 4 })[i % 6 + 1], ({ '(Mirelle) ready when you are ', '<Tovan> anyone up for a run later? ', 'Sable : selling Fire Crystals ', 'Aldric hits the Goblin Smithy for 91 points of damage. ', 'You find a Beehive Chip on the Goblin Smithy. ', 'Wren>> on my way, two minutes ' })[i % 6 + 1] .. i) end
@@ -281,6 +272,47 @@ if arg[2] == 'small' then
     d.scale = 0.72; d.map.x, d.map.y = -124, 50; d.party.x, d.party.y = -20, -186; d.status.x, d.status.y = 20, 110; d.target.y = 160; d.chat.y = -30
     win('playermo', { 'Attack', 'Magic', 'Abilities', 'Items', 'Trade', 'Check' }, 2); WIN.helpwind = { lines = { { text = 'Cast magic spells.', x = 1, y = 1 } } }
     skipped = 1; frame(); hear(50, 'Adventurer starts casting Cure IV on Tovan.'); frame(); PCT = 0.3; frame(); PCT = 0.62; for i = 1, 20 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
+end
+-- the quest log's packets: what is open, as the server sends it (numbers as in maps/marks.lua)
+local function LOG(missions, quests)
+    local function w(n) return string.char(n % 256, math.floor(n / 256) % 256, 0, 0) end
+    local function send(body, kind) body = ('\0'):rep(4) .. body; for _, f in ipairs(h.packet_in) do f({ id = 0x56, data = body .. ('\0'):rep(36 - #body) .. w(kind) }) end end
+    send(w(2) .. w(missions.nation or 65535) .. w(missions.zilart or 65535) .. w(missions.cop or 65535), 0xFFFF)
+    for kind, list in pairs(quests or {}) do
+        local b = {}; for i = 1, 32 do b[i] = 0 end
+        for _, n in ipairs(list) do local i = math.floor(n / 8) + 1; b[i] = b[i] + 2 ^ (n % 8) end
+        send(string.char(unpack(b)), kind)
+    end
+end
+if arg[2] == 'minimap' then          -- minimap <zone> <x> <y> [game]: from the real files, a map pack's first
+    local G, K = require('mist.gamemap'), os.getenv('XIFOREVER')
+    G.list = arg[6] and {} or { K .. '/Ashita/polplugins/DATs/Remapster/' }; vana.paths.game = K .. '/Game/SquareEnix/FINAL FANTASY XI'
+    local zone = tonumber(arg[3]); local id = G.files.zones[zone][0][1]
+    map_table({ { zone, 0, 2, id - 5312, -256, -256 } }); for _, m in ipairs(party.members) do m.zone = zone end
+    local dx, dy = tonumber(arg[4]) - 60, tonumber(arg[5]) + 190; for _, t in ipairs({ at, foe }) do for i, p in pairs(t) do t[i] = { p[1] + dx, p[2] + dy } end end
+    L.texture = function(d) local n = os.tmpname(); local f = raw_open(n, 'wb'); f:write(d); f:close(); return { ptr = n } end
+    if arg[7] then LOG({ zilart = 10 }); require('mist.layout'); store.data.map.shops = true end      -- (and with the headstones open)
+    place_small(); skipped = 1; frame(); out('CUT'); frame(); return
+end
+if arg[2] == 'marks' then            -- marks <zone> [list|places|show|near]: the big map with a mission's places on it
+    local ok, zones = pcall(raw_dofile, GD .. 'zones.lua'); vana.gamedata.zones = zones
+    local P = { HasKeyItem = function(_, id) return id == 241 or id == 239 or id == 240 end, GetMountRecast = function() return 0 end }; local AC = AshitaCore; local MM = AC.GetMemoryManager()
+    AshitaCore = setmetatable({ GetMemoryManager = function() return setmetatable({ GetPlayer = function() return P end }, { __index = MM }) end }, { __index = AC })
+    if arg[5] then                   -- (on the game's own picture)
+        local G, K = require('mist.gamemap'), os.getenv('XIFOREVER'); local zone = tonumber(arg[3]); G.list = { K .. '/Ashita/polplugins/DATs/Remapster/' }; vana.paths.game = K .. '/Game/SquareEnix/FINAL FANTASY XI'
+        map_table({ { zone, 0, 1, G.files.zones[zone][0][1] - 5312, -272, -272 } }); store.data.marks.real = true
+        L.texture = function(d) local n = os.tmpname(); local f = raw_open(n, 'wb'); f:write(d); f:close(); return { ptr = n } end
+    end
+    LOG({ nation = 65535, zilart = 10 }, { [0x78] = { 3, 7, 20 }, [0x68] = { 15, 2 }, [0xA8] = {}, [0xB8] = {} })
+    place_small(); store.data.menu.atlas = true; win('menuwind', MAIN, 12); skipped = 1; frame(); FIRE('menuwind', 'select', 12); skipped = 1.2; frame()
+    local A = require('mist.atlas'); local q = A.open
+    for i, a in ipairs({ 1 }) do A.open.row = 6; A.act('select'); for n, r in ipairs(q.areas) do if r.id == tonumber(arg[3]) then q.at = n end end; A.act('select') end
+    if arg[4] == 'list' or arg[4] == 'places' or arg[4] == 'near' then A.open.row = 5; A.act('select'); if arg[4] ~= 'list' then A.act('select') end if arg[4] == 'near' then A.act('up'); A.act('select') end
+    elseif arg[4] == 'show' then A.open.row = 7; A.act('select') end
+    if arg[6] then                   -- (a way from Wayfarer, as a file: what core/link.lua sends)
+        local WY = require('mist.way'); WY.now = raw_dofile(arg[6]); A.act('up'); A.act('select'); WY.version = WY.version + 1; A.open.want = nil; A.open.zoom = 1
+    end
+    for i = 1, 60 do skipped = skipped + 0.02; frame() end; out('CUT'); frame(); return
 end
 if arg[2] == 'atlas' then            -- atlas [areas|near]
     vana.gamedata.zones = setmetatable({}, { __index = function(_, z) return { name = z == 107 and 'South Gustaberg' or 'Area number ' .. z } end })
@@ -1249,11 +1281,64 @@ do
     for _ = 1, 3 do FIRE('menuwind', 'down', 12) end; FIRE('menuwind', 'select', 12); assert(A.open.pan); local u = A.open.u; FIRE('menuwind', 'right', 12); assert(A.open.u > u); for _ = 1, 400 do FIRE('menuwind', 'right', 12) end; go(); assert(A.open.u <= A.open.info[4], 'stays on the map')
     A.back(); assert(A.open and not A.open.pan)
     local was = vana.gamedata.zones; vana.gamedata.zones = setmetatable({}, { __index = function(_, z) return { name = 'Area ' .. z } end })
-    FIRE('menuwind', 'down', 12); FIRE('menuwind', 'select', 12); assert(#A.open.areas > 200); go(); FIRE('menuwind', 'down', 12); FIRE('menuwind', 'select', 12); assert(A.open.zone ~= 107 and not A.open.areas); go()
-    A.act('up'); A.act('up'); A.act('select'); assert(A.open.zone == 107 and A.open.zoom >= 4); go()
-    A.open.row = 6; FIRE('menuwind', 'select', 12); assert(not A.open and not S.modal and PRESSED == 'menuwind12', 'the game\'s own map'); PRESSED = nil
+    for _ = 1, 2 do FIRE('menuwind', 'down', 12) end; FIRE('menuwind', 'select', 12); assert(#A.open.areas > 200); go(); FIRE('menuwind', 'down', 12); FIRE('menuwind', 'select', 12); assert(A.open.zone ~= 107 and not A.open.areas); go()
+    for _ = 1, 3 do A.act('up') end; A.act('select'); assert(A.open.zone == 107 and A.open.zoom >= 4); go()
+    A.open.row = 9; FIRE('menuwind', 'select', 12); assert(not A.open and not S.modal and PRESSED == 'menuwind12', 'the game\'s own map'); PRESSED = nil
     FIRE('menuwind', 'select', 12); go(); assert(not A.open, 'not caught on its way'); for _ = 1, 12 do go() end; FIRE('menuwind', 'select', 12); go(); assert(A.open, 'ours again')
+    do  -- the list itself: every Zilart mission, all seven stones with their key items, nothing off its map, no working names
+        local K, idx, zones = require('mist.marks').all(), dofile(arg[1] .. '/maps/index.lua'), {}
+        for _, n in ipairs({ 0, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 23, 24, 26, 27, 28, 30 }) do assert(K.story['m:zilart:' .. n], 'Zilart ' .. n) end
+        local s, ki = K.story['m:zilart:10'], {}; for i = 2, #s do ki[s[i][6]] = true end; assert(#s == 8); for n = 239, 245 do assert(ki[n], 'stone ' .. n) end; assert(#K.story['m:zilart:14'] == 9)
+        for z, l in pairs(K.areas) do local m = idx[z]; for _, p in ipairs(l) do assert(require('mist.marks').KIND[p[1]], p[1]); if m then local u, v = (p[3] - m[1]) * m[3], (m[2] - p[4]) * m[3]; assert(u > -20 and v > -20 and u < m[4] + 20 and v < m[5] + 20, 'off the map of ' .. z) end end end
+        for k, q in pairs(K.story) do for i = 2, #q do local w = q[i][5]; assert(#w > 0 and not w:find('_') and not w:lower():find('blank') and not w:find('qm%d'), k .. ': ' .. w) end end
+    end
+    do  -- the marks: what is open by the quest log, its places in any area, done ones ticked, and the switches
+        local L0 = require('mist.lib'); local K, G, o = require('mist.marks'), require('mist.gamemap'), D.marks; local AC, have = AshitaCore, { [239] = true }; local MM = AC.GetMemoryManager()
+        local P = setmetatable({ HasKeyItem = function(_, id) return have[id] == true end }, { __index = function() return function() return 0 end end })
+        AshitaCore = setmetatable({ GetMemoryManager = function() return setmetatable({ GetPlayer = function() return P end }, { __index = MM }) end }, { __index = AC })
+        local function kinds(zone) local t = {}; for _, m in ipairs(K.zone(zone, o)) do t[m.kind] = (t[m.kind] or 0) + 1 end return t end
+        K.quest, K.mission, K.heard, K.list, K.version = { current = {}, completed = {} }, {}, false, nil, 900
+        A.open.row = 5; A.act('select'); assert(#A.open.areas == 1 and A.open.areas[1].name:find('Change areas')); A.act('select'); assert(A.open and not A.open.areas)
+        assert(not kinds(123).quest and kinds(123).exit == 7 and kinds(123).book == 1); LOG({ zilart = 10 }, { [0x78] = { 3 }, [0xB8] = { 4 } }); assert(kinds(123).quest == 1 and kinds(250).quest and not kinds(250).start)
+        o.starts = true; local before = kinds(250).start or 0; LOG({ zilart = 12 }, { [0x78] = {}, [0xB8] = { 3 } }); assert(before > 0 and not kinds(123).quest and not kinds(250).quest, 'moved on'); o.starts = false
+        LOG({ zilart = 10 }, { [0x78] = { 3 } }); A.open.row = 5; A.act('select'); assert(#A.open.areas == 2 and A.open.areas[1].name == 'Headstone Pilgrimage' and A.open.areas[1].value == '1/7'); go()
+        A.act('select'); assert(#A.open.areas == 8 and A.open.areas[8].done and not A.open.areas[1].done, 'the seven stones'); go(); A.back(); assert(#A.open.areas == 2 and A.open.title == 'Quest places'); A.act('select'); A.act('up'); A.act('select')
+        assert(A.open.zone == 123 and A.open.areas[1].name == 'Lead me there' and A.open.mark); for _ = 1, 40 do go() end; local i = A.open.info; assert(A.open.zoom == 2.5 and math.abs(A.open.shown - 2.5) < 0.05 and true); local seen; local image = L0.image; L0.image = function(d2, n, x, y, w, h3, ...) if n == 'markers/quest' and x > 430 and x + w < 1850 and y > 120 and y + h3 < 985 then seen = true end return image(d2, n, x, y, w, h3, ...) end; go(); L0.image = image; assert(seen, 'the stone is in view')
+        do  -- led there by Wayfarer: asked with the place, its answer as the areas on the way and a line; without it, or an old one, it says so
+            local WY, was, out = require('mist.way'), vana.addons, {}; vana.addons = { send = function(n, t2, d) if t2 ~= 'quiet' then out[#out + 1] = { n, t2, d } end return true end }
+            local function hear(d) for _, f in ipairs(h.addon_message) do f({ from = 'wayfarer', topic = 'way', data = d }) end end
+            A.act('select'); go(); assert(out[#out][1] == 'wayfarer' and out[#out][2] == 'go' and #out[#out][3].places == 1 and out[#out][3].places[1][1] == 123 and WY.asked)
+            for _ = 1, 30 do go() end; assert(A.open.says:find('1%.14%.0'), A.open.says)
+            local p = out[#out][3].places[1]; hear({ on = true, name = p[5], zone = 123, here = 123, x = p[2], y = p[3], steps = { { 124 }, { 205 }, { 123 } }, points = { 400, 300, 0, 450, 300, 0, 493, 303, 0 } }); go()
+            assert(A.open.areas[1].name == 'Stop leading me' and #A.open.areas == 5 and A.open.areas[3].name:find('^1%. Area 124'), 'the way in steps')
+            local n, real = 0, dl.AddLine; rawset(dl, 'AddLine', function(s, a, b, c, w) if w and w > 3 then n = n + 1 end return real(s, a, b, c, w) end); go(); rawset(dl, 'AddLine', real); assert(n >= 4, 'and a line: ' .. n)
+            A.open.at = 1; A.act('select'); go(); assert(out[#out][2] == 'stop' and not WY.now and A.open.areas[1].name == 'Lead me there')
+            vana.addons = { send = function() return false end }; A.act('select'); go(); assert(A.open.says:find('needs the Wayfarer'), 'without it'); WY.missing = nil; vana.addons = was
+            A.back(); assert(#A.open.areas == 8); A.open.at = 1; vana.addons = { send = function(n, t2, d) if t2 ~= 'quiet' then out[#out + 1] = { n, t2, d } end return true end }; A.act('select'); go(); assert(#out[#out][3].places == 6, 'the nearest of what is left'); hear({ on = false }); go(); vana.addons = was
+            while A.open.areas do A.back() end
+        end
+        A.open.row = 7; A.act('select'); assert(#A.open.areas == #K.LAYERS); A.open.at = 4; A.act('select'); assert(not o.exits and not kinds(123).exit and A.open.areas); A.act('select'); assert(o.exits); A.back(); assert(not A.open.areas)
+        -- the squares agree with <pos>, and the game's own pictures with their levels
+        local en, sh = G.entries, G.sheet; local lines, real = {}, dl.AddLine; G.entries = function(z) return z == 123 and { { floor = 1, scale = 4, x = -256, y = -256, pic = 1 }, { floor = 0, scale = 4, x = -256, y = -256, pic = 0 } } or { { floor = 0, scale = 2, x = -256, y = -256, pic = 0 } } end
+        local asked = {}; G.sheet = function(z, e) asked[#asked + 1] = e.floor; return { tex = { ptr = 1 }, info = { -400, 400, 0.6, 512, 512 } } end
+        A.open.zone = nil; A.open.areas = { { id = 102 } }; A.open.at = 1; A.act('select'); assert(A.open.zone == 102 and not A.open.real); rawset(dl, 'AddLine', function(s, ...) lines[#lines + 1] = 1; return real(s, ...) end); go(); rawset(dl, 'AddLine', real); assert(#lines >= 20, 'the squares')
+        do  -- a letter stands in the square that <pos> gives for the same spot
+            local q, at = { zone = 102, levels = G.entries(102), info = { -640, 640, 1, 1280, 1280 } }, {}; local text = L0.text
+            L0.text = function(d2, s, x, y) at[s] = { x, y } end; A.grid(dl, q, 0, 0, 1, { -1, -1, 1281, 1281 }, 1); L0.text = text
+            assert(at.H and at['6']); local gz, ge = G.zone, G.entry; G.zone, G.entry = 102, q.levels[1]; local sq = G.square(102, at.H[1] - 640, 640 - at['6'][2] - 10); G.zone, G.entry = gz, ge; sq = type(sq) == 'table' and table.concat(sq, '-') or tostring(sq); assert(sq:find('H') and sq:find('6'), 'H-6 is ' .. sq)
+        end
+        A.open.areas = { { id = 123 } }; A.open.at = 1; A.act('select'); A.open.row = 8; A.act('select'); assert(A.open.real and o.real and A.open.level == 1 and asked[#asked] == 0); go(); A.act('select'); assert(A.open.level == 2 and asked[#asked] == 1); go(); A.act('select'); assert(not A.open.real and not o.real, 'and back to ours'); go()
+        G.entries, G.sheet = en, sh; AshitaCore = AC; K.quest, K.mission, K.heard, K.list = { current = {}, completed = {} }, {}, false, nil; K.version = K.version + 1
+        A.open.areas = { { id = 107 } }; A.open.at = 1; A.act('select'); go()
+    end
     WIN = {}; for _ = 1, 6 do go() end; assert(not A.open, 'goes with the menu'); vana.gamedata.zones = was
+    do
+        -- and on the minimap: open ones near and far (at the edge), ways out, not what is done
+        local MM, KK, L1 = require('mist.minimap'), require('mist.marks'), require('mist.lib'); local zone, image, n = KK.zone, L1.image, {}
+        KK.zone = function() return { { kind = 'quest', what = 'x', name = 'x', quest = 'x', x = 5000, y = 5000, z = 0 }, { kind = 'quest', what = 'x', name = 'x', quest = 'x', x = -5000, y = 5000, z = 0, done = true }, { kind = 'exit', name = 'x', x = 5000, y = 5000, z = 0 } } end
+        L1.image = function(d2, name, ...) n[name] = (n[name] or 0) + 1; return image(d2, name, ...) end; local on = D.map.on; D.map.on = true; go(); D.map.on = on; KK.zone, L1.image = zone, image
+        assert(n['markers/quest'] == 1 and not n['markers/exit'], 'the edge is for quests only: ' .. tostring(n['markers/quest']) .. ' ' .. tostring(n['markers/exit']))
+    end
     D.menu.atlas = false; win('menuwind', MAIN, 12); for _ = 1, 6 do go() end; FIRE('menuwind', 'select', 12); go(); assert(not A.open); WIN = {}; for _ = 1, 6 do go() end
     local text, fopen = {}, io.open
     io.open = function(p2, m) if m == 'ab' then return { write = function(_, t) text[#text + 1] = t end, flush = function() end, close = function() end } end return fopen(p2, m) end

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.42.0 (31 December 2026)
+
+- New: the maps mark the places of every quest and mission you have open: who to see, what to examine, where a fight is. On the minimap, and on Mistglass's full map
+- New: Quest places, on the full map. A list of what you have open; pick one to see all of its places in any area, and pick a place to go there on the map. Where every place gives its own key item, like the seven headstones, the ones you have done are ticked
+- New: Lead me there. With the Wayfarer add-on (1.14.0 or newer), pick a place, or the nearest one left, and you get the areas to go through in order, the way drawn on both maps, an arrow and a line on the ground. Places that are only reached through a cave next door are led to through that cave
+- New: ways out with the name of the area they lead to, home points, Survival Guides, outposts, chocobos, shops, guilds, delivery and auction houses. Choose what shows with What it shows
+- New: the full map can use the game's own map pictures, map packs included, one level at a time
+- New: map squares on Mistglass's own pictures, so the (H-6) in a guide is easy to find. Only in areas with a single map
+- The full map is off until you turn it on: `/mist`, Map, Our full map
+
 ## 0.41.2 (31 December 2026)
 
 - Fixed: your mounts were missing from the Abilities list. They have their own category now, Mounts, with the time until you can call one again

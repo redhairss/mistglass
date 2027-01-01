@@ -26,6 +26,7 @@ local O, OP = require('mist.outfits'), require('mist.outfitpage')
 local GS, GP, TP = require('mist.gearsets'), require('mist.gearpage'), require('mist.tip')
 local NW = { BG = require('mist.bag'), BF = require('mist.buffs'), WA = require('mist.watch'), SE = require('mist.session'), SU = require('mist.summary') }      -- (together: a function can only reach so many names)
 LO.ears = { NW.SE.got, NW.SU.got }
+A.changed = function () store:save() end
 DY.on_known = function () if not store.data.dynamis.seen then store.data.dynamis.seen = true; store:save() end end
 HA.on_known = function () if not store.data.enmity.seen then store.data.enmity.seen = true; store:save() end end
 GL.on_known = function () if not store.data.autogear.seen then store.data.autogear.seen = true; store:save() end end
@@ -187,7 +188,7 @@ vana.on('load', function ()
 end)
 XB.events(); require('mist.list').events(); PR.events(); SQ.events(); Q.events(); require('mist.slots').events(); H2.events(); T.events(); X.events(); HB.events(); C.events(); O.events(); OP.events(); GP.events(); TK.events(); SP.events(); L.events()
 vana.on('unload', function () pcall(HB.unload); pcall(SH.unload); X.close('unloaded'); X.listen(false); P.release(); require('mist.list').release(); pcall(VO.close); pcall(SP.release); pcall(RD.unload); pcall(HA.leave); pcall(DY.leave) end)
-vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet); vana.on('packet_in', TK.packet); vana.on('packet_in', SP.packet)
+vana.on('packet_in', require('mist.marks').packet); pcall(vana.on, 'addon_message', require('mist.way').hear); vana.on('packet_in', H.packet); vana.on('packet_in', AC.packet); vana.on('packet_in', HA.packet); vana.on('packet_in', RD.packet); vana.on('packet_in', TK.packet); vana.on('packet_in', SP.packet)
 vana.on('text_in', function (e) if B.asked(e) then say(B.switch(vana.game.player())); return true end if HA.text_in(e) or DY.text_in(e) or PR.text_in(e) or GL.text_in(e) then return true end local sq = SQ.text_in(e); if sq then return sq == 'ours' or nil end pcall(BR.text_in, e); pcall(LO.text_in, e, st.name, store.data.loot) local good, spoke = pcall(TK.text_in, e, store.data.talk); pcall(SP.text_in, e, store.data.speak); T.text_in(e, good and spoke and not store.data.talk.chat and not failed.talk); B.text_in(e, st.name); D.text_in(e, st.name) end)
 vana.on('present', function ()
     fill()                                    -- (another character's settings may just have been read)
@@ -298,7 +299,7 @@ vana.on('present', function ()
     end
     S.map_on = store.data.menu.atlas and store.data.menu.on and not Y.edit
     if A.open and not S.map_on then A.close('turned off') end
-    local fine4, why4 = pcall(A.draw, dl, st, sw, sh, store.data.scale)
+    local fine4, why4 = pcall(A.draw, dl, st, sw, sh, store.data.scale, store.data.marks)
     if not fine4 then L.a = 1; A.close('error'); store.data.menu.atlas = false; say('the big map stopped: ' .. tostring(why4)); vana.log('mistglass map: ' .. tostring(why4)) end
     if A.open then
         if now >= (Q.hush or 0) then Q.hush = now + 0.4; pcall(function () vana.addons.send('wayfarer', 'quiet', 1) end) end
