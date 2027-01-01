@@ -1,6 +1,7 @@
 -- What's new, in plain words: the newest version first. The page is in /mist (and /mist new).
 -- Each: { version, { title, words, button, page, piece }, ... }. The newest one has to be the version of the add-on (the tests check it).
 return {
+    { '0.41.0', { 'Job groups', 'For the Prestige mod, 0.9.0 or newer: your four job groups on the Prestige page, with what they give and what the next step needs. Open it with /mist prestige.', 'Prestige settings', 'party', 'party' } },
     { '0.40.0',
         { 'Missing buffs', 'Pick the buffs you want to have on each job. One that is missing or about to run out shows on your screen.', 'Pick my buffs', 'you', 'buffs' },
         { 'Run summary', 'After a Boss Rush or a dungeon: your time, who fell, who did how much damage, and what you got. One button copies it for Discord.', 'Its switch', 'battle', 'rush' },

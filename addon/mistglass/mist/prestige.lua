@@ -2,7 +2,7 @@
 -- answers "!prestige mg" with "[MG:P]" lines, read here and kept out of the chat log. Mistglass only asks once it has
 -- seen such a line (after /mist prestige, or the server's own), so a server without it never hears from us.
 local L, K = require('mist.lib'), require('mist.keys')
-local P = { data = nil, jobs = {}, open = nil, asked_zone = nil, asked_at = -99, flash = nil }
+local P = { data = nil, jobs = {}, groups = {}, open = nil, asked_zone = nil, asked_at = -99, flash = nil }
 P.JOBS = { 'WAR', 'MNK', 'WHM', 'BLM', 'RDM', 'THF', 'PLD', 'DRK', 'BST', 'BRD', 'RNG', 'SAM', 'NIN', 'DRG', 'SMN', 'BLU', 'COR', 'PUP', 'DNC', 'SCH', 'GEO', 'RUN' }
 P.NAMES = { 'Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Thief', 'Paladin', 'Dark Knight', 'Beastmaster', 'Bard',
     'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster', 'Dancer', 'Scholar', 'Geomancer', 'Rune Fencer' }
@@ -57,6 +57,16 @@ function P.read(line)
     elseif f[1] == 'C' and INDEX[f[2]] then
         if P.fresh then P.jobs, P.fresh = {}, nil end
         job(f[2]).cap = f[3]
+    elseif f[1] == 'G' and tonumber(f[2]) and tonumber(f[3]) then
+        -- a job group (Prestige 0.9.0): its step, what it has, what the next step needs (0: all done), and what both give
+        local at, of, names = tonumber(f[2]), tonumber(f[3]), {}
+        for name in (f[13] or ''):gmatch('[^,]+') do names[name] = true end
+        P.groups[at] = { name = f[4], step = tonumber(f[5]) or 0, steps = tonumber(f[6]) or 0, ranks = tonumber(f[7]) or 0, jobs = tonumber(f[8]) or 0,
+            need = tonumber(f[9]) or 0, need_jobs = tonumber(f[10]) or 0, now = f[11] or '', next = f[12] or '', has = names }
+        for i = #P.groups, of + 1, -1 do P.groups[i] = nil end
+    elseif f[1] == 'GROUP' and f[2] then
+        P.waiting = P.waiting or {}
+        P.waiting[#P.waiting + 1] = { group = f[2], step = tonumber(f[3]) or 0, steps = tonumber(f[4]) or 0 }
     elseif f[1] == 'OPEN' then P.show()
     elseif f[1] == 'NEW' and INDEX[f[2]] then
         P.flash = { job = f[2], rank = tonumber(f[3]) or 0, stars = tonumber(f[4]) or 0, at = os.clock() }
@@ -220,6 +230,50 @@ function P.missing(d, i)
     return ('Prestige %d needs %s'):format(r + 1, table.concat(parts, ' and '))
 end
 
+-- what a group's next step still needs, nil when it has every step
+function P.group_missing(g)
+    if g.need <= 0 then return nil end
+    local parts, r, j = {}, g.need - g.ranks, g.need_jobs - g.jobs
+    if r > 0 then parts[1] = ('%d rank%s'):format(r, r == 1 and '' or 's') end
+    if j > 0 then parts[#parts + 1] = ('%d new job%s'):format(j, j == 1 and '' or 's') end
+    return table.concat(parts, ' and ')
+end
+local GROUPS_H = 138                 -- how much higher the page is with the groups on it
+-- the groups as cards in a row; the one the chosen job belongs to is lit
+local function draw_groups(dl, x, y, w, k, chosen)
+    local n = #P.groups
+    local gap = 12 * k
+    local cw, ch = (w - (n - 1) * gap) / n, 120 * k
+    local function fit(text, cx, cy, size, color, room)
+        L.text(dl, text, cx, cy, math.min(size, size * room / math.max(1, L.width(text, size))), color)
+    end
+    for i, g in ipairs(P.groups) do
+        local cx, room = x + (i - 1) * (cw + gap), cw - 28 * k
+        local mine, done = g.has[chosen], g.need <= 0
+        L.image(dl, mine and 'glass/row_pick' or 'glass/row_dark', cx, y, cw, ch, mine and 0.8 or 0.6)
+        local pips = g.steps * 17 * k
+        fit(g.name, cx + 14 * k, y + 8 * k, 23 * k, done and L.GOLD or L.WHITE, room - pips - 8 * k)
+        for s = 1, g.steps do
+            local px, py, r, c = cx + cw - 14 * k - (g.steps - s + 0.5) * 17 * k, y + 21 * k, 6.5 * k, s <= g.step and gold() or dim(0.55)
+            dl:AddTriangleFilled({ px - r, py }, { px, py - r }, { px + r, py }, c); dl:AddTriangleFilled({ px - r, py }, { px + r, py }, { px, py + r }, c)
+        end
+        -- what it gives: one line, or two when all is done and there is no next step to show
+        local first, second = g.step > 0 and g.now or 'No bonus yet', nil
+        if done and L.width(first, 20 * k) > room then
+            local cut
+            for at in first:gmatch('(), ') do if L.width(first:sub(1, at), 20 * k) <= room then cut = at end end
+            if cut then first, second = first:sub(1, cut), first:sub(cut + 2) end
+        end
+        fit(first, cx + 14 * k, y + 37 * k, 20 * k, g.step > 0 and L.WHITE or L.GREY, room)
+        if second then fit(second, cx + 14 * k, y + 62 * k, 20 * k, L.WHITE, room) end
+        if done then fit('Every step done', cx + 14 * k, y + (second and 88 or 62) * k, 20 * k, L.GOLD, room)
+        else
+            fit('Next: ' .. g.next, cx + 14 * k, y + 62 * k, 20 * k, L.SOFT, room)
+            fit('Needs ' .. P.group_missing(g), cx + 14 * k, y + 88 * k, 20 * k, L.SOFT, room)
+        end
+    end
+end
+
 function P.draw(dl, st, sw, sh, scale)
     if P.want_open and P.data then P.want_open = nil; P.show() end
     if keys then keys.tick() end
@@ -227,12 +281,16 @@ function P.draw(dl, st, sw, sh, scale)
     local now = os.clock()
     local all = P.shown(d)
     local rows = math.max(9, half(all))
-    local k = sh / 1080 * math.max(0.72, math.min(rows > 9 and 1.1 or 1.15, (scale or 1) * 1.2))
+    local extra = #P.groups > 0 and GROUPS_H or 0
+    -- (with the groups the page is higher: a little smaller, so it still fits with the line under it)
+    local k = sh / 1080 * math.max(0.72, math.min(extra > 0 and 1080 / (262 + extra + (rows > 9 and 594 or 558) + 108) or rows > 9 and 1.1 or 1.15, (scale or 1) * 1.2))
+    if not P.flash and P.waiting and P.waiting[1] then P.flash = table.remove(P.waiting, 1); P.flash.at = now end
     -- a new rank: a banner for a few seconds, page or no page
     if P.flash and now - P.flash.at < 7 then
         local f = P.flash
         L.a = math.min(1, (now - f.at) / 0.3, (7 - (now - f.at)) / 0.6)
-        local t = f.done and ('%s back to %d%s'):format(P.NAMES[INDEX[f.job]] or f.job, P.data and P.data.at or 75, f.took and ('  ·  run %s%s'):format(P.duration(f.took), f.best and ', a best!' or '') or '!')
+        local t = f.group and ('%s group  ·  step %d of %d!'):format(f.group, f.step, f.steps)
+            or f.done and ('%s back to %d%s'):format(P.NAMES[INDEX[f.job]] or f.job, P.data and P.data.at or 75, f.took and ('  ·  run %s%s'):format(P.duration(f.took), f.best and ', a best!' or '') or '!')
             or ('%s  Prestige %d!'):format(P.NAMES[INDEX[f.job]] or f.job, f.rank)
         local tw = math.max(520 * k, L.width(t, 34 * k) + 160 * k)
         L.three(dl, 'glass/plaque', (sw - tw) / 2, sh * 0.26, tw, 72 * k, 0.23, 0.85)
@@ -246,8 +304,8 @@ function P.draw(dl, st, sw, sh, scale)
     L.a = math.min(1, (now - q.made) / 0.2)
     dl:AddRectFilled({ 0, 0 }, { sw, sh }, L.rgba(0.01, 0.04, 0.10, 0.55), 0)
     local rh = (rows > 9 and 594 / rows or 62) * k
-    local w, h = 1240 * k, 262 * k + rows * rh
-    local x, y = (sw - w) / 2, (sh - h) / 2 + 20 * k
+    local w, h = 1240 * k, (262 + extra) * k + rows * rh
+    local x, y = (sw - w) / 2, (sh - h) / 2 + (extra > 0 and -4 or 20) * k
     L.shadow(dl, x, y, w, h, k); L.frame(dl, 'glass/frame', x, y, w, h, 0.155, 0.16, 46 * k, 0.078, 0.96)
     local tw = math.max(300 * k, L.width('Prestige', 30 * k) + 130 * k)
     L.three(dl, 'glass/plaque', x + (w - tw) / 2, y - 46 * k, tw, 62 * k, 0.23, 0.85); L.text(dl, 'Prestige', x + w / 2, y - 31 * k, 30 * k, L.WHITE, 0.5)
@@ -296,6 +354,11 @@ function P.draw(dl, st, sw, sh, scale)
     L.image(dl, 'glass/divider', x + 30 * k, fy - 8 * k, w - 60 * k, 10 * k, 0.8)
     local i = all[q.row]
     local j = P.jobs[P.JOBS[i]]
+    if extra > 0 then
+        draw_groups(dl, x + 32 * k, fy + 8 * k, w - 64 * k, k, P.JOBS[i])
+        fy = fy + extra * k
+        L.image(dl, 'glass/divider', x + 30 * k, fy - 6 * k, w - 60 * k, 10 * k, 0.8)
+    end
     local head = ('%s   Prestige %d of 5'):format(P.NAMES[i], d.ranks[i] or 0)
     L.text(dl, head, x + 44 * k, fy + 6 * k, 26 * k, L.WHITE, 0, true)
     local speed = P.speed(d, i)

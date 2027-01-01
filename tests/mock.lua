@@ -419,6 +419,11 @@ if arg[2] == 'prestige' then         -- prestige [page|name|new]: the Prestige s
     local ent2 = vana.game.entity; vana.game.entity = function(i) local e = ent2(i); if e and i == 0x401 then e.name, e.name_x, e.name_top, e.name_bottom = 'Adventurer', 960, 470, 488 end; return e end
     hear(1, ('[MG:P]H|DRK|%d,%d,%d,%d,%d|11520,9000,8100,7700,0|7700|3125'):format(os.time() - 86400 * 9, os.time() - 86400 * 6, os.time() - 86400 * 4, os.time() - 86400 * 2, os.time() - 3600))
     if arg[3] == 'page' then PR.show(); PR.open.row = arg[4] == 'tim' and 23 or 8 end
+    if arg[5] == 'groups' or arg[4] == 'groups' then
+        for _, l in ipairs({ '1|4|Melee|2|4|8|3|10|3|Attack +10|Attack +15|WAR,MNK,THF,PLD,DRK,SAM,NIN,DRG', '2|4|Ranged and Pets|0|4|1|1|3|2||Ranged Attack +5|RNG,COR,BST,PUP',
+            '3|4|Support|4|4|15|3|0|0|Max HP +40, Max MP +40, Enhancing magic lasts 10% longer||WHM,RDM,BRD', '4|4|Nuke|1|4|4|2|6|3|Magic Accuracy +2|Magic Accuracy +4|BLM,SMN,BLU' }) do hear(1, '[MG:P]G|' .. l) end
+    end
+    if arg[3] == 'step' then hear(1, '[MG:P]GROUP|Ranged and Pets|1|4') end
     if arg[3] == 'new' then hear(1, '[MG:P]NEW|DRK|5|3') end
     if arg[3] == 'done' then hear(1, '[MG:P]DONE|DRK|5|7700|7700') end
     for i = 1, 12 do skipped = skipped + 0.05; frame() end; out('CUT'); frame(); return
@@ -1426,6 +1431,16 @@ do -- prestige: the server's lines kept out of the chat, asked only once it answ
     hear(1, '[MG:P]J|TIM|Magic Accuracy +%d|2,4,6,8,10'); hear(1, '[MG:P]C|TIM|Snapshot +5%'); assert(#PR.jobs.TIM.bonuses == 1 and PR.jobs.TIM.cap == 'Snapshot +5%')
     cmd({ command = '/mist prestige' }); assert(PR.open.row == 23, 'opens on it'); frame(); press(0xD0); assert(PR.open.row == 1); press(0xCD); assert(PR.open.row == 13); frame(); hear(1, '[MG:P]NEW|TIM|5|1'); frame(); PR.close()
     hear(1, '[MG:P]R|1|' .. z18:sub(1, -2) .. '|' .. ('1,'):rep(17) .. '1|1,3,5,8,12|75|1,3,6,10,18|8|0|8,6,5,4,3|20'); assert(#PR.shown() == 18)
+    -- job groups (Prestige 0.9.0)
+    assert(#PR.groups == 0, 'an older server has none'); local before = #got
+    local function G(i, n, rest) hear(1, ('[MG:P]G|%d|%d|%s'):format(i, n, rest)) end
+    G(1, 2, 'Melee|1|4|3|2|6|3|Attack +5|Attack +10|WAR,MNK,DRK'); G(2, 2, 'Support|4|4|15|3|0|0|Max HP +40||WHM,RDM,BRD')
+    assert(#PR.groups == 2 and #got == before and PR.groups[1].step == 1 and PR.groups[1].has.DRK and not PR.groups[1].has.WHM and PR.groups[2].next == '' and PR.groups[2].has.WHM, 'read, and kept out of the chat')
+    assert(PR.group_missing(PR.groups[1]) == '3 ranks and 1 new job' and PR.group_missing(PR.groups[2]) == nil, 'what is missing')
+    cmd({ command = '/mist prestige' }); frame(); press(0xD0); PR.close()
+    G(1, 1, 'Melee|1|4|5|3|6|3|Attack +5|Attack +10|WAR,MNK,DRK'); assert(#PR.groups == 1 and PR.group_missing(PR.groups[1]) == '1 rank', 'fewer groups, and only what is missing')
+    PR.flash = nil; hear(1, '[MG:P]NEW|DRK|2|1'); hear(1, '[MG:P]GROUP|Melee|1|4'); frame(); assert(PR.flash.job == 'DRK', 'the rank first'); skipped = skipped + 8; frame(); frame(); assert(PR.flash and PR.flash.group == 'Melee', 'then the group'); skipped = skipped + 8; frame(); frame(); assert(not PR.flash, 'and done')
+    hear(1, '[MG:P]G|x|'); hear(1, '[MG:P]G|1|1'); cmd({ command = '/mist prestige' }); frame(); PR.close(); PR.groups = {} -- a broken line breaks nothing
     T.add = add
 end
 do -- squad: nothing asked until it's opened, the lines kept out of the chat, calls, merits and the keys

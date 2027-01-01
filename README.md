@@ -78,7 +78,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.40.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.41.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -131,7 +131,7 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 ## Good to know
 
 - The auction house opens in one window when you talk to a counter, or with `/mist ah`: search by name, stock, past prices, bidding, selling and your listings. The idea is from CatsEyeXI's auction house add-on by Carver; the code here is its own. The game's own is one switch away under `/mist` > Menus and shops.
-- On a server with the Prestige add-on: stars by your name for the jobs you've prestiged, and a page of every job's rank, bonus and capstone with `/mist prestige`. Its idea is from CatsEyeXI's prestige stars.
+- On a server with the Prestige add-on: stars by your name for the jobs you've prestiged, and a page of every job's rank, bonus and capstone with `/mist prestige`. With Prestige 0.9.0 or newer it shows your job groups too. Its idea is from CatsEyeXI's prestige stars.
 - On an XI: Forever Offline server: a squad page with `/mist squad`, or Squad in the main menu. Call and dismiss squad mates, see their levels, EXP, stats and spells, change or lock their gear, switch, make and edit their gambits (one mate's or everyone's at once), and spend a recruited mate's merit points while it's with you.
 - These stay the game's own: the equipment set editor and typing a delivery's recipient. The big maps are your own, in a glass frame.
 - The gardening and furniture layout menus are drawn from the game's own menu files and haven't been tried in the game yet.

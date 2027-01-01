@@ -1,11 +1,9 @@
 {
-"version": "0.40.0",
+"version": "0.41.0",
 "notes": [
-"New: missing buffs. Pick the buffs you want on each job, and one that is missing or about to run out shows on your screen. `/mist`, You, Missing buffs",
-"New: a summary after every Boss Rush and dungeon run: your time, who fell, everyone's share of the damage and what you got. One button copies it for Discord. `/mist summary` shows the last one again",
-"New: item watch. Counts what you farm, like Beehive Chip 7 / 12, and warns you when ammo or tools run low. `/mist watch Beehive Chip 12`",
-"New: this session. EXP, gil and items since you logged in, and how long the next level takes. Off until you turn it on with `/mist session`",
-"New: share codes. Give your layout, a hotbar setup or a gear set to somebody else as a code. `/mist share`"
+"New: job groups on the prestige page, for the Prestige mod 0.9.0 or newer. Each group shows its step, what it gives you now, and what the next step needs. The group of the job you picked lights up",
+"New: a banner when a group reaches a new step, right after the one for your new rank",
+"With an older Prestige the page looks the same as before"
 ],
 "files": {
 "CREDITS.md": [
@@ -17,8 +15,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-17565,
-"040c5f31ecbc45f716ac1ce0791b9959d77b52754aae6307de7e8a03ca28a30b"
+17624,
+"bd1fa25607d9ab25f1b3c2a6eccf805704f263edb551b1996503c58cb05b823d"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3273,8 +3271,8 @@
 "76f6c43d549bf1dcf8c38b5058582f3c59a138ed72cf062d2549327256e6ad90"
 ],
 "mist/prestige.lua": [
-17744,
-"9091a8b0ad2f86061948b95627acaa8eb9a320d879e4585c7088d435b223f80b"
+21886,
+"305798a3e6833160a423a8cdb3592d143a73522c7c20c7cbb5c855485d77de87"
 ],
 "mist/radio.lua": [
 14383,
@@ -3389,8 +3387,8 @@
 "29eab6bc37b90ffd9825c75ef4b3d52c9b93086d6b2ba47c32b5a5e2b8b14fda"
 ],
 "mist/whatsnew.lua": [
-1700,
-"c1eb804aeb0c5ea7f5029deab86d8c66e389e0ab61cc41f14e5234ac7177ba04"
+1938,
+"7b7b6ba8ff30a304781167840b4a27ee59b2e9b784ff3f578329a26b1d8c35f9"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3398,7 +3396,7 @@
 ],
 "mistglass.lua": [
 537,
-"06bbbee6d42ee2844c1c6cd6ed8153d6ea9960570ac6335af6da0ce1cbc2bacd"
+"f8822bca2dc030e6085e4385b7b6964e97940a9e721de0c342326fbf5782133a"
 ],
 "voice/announcer.wav": [
 4529276,
