@@ -1,11 +1,9 @@
 {
-"version": "0.43.0",
+"version": "0.44.0",
 "notes": [
-"New: your own pins on the maps, with a note and one of six colours. Put one down with `/mist pin Good camp`, from My pins on the full map, or with a right click on the full map. They show on the minimap and the full map. With the Wayfarer add-on, Lead me there takes you back to one from anywhere",
-"New: NM timers. When a notorious monster falls near you, a small list shows the earliest it can be back, and the latest. The times are the server's own, for 539 of them. Some take the place of an ordinary monster: for those you see when they can be back at all, and after that it's luck. Monsters you call with an item have no timer",
-"New: an automaton panel for puppetmasters: its HP, MP and TP, your maneuvers with their time left, and the overload chance the server gave at your last maneuver. That chance falls while you wait, but the server doesn't say how far, so the panel doesn't guess. It only shows while an automaton is out",
-"New: marks while you sell to a shop. Each item in your list gets a warning if a quest, a gear set, an outfit or your item watch needs it, if you wear it, or if it's Rare or Ex. It gets a tick if nothing Mistglass knows of needs it, and no mark where that can't be told, like for gear. The line below says why. What quests need comes from the Wayfarer add-on, 1.16.0 or newer. It never sells anything by itself",
-"Pins work with a controller too: pick the spot with the D-pad or the right stick, and pick a ready name and colour from a list. For your own words, use `/mist`, Map, My pins, or `/mist pin name` and the note"
+"New: Ex gear for your squad mates. The game's trade window won't offer an Ex item to the newer squad mates, because it sees them as player characters. In a trade with your own squad mate, Mistglass now offers Ex gear (like the costume pieces from golden caskets) for you when you choose it, and the server decides. A line under the list says what can go, and why something wasn't taken",
+"In that trade, what can't be given is grey, with the reason. That goes for Ciphers too: only Classic squad mates can use those",
+"Trades with other players are as they were. Its switch is in `/mist`, Menus and shops. On XI: Forever Offline"
 ],
 "files": {
 "CREDITS.md": [
@@ -17,8 +15,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-19107,
-"3779ddbe61f3d2a04523377f96a3317411926bfe5a6e8e8bccfe0c468056874b"
+19271,
+"f777698203922ea54e7528a4dc00c7cce5d2c3f36552acd4723f3b0c7b0f69b1"
 ],
 "art/glass/cast.png": [
 67774,
@@ -3173,8 +3171,8 @@
 "9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-80943,
-"10701e313160b07a73a9ffbeda5dd5c84796df05c209ba2d93409d4cca0e6d16"
+81144,
+"2405315dab7d936b8451ad7ef2ee705d1c1c7018f92e520c19c487d8bcde309d"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3216,6 +3214,10 @@
 15827,
 "4279dfe7ec67aecc9e01a8285337082abce4750cfe4704650ca77f9da8ec1640"
 ],
+"mist/give.lua": [
+7563,
+"00157ce7c9e2b7cf2cb8b82ee45cd83559ad9c7b982b3bcf734e288738fd927c"
+],
 "mist/hate.lua": [
 6484,
 "5bfd01d14cd1db87bae27e5d94fe4f9acf902aad0a069ab9d30c760f1b41a3bd"
@@ -3233,8 +3235,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-26322,
-"479a34a3dc1926ca16ddd67a7987c1b4e81d865fbbee741dff9ba159fe0eacb3"
+26335,
+"ff0f89090beeaea4ddb44a251ac5eb22c5e753dfc854cb516055291a14defeb3"
 ],
 "mist/lib.lua": [
 23149,
@@ -3257,8 +3259,8 @@
 "2308559ceefd5b31ade20a2844b2ece953dfbcac79090b6185da839f4d7f41bc"
 ],
 "mist/main.lua": [
-42147,
-"6b8971c36766dc87b9887e6556070f396507bcefd55d8e83d9c7b2125644ea09"
+42258,
+"28b8bef0bd683994ed5c2a5bff61ca5d6d3a590d959350612bed8cde51c6ed8e"
 ],
 "mist/marks.lua": [
 7423,
@@ -3301,8 +3303,8 @@
 "6c7f63e4e3653c5e689523812f6009f3f1087ca2a2811c19d8d6bd7e7eab0bdf"
 ],
 "mist/panes.lua": [
-28072,
-"688a9d1de585cdb8b548a60e2e59c933cddc89b2bae297e4c1bd51f1d0d1bb22"
+28614,
+"d116ae09c89375a519c5b4833d1154365b8bf045fd9518fbaf4fec26dac948b7"
 ],
 "mist/pi.lua": [
 8542,
@@ -3329,8 +3331,8 @@
 "b0cea6bef308373dc88a1aaed34904e991b4ac87f3f6e4483627c9bda1664502"
 ],
 "mist/record.lua": [
-5413,
-"105c2c9f191b542426606c9ba08a0213a762920569417ee87c4f02249645ea1e"
+5426,
+"2f35c34abb9389245d6611a120e6460fe26a5964b0e858f5720c8bc91b8d7890"
 ],
 "mist/rush.lua": [
 13546,
@@ -3341,8 +3343,8 @@
 "7af60cd4a36d28d370bf47ce00e5f3f0b1903e0f526dd8b08258f5ce7ad5f173"
 ],
 "mist/sell.lua": [
-7489,
-"377042d39247959c8c7ad5f108799b80d10cf9623e10f83e5d89b95be1a8006c"
+7630,
+"232eca735338f7da54937e32695cf480a703989390a5a8daa6608f9de8e4291f"
 ],
 "mist/session.lua": [
 3438,
@@ -3365,8 +3367,8 @@
 "9384e9911e047549f5bcda8b27a9629f862527f559ba8688e16c84908f7e5a18"
 ],
 "mist/slots.lua": [
-16040,
-"3426ad0629e964b6a212fd88193eaf888b40ca559af7e100ee66500200694629"
+16442,
+"8ef31e222fb6b10906f19511446880da3b0b9d9344526ffeddc723507ca9a858"
 ],
 "mist/speak.lua": [
 11319,
@@ -3377,8 +3379,8 @@
 "fdabd5905bdd19b66961f2711938f95a3841270078e28692cd602a53d396bb4a"
 ],
 "mist/squad.lua": [
-32744,
-"87a0ba8dabd3ed99c9be4cdb5f54ca6796724e5d52032874d22b807d9806de1a"
+32878,
+"fa1de58f1f296370171a0873b9efdbd6184a30a7d15bb993a03b9fb68580ffc2"
 ],
 "mist/squadedit.lua": [
 47028,
@@ -3449,8 +3451,8 @@
 "db8cb780ed9407056b758de50e1e8ed57f47a293a3eb7b46c82fd80ea4fc91e5"
 ],
 "mist/whatsnew.lua": [
-4012,
-"169a7ba58ed8d527a50aaa1f89411c9ce5675990da627f09bb267e578984a585"
+4262,
+"bd115ebb3de33bd46ad8f537b229fb13b94602be57d7d527da3cabb9b4f4970c"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3458,7 +3460,7 @@
 ],
 "mistglass.lua": [
 537,
-"5670b3e4c16f55bf54f336fe162a5e873ef6f940328f83b28cab4e18eb465052"
+"281f489b61f918bb6810a57ad48d6a657c5f6b20370912b3990c688b9eb90594"
 ],
 "voice/announcer.wav": [
 4529276,

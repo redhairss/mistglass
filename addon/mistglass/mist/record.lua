@@ -4,7 +4,7 @@
 local L = require('mist.lib')
 local R = { on = false, count = 0, last = '', size = 0 }
 local SKIP = { '^chat', '^log', '^input', '^inline', '^fep', '^netstat', '^targetwi', '^gaugewin', '^casttime', '^party', '^compass', '^status$' }
-local IN = { [0x021] = 1, [0x022] = 1, [0x023] = 1, [0x032] = 1, [0x033] = 1, [0x034] = 1, [0x03C] = 1, [0x03D] = 1, [0x03E] = 1, [0x03F] = 1, [0x04B] = 1, [0x04C] = 1, [0x116] = 1, [0x117] = 1 }
+local IN = { [0x021] = 1, [0x022] = 1, [0x023] = 1, [0x025] = 1, [0x032] = 1, [0x033] = 1, [0x034] = 1, [0x03C] = 1, [0x03D] = 1, [0x03E] = 1, [0x03F] = 1, [0x04B] = 1, [0x04C] = 1, [0x116] = 1, [0x117] = 1 }
 local OUT = { [0x032] = 1, [0x033] = 1, [0x034] = 1, [0x036] = 1, [0x04D] = 1, [0x04E] = 1, [0x051] = 1, [0x052] = 1, [0x05B] = 1, [0x083] = 1, [0x084] = 1, [0x085] = 1 }
 local MOST, EACH = 12 * 1024 * 1024, 60           -- the file's largest size, and how many looks of one window are kept
 local kept, seen, ids, next_at, start = {}, {}, {}, 0, 0

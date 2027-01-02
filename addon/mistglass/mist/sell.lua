@@ -102,13 +102,14 @@ function S.mark(dl, what, cx, cy, s)
         dl:AddRectFilled({ cx - s * 0.055, cy + s * 0.22 }, { cx + s * 0.055, cy + s * 0.33 }, L.rgba(0.10, 0.06, 0.02, 1), 0)
     elseif what == 'safe' then require('mist.marks').tick(dl, cx, cy, s * 0.8) end
 end
-S.FOOT = 72
+S.FOOT = 82
 -- under the list: what is known about the one the cursor is on
-function S.foot(dl, x, y, w, k, id)
-    local what, why = S.says(id)
+function S.foot(dl, x, y, w, k, id, says)
+    local what, why = (says or S.says)(id)
+    if not why then return end
     L.three(dl, 'glass/line_gold', x + 16 * k, y, w - 32 * k, 4 * k, 0.1, 6)
     local size, left = 21 * k, x + 24 * k
-    if what then S.mark(dl, what, left + 9 * k, y + 21 * k, 20 * k); left = left + 28 * k end
-    for n, s in ipairs(L.wrap(why, size, x + w - 20 * k - left)) do if n <= 2 then L.text(dl, s, left, y + (9 + (n - 1) * 24) * k, size, what == 'keep' and AMBER or what == 'safe' and GREEN or L.SOFT) end end
+    if what then S.mark(dl, what == 'give' and 'safe' or what == 'no' and 'keep' or what, left + 9 * k, y + 21 * k, 20 * k); left = left + 28 * k end
+    for n, s in ipairs(L.wrap(why, size, x + w - 20 * k - left)) do if n <= 2 then L.text(dl, s, left, y + (9 + (n - 1) * 24) * k, size, (what == 'keep' or what == 'no') and AMBER or (what == 'safe' or what == 'give') and GREEN or L.SOFT) end end
 end
 return S

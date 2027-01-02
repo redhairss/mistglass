@@ -327,6 +327,7 @@ function S.tick(st)
     end
     pump(now)
 end
+function S.pump() if not S.open then pump(os.clock()) end end       -- (give.lua asks who your squad mates are, with the page closed)
 
 local function fit(dl, s, x, y, size, max, col, align, bold)      -- a line made smaller until it fits
     return L.text(dl, s, x, y, math.min(size, size * max / math.max(1, L.width(s, size, bold))), col, align, bold)

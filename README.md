@@ -46,6 +46,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **NM timers**: when a notorious monster falls near you, a small list counts down to the earliest it can be back, and the latest. Some take an ordinary monster's place by chance, and the list says so.
 - **Automaton**: for puppetmasters, its HP, MP and TP, your maneuvers with their time left, and the overload chance at your last one.
 - **Marks while you sell**: at a shop, a warning on what a quest, a gear set or an outfit still needs, and a tick where nothing known does. What quests need comes from [Wayfarer](https://github.com/redhairss/wayfarer), 1.16.0 or newer. It never sells anything.
+- **Ex gear for squad mates**: in a trade with your own squad mate you can offer Ex gear too, and what can't be given is grey with the reason (XI: Forever Offline)
 - **Item watch**: counts what you farm, like Beehive Chip 7 / 12, and warns you when ammo, ninja tools or anything else you pick runs low
 - **This session**: EXP, gil and items since you logged in, and how long the next level takes. Off until you turn it on
 - **Run summary** (only with the Boss Rush and Dungeons mods): after a run you see your time, who fell, who did how much damage and what you got. One button copies it for Discord
@@ -83,7 +84,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.43.0.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.44.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 

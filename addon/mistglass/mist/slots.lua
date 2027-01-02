@@ -65,6 +65,9 @@ local function under_cursor(name, row)
         for _, l in ipairs(words_at(w, r.x, r.y - 2, w.x + w.w, r.y + r.h + 2)) do if (l.text or ''):find('%a%a') then return Z.find(l.text) end end
     end end
 end
+Z.row_item, Z.mine = function (w, row) for _, r in ipairs(w and w.rows or {}) do if r.id == row then
+    for _, l in ipairs(words_at(w, r.x, r.y - 2, w.x + w.w, r.y + r.h + 2)) do if (l.text or ''):find('%a%a') then return Z.find(l.text) end end
+end end end, {}                                                      -- (mine: what give.lua put in the trade)
 function Z.events()
     pcall(vana.gameui.on, 'handover', 'select', function (e) if (e.item or 0) >= 1 and e.item <= 8 then pick = { slot = e.item, at = os.clock() } end end)
     pcall(vana.gameui.on, 'inventor', 'select', function (e)
@@ -207,7 +210,7 @@ function Z.draw(dl, u, x, y, pw, ph, k, mouse)
             local post = u.name == 'post1' or u.name == 'delivery'
             local info = id and L.itemdata(id)
             local one = not (info and (info.stack or 1) > 1)        -- (what doesn't stack has no number on it, there or not)
-            local there = count ~= '' or one and (u.name == 'handover' and Z.put[r.id] or (post or u.name ~= 'handover') and id)
+            local there = count ~= '' or one and (u.name == 'handover' and Z.put[r.id] or (post or u.name ~= 'handover') and id) or u.name == 'trade' and Z.mine[r.id] ~= nil
             local money = post and Z.gil[u.name][r.id]
             if money then
                 L.image(dl, 'ui/gil', cx + 14 * k, cy + 14 * k, z - 28 * k, z - 28 * k)

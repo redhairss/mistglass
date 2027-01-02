@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.44.0 (1 January 2027)
+
+- New: Ex gear for your squad mates. The game's trade window won't offer an Ex item to the newer squad mates, because it sees them as player characters. In a trade with your own squad mate, Mistglass now offers Ex gear (like the costume pieces from golden caskets) for you when you choose it, and the server decides. A line under the list says what can go, and why something wasn't taken
+- In that trade, what can't be given is grey, with the reason. That goes for Ciphers too: only Classic squad mates can use those
+- Trades with other players are as they were. Its switch is in `/mist`, Menus and shops. On XI: Forever Offline
+
 ## 0.43.0 (1 January 2027)
 
 - New: your own pins on the maps, with a note and one of six colours. Put one down with `/mist pin Good camp`, from My pins on the full map, or with a right click on the full map. They show on the minimap and the full map. With the Wayfarer add-on, Lead me there takes you back to one from anywhere

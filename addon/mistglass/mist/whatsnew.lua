@@ -1,6 +1,7 @@
 -- What's new, in plain words: the newest version first. The page is in /mist (and /mist new).
 -- Each: { version, { title, words, button, page, piece }, ... }. The newest one has to be the version of the add-on (the tests check it).
 return {
+    { '0.44.0', { 'Ex gear for squad mates', 'In a trade with your own squad mate you can offer Ex gear too, like the costume pieces from golden caskets. What can\'t be given, like a Cipher, is grey and says why.', 'Its switch', 'menus', 'menu' } },
     { '0.43.0',
         { 'Your own pins on the maps', 'Mark a place with a note and a colour: type /mist pin Good camp, or use My pins on the full map. With the Wayfarer add-on you can be led back to it.', 'My pins', 'map', 'map' },
         { 'NM timers', 'When a notorious monster falls near you, you see when it can be back, and when at the latest.', 'Timer settings', 'map', 'nms' },

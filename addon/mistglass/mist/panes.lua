@@ -1,8 +1,9 @@
 -- The game's other windows in glass: whatever a window shows (its words, item pictures, gauges, the cursor's row) is read
 -- each frame and drawn our way, beside the menu it came from. The game's own window keeps running, unseen, behind it.
 local L, Z = require('mist.lib'), require('mist.slots')
-local SL = require('mist.sell')
+local SL, GV = require('mist.sell'), require('mist.give')
 local P = { trouble = {}, on = false, hid = {}, up = {}, extra = {}, off = {} }
+GV.bag = function () return P.up.inventor and P.up.inventor.w end
 local WHITE = { 1, 1, 1 }
 -- name = { column, place in it, title }. Column 1 stands against the menu, 2 beside that.
 P.KNOWN = {
@@ -134,7 +135,7 @@ function P.read()
             end
         end
     end
-    SL.off = P.sell == false; SL.see(ok and type(list) == 'table' and list or {}, P.up)
+    SL.off = P.sell == false; SL.see(ok and type(list) == 'table' and list or {}, P.up); GV.read(P.up, P.give == false)
     Z.read(P.up); learn()
     for n in pairs(P.trouble) do if not P.up[n] then P.trouble[n] = nil end end
 end
@@ -236,7 +237,7 @@ local function measure(u, k)
     u.head = head
     local s = math.min(2.3 * k / (w.scale or 1), (sh - 150 * k) / math.max(1, w.h - head))
     u.s = s
-    u.foot = u.name == 'shop' and SL.on and SL.FOOT * k or nil      -- (selling: a line under the list says what is known of an item)
+    u.foot = (u.name == 'shop' and SL.on or u.name == 'inventor' and GV.on) and SL.FOOT * k or nil      -- (selling: a line under the list says what is known of an item)
     return w.w * s + PAD * 2 * k, (w.h - head) * s + PAD * 1.6 * k + (u.foot or 0), head
 end
 local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
@@ -296,7 +297,7 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
             L.three(dl, 'glass/select', bx, by, bw, bh, 0.11, 1.38, w.focused and 0.92 + 0.08 * math.sin(now * 4) or 0.5)
         elseif r == over then L.image(dl, 'glass/row_pick', rx, ry, r.w * s, r.h * s, 0.55) end
     end
-    if over and click and not over.disabled then L.press(u.name, over.id) end
+    if over and click and not (u.name == 'inventor' and GV.click(over)) and not over.disabled then L.press(u.name, over.id) end
     -- pictures: items, bullets and gauges; the game's own frames and buttons are left out
     for _, p in ipairs(w.pictures or {}) do
         local px, py = at(p.x, p.y)
@@ -327,6 +328,10 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
         if t.mid then on = lit and lit.id == t.mid.id end
         local col = tint(t.color, on)
         for _, r in ipairs(w.rows or {}) do if r.disabled and t.y + t.h / 2 >= r.y and t.y + t.h / 2 < r.y + r.h and t.x >= r.x and t.x < r.x + r.w then col = L.GREY end end
+        if u.foot and u.name == 'inventor' and not t.num then              -- (a trade with a squad mate: what can go to them, and what can't)
+            local g = GV.says(item(t.t))
+            if g then col = g == 'no' and L.GREY or on and L.WHITE or L.SOFT end
+        end
         local text, z = t.t:gsub('\239\188\154', ':'):gsub('%?%(', '? ('), size
         if (text == 'G' or text:find('^%[%d+%]$')) and t.h < 12 then z, ty = size * 0.86, ty - 1 * k end   -- (level with its price)
         if t.mid then
@@ -352,10 +357,10 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
         local now_on
         for _, r in ipairs(w.rows or {}) do
             local id = r.drawn ~= false and on(r)
-            if id then local _, ry = at(r.x, r.y); SL.mark(dl, (SL.says(id)), x + pw - 30 * k, ry + r.h * s / 2 - 4 * k, 24 * k) end
+            if id and u.name == 'shop' then local _, ry = at(r.x, r.y); SL.mark(dl, (SL.says(id)), x + pw - 30 * k, ry + r.h * s / 2 - 4 * k, 24 * k) end
             if id and r.id == w.cursor then now_on = id end
         end
-        if now_on then SL.foot(dl, x, y + ph - u.foot - 4 * k, pw, k, now_on) end
+        if now_on then SL.foot(dl, x, y + ph - u.foot - 4 * k, pw, k, now_on, u.name == 'inventor' and GV.says) end
     end
     if lit and w.focused then L.image(dl, 'ui/cursor_hand', math.max(3 * k, lit.bx - 44 * k) + math.sin(now * 5) * 3 * k, lit.cy - 17 * k, 50 * k, 34 * k) end
     L.a = base
