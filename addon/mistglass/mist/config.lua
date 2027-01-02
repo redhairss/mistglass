@@ -40,6 +40,39 @@ end
 function tab.status(o)
     return { { 'What it shows', { slide(o, 'status', 'per_row', 'Icons per row', 4, 32), switch(o, 'status', 'timers', 'Time left'), switch(o, 'status', 'tips', 'What they do', "Point at an icon with the mouse, here or in the party list, or pick one with the game's cursor."), switch(o, 'status', 'right', 'Line up on the right') } } }
 end
+local function pin_card(o, data)                  -- your own pins: put one down, and each one's name, colour and way out
+    local PN = require('mist.pins')
+    local P2 = C.pin and C.has_pin(C.pin) and C.pin or nil
+    C.pin = P2
+    local function tell(s) C.said = s and s:sub(1, 1):upper() .. s:sub(2) end
+    local function keep()                          -- the note in the box: for a new pin, or the one picked
+        local ok, why
+        if C.pin then ok, why = PN.name(C.pin, C.name[1]); tell(ok and 'It is called ' .. ok .. '.' or why); if ok then C.pin = nil end
+        else
+            local me = PN.where and PN.where()
+            if not me then ok, why = nil, 'You need to be in the world for that.' else ok, why = PN.add(me.zone, me.x, me.y, me.z, C.name[1]) end
+            tell(ok and ('"%s" is where you stand.'):format(ok.name) or why)
+        end
+        if ok then C.name[1] = '' end
+        C.typing = nil
+    end
+    local t = { switch(o, 'map', 'pins', 'On the minimap'), switch(data.marks, 'marks', 'pins', 'On our full map', 'There, My pins puts one on any spot. With a mouse, right click the map.'),
+        C.namebox(keep, 'Click here to type a note (Good camp, Coffer)', PN.LONG),
+        { kind = 'buttons', of = { { P2 and 'Rename it' or 'Put a pin where I stand', keep, id = 'pin.add', gold = true }, P2 and { 'Cancel', function () C.pin, C.name[1], C.typing = nil, '', nil end, id = 'pin.cancel' } or nil } } }
+    if C.said then t[#t + 1] = note(C.said, true) end
+    local all, zone = PN.sorted(PN.where and (PN.where() or {}).zone)
+    for i = 1, math.min(#all, 30) do
+        local p, id = all[i], 'pin.' .. i
+        t[#t + 1] = note(zone(p) .. ':  ' .. p.name)
+        t[#t + 1] = buttons({ 'Rename', function () C.pin, C.name[1], C.said, C.typing, C.typed_in = p, p.name, nil, 'new', 'name' end, id = id .. '.name' },
+            { 'Colour: ' .. p.color, function () local at = 1; for n, c in ipairs(PN.COLORS) do if c[1] == p.color then at = n end end; PN.paint(p, PN.COLORS[at % #PN.COLORS + 1][1]) end, id = id .. '.color' },
+            { 'Take it away', function () PN.drop(p); tell('"' .. p.name .. '" is gone.') end, id = id .. '.drop' })
+    end
+    if #all > 30 then t[#t + 1] = note(('And %d more: My pins, on the full map, has them all.'):format(#all - 30)) end
+    t[#t + 1] = note('In chat: /mist pin and a note puts one where you stand, /mist pin off takes the nearest away.')
+    return { 'My pins', t }
+end
+function C.has_pin(p) for _, q in ipairs(require('mist.pins').list()) do if q == p then return true end end end
 function tab.map(o, data)
     return { { 'Which maps', {
         { kind = 'switch', id = 'map.ours', label = 'Our maps on the minimap', help = "Mistglass's own engraved maps. Off: the game's maps, map packs included.", get = function () return not o.real end, set = function (v) o.real = not v end },
@@ -48,13 +81,14 @@ function tab.map(o, data)
         switch(data.menu, 'menu', 'map', "Glass frame around the game's big map") } },
         { 'What it shows', { switch(o, 'map', 'enemies', 'Enemies'), switch(o, 'map', 'allies', 'Party members'), switch(o, 'map', 'cone', 'The way you face'), switch(o, 'map', 'zone', 'Zone name'),
         switch(o, 'map', 'quests', 'Quest and mission places', 'For what you have open. Those farther away stand at the edge, in their direction.'), switch(o, 'map', 'way', 'The way Wayfarer leads you', 'With the Wayfarer add-on, 1.14.0 or newer.'), switch(o, 'map', 'exits', 'Ways out'), switch(o, 'map', 'travel', 'Home points and travel'), switch(o, 'map', 'shops', 'Shops and services'), switch(o, 'map', 'place', 'Your map square', 'Like (G-8), the same as <pos> gives.'), switch(o, 'map', 'clock', "Vana'diel's day and time"), switch(o, 'map', 'weather', 'Weather'), switch(o, 'map', 'pc_time', 'Your own time', "Your computer's clock.") } },
+        pin_card(o, data),
         { 'Look', { slide(o, 'map', 'range', 'Yalms shown', 30, 400, 'Smaller is closer.'), switch(o, 'map', 'round', 'Round, in a metal ring', 'Off: the map fades out at its edges.') } } }
 end
 function tab.menu(o)
     return { { 'Windows drawn by Mistglass', { note("Any of these off: the game's own window opens instead."),
         switch(o, 'menu', 'lists', 'Magic, Abilities, Items and Trust'), switch(o, 'menu', 'again', 'Remember your place', 'After you use an item, spell or ability, the command menu opens on that row again. For half a minute, on the same target.'), switch(o, 'menu', 'equip', 'Equipment, with your character'), switch(o, 'menu', 'cards', 'What your gear does', 'A card with the stats of the piece you point at or move to, on the equipment screen and in your gear sets.'), switch(o, 'menu', 'npc', 'Shops, trades, delivery and NPC choices'),
         switch(o, 'menu', 'auction', 'Auction house', 'Search, past prices, bids and sales in one window. Opens at a counter, or with /mist ah.'),
-        switch(o, 'menu', 'editor', 'Macro editor'), switch(o, 'menu', 'panes', 'Items, Status pages, quests and the rest'), switch(o, 'menu', 'children', 'Config, Status and other sub-menus') } },
+        switch(o, 'menu', 'sell', 'Marks while you sell', 'At a shop, each item of yours gets a sign if a quest, a gear set, an outfit or you still need it, and a tick if nothing known does. Quests need the Wayfarer add-on, 1.16.0 or newer. It never sells anything.'), switch(o, 'menu', 'editor', 'Macro editor'), switch(o, 'menu', 'panes', 'Items, Status pages, quests and the rest'), switch(o, 'menu', 'children', 'Config, Status and other sub-menus') } },
         { 'Look', { percent(o, 'menu', 'glass', 'Glass strength', 0, 1), switch(o, 'menu', 'header', 'Title'), switch(o, 'menu', 'icons', 'An icon for each command'), switch(o, 'menu', 'mouse', 'Click commands with the mouse') } } }
 end
 function tab.timers(o)
@@ -263,6 +297,24 @@ function tab.session(o)
     return { { 'What it shows', { switch(o, 'session', 'exp', 'EXP and limit points'), switch(o, 'session', 'next', 'How long to the next level', 'At the pace of the last half hour. Shows after a few kills.'), switch(o, 'session', 'gil', 'Gil'), switch(o, 'session', 'items', 'Items'), slide(o, 'session', 'last', 'Newest items by name', 0, 8) } },
         { 'This session', { note('Counts from when you log in, or from when Mistglass was loaded.'), buttons({ 'Start counting again', function () require('mist.session').over() end, id = 'session.over' }) } } }
 end
+function tab.nms(o)
+    local N = require('mist.nmtimes')
+    local r, t = N.rules(), {}
+    for _, q in ipairs(N.sorted()) do
+        local big, small = N.words(q)
+        t[#t + 1] = note(('%s, %s:  %s%s'):format(q.name, N.place(q.zone), big, small and ' (' .. small .. ')' or ''))
+        t[#t + 1] = buttons({ 'Take it off', function () N.drop(q.id) end, id = 'nms.drop.' .. q.id })
+    end
+    if #t == 0 then t[1] = note('Nothing yet. One starts when a notorious monster falls near you.') else t[#t + 1] = buttons({ 'Take all of them off', N.clear, id = 'nms.clear' }) end
+    local away = not r.here and switch(o, 'nms', 'pause', 'Timers stop while I am out of the game', 'A server on your own PC keeps them for you. Turn this off for a server that is always on.')
+        or note(({ stop = 'Your server stops the timers while it is off, so they stop here too.', run = 'Your server lets the timers run while it is off, so they run here too.', over = 'Your server starts every timer anew when it starts, so those of before are taken off.' })[N.away()])
+    return { { 'What it shows', { slide(o, 'nms', 'rows', 'Most at once', 1, 10), switch(o, 'nms', 'here', 'Only the area I am in'), switch(o, 'nms', 'tell', 'Say it in chat', 'When one can be back, and when you see one alive.'), away } },
+        { 'The list', t },
+        { 'What the times mean', { note("The times are the server's own. Most monsters have a soonest and a latest time, and come somewhere in between."), note('Some take the place of an ordinary monster. Those can be back from the time shown, but it stays a matter of luck each time a stand-in falls.'), note('It only knows of those you saw fall. Monsters that are called with an item have no timer.') } } }
+end
+function tab.puppet(o)
+    return { { 'What it shows', { note('Shows while your automaton is out, as a puppetmaster or with it as your second job.'), switch(o, 'puppet', 'risk', 'Overload chance', 'The server says it after each maneuver. It falls while you wait, but the server does not say how far, so this is always the one from the last use.'), slide(o, 'puppet', 'warn', 'Turn red from this chance on', 1, 60) } } }
+end
 local function setups()                            -- the hotbar's saved setups
     local HB = require('mist.hotbar')
     local job, all, t = HB.whose(), HB.setups(), nil
@@ -325,13 +377,13 @@ end
 -- id, name, icon, the pieces on it
 C.GROUPS = {
     { 'Start', { { 'home', 'Home', 'menu/house' }, { 'skins', 'Skins', 'menu/synthesis' }, { 'layout', 'Layout', 'menu/config' } } },
-    { 'On screen', { { 'you', 'You', 'menu/status', { 'vitals', 'status', 'buffs', 'cast', 'xp', 'session' } }, { 'party', 'Party', 'menu/party', { 'party' } }, { 'target', 'Target', 'markers/enemy', { 'target', 'foe', 'chain' } },
-        { 'map', 'Map', 'menu/map', { 'map' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2', 'talk' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'crossbar', 'macros' } },
+    { 'On screen', { { 'you', 'You', 'menu/status', { 'vitals', 'status', 'buffs', 'cast', 'xp', 'session', 'puppet' } }, { 'party', 'Party', 'menu/party', { 'party' } }, { 'target', 'Target', 'markers/enemy', { 'target', 'foe', 'chain' } },
+        { 'map', 'Map', 'menu/map', { 'map', 'nms' } }, { 'chat', 'Chat', 'menu/linkshell', { 'chat', 'chat2', 'talk' } }, { 'hotbar', 'Hotbar', 'menu/macros', { 'hotbar', 'crossbar', 'macros' } },
         { 'bag', 'Bag and gil', 'menu/items', { 'bag', 'gil', 'loot', 'watch' } }, { 'battle', 'Battle', 'menu/attack', { 'cooldowns', 'meter', 'hate', 'dyna', 'rush', 'timers' } } } },
     { 'Game menus', { { 'menus', 'Menus and shops', 'menu/bazaar', { 'menu', 'help' } } } },
     { 'More', { { 'keys', 'Keys and Tab', 'menu/search' }, { 'radio', 'Radio', 'note', { 'radio' } }, { 'gearsets', 'Gear sets', 'menu/equipment' }, { 'outfits', 'Outfits', 'menu/equipment' }, { 'share', 'Share codes', 'menu/mail' }, { 'news', "What's new", 'menu/quests' }, { 'updates', 'Updates', 'down' } } },
 }
-local SAYS = { buffs = 'The buffs you want and do not have.', watch = 'How many you have of what you are after.', session = 'What you earned since you logged in.', party = 'Your party and its status icons.', target = 'Who you are fighting or talking to.', status = 'What is on you, and for how long.', map = 'The map in the corner, and the full one.',
+local SAYS = { nms = 'When monsters you saw fall can be back.', puppet = 'Your automaton, its maneuvers and the overload chance.', buffs = 'The buffs you want and do not have.', watch = 'How many you have of what you are after.', session = 'What you earned since you logged in.', party = 'Your party and its status icons.', target = 'Who you are fighting or talking to.', status = 'What is on you, and for how long.', map = 'The map in the corner, and the full one.',
     chat = 'The chat window and its tabs.', chat2 = 'A window of its own for battle, linkshell or tells.', menu = "The game's own menus, drawn in your skin.", cast = 'What you are casting.', xp = 'How far to the next level.',
     talk = 'What NPCs say to you, big and in the middle.', help = 'The explanation of what the cursor is on.', macros = 'Your macros while Ctrl or Alt is held.', cooldowns = 'What you have to wait for.', chain = 'Which weapon skill closes the skillchain.', vitals = 'You: HP, MP and TP.',
     radio = 'Music while you play.', foe = 'What a monster is weak to.', meter = 'Who does how much damage.', hate = 'Who the monster is after.', dyna = 'The time left in Dynamis.', timers = 'What a boss is doing, for how long, and what comes next.', loot = 'What you just got, on the screen.',
@@ -377,7 +429,7 @@ local function letterings(data)                    -- each name in its own lette
             return hit
         end }
 end
-local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'buffs', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'session', 'macros', 'chat', 'chat2', 'talk', 'hotbar', 'crossbar', 'cooldowns', 'meter', 'hate', 'loot', 'watch', 'dyna', 'rush', 'timers', 'menu', 'help', 'radio' }
+local TILES = { 'vitals', 'gil', 'bag', 'party', 'status', 'buffs', 'cast', 'target', 'foe', 'chain', 'map', 'xp', 'session', 'macros', 'chat', 'chat2', 'talk', 'hotbar', 'crossbar', 'cooldowns', 'meter', 'hate', 'loot', 'watch', 'dyna', 'rush', 'timers', 'nms', 'puppet', 'menu', 'help', 'radio' }
 local function tiles(data)                         -- every piece, on or off
     return { kind = 'custom', id = 'on', reclaim = true, h = function (_, k) return math.ceil(#TILES / 3) * 48 * k end,
         draw = function (P, g, x, y, w)

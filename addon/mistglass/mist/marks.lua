@@ -18,7 +18,7 @@ K.all = all
 K.KIND = { exit = { 'markers/exit', 20, 'exits', true }, home = { 'markers/homepoint', 30, 'travel' }, book = { 'markers/guide', 26, 'travel' }, maw = { 'markers/violet', 24, 'travel' },
     chocobo = { 'markers/gold', 20, 'travel' }, outpost = { 'markers/flag', 28, 'travel' }, auction = { 'menu/trade', 30, 'shops' }, mail = { 'menu/mail', 26, 'shops' },
     guild = { 'menu/synthesis', 28, 'shops' }, shop = { 'menu/bazaar', 24, 'shops' } }
-K.LAYERS = { { 'quests', 'Open quests and missions' }, { 'starts', 'Quests you could start' }, { 'way', 'The way Wayfarer leads you' }, { 'exits', 'Ways out' }, { 'travel', 'Home points and travel' }, { 'shops', 'Shops and services' }, { 'people', 'People nearby' }, { 'grid', 'Map squares' } }
+K.LAYERS = { { 'quests', 'Open quests and missions' }, { 'starts', 'Quests you could start' }, { 'way', 'The way Wayfarer leads you' }, { 'exits', 'Ways out' }, { 'travel', 'Home points and travel' }, { 'shops', 'Shops and services' }, { 'people', 'People nearby' }, { 'grid', 'Map squares' }, { 'pins', 'My own pins' } }
 
 ---------------------------------------------------------------- what you have open
 local LOGS = { [0x50] = { 'current', 'sandoria' }, [0x90] = { 'completed', 'sandoria' }, [0x58] = { 'current', 'bastok' }, [0x98] = { 'completed', 'bastok' }, [0x60] = { 'current', 'windurst' }, [0xA0] = { 'completed', 'windurst' },
@@ -107,12 +107,14 @@ function K.zone(zone, o)
             end
         end
     end
+    if o.pins and K.pins then K.pins(zone, t) end                          -- (your own: pins.lua)
     kept[o] = { sig = sig, at = now, list = t }
     return t
 end
 function K.picture(m)
     if m.kind == 'quest' then return m.what:find('^The fight') and 'markers/battle' or 'markers/quest', 34 end
     if m.kind == 'start' then return 'markers/npc', 22 end
+    if m.kind == 'pin' then return 'markers/pin_' .. (m.color or 'gold'), 36 end
     local k = K.KIND[m.kind]
     return k[1], k[2]
 end

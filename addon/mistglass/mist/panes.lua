@@ -1,6 +1,7 @@
 -- The game's other windows in glass: whatever a window shows (its words, item pictures, gauges, the cursor's row) is read
 -- each frame and drawn our way, beside the menu it came from. The game's own window keeps running, unseen, behind it.
 local L, Z = require('mist.lib'), require('mist.slots')
+local SL = require('mist.sell')
 local P = { trouble = {}, on = false, hid = {}, up = {}, extra = {}, off = {} }
 local WHITE = { 1, 1, 1 }
 -- name = { column, place in it, title }. Column 1 stands against the menu, 2 beside that.
@@ -133,6 +134,7 @@ function P.read()
             end
         end
     end
+    SL.off = P.sell == false; SL.see(ok and type(list) == 'table' and list or {}, P.up)
     Z.read(P.up); learn()
     for n in pairs(P.trouble) do if not P.up[n] then P.trouble[n] = nil end end
 end
@@ -234,7 +236,8 @@ local function measure(u, k)
     u.head = head
     local s = math.min(2.3 * k / (w.scale or 1), (sh - 150 * k) / math.max(1, w.h - head))
     u.s = s
-    return w.w * s + PAD * 2 * k, (w.h - head) * s + PAD * 1.6 * k, head
+    u.foot = u.name == 'shop' and SL.on and SL.FOOT * k or nil      -- (selling: a line under the list says what is known of an item)
+    return w.w * s + PAD * 2 * k, (w.h - head) * s + PAD * 1.6 * k + (u.foot or 0), head
 end
 local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
     local now, w, s, base = os.clock(), u.w, u.s, L.a
@@ -333,12 +336,26 @@ local function pane(dl, u, x, y, pw, ph, k, o, st, mouse)
             L.text(dl, text, tx + t.w * s, ty - 1 * k, small, on and L.WHITE or col, 1)
         else
             -- never into what stands to its right, nor out of the panel
-            local room = x + pw - 14 * k - tx
+            local room = x + pw - (u.foot and 48 or 14) * k - tx
             for _, q in ipairs(u.words) do if q ~= t and math.abs(q.y - t.y) < 6 and q.x > t.x then room = math.min(room, (q.x - t.x + (q.num and q.w * 0.3 or 0)) * s - 4 * k) end end
             local wide = L.width(text, z)
             if room > 20 * k and wide > room then z = math.max(z * 0.62, z * room / wide) end
             L.text(dl, text, tx, ty, z, col)
         end
+    end
+    if u.foot then                                                  -- selling: a mark for each row, and words for the one you are on
+        local function on(r)
+            local best
+            for _, t in ipairs(u.words) do if not t.num and t.t:find('%a') and t.y + t.h / 2 >= r.y and t.y + t.h / 2 < r.y + r.h then best = best or t end end
+            return best and item(best.t)
+        end
+        local now_on
+        for _, r in ipairs(w.rows or {}) do
+            local id = r.drawn ~= false and on(r)
+            if id then local _, ry = at(r.x, r.y); SL.mark(dl, (SL.says(id)), x + pw - 30 * k, ry + r.h * s / 2 - 4 * k, 24 * k) end
+            if id and r.id == w.cursor then now_on = id end
+        end
+        if now_on then SL.foot(dl, x, y + ph - u.foot - 4 * k, pw, k, now_on) end
     end
     if lit and w.focused then L.image(dl, 'ui/cursor_hand', math.max(3 * k, lit.bx - 44 * k) + math.sin(now * 5) * 3 * k, lit.cy - 17 * k, 50 * k, 34 * k) end
     L.a = base

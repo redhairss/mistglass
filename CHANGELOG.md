@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.43.0 (1 January 2027)
+
+- New: your own pins on the maps, with a note and one of six colours. Put one down with `/mist pin Good camp`, from My pins on the full map, or with a right click on the full map. They show on the minimap and the full map. With the Wayfarer add-on, Lead me there takes you back to one from anywhere
+- New: NM timers. When a notorious monster falls near you, a small list shows the earliest it can be back, and the latest. The times are the server's own, for 539 of them. Some take the place of an ordinary monster: for those you see when they can be back at all, and after that it's luck. Monsters you call with an item have no timer
+- New: an automaton panel for puppetmasters: its HP, MP and TP, your maneuvers with their time left, and the overload chance the server gave at your last maneuver. That chance falls while you wait, but the server doesn't say how far, so the panel doesn't guess. It only shows while an automaton is out
+- New: marks while you sell to a shop. Each item in your list gets a warning if a quest, a gear set, an outfit or your item watch needs it, if you wear it, or if it's Rare or Ex. It gets a tick if nothing Mistglass knows of needs it, and no mark where that can't be told, like for gear. The line below says why. What quests need comes from the Wayfarer add-on, 1.16.0 or newer. It never sells anything by itself
+- Pins work with a controller too: pick the spot with the D-pad or the right stick, and pick a ready name and colour from a list. For your own words, use `/mist`, Map, My pins, or `/mist pin name` and the note
+- NM timers stay when you log out. On a server on your own PC they stop while you are out of the game, as the server's own do. `/mist nms list` shows them all
+- All four have a switch in `/mist`
+
 ## 0.42.3 (1 January 2027)
 
 - New: many more places of quests and missions on the maps and in the Quest places list, like the ???, doors, monuments and tracks a quest sends you to. They come from going over every quest with the Wayfarer add-on

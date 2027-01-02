@@ -1,6 +1,11 @@
 -- What's new, in plain words: the newest version first. The page is in /mist (and /mist new).
 -- Each: { version, { title, words, button, page, piece }, ... }. The newest one has to be the version of the add-on (the tests check it).
 return {
+    { '0.43.0',
+        { 'Your own pins on the maps', 'Mark a place with a note and a colour: type /mist pin Good camp, or use My pins on the full map. With the Wayfarer add-on you can be led back to it.', 'My pins', 'map', 'map' },
+        { 'NM timers', 'When a notorious monster falls near you, you see when it can be back, and when at the latest.', 'Timer settings', 'map', 'nms' },
+        { 'Automaton', 'For puppetmasters: its HP, MP and TP, your maneuvers, and the overload chance at your last one.', 'Its settings', 'you', 'puppet' },
+        { 'Marks while you sell', 'At a shop, see what a quest, a gear set or an outfit still needs before you sell it. Quests need the Wayfarer add-on, 1.16.0 or newer.', 'Its switch', 'menus', 'menu' } },
     { '0.42.3', { 'More quest places on the maps', 'Many more of the spots a quest or mission sends you to are marked: the ???, doors, monuments and tracks. The list of quest places has them too.', 'Map settings', 'map', 'map' } },
     { '0.42.2', { 'Rare and Ex in the auction house', 'You can see it beside an item\'s name, in the list and on its card.', 'Window settings', 'menus', 'menu' } },
     { '0.42.1', { 'The right stick moves the map', 'With a controller: while the full map is open, the right stick moves it and the camera stays still. Left and right on the D-pad still zoom.', 'Map settings', 'map', 'map' } },

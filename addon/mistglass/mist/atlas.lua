@@ -1,7 +1,7 @@
 -- The big map: Map in the main menu opens it. The zone in engraved glass, you and your party on it, any other area's map,
 -- and a way through to the game's own map for Wide Scan and your markers.
 local L, S, M = require('mist.lib'), require('mist.list'), require('mist.minimap')
-local K, G, W = require('mist.marks'), require('mist.gamemap'), require('mist.way')
+local K, G, W, PN = require('mist.marks'), require('mist.gamemap'), require('mist.way'), require('mist.pins')
 local bit = require('bit')
 local A = { open = nil }
 local NEAR, FAR = 14, 1                          -- how close: times the size at which all of it fits
@@ -114,6 +114,48 @@ local function layers(q)
     open(q, 'Show', 'Confirm turns one on or off.', list)
 end
 
+-- your own pins: the list, one of them, and putting a new one down
+local pins
+local function pin(q, p)
+    go_to(q, p)
+    open(q, p.name, '', {})
+    local function back() shut(q); pins(q); pin(q, p) end        -- (made anew: its name or colour is another now)
+    local s, me = { name = p.name }, { zone = p.zone, x = p.x, y = p.y, z = p.z, what = p.name }
+    watch(q, function ()
+        local n = W.now
+        local mine = n and n.zone == p.zone and n.x and math.abs(n.x - p.x) < 1 and math.abs(n.y - p.y) < 1
+        local list = { mine and { name = 'Stop leading me', act = W.stop } or { name = 'Lead me there', act = function () W.go(s.name, { me }) end },
+            { name = 'Show it again', act = function () go_to(q, p) end },
+            { name = 'Name', act = function ()
+                local t = {}
+                for i, w in ipairs(PN.NAMES) do t[i] = { name = w, gold = w == p.name, act = function () PN.name(p, w); back() end } end
+                open(q, 'Name', 'Pick one. For your own words: /mist, Map, My pins, or stand near it and type /mist pin name and a note.', t)
+            end },
+            { name = 'Colour', act = function ()
+                local t, at = {}, 1
+                for i, c in ipairs(PN.COLORS) do if c[1] == p.color then at = i end; t[i] = { name = c[2], pic = 'markers/pin_' .. c[1], gold = c[1] == p.color, act = function () PN.paint(p, c[1]); back() end } end
+                open(q, 'Colour', 'Pick one.', t, at)
+            end },
+            { name = 'Take it away', act = function () PN.drop(p); q.gone = p; q.mark = nil; shut(q); pins(q) end } }
+        if mine then led(list, q) end
+        return list, W.trouble() or mine and 'Follow the line.' or 'Lead me there needs the Wayfarer add-on.'
+    end)
+end
+local function put(q, x, y, z)                   -- a new one, and straight on to what can be done with it
+    local p, why = PN.add(q.zone, x, y, z)
+    shut(q); pins(q)
+    if p then pin(q, p) else q.says = why:sub(1, 1):upper() .. why:sub(2) end
+end
+function pins(q)
+    local t, zone = PN.sorted(q.zone)
+    local list = {}
+    if q.zone == q.here and q.me then list[1] = { name = 'New pin where I stand', act = function () put(q, q.me.x, q.me.y, q.me.z) end } end
+    list[#list + 1] = { name = 'New pin, pick the spot', act = function () shut(q); q.pan = 'pin'; q.zoom = math.max(q.zoom, 4) end }
+    if q.gone then local p = q.gone; list[#list + 1] = { name = 'Put "' .. p.name .. '" back', act = function () q.gone = nil; PN.back(p); shut(q); pins(q); pin(q, p) end } end
+    for _, p in ipairs(t) do list[#list + 1] = { name = p.zone == q.zone and p.name or zone(p) .. ': ' .. p.name, gold = p.zone == q.zone, pic = 'markers/pin_' .. p.color, act = function () pin(q, p) end } end
+    open(q, 'My pins', #t > 0 and 'Gold: on this map. With a mouse, right click the map to put one down there.' or 'None yet. With a mouse, right click the map to put one down there.', list)
+end
+
 local ROWS = {
     { 'Closer', function (q) A.zoom(1.5) end, 'Zoom in. Right does this from any row.' },
     { 'Farther', function (q) A.zoom(1 / 1.5) end, 'Zoom out. Left does this from any row.' },
@@ -127,6 +169,7 @@ local ROWS = {
         else opt().real = not opt().real; q.level = 1; sheet(q); if A.changed then A.changed() end end
         q.u, q.v, q.zoom, q.shown, q.want = nil, nil, FAR, FAR, nil
     end, "The game's own map, each of its levels, or Mistglass's." },
+    { 'My pins', function (q) q.gone = nil; pins(q) end, 'Your own marks, with a note. Put one down, change it, or be led to it.' },
     { 'Wide Scan, markers', function (q) A.close('the game\'s own'); S.pass(q.host, q.row_id) end, 'Opens the game\'s own map, which has those.' },
 }
 function A.zoom(by)
@@ -161,7 +204,10 @@ function A.act(what)
         else local r = q.areas[q.at]; if r.act then r.act() else shut(q); picture(q, r.id) end end
     elseif q.pan then
         local s = STEP[what]
-        if not s then q.pan = nil
+        if not s then
+            local new = q.pan == 'pin' and q.info and q.u
+            q.pan = nil
+            if new then put(q, q.u / q.info[3] + q.info[1], q.info[2] - q.v / q.info[3]) end
         elseif q.info and q.u and q.px then q.u, q.v = q.u + s[1] * 90 / q.px, q.v + s[2] * 90 / q.px end
     elseif what == 'up' then q.row = (q.row - 2) % #ROWS + 1 elseif what == 'down' then q.row = q.row % #ROWS + 1
     elseif what == 'left' then A.zoom(1 / 1.5) elseif what == 'right' then A.zoom(1.5)
@@ -241,19 +287,21 @@ function A.marks(dl, q, lx, ly, z, b, k, mx, my, hover)
         local cx, cy = lx + u * z, ly + v * z
         local pic, s = K.picture(m)
         s = s * k
+        local foot = m.kind == 'pin' and s / 2 or 0                -- (a pin stands on its place)
+        cy = cy - foot
         if cx < b[1] or cx > b[3] or cy < b[2] or cy > b[4] then return end
-        local picked = q.mark and m.kind == 'quest' and q.mark.key == m.key and q.mark.x == m.x and q.mark.y == m.y
+        local picked = q.mark and (m.pin and q.mark == m.pin or m.kind == 'quest') and q.mark.key == m.key and q.mark.x == m.x and q.mark.y == m.y
         if picked then local r = s * (0.75 + 0.18 * math.sin(now * 4)); dl:AddCircleFilled({ cx, cy }, r, L.rgba(1, 0.85, 0.35, 0.35), 32) end
         L.image(dl, pic, cx - s / 2, cy - s / 2, s, s, m.done and 0.45 or 1)
         if m.done then K.tick(dl, cx, cy, s * 0.9) end
         if name then
             local w = L.width(name, size) / 2
-            local nx, ny = math.max(b[1] + w + 4 * k, math.min(b[3] - w - 4 * k, cx)), math.min(b[4] - size, cy + s / 2)      -- (a name stays inside the frame)
+            local nx, ny = math.max(b[1] + w + 4 * k, math.min(b[3] - w - 4 * k, cx)), math.min(b[4] - size, cy + s / 2 + (foot > 0 and 2 * k or 0))      -- (a name stays inside the frame)
             if picked or free(nx - w, ny, nx + w, ny + size) then L.text(dl, name, nx, ny, size, m.done and L.GREY or gold and L.GOLD or L.WHITE, 0.5) end
         end
         if mx and math.abs(mx - cx) < s * 0.55 and math.abs(my - cy) < s * 0.55 then
             local up = me and me.z and m.z and m.z - me.z or 0       -- (the game counts height downwards)
-            hover({ m.name .. (m.done and ', done' or '') .. (up < -10 and ', above you' or up > 10 and ', below you' or ''), cx, cy })
+            hover({ m.name .. (m.done and ', done' or '') .. (up < -10 and ', above you' or up > 10 and ', below you' or ''), cx, cy, m })
         end
     end
     local list = K.zone(q.zone, opt())
@@ -265,12 +313,13 @@ function A.marks(dl, q, lx, ly, z, b, k, mx, my, hover)
         if not free(lx + u * z - w, ly + v * z + s / 2, lx + u * z + w, ly + v * z + s / 2 + 25 * k) then m.says = nil end
     end
     for _, m in ipairs(list) do
-        if m.kind ~= 'quest' then
+        if m.kind ~= 'quest' and m.kind ~= 'pin' then
             local t = K.KIND[m.kind]
             put(m, (t and t[4] or q.shown >= 2.5) and (m.kind == 'start' and m.quest or m.name:gsub('^Shop: ', '')) or nil, 23 * k)
         end
     end
     for _, m in ipairs(late) do local s = m.says; taken = {}; put(m, s, 25 * k, true) end
+    for _, m in ipairs(list) do if m.kind == 'pin' then put(m, m.name, 24 * k) end end
 end
 function A.draw(dl, st, sw, sh, scale, o)
     A.st, A.o = st, o
@@ -308,6 +357,7 @@ function A.draw(dl, st, sw, sh, scale, o)
         end
         local r, room = list[i], pw - 76 * k
         local s, size = r.name or r[1], 28 * k
+        if r.pic then L.image(dl, r.pic, px + pw - 56 * k, ry + 8 * k, 30 * k, 30 * k); room = room - 30 * k end
         if r.check then L.text(dl, r.check() and 'On' or 'Off', px + pw - 30 * k, ry + 10 * k, 24 * k, r.check() and L.GOLD or L.GREY, 1); room = room - 50 * k
         elseif r.value then L.text(dl, r.value, px + pw - 30 * k, ry + 10 * k, 24 * k, L.SOFT, 1); room = room - 50 * k
         elseif r.done then K.tick(dl, px + pw - 40 * k, ry + rh / 2, 22 * k); room = room - 30 * k end
@@ -329,7 +379,7 @@ function A.draw(dl, st, sw, sh, scale, o)
         q.shown = q.shown + (q.zoom - q.shown) * 0.2
         local z = math.min(iw / i[4], ih / i[5]) * q.shown
         q.px = z
-        local over, _, turn, mx, my2 = L.mouse('map', ix, iy, iw, ih)
+        local over, press, turn, mx, my2, other = L.mouse('map', ix, iy, iw, ih)
         local imgui = require('imgui')
         if turn ~= 0 then A.zoom(turn > 0 and 1.25 or 0.8) end
         if over and imgui.IsMouseDown and imgui.IsMouseDown(0) and q.u then
@@ -381,11 +431,24 @@ function A.draw(dl, st, sw, sh, scale, o)
                 end
             end
         end
+        if q.pan == 'pin' then                   -- where the pin comes down
+            local cx, cy, r = ix + iw / 2, iy + ih / 2, 20 * k
+            for pass = 1, 2 do
+                local c, t = pass == 1 and L.rgba(0.02, 0.05, 0.10, 0.9) or L.rgba(1, 0.85, 0.35, 1), (pass == 1 and 7 or 3) * k
+                for _, s in ipairs({ -1, 1 }) do dl:AddLine({ cx + s * 6 * k, cy }, { cx + s * r, cy }, c, t); dl:AddLine({ cx, cy + s * 6 * k }, { cx, cy + s * r }, c, t) end
+            end
+            L.image(dl, 'markers/pin_gold', cx - 18 * k, cy - 36 * k - math.abs(math.sin(now * 3)) * 6 * k, 36 * k, 36 * k, 0.85)
+        end
+        if over and (press or other) then        -- a pin under the mouse: what can be done with it. Right click anywhere else: a new one there
+            local m = tip and tip[4]
+            if m and m.pin then q.pan, q.drag = nil, nil; shut(q); pins(q); pin(q, m.pin)
+            elseif other then q.pan = nil; put(q, (mx - lx) / z / i[3] + i[1], i[2] - (my2 - ly) / z / i[3]) end
+        end
         L.image(dl, 'ui/compass_n', x + w - 74 * k, y + 34 * k, 36 * k, 36 * k)
         L.text(dl, ('%d%%'):format(q.shown * 100 + 0.5), x + w - 40 * k, y + h - 58 * k, 24 * k, L.SOFT, 1)
         if tip then L.text(dl, tip[1], tip[2], tip[3] - 44 * k, 26 * k, L.GOLD, 0.5) end
     end
-    local says = q.areas and q.says or q.pan and 'Move the map with the directions or the right stick. Confirm or cancel when done.' or ROWS[q.row][3]
+    local says = q.areas and q.says or q.pan == 'pin' and 'Move the map until the cross is on the spot. Confirm puts the pin there, cancel does not.' or q.pan and 'Move the map with the directions or the right stick. Confirm or cancel when done.' or ROWS[q.row][3]
     L.image(dl, 'glass/row_dark', sw * 0.18, 18 * k, sw * 0.64, 44 * k, 0.85)
     L.text(dl, says, sw / 2, 24 * k, 28 * k, L.WHITE, 0.5)
     L.a = 1

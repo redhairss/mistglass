@@ -43,6 +43,9 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Hotbar**: for keyboard and mouse. Right click a box to put a spell, ability, item, macro or command on it, then click it or press its key (1 to =). It shows cooldowns, what you're out of MP or TP for, and how many of an item you have. Drag a box onto another to swap them. Each job has its own, and every skin has its own frame around it. `/mist hotbar` turns it off. Save a bar as a setup with a name and use it on any job: `/mist` > Hotbar > Saved setups.
 - **Cross hotbar for controllers**: hold L2 or R2 and press the D-pad or a button, like in FFXIV. Both together give eight more, and L1 and R1 go through up to four sets. Each job has its own, with cooldowns on the boxes, and you can fill it with only the controller. Turn it on with `/mist crossbar`.
 - **Missing buffs**: pick the buffs you want on each job, such as Food, Protect, Haste or Reraise. One that is missing or about to run out shows on your screen
+- **NM timers**: when a notorious monster falls near you, a small list counts down to the earliest it can be back, and the latest. Some take an ordinary monster's place by chance, and the list says so.
+- **Automaton**: for puppetmasters, its HP, MP and TP, your maneuvers with their time left, and the overload chance at your last one.
+- **Marks while you sell**: at a shop, a warning on what a quest, a gear set or an outfit still needs, and a tick where nothing known does. What quests need comes from [Wayfarer](https://github.com/redhairss/wayfarer), 1.16.0 or newer. It never sells anything.
 - **Item watch**: counts what you farm, like Beehive Chip 7 / 12, and warns you when ammo, ninja tools or anything else you pick runs low
 - **This session**: EXP, gil and items since you logged in, and how long the next level takes. Off until you turn it on
 - **Run summary** (only with the Boss Rush and Dungeons mods): after a run you see your time, who fell, who did how much damage and what you got. One button copies it for Discord
@@ -63,6 +66,7 @@ A textured blue glass interface for FFXI on [XI: Forever Offline](#what-you-need
 - **Menus**: the main menu and command menu, with everything they open standing right beside them. Move the menu and the rest follows.
 - **Equipment**: the camera comes round to your own character. Pick a slot to see only what you can wear, and what each piece would change, before you put it on. A card shows the stats of the piece you point at or move to. Drag to turn, wheel to zoom.
 - **Quest places**: both maps mark where your open quests and missions take you, plus ways out, home points and shops. On the full map (`/mist`, Map, Our full map) Quest places lists them for any area, and with [Wayfarer](https://github.com/redhairss/wayfarer) 1.14.0 or newer it leads you there. With a controller, the right stick moves the full map and the D-pad zooms
+- **Your own pins**: mark a place on the maps with a note and a colour, from the full map (My pins, or a right click) or with `/mist pin Good camp`. With Wayfarer you can be led back to it.
 - **Minimap**: your game's own maps, map packs like Remapster included, in a slim ring. Mistglass's engraved maps are a switch away. Your map square, Vana'diel's time and the weather are underneath.
 - **Macros**: see a whole page at once, and build lines by picking a spell, ability or item and who it's for. Your macro files are copied to a backup folder before the first change each day.
 - **Keys, controller and mouse** all work, with your own button settings.
@@ -79,7 +83,7 @@ Turn off other add-ons that replace the same windows, such as YunaUI or XIUI.
 
 ## Install
 
-1. Download `mistglass-0.42.3.zip` from [Releases](../../releases) and unzip it.
+1. Download `mistglass-0.43.0.zip` from [Releases](../../releases) and unzip it.
 2. Put the `mistglass` folder in `Ashita\addons` inside your XI: Forever Offline folder, so you have `Ashita\addons\mistglass\mistglass.lua`.
 3. In the game, type `/addon load mistglass`.
 
@@ -120,6 +124,8 @@ Coming from 0.7.0? Install 0.8.0 by hand this once: put the new `mistglass` fold
 | `/mist new` | What changed in the newest versions |
 | `/mist share` | Give or get a share code |
 | `/mist summary` | The summary of your last Boss Rush or dungeon run |
+| `/mist pin Good camp` | Puts a pin where you stand. `/mist pin off` takes the nearest away, `/mist pin name NOTE` renames it, `/mist pins` lists them |
+| `/mist nms list` | The monsters with a timer. `/mist nms clear` takes them all off, `/mist nms` hides or shows the list |
 | `/mist watch Beehive Chip 12` | Counts an item. `/mist watch low Shihei 30` warns you, `/mist watch off NAME`, `list` and `clear` |
 | `/mist buffs`, `/mist session` | Turns that piece on or off. `/mist session reset` starts counting again |
 | `/mist sets` | Your gear sets for this job. `/mist set NAME` puts one on, `/mist set save NAME` saves what you wear, `/mist set list` names them |

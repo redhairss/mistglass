@@ -11,7 +11,7 @@ local function send(topic, data) local ok, yes = pcall(function () return vana.a
 -- lead to the nearest of these places (mist/marks.lua's)
 function W.go(quest, places)
     local t = {}
-    for _, p in ipairs(places) do t[#t + 1] = { p.zone, p.x, p.y, p.z, p.what } end
+    for _, p in ipairs(places) do t[#t + 1] = { p.zone, p.x, p.y, p.z or false, p.what } end      -- (false: its height isn't known)
     W.version = W.version + 1
     W.missing = not send('go', { name = quest, places = t })
     W.asked = not W.missing and os.clock() or nil

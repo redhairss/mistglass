@@ -92,7 +92,7 @@ function M.draw(dl, bx, by, k, st, opt)
         end
         end
     end
-    local function dot(name, x, y, z, clamp)
+    local function dot(name, x, y, z, clamp, stands)        -- (stands: its foot is the place, not its middle)
         local px, py = (x - me.x) * ppy, (me.y - y) * ppy
         local far, lim = math.max(math.abs(px), math.abs(py)), half * (opt.round and 0.91 or 0.94)
         if opt.round then far = math.sqrt(px * px + py * py) end
@@ -100,7 +100,7 @@ function M.draw(dl, bx, by, k, st, opt)
             if not clamp then return end
             px, py = px * lim / far, py * lim / far
         end
-        L.image(dl, name, cx + px - z / 2, cy + py - z / 2, z, z, far > lim and 0.6 or 1)
+        L.image(dl, name, cx + px - z / 2, cy + py - (stands and z or z / 2), z, z, far > lim and 0.6 or 1)
     end
     if opt.way ~= false then                       -- the way there, as far as the rim
         local lim = half * 0.93
@@ -113,7 +113,7 @@ function M.draw(dl, bx, by, k, st, opt)
         end
     end
     for _, m in ipairs(K.zone(st.zone, opt)) do      -- (what is done is on the big map only)
-        if m.kind ~= 'start' and not m.done then local pic, size = K.picture(m); dot(pic, m.x, m.y, size * 0.72 * k, m.kind == 'quest') end
+        if m.kind ~= 'start' and not m.done then local pic, size = K.picture(m); dot(pic, m.x, m.y, size * 0.72 * k, m.kind == 'quest', m.kind == 'pin') end
     end
     for _, m in ipairs(opt.allies and st.mates or {}) do dot('ui/map_ally', m.x, m.y, 15 * k, true) end
     -- the way you face: 0 is east, turning clockwise

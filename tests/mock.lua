@@ -256,6 +256,7 @@ end
 if arg[2] == 'talk' or arg[2] == 'speak' then TALK = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir, capture = function (f) local o = out; out = f; frame(); out = o end }; raw_dofile('tests/' .. arg[2] .. '.lua'); return end
 if arg[2] == 'keys' then KEYS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, dir = dir }; raw_dofile('tests/shortcuts.lua'); return end
 if arg[2] == 'crossbar' then CROSS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out = out, place_small = place_small, bits = bits }; REAL = real; raw_dofile('tests/crossbar.lua'); return end
+if arg[2] == 'qol' then QOL = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out0 = out, out = function (f) out = f end, party = party, hear = hear, place_small = place_small, UI = UI, GAME = GAME, win = win, MAIN = MAIN }; raw_dofile('tests/qol.lua'); return end
 if arg[2] == 'extras' then EXTRAS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, store = store, cmd = cmd, out0 = out, out = function (f) out = f end, party = party, hear = hear, place_small = place_small, UI = UI }; raw_dofile('tests/extras.lua'); return end
 if arg[2] == 'outfits' then OUTFITS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/outfits.lua'); return end
 if arg[2] == 'gearsets' then GEARSETS = { h = h, frame = function () frame() end, wait = function (n) skipped = skipped + n; frame() end, kit = kit, gear = gear, store = store, cmd = cmd, win = win, out = out, party = party }; REAL = real; raw_dofile('tests/gearsets.lua'); return end
@@ -1304,7 +1305,7 @@ do
     local was = vana.gamedata.zones; vana.gamedata.zones = setmetatable({}, { __index = function(_, z) return { name = 'Area ' .. z } end })
     for _ = 1, 2 do FIRE('menuwind', 'down', 12) end; FIRE('menuwind', 'select', 12); assert(#A.open.areas > 200); go(); FIRE('menuwind', 'down', 12); FIRE('menuwind', 'select', 12); assert(A.open.zone ~= 107 and not A.open.areas); go()
     for _ = 1, 3 do A.act('up') end; A.act('select'); assert(A.open.zone == 107 and A.open.zoom >= 4); go()
-    A.open.row = 9; FIRE('menuwind', 'select', 12); assert(not A.open and not S.modal and PRESSED == 'menuwind12', 'the game\'s own map'); PRESSED = nil
+    A.open.row = 10; FIRE('menuwind', 'select', 12); assert(not A.open and not S.modal and PRESSED == 'menuwind12', 'the game\'s own map'); PRESSED = nil
     FIRE('menuwind', 'select', 12); go(); assert(not A.open, 'not caught on its way'); for _ = 1, 12 do go() end; FIRE('menuwind', 'select', 12); go(); assert(A.open, 'ours again')
     do  -- the list itself: every Zilart mission, all seven stones with their key items, nothing off its map, no working names
         local K, idx, zones = require('mist.marks').all(), dofile(arg[1] .. '/maps/index.lua'), {}

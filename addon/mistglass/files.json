@@ -1,7 +1,11 @@
 {
-"version": "0.42.3",
+"version": "0.43.0",
 "notes": [
-"New: many more places of quests and missions on the maps and in the Quest places list, like the ???, doors, monuments and tracks a quest sends you to. They come from going over every quest with the Wayfarer add-on"
+"New: your own pins on the maps, with a note and one of six colours. Put one down with `/mist pin Good camp`, from My pins on the full map, or with a right click on the full map. They show on the minimap and the full map. With the Wayfarer add-on, Lead me there takes you back to one from anywhere",
+"New: NM timers. When a notorious monster falls near you, a small list shows the earliest it can be back, and the latest. The times are the server's own, for 539 of them. Some take the place of an ordinary monster: for those you see when they can be back at all, and after that it's luck. Monsters you call with an item have no timer",
+"New: an automaton panel for puppetmasters: its HP, MP and TP, your maneuvers with their time left, and the overload chance the server gave at your last maneuver. That chance falls while you wait, but the server doesn't say how far, so the panel doesn't guess. It only shows while an automaton is out",
+"New: marks while you sell to a shop. Each item in your list gets a warning if a quest, a gear set, an outfit or your item watch needs it, if you wear it, or if it's Rare or Ex. It gets a tick if nothing Mistglass knows of needs it, and no mark where that can't be told, like for gear. The line below says why. What quests need comes from the Wayfarer add-on, 1.16.0 or newer. It never sells anything by itself",
+"Pins work with a controller too: pick the spot with the D-pad or the right stick, and pick a ready name and colour from a list. For your own words, use `/mist`, Map, My pins, or `/mist pin name` and the note"
 ],
 "files": {
 "CREDITS.md": [
@@ -13,8 +17,8 @@
 "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
 ],
 "README.md": [
-18042,
-"0b3b843b951b624b1b73f7622f218617b54a341961118edc0a6d07ddf2c08eb6"
+19107,
+"3779ddbe61f3d2a04523377f96a3317411926bfe5a6e8e8bccfe0c468056874b"
 ],
 "art/glass/cast.png": [
 67774,
@@ -223,6 +227,30 @@
 "art/markers/npc.png": [
 19910,
 "3c7afa808f374890afe698ceed964a1882038667e6f574cd3bb000f58912733c"
+],
+"art/markers/pin_blue.png": [
+5116,
+"65a1f798ad2df0713bf367266dabab22b8d9ad915bb188880f53f3b0226df7ae"
+],
+"art/markers/pin_gold.png": [
+5104,
+"898a2ee1227c74313c37e8562efc3b153a99145e3fef2f98cbe98d2500adb9c5"
+],
+"art/markers/pin_green.png": [
+5018,
+"4e23109dd7ee1b084b130866311065f107bfbdc14600288feab21a09369a7bc6"
+],
+"art/markers/pin_red.png": [
+4904,
+"c53512231a5f351e24015a10889933c33d2b90f196c0f5304fad1d89f23709e1"
+],
+"art/markers/pin_violet.png": [
+5187,
+"3a69d068ad39d9690c24ac7478d3f63b2910234a83bea5259312f8c590260e78"
+],
+"art/markers/pin_white.png": [
+5263,
+"76ab5b5010642f4d37faef7928068e9d15aacda20d94ab0ad8ac553f79b6a670"
 ],
 "art/markers/quest.png": [
 10088,
@@ -3100,6 +3128,10 @@
 156144,
 "57f07e794205817212042b62c5b70e3b5c3701582bb6fce70bc3a360ad2f7392"
 ],
+"maps/nm_times.lua": [
+23760,
+"fd78e4817d08932af8ef5095bb02663d1f1f8da336e20624f9832ccd294c9e60"
+],
 "mist/action.lua": [
 3384,
 "f8cddcc674048a02b5739ec2d23246ae2d8e97f8509efe93a62e46783318853a"
@@ -3109,8 +3141,8 @@
 "373fca8e48dc3aa07feea8eb3f9b24a14c5866a38a637b614a0cd52fc0ebad1d"
 ],
 "mist/atlas.lua": [
-24385,
-"e8cecc437a3cef89e3f3b587aa2b297a3e07b8eb8a54526913d38e5e63eb4dbb"
+29219,
+"e9858cdd1a4c142a2a2736def08428ece5374b1df1868fbbf50edff39348fea1"
 ],
 "mist/auction.lua": [
 40354,
@@ -3141,8 +3173,8 @@
 "9838cfe788ed88d06cf4383dddb27e867cd6d5564d83929bf22162a60254fb78"
 ],
 "mist/config.lua": [
-75763,
-"e632d6044b9a78fc15ce809b3c89c69e97e9e82ef6849657fcbf0b017e0be438"
+80943,
+"10701e313160b07a73a9ffbeda5dd5c84796df05c209ba2d93409d4cca0e6d16"
 ],
 "mist/cooldowns.lua": [
 7385,
@@ -3201,8 +3233,8 @@
 "54454115099636135ba8f9967d3b9854913440557a402cd147a77787fdd8dd69"
 ],
 "mist/layout.lua": [
-25667,
-"f9faa6dad575274c2330113cbb5d86c6a5acd43fa70c8ff3da43387f911dd281"
+26322,
+"479a34a3dc1926ca16ddd67a7987c1b4e81d865fbbee741dff9ba159fe0eacb3"
 ],
 "mist/lib.lua": [
 23149,
@@ -3225,12 +3257,12 @@
 "2308559ceefd5b31ade20a2844b2ece953dfbcac79090b6185da839f4d7f41bc"
 ],
 "mist/main.lua": [
-40696,
-"0e1ffe99c62c8c6d05f0a8f5c49b743c2681c24eae5d5812880370fb216d7f5c"
+42147,
+"6b8971c36766dc87b9887e6556070f396507bcefd55d8e83d9c7b2125644ea09"
 ],
 "mist/marks.lua": [
-7216,
-"3aa29126b3fad1a6341f368e266aac1d25153124350f69cbbf802e2693ab87c7"
+7423,
+"46ed29b9351b128761dc0c8599532a08c7d915928a1e30176c7626d4c1ff42e5"
 ],
 "mist/mates.lua": [
 3648,
@@ -3245,12 +3277,16 @@
 "1b785821a33598301edc2ed6f8adbc912c1adf11e63663b6553dbf5da95c2e19"
 ],
 "mist/minimap.lua": [
-8438,
-"1517150d4863ed629e6fd5efcd1a5b53efe79987638093659adac0c3b77c0694"
+8539,
+"25aaffe07891c05482db3dc49f661aca85cda3607e3013d969c2e1c99d654f68"
 ],
 "mist/moves.lua": [
 20291,
 "1c664118a708ae0af2bfff36c900286caad4282162ef786935ac7b1047009c27"
+],
+"mist/nmtimes.lua": [
+11004,
+"c546665dc14261b9e41d66488cb3cce8843181c289d3265c0c833bed34e3b9e2"
 ],
 "mist/outfitpage.lua": [
 15602,
@@ -3265,12 +3301,16 @@
 "6c7f63e4e3653c5e689523812f6009f3f1087ca2a2811c19d8d6bd7e7eab0bdf"
 ],
 "mist/panes.lua": [
-26974,
-"53bae37f47696115d681374faf682f12208dd2f151ce612a21230667430f4c5d"
+28072,
+"688a9d1de585cdb8b548a60e2e59c933cddc89b2bae297e4c1bd51f1d0d1bb22"
 ],
 "mist/pi.lua": [
 8542,
 "3813d3d89669f7bcd0ce266d52483ea3fa6ba522cab8c0ccf49dc9f6e781dde8"
+],
+"mist/pins.lua": [
+4498,
+"f4f8b04ad84bc8793f82a2f60f9d1e668cb8cd3348aa31c4c80c649ee17f3463"
 ],
 "mist/portrait.lua": [
 8165,
@@ -3279,6 +3319,10 @@
 "mist/prestige.lua": [
 21886,
 "305798a3e6833160a423a8cdb3592d143a73522c7c20c7cbb5c855485d77de87"
+],
+"mist/puppet.lua": [
+7160,
+"edc5ab9a017a15e564d745e252910158782e52eb94da4e5862cfd670bfba92fb"
 ],
 "mist/radio.lua": [
 15203,
@@ -3295,6 +3339,10 @@
 "mist/scene.lua": [
 2506,
 "7af60cd4a36d28d370bf47ce00e5f3f0b1903e0f526dd8b08258f5ce7ad5f173"
+],
+"mist/sell.lua": [
+7489,
+"377042d39247959c8c7ad5f108799b80d10cf9623e10f83e5d89b95be1a8006c"
 ],
 "mist/session.lua": [
 3438,
@@ -3397,12 +3445,12 @@
 "29eab6bc37b90ffd9825c75ef4b3d52c9b93086d6b2ba47c32b5a5e2b8b14fda"
 ],
 "mist/way.lua": [
-1701,
-"e0d2fbf4098712ffe9f158e8825445086511943200669fba34746d7c173899bd"
+1750,
+"db8cb780ed9407056b758de50e1e8ed57f47a293a3eb7b46c82fd80ea4fc91e5"
 ],
 "mist/whatsnew.lua": [
-3260,
-"32326ed94592f6730ee6a0f54fb10a17c417d20941dd1521c1cf15b84b846a61"
+4012,
+"169a7ba58ed8d527a50aaa1f89411c9ce5675990da627f09bb267e578984a585"
 ],
 "mist/xiv.lua": [
 12656,
@@ -3410,7 +3458,7 @@
 ],
 "mistglass.lua": [
 537,
-"f70856c4f83e6570fab7a202d76f62ff873cf45c825acdd247a123546fa80663"
+"5670b3e4c16f55bf54f336fe162a5e873ef6f940328f83b28cab4e18eb465052"
 ],
 "voice/announcer.wav": [
 4529276,
